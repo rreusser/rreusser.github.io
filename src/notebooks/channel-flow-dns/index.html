@@ -365,7 +365,13 @@
       value: { ...setupForm.value },
       reduce: () => ({ ...setupForm.value }),
     });
-    display(html`<div id="channel-setup">${setupForm}${restartButton}</div>`);
+    display(html`<div id="channel-setup">
+      ${setupForm}${restartButton}
+      <div style="font-size: 0.8em; opacity: 0.75">The Reynolds number takes effect at once. The other settings here define the grid and the starting state, and take effect on restart.</div>
+    </div>`);
+    // The Reynolds number is only the viscosity, which the running flow
+    // reads at every step, so it is applied live in the cell below.
+    const reynolds = Generators.input(setupFields.reynolds);
     // The simulation is rebuilt only when this button is pressed. Rebuilding
     // on every slider movement would allocate a new set of GPU buffers many
     // times a second, faster than the old ones are released.
@@ -449,6 +455,19 @@
     };
   </script>
 
+  <script id="apply-reynolds" type="module">
+    // Changing the Reynolds number changes the viscosity of the running
+    // flow. The laminar scenarios hold the mass flux, so their driving force
+    // follows through the flux control; the force that would balance laminar
+    // friction, against which the wall shear is reported, is updated here.
+    // The turbulent scenario keeps its unit driving force.
+    flow.sim.nu = 1 / reynolds;
+    if (scenario !== 'turbulent') scales.drive = 2 / reynolds;
+    scales.reTau = Math.sqrt(scales.drive) / flow.sim.nu;
+    const nominalReTau = scales.reTau;
+    figureState.dirty = true;
+  </script>
+
   <script id="figure-fit" type="module">
     // Fit the figure to the channel of the current run.
     {
@@ -470,11 +489,11 @@
   </script>
 
   <script id="simulation-resolution" type="module">
-    const units = wallUnits(flow, scales.reTau);
+    const units = wallUnits(flow, nominalReTau);
     display(html`<p style="font-size: 0.9em">
       ${(flow.cells / 1e6).toFixed(2)} million cells, ${((flow.bytes + vortices.bytes) / 2 ** 20).toFixed(0)} MB.
-      Nominal friction Reynolds number ${scales.reTau.toFixed(0)}:
-      domain ${units.LxPlus.toFixed(0)} × ${(2 * scales.reTau).toFixed(0)} × ${units.LzPlus.toFixed(0)} wall units;
+      Nominal friction Reynolds number ${nominalReTau.toFixed(0)}:
+      domain ${units.LxPlus.toFixed(0)} × ${(2 * nominalReTau).toFixed(0)} × ${units.LzPlus.toFixed(0)} wall units;
       spacing Δx⁺ = ${units.dxPlus.toFixed(1)}, Δz⁺ = ${units.dzPlus.toFixed(1)},
       Δy⁺ = ${units.dyWallPlus.toFixed(2)} at the wall to ${units.dyCentrePlus.toFixed(1)} at the centre.
     </p>`);
