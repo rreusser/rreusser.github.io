@@ -20,7 +20,8 @@
  * sample is turned into a texture coordinate with a small lookup table.
  *
  * The view is blended over whatever the target already holds, which is
- * expected to be the outline of the channel.
+ * expected to be the outline of the channel. Rays stop at the depth of that
+ * outline, so the lines in front of a structure stay in front of it.
  */
 
 import { gridHeaderWGSL } from './wgsl-common.js';
@@ -69,6 +70,8 @@ struct Scene {
 @group(0) @binding(2) var linear: sampler;
 // Texture coordinate across the channel at ${MAP_SIZE} equally spaced heights.
 @group(0) @binding(3) var<storage, read> heightMap: array<f32>;
+// Depth of what is already in the target.
+@group(0) @binding(4) var sceneDepth: texture_depth_2d;
 
 struct VSOut { @builtin(position) pos: vec4f, @location(0) ndc: vec2f }
 
@@ -120,7 +123,23 @@ fn fs(in: VSOut) -> @location(0) vec4f {
   let lo = min(a, b);
   let hi = max(a, b);
   let enter = max(max(lo.x, lo.y), max(lo.z, 0.0));
-  let leave = min(hi.x, min(hi.y, hi.z));
+  var leave = min(hi.x, min(hi.y, hi.z));
+  // Stop at anything already drawn along this ray.
+  // The nearest depth among this pixel and its neighbours: the outline is
+  // antialiased in the target, so it colours pixels next to the ones its
+  // depth covers.
+  let pixel = vec2i(in.pos.xy);
+  let last = vec2i(textureDimensions(sceneDepth)) - 1;
+  var depth = 1.0;
+  for (var dy = -1; dy <= 1; dy++) {
+    for (var dx = -1; dx <= 1; dx++) {
+      depth = min(depth, textureLoad(sceneDepth, clamp(pixel + vec2i(dx, dy), vec2i(0), last), 0));
+    }
+  }
+  if (depth < 1.0) {
+    let hit = scene.inverse * vec4f(in.ndc, depth, 1.0);
+    leave = min(leave, dot(hit.xyz / hit.w - scene.eye, dir));
+  }
   if (leave <= enter) { return vec4f(0.0); }
 
   let ds = length(scene.boxMax - scene.boxMin) / scene.steps;
@@ -284,15 +303,25 @@ export function createVolumeView(device, flow, surface, format) {
     },
     primitive: { topology: 'triangle-list' },
   });
-  const marchBind = device.createBindGroup({
-    layout: marchPipeline.getBindGroupLayout(0),
-    entries: [
-      { binding: 0, resource: { buffer: scene } },
-      { binding: 1, resource: volumeView },
-      { binding: 2, resource: sampler },
-      { binding: 3, resource: { buffer: heightMap } },
-    ],
-  });
+  // Rebuilt when the depth view changes, which it does when the target is resized.
+  let marchBind = null;
+  let boundDepth = null;
+  const bindFor = (depth) => {
+    if (depth !== boundDepth) {
+      boundDepth = depth;
+      marchBind = device.createBindGroup({
+        layout: marchPipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: scene } },
+          { binding: 1, resource: volumeView },
+          { binding: 2, resource: sampler },
+          { binding: 3, resource: { buffer: heightMap } },
+          { binding: 4, resource: depth },
+        ],
+      });
+    }
+    return marchBind;
+  };
 
   const spacing = Math.min(flow.dx, flow.dz, (y1 - y0) / Ny);
 
@@ -321,6 +350,8 @@ export function createVolumeView(device, flow, surface, format) {
      * @param {GPUCommandEncoder} encoder
      * @param {GPUTextureView} target
      * @param {Object} view
+     * @param {GPUTextureView} view.depth - depth of what the target holds,
+     *   of the same size, as `drawBoxDepth` of the isosurface view returns
      * @param {Float32Array} view.projView - column-major, depth in [0, 1]
      * @param {ArrayLike<number>} view.eye
      * @param {'velocity' | 'wall'} [view.colourBy]
@@ -329,7 +360,7 @@ export function createVolumeView(device, flow, surface, format) {
      * @param {number} [view.steps] - samples along the diagonal of the channel
      */
     draw(encoder, target, {
-      projView, eye,
+      depth, projView, eye,
       colourBy = 'velocity', vortices = true, streaks = false, streakColour = [0.86, 0.5, 0.3],
       steps = 224,
     }) {
@@ -346,7 +377,7 @@ export function createVolumeView(device, flow, surface, format) {
         colorAttachments: [{ view: target, loadOp: 'load', storeOp: 'store' }],
       });
       pass.setPipeline(marchPipeline);
-      pass.setBindGroup(0, marchBind);
+      pass.setBindGroup(0, bindFor(depth));
       pass.draw(3);
       pass.end();
     },

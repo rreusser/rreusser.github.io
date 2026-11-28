@@ -167,6 +167,18 @@ export function createIsosurfaceView(device, flow, surface, format) {
     });
   const linePipeline = flatPipeline('line-list');
   const wallPipeline = flatPipeline('triangle-list');
+  // The same geometry into a depth buffer that can be sampled, for a view
+  // that has to stop at the outline and the wall (see drawBoxDepth).
+  const depthPipeline = (topology) =>
+    device.createRenderPipeline({
+      label: `channel box depth ${topology}`,
+      layout: 'auto',
+      vertex: { module: flatModule, entryPoint: 'vs', buffers: flatLayout },
+      primitive: { topology, cullMode: 'none' },
+      depthStencil,
+    });
+  const lineDepthPipeline = depthPipeline('line-list');
+  const wallDepthPipeline = depthPipeline('triangle-list');
 
   // Channel outline (12 edges) and the lower wall (2 triangles).
   const x1 = flow.Lx, z1 = flow.Lz;
@@ -194,6 +206,9 @@ export function createIsosurfaceView(device, flow, surface, format) {
   const streakBind = sceneBind(streakPipeline);
   const lineBind = sceneBind(linePipeline);
   const wallBind = sceneBind(wallPipeline);
+  const lineDepthBind = sceneBind(lineDepthPipeline);
+  const wallDepthBind = sceneBind(wallDepthPipeline);
+  let boxDepth = null;
 
   let targets = null;
   const ensureTargets = (width, height) => {
@@ -285,7 +300,44 @@ export function createIsosurfaceView(device, flow, surface, format) {
       pass.end();
     },
 
+    /**
+     * Encode the depth of the channel outline and the lower wall, as the
+     * last `draw` saw them, into a single-sampled depth texture, and return
+     * a view of it. Call after `draw`, with the same size.
+     */
+    drawBoxDepth(encoder, width, height) {
+      if (!boxDepth || boxDepth.width !== width || boxDepth.height !== height) {
+        if (boxDepth) boxDepth.texture.destroy();
+        const texture = device.createTexture({
+          label: 'channel box depth',
+          size: [width, height],
+          format: DEPTH_FORMAT,
+          usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+        });
+        boxDepth = { width, height, texture, view: texture.createView() };
+      }
+      const pass = encoder.beginRenderPass({
+        colorAttachments: [],
+        depthStencilAttachment: {
+          view: boxDepth.view,
+          depthLoadOp: 'clear',
+          depthStoreOp: 'store',
+          depthClearValue: 1,
+        },
+      });
+      pass.setVertexBuffer(0, boxBuffer);
+      pass.setPipeline(wallDepthPipeline);
+      pass.setBindGroup(0, wallDepthBind);
+      pass.draw(6, 1, lineVertices);
+      pass.setPipeline(lineDepthPipeline);
+      pass.setBindGroup(0, lineDepthBind);
+      pass.draw(lineVertices);
+      pass.end();
+      return boxDepth.view;
+    },
+
     destroy() {
+      if (boxDepth) boxDepth.texture.destroy();
       scene.destroy();
       boxBuffer.destroy();
       if (targets) {
