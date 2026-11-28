@@ -480,6 +480,8 @@
     const showStreaks = kept(structures, 'streaks', flag, true, Inputs.toggle({ label: 'Show low-speed streaks', value: true }));
     const streakLevel = kept(structures, 'deficit', num(0.25, 6, 0.25), 2, Inputs.range([0.25, 6], { label: 'Streak velocity deficit (multiples of the rms of u′)', step: 0.25, value: 2 }));
 
+    const showOutline = kept(structures, 'outline', flag, true, Inputs.toggle({ label: 'Show the channel outline', value: true }));
+
     const slices = section('slices', false);
     const sliceComponent = kept(slices, 'show', oneOf({ u: 'u', v: 'v', w: 'w', p: 'p' }), 'u', Inputs.radio(['u', 'v', 'w', 'p'], { label: 'Show', value: 'u' }));
     const planHeight = kept(slices, 'plan', num(0.01, 1, 0.01), 0.15, Inputs.range([0.01, 1], { label: 'Plan view height above the wall', step: 0.01, value: 0.15 }));
@@ -831,6 +833,7 @@
           vortexView.draw(encoder, target, canvas.width, canvas.height, {
             projView, eye, lo: 0, hi,
             colourBy: vortexColour, vortices: showVortices && !volume, streaks: showStreaks && !volume,
+            outline: showOutline,
             background: theme.background, foreground: theme.foreground,
           });
           if (volume) {

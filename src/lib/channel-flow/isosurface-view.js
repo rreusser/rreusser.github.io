@@ -209,6 +209,8 @@ export function createIsosurfaceView(device, flow, surface, format) {
   const lineDepthBind = sceneBind(lineDepthPipeline);
   const wallDepthBind = sceneBind(wallDepthPipeline);
   let boxDepth = null;
+  // Whether the last `draw` included the outline, for `drawBoxDepth`.
+  let outlineDrawn = true;
 
   let targets = null;
   const ensureTargets = (width, height) => {
@@ -241,6 +243,8 @@ export function createIsosurfaceView(device, flow, surface, format) {
      *   the scalar or by the distance to the nearer wall
      * @param {boolean} [view.vortices], [view.streaks] - which surfaces to draw
      * @param {number[]} [view.streakColour] - RGB in [0, 1]
+     * @param {boolean} [view.outline] - draw the edges of the channel; the
+     *   lower wall is drawn either way
      * @param {number[]} [view.background], [view.foreground] - RGB in [0, 1]
      *   for the clear colour and the channel outline; the lower wall is
      *   drawn as a tint between the two
@@ -248,6 +252,7 @@ export function createIsosurfaceView(device, flow, surface, format) {
     draw(encoder, target, width, height, {
       projView, eye, lo, hi,
       colourBy = 'velocity', vortices = true, streaks = false, streakColour = [0.86, 0.5, 0.3],
+      outline = true,
       background = [0.07, 0.08, 0.1], foreground = [0.75, 0.78, 0.82],
     }) {
       const data = new Float32Array(40);
@@ -282,9 +287,12 @@ export function createIsosurfaceView(device, flow, surface, format) {
       pass.setPipeline(wallPipeline);
       pass.setBindGroup(0, wallBind);
       pass.draw(6, 1, lineVertices);
-      pass.setPipeline(linePipeline);
-      pass.setBindGroup(0, lineBind);
-      pass.draw(lineVertices);
+      outlineDrawn = outline;
+      if (outline) {
+        pass.setPipeline(linePipeline);
+        pass.setBindGroup(0, lineBind);
+        pass.draw(lineVertices);
+      }
       if (vortices) {
         pass.setPipeline(surfacePipeline);
         pass.setBindGroup(0, surfaceBind);
@@ -329,9 +337,11 @@ export function createIsosurfaceView(device, flow, surface, format) {
       pass.setPipeline(wallDepthPipeline);
       pass.setBindGroup(0, wallDepthBind);
       pass.draw(6, 1, lineVertices);
-      pass.setPipeline(lineDepthPipeline);
-      pass.setBindGroup(0, lineDepthBind);
-      pass.draw(lineVertices);
+      if (outlineDrawn) {
+        pass.setPipeline(lineDepthPipeline);
+        pass.setBindGroup(0, lineDepthBind);
+        pass.draw(lineVertices);
+      }
       pass.end();
       return boxDepth.view;
     },
