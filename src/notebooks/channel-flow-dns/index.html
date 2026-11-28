@@ -77,7 +77,19 @@
     // `camera` holds the view between re-creations of the figure, `domain`
     // the channel size the view was last centred on, and `setup` the set-up
     // values last used for each scenario.
-    const figureUi = { expanded: false, camera: null, domain: null, setup: {} };
+    const figureUi = { expanded: false, camera: null, domain: null, setup: {}, sections: {} };
+    // A collapsible group of controls, in the style of the animation panel.
+    // Whether it is open is remembered, since some groups are rebuilt when
+    // the scenario changes.
+    const controlSection = (title, open = true) => {
+      const body = html`<div style="padding-top: 4px"></div>`;
+      const details = html`<details style="margin-top: 6px; border-top: 1px solid rgba(128, 128, 128, 0.3); padding-top: 6px">
+        <summary style="cursor: pointer; user-select: none">${title}</summary>${body}
+      </details>`;
+      details.open = figureUi.sections[title] ?? open;
+      details.addEventListener('toggle', () => { figureUi.sections[title] = details.open; });
+      return { details, body };
+    };
     // The video settings also outlive the recorder, which a restart replaces.
     const animationPanel = createAnimationPanel({ Inputs, html });
     {
@@ -259,9 +271,10 @@
   <script id="scenario-input" type="module">
     // In a container, like the two groups of controls below, so that all of
     // them float beside the 3D view when it is expanded.
-    const scenarioContainer = html`<div id="channel-scenario"></div>`;
+    const scenarioSection = controlSection('scenario');
+    const scenarioContainer = html`<div id="channel-scenario">${scenarioSection.details}</div>`;
     const scenarioControl = (input) => {
-      scenarioContainer.appendChild(input);
+      scenarioSection.body.appendChild(input);
       return Generators.input(input);
     };
     const scenarioCodec = oneOf({ ktype: 'ktype', localized: 'localized', turbulent: 'turbulent' });
@@ -381,10 +394,13 @@
       value: { ...setupForm.value },
       reduce: () => ({ ...setupForm.value }),
     });
-    display(html`<div id="channel-setup">
-      ${setupForm}${restartButton}
-      <div style="font-size: 0.8em; opacity: 0.75">The Reynolds number takes effect at once. The other settings here define the grid, the boundaries and the starting state, and take effect on restart.</div>
-    </div>`);
+    const setupSection = controlSection('set-up');
+    setupSection.body.append(
+      setupForm,
+      restartButton,
+      html`<div style="font-size: 0.8em; opacity: 0.75">The Reynolds number takes effect at once. The other settings here define the grid, the boundaries and the starting state, and take effect on restart.</div>`
+    );
+    display(html`<div id="channel-setup">${setupSection.details}</div>`);
     // The Reynolds number is only the viscosity, which the running flow
     // reads at every step, so it is applied live in the cell below.
     const reynolds = Generators.input(setupFields.reynolds);
@@ -396,32 +412,49 @@
 
   <script id="simulation-controls" type="module">
     const controlsContainer = html`<div id="channel-controls"></div>`;
-    const ctrl = (input) => {
-      controlsContainer.appendChild(input);
+    // Registered with the URL as well; see the url-settings cell.
+    const kept = (parent, key, codec, value, input) => {
+      parent.appendChild(urlSettings.persist(key, codec, value, input));
       return Generators.input(input);
     };
-    // Registered with the URL as well; see the url-settings cell.
-    const kept = (key, codec, value, input) => ctrl(urlSettings.persist(key, codec, value, input));
-    const running = kept('run', flag, true, Inputs.toggle({ label: 'Run', value: true }));
-    const stepsPerFrame = kept('steps', num(1, 20, 1), 4, Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
-    const sliceComponent = kept('show', oneOf({ u: 'u', v: 'v', w: 'w', p: 'p' }), 'u', Inputs.radio(['u', 'v', 'w', 'p'], { label: 'Show', value: 'u' }));
-    const planHeight = kept('plan', num(0.01, 1, 0.01), 0.15, Inputs.range([0.01, 1], { label: 'Plan view height above the wall', step: 0.01, value: 0.15 }));
+    const section = (title, open) => {
+      const { details, body } = controlSection(title, open);
+      controlsContainer.appendChild(details);
+      return body;
+    };
+
+    const simulation = section('simulation');
+    const running = kept(simulation, 'run', flag, true, Inputs.toggle({ label: 'Run', value: true }));
+    const stepsPerFrame = kept(simulation, 'steps', num(1, 20, 1), 4, Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
+
+    const structures = section('vortices and streaks');
     // Triangles from marching cubes, or a ray-marched volume with soft edges.
-    const renderMode = kept('render', oneOf({ surfaces: 'surfaces', volume: 'volume' }), 'volume', Inputs.radio(
+    const renderMode = kept(structures, 'render', oneOf({ surfaces: 'surfaces', volume: 'volume' }), 'volume', Inputs.radio(
       new Map([['Volume', 'volume'], ['Surfaces', 'surfaces']]),
       { label: 'Draw structures as', value: 'volume' }
     ));
-    const showVortices = kept('vortices', flag, true, Inputs.toggle({ label: 'Show vortices', value: true }));
+    // Samples per cell along each ray of the volume. Too few and thin
+    // structures show bands and broken edges; more costs time in proportion.
+    const volumeQuality = kept(structures, 'quality', num(0.25, 4, 0.25), 1, Inputs.range([0.25, 4], { label: 'Volume quality (samples per cell)', step: 0.25, value: 1 }));
+    // How opaque the volume is. At 1 a structure hides what is behind it;
+    // lower values make it translucent, so that nested structures show.
+    const volumeDensity = kept(structures, 'density', sci(0.02, 4), 1, Inputs.range([0.02, 4], { label: 'Volume density', value: 1, transform: Math.log }));
+    const showVortices = kept(structures, 'vortices', flag, true, Inputs.toggle({ label: 'Show vortices', value: true }));
     // Both thresholds are multiples of the current root-mean-square of
     // their quantity over the channel, so the surfaces follow the flow from
     // a weak disturbance to turbulence without adjustment.
-    const qLevel = kept('q', num(0.25, 20, 0.25), 2, Inputs.range([0.25, 20], { label: 'Q threshold (multiples of its rms)', step: 0.25, value: 2 }));
-    const vortexColour = kept('colour', oneOf({ velocity: 'velocity', wall: 'wall' }), 'velocity', Inputs.radio(
+    const qLevel = kept(structures, 'q', num(0.25, 20, 0.25), 2, Inputs.range([0.25, 20], { label: 'Q threshold (multiples of its rms)', step: 0.25, value: 2 }));
+    const vortexColour = kept(structures, 'colour', oneOf({ velocity: 'velocity', wall: 'wall' }), 'velocity', Inputs.radio(
       new Map([['Streamwise velocity', 'velocity'], ['Distance from the wall', 'wall']]),
       { label: 'Colour vortices by', value: 'velocity' }
     ));
-    const showStreaks = kept('streaks', flag, true, Inputs.toggle({ label: 'Show low-speed streaks', value: true }));
-    const streakLevel = kept('deficit', num(0.25, 6, 0.25), 2, Inputs.range([0.25, 6], { label: 'Streak velocity deficit (multiples of the rms of u′)', step: 0.25, value: 2 }));
+    const showStreaks = kept(structures, 'streaks', flag, true, Inputs.toggle({ label: 'Show low-speed streaks', value: true }));
+    const streakLevel = kept(structures, 'deficit', num(0.25, 6, 0.25), 2, Inputs.range([0.25, 6], { label: 'Streak velocity deficit (multiples of the rms of u′)', step: 0.25, value: 2 }));
+
+    const slices = section('slices', false);
+    const sliceComponent = kept(slices, 'show', oneOf({ u: 'u', v: 'v', w: 'w', p: 'p' }), 'u', Inputs.radio(['u', 'v', 'w', 'p'], { label: 'Show', value: 'u' }));
+    const planHeight = kept(slices, 'plan', num(0.01, 1, 0.01), 0.15, Inputs.range([0.01, 1], { label: 'Plan view height above the wall', step: 0.01, value: 0.15 }));
+
     controlsContainer.appendChild(animationPanel.element);
     display(controlsContainer);
   </script>
@@ -774,6 +807,7 @@
           if (volume) {
             volumeView.update(encoder, { hi });
             volumeView.draw(encoder, target, {
+              quality: volumeQuality, density: volumeDensity,
               depth: vortexView.drawBoxDepth(encoder, canvas.width, canvas.height),
               projView, eye, colourBy: vortexColour, vortices: showVortices, streaks: showStreaks,
             });
@@ -1340,6 +1374,8 @@
 
   <script id="volume-text" type="text/markdown">
     A surface made of triangles shows a single level of the field, and a small change in the field can move it a long way, so that structures seem to appear and vanish abruptly. The default view therefore draws the same fields as a volume. For every pixel a ray is followed through the channel, and at each step along it the fields are read from a three-dimensional texture, which the GPU interpolates between the cells. The fluid is treated as transparent where a field is well below its threshold, as a faint haze from about a quarter of the threshold, and as nearly opaque just above it. Each step that contributes is lit as a surface would be, with the gradient of the field as its normal, and the contributions are added from front to back until the ray is blocked or leaves the channel. The result is close to the surface of the threshold, but its edge is soft and is resolved at the scale of a pixel, not of a cell, and the weaker field around a structure remains visible. The triangles of marching cubes are still available as the other choice of the control.
+
+    Two settings govern the volume. The quality is the number of samples a ray takes per cell. Below about one, a structure a cell or two thick is stepped over or caught by a single sample, and shows bands and broken edges; the cost rises in proportion. The density scales the opacity. At one a structure hides what is behind it, and at lower values it becomes translucent, so that structures nested inside one another can be seen.
   </script>
 
   <script id="validation-heading" type="text/markdown">

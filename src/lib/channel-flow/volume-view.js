@@ -64,6 +64,10 @@ struct Scene {
   showVortices: f32,
   tint: vec3f,
   showStreaks: f32,
+  density: f32,          // scales the opacity; 1 makes a structure opaque within a cell
+  pad0: f32,
+  pad1: f32,
+  pad2: f32,
 }
 @group(0) @binding(0) var<uniform> scene: Scene;
 @group(0) @binding(1) var volume: texture_3d<f32>;
@@ -105,6 +109,7 @@ fn field(p: vec3f) -> vec3f {
 // How strongly a normalised field absorbs: a faint haze from a quarter of
 // the threshold, and a steep rise to full strength across the threshold.
 const EDGE = 0.8;
+const MAX_STEPS = 4096;
 fn density(x: f32) -> f32 {
   return 0.03 * smoothstep(0.25, EDGE, x) + smoothstep(EDGE, 1.25, x);
 }
@@ -145,7 +150,7 @@ fn fs(in: VSOut) -> @location(0) vec4f {
 
   let ds = length(scene.boxMax - scene.boxMin) / scene.steps;
   // Full density becomes opaque within about a cell.
-  let strength = 3.0 / scene.spacing;
+  let strength = 3.0 * scene.density / scene.spacing;
   let h = scene.spacing;
   let l = normalize(scene.light);
   var colour = vec3f(0.0);
@@ -156,7 +161,7 @@ fn fs(in: VSOut) -> @location(0) vec4f {
   var previous = 0.0;
   var previousT = t;
   var refinements = 0;
-  for (var n = 0; n < 1024; n++) {
+  for (var n = 0; n < MAX_STEPS; n++) {
     if (t >= leave || transmittance < 0.01) { break; }
     var p = scene.eye + t * dir;
     var f = field(p);
@@ -308,7 +313,7 @@ export function createVolumeView(device, flow, surface, format) {
   const heightMap = device.createBuffer({ label: 'volume height map', size: map.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
   device.queue.writeBuffer(heightMap, 0, map);
   const fillUniform = device.createBuffer({ label: 'volume fill', size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-  const scene = device.createBuffer({ label: 'volume scene', size: 160, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const scene = device.createBuffer({ label: 'volume scene', size: 176, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
 
   const fillModule = device.createShaderModule({ label: 'volume fill', code: fillShader(cfg) });
   const fillPipeline = device.createComputePipeline({
@@ -393,16 +398,25 @@ export function createVolumeView(device, flow, surface, format) {
      * @param {'velocity' | 'wall'} [view.colourBy]
      * @param {boolean} [view.vortices], [view.streaks] - which fields to draw
      * @param {number[]} [view.streakColour] - RGB in [0, 1]
-     * @param {number} [view.steps] - samples along the diagonal of the channel
+     * @param {number} [view.quality] - samples per cell along a ray. Below
+     *   about one, a structure a cell or two thick is stepped over or caught
+     *   by a single sample, which shows as bands and broken edges
+     * @param {number} [view.density] - scales the opacity. At 1 a structure
+     *   is opaque within about a cell; lower values let the eye pass through
+     * @param {number} [view.steps] - samples along the diagonal of the
+     *   channel, overriding `quality`
      */
     draw(encoder, target, {
       depth, projView, eye,
       colourBy = 'velocity', vortices = true, streaks = false, streakColour = [0.86, 0.5, 0.3],
-      steps = 224,
+      quality = 1, steps = null, density = 1,
     }) {
-      const data = new Float32Array(40);
+      const diagonal = Math.hypot(flow.Lx, y1 - y0, flow.Lz);
+      const count = Math.max(32, Math.min(4096, Math.round(steps ?? (quality * diagonal) / spacing)));
+      const data = new Float32Array(44);
+      data[36] = density;
       data.set(invert(projView), 0);
-      data.set([eye[0], eye[1], eye[2], Math.min(1024, steps)], 16);
+      data.set([eye[0], eye[1], eye[2], count], 16);
       // The same light as the isosurface view.
       data.set([eye[0] - 0.5 * flow.Lx, Math.abs(eye[1]) + 2, eye[2] - 0.5 * flow.Lz, spacing], 20);
       data.set([0, y0, 0, colourBy === 'wall' ? 1 : 0], 24);
