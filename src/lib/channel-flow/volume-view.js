@@ -260,14 +260,33 @@ export function createVolumeView(device, flow, surface, format) {
   const y0 = yFaces[0];
   const y1 = yFaces[Ny];
 
-  const volume = device.createTexture({
-    label: 'vortex volume',
-    dimension: '3d',
-    size: [Nx, Ny, Nz],
-    format: FORMAT,
-    usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
-  });
-  const volumeView = volume.createView();
+  // The texture is created when the view is first used, so that a page
+  // drawing triangles instead never allocates it.
+  let volume = null;
+  let volumeView = null;
+  let fillBind = null;
+  const ensureVolume = () => {
+    if (volume) return;
+    volume = device.createTexture({
+      label: 'vortex volume',
+      dimension: '3d',
+      size: [Nx, Ny, Nz],
+      format: FORMAT,
+      usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
+    });
+    volumeView = volume.createView();
+    const { q, rowStats, levels } = surface.buffers;
+    fillBind = device.createBindGroup({
+      layout: fillPipeline.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: q } },
+        { binding: 1, resource: { buffer: rowStats } },
+        { binding: 2, resource: { buffer: levels } },
+        { binding: 3, resource: { buffer: fillUniform } },
+        { binding: 4, resource: volumeView },
+      ],
+    });
+  };
   // Periodic along the channel and across the span, held at the walls.
   const sampler = device.createSampler({
     magFilter: 'linear',
@@ -297,17 +316,6 @@ export function createVolumeView(device, flow, surface, format) {
     layout: 'auto',
     compute: { module: fillModule, entryPoint: 'main' },
   });
-  const { q, rowStats, levels } = surface.buffers;
-  const fillBind = device.createBindGroup({
-    layout: fillPipeline.getBindGroupLayout(0),
-    entries: [
-      { binding: 0, resource: { buffer: q } },
-      { binding: 1, resource: { buffer: rowStats } },
-      { binding: 2, resource: { buffer: levels } },
-      { binding: 3, resource: { buffer: fillUniform } },
-      { binding: 4, resource: volumeView },
-    ],
-  });
   const wg = cfg.wg;
   const grid = [Math.ceil(Nx / wg[0]), Math.ceil(Nz / wg[1]), Math.ceil(Ny / wg[2])];
 
@@ -333,6 +341,7 @@ export function createVolumeView(device, flow, surface, format) {
   let marchBind = null;
   let boundDepth = null;
   const bindFor = (depth) => {
+    ensureVolume();
     if (depth !== boundDepth) {
       boundDepth = depth;
       marchBind = device.createBindGroup({
@@ -352,7 +361,7 @@ export function createVolumeView(device, flow, surface, format) {
   const spacing = Math.min(flow.dx, flow.dz, (y1 - y0) / Ny);
 
   return {
-    bytes: Nx * Ny * Nz * 8 + map.byteLength,
+    get bytes() { return (volume ? Nx * Ny * Nz * 8 : 0) + map.byteLength; },
 
     /**
      * Encode the copy of the current fields into the volume. Call after
@@ -362,6 +371,7 @@ export function createVolumeView(device, flow, surface, format) {
      * @param {number} hi - streamwise velocity at the top of the colour scale
      */
     update(encoder, { hi }) {
+      ensureVolume();
       device.queue.writeBuffer(fillUniform, 0, new Float32Array([hi, 0, 0, 0]));
       const pass = encoder.beginComputePass({ label: 'volume fill' });
       pass.setPipeline(fillPipeline);
@@ -409,7 +419,7 @@ export function createVolumeView(device, flow, surface, format) {
     },
 
     destroy() {
-      volume.destroy();
+      if (volume) volume.destroy();
       heightMap.destroy();
       fillUniform.destroy();
       scene.destroy();

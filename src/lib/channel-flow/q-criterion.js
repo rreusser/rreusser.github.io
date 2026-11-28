@@ -400,16 +400,23 @@ export function createQCriterion(device, flow, opts = {}) {
       },
     };
   };
-  const vortexSurface = makeSurface('q isosurface', capacityFor(opts.maxVertices, 192), false);
-  const streakSurface = makeSurface('streak isosurface', capacityFor(opts.maxStreakVertices, 96), true);
+  // The vertex buffers are by far the largest thing here, so each surface is
+  // only created when it is first asked for. A view that reads the fields
+  // directly never pays for them.
+  const lazy = (make) => {
+    let made = null;
+    return () => (made ??= make());
+  };
+  const vortexSurface = lazy(() => makeSurface('q isosurface', capacityFor(opts.maxVertices, 192), false));
+  const streakSurface = lazy(() => makeSurface('streak isosurface', capacityFor(opts.maxStreakVertices, 96), true));
 
   return {
-    vertices: vortexSurface.vertices,
-    indirect: vortexSurface.indirect,
-    capacity: vortexSurface.capacity,
-    vertexCount: vortexSurface.vertexCount,
+    get vertices() { return vortexSurface().vertices; },
+    get indirect() { return vortexSurface().indirect; },
+    get capacity() { return vortexSurface().capacity; },
+    vertexCount: () => vortexSurface().vertexCount(),
     /** The low-speed streak surface: { vertices, indirect, capacity, vertexCount() }. */
-    streaks: streakSurface,
+    get streaks() { return streakSurface(); },
     q,
     /** For views that read the fields directly, such as the volume view. */
     buffers: { q, rowStats, levels },
@@ -438,9 +445,9 @@ export function createQCriterion(device, flow, opts = {}) {
         isoLevel, withStreaks ? streaks : 0, relative ? 1 : 0, 0,
         floors.q ?? 0, floors.streak ?? 0, 0, 0,
       ]));
-      if (vortices) vortexSurface.prepare(encoder);
+      if (vortices) vortexSurface().prepare(encoder);
       const marchStreaks = withStreaks && march;
-      if (marchStreaks) streakSurface.prepare(encoder);
+      if (marchStreaks) streakSurface().prepare(encoder);
       const pass = encoder.beginComputePass({ label: 'isosurfaces' });
       if (computeQ) {
         pass.setPipeline(qPipe);
@@ -453,8 +460,8 @@ export function createQCriterion(device, flow, opts = {}) {
       pass.setPipeline(levelPipe);
       pass.setBindGroup(0, levelBind);
       pass.dispatchWorkgroups(1);
-      if (vortices) vortexSurface.encode(pass);
-      if (marchStreaks) streakSurface.encode(pass);
+      if (vortices) vortexSurface().encode(pass);
+      if (marchStreaks) streakSurface().encode(pass);
       pass.end();
     },
 

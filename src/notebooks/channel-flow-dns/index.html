@@ -438,6 +438,9 @@
     const createFlow = method === 'finite-difference'
       ? createChannelFlow
       : (gpu, options) => createSpectralChannelFlow(gpu, { ...options, wallNormalOrder: method === 'fourier' ? 4 : 2 });
+    // Catch the GPU running out of memory while the run is set up, so that
+    // it can be reported as that and not as whatever fails next.
+    device.pushErrorScope('out-of-memory');
     const flow = createFlow(device,
       scenario === 'turbulent' ? channelOptions({ reTau: setup.reynolds, ...setup.grid })
       : scenario === 'ktype' ? kTypeOptions({ re: setup.reynolds, alpha: setup.alpha, beta: setup.beta, ...setup.grid })
@@ -471,6 +474,13 @@
     const vortexView = createIsosurfaceView(device, flow, vortices, canvasFormat);
     const volumeView = createVolumeView(device, flow, vortices, canvasFormat);
     owned.push(sliceView, vortices, vortexView, volumeView);
+    const outOfMemory = await device.popErrorScope();
+    if (outOfMemory) {
+      throw new Error(
+        `The GPU could not allocate the ${(flow.bytes / 2 ** 30).toFixed(2)} GB this grid needs with this method ` +
+        `(${outOfMemory.message}). Choose a smaller grid, or second-order differences throughout, which need about half as much.`
+      );
+    }
     // Mutated by the frame loop; read by the plots.
     const firstStats = await flow.statistics();
     // Null means this run was replaced by a newer one while it waited. The
