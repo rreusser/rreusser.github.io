@@ -238,7 +238,7 @@
   </script>
 
   <script id="vortices-text" type="text/markdown">
-    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right expand it to fill the window, with the controls in a floating panel, and record it as an mp4 video. One click on the round button starts the recording and a second stops it and saves the file. While the flow is running, each frame of the video is one batch of time steps, of the size set by the steps per frame, however long the batch took to compute. The frame rate, the quality and an optional length limit are under "animation" at the foot of the controls, with a readout of how much flow time one second of video covers. The video has the size of the view on screen, so expand the view first for a larger one. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
+    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right expand it to fill the window, with the controls in a floating panel, and record it as an mp4 video. One click on the round button starts the recording and a second stops it and saves the file. While the flow is running, each frame of the video is one batch of time steps, of the size set by the steps per frame, however long the batch took to compute. The frame rate, the quality and an optional length limit are under "animation" at the foot of the controls, with a readout of how much flow time one second of video covers. Normally a frame is a fixed number of time steps, and since the size of a step follows the flow, the time a frame covers drifts. Setting a flow time per frame there makes every frame cover exactly that much time instead, with however many steps it takes. The video has the size of the view on screen, so expand the view first for a larger one. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
   </script>
 
   <script id="figure-state" type="module">
@@ -455,10 +455,12 @@
     const updateStatus = () => {
       const stats = live.stats;
       // What a recording made now would hold.
-      const { fps } = animationPanel.settings();
-      const perFrame = stepsPerFrame * (flow.sim.dt || 0);
+      const { fps, timePerFrame } = animationPanel.settings();
+      const fixedTime = timePerFrame > 0 && !pace.limited;
+      const perFrame = fixedTime ? timePerFrame : pace.steps * (flow.sim.dt || 0);
       animationPanel.setReadout(
-        `${stepsPerFrame} steps/frame · Δt ≈ ${perFrame.toPrecision(3)} per frame · ` +
+        (pace.limited ? `needs more than ${MAX_BATCH} steps per frame: time per frame not met · ` : '') +
+        `${pace.steps} steps/frame · Δt ${fixedTime ? '=' : '≈'} ${perFrame.toPrecision(3)} per frame · ` +
         `${(fps * perFrame).toPrecision(3)} time units per second of video · ` +
         `${vortexCanvas.canvas.width & ~1} × ${vortexCanvas.canvas.height & ~1}`
       );
@@ -487,7 +489,8 @@
     // never come back and a paused view could not be redrawn until the
     // backlog cleared. So a new batch is sent only once the previous one has
     // finished, and the achieved rate is whatever the GPU can sustain.
-    const pace = { busy: false, sent: performance.now(), stepsPerSecond: 0 };
+    const pace = { busy: false, sent: performance.now(), stepsPerSecond: 0, steps: stepsPerFrame, limited: false };
+    const MAX_BATCH = 400;
 
     let frame = 0;
     let pending = false;
@@ -499,11 +502,28 @@
       let advanced = false;
       if (advancing && !pace.busy && !encoding) {
         advanced = true;
-        flow.advance(flow.stableTimeStep(live.stats, 0.5), stepsPerFrame);
+        // A batch is either a fixed number of steps at the largest stable
+        // size, or, when the animation panel asks for a fixed flow time per
+        // frame, as many equal steps of at most that size as add up to it.
+        const stable = flow.stableTimeStep(live.stats, 0.5);
+        const { timePerFrame } = animationPanel.settings();
+        let steps = stepsPerFrame;
+        let dt = stable;
+        pace.limited = false;
+        if (timePerFrame > 0 && stable > 0) {
+          steps = Math.ceil(timePerFrame / stable);
+          // Beyond this the page would stall; the time per frame is then
+          // not met, and the readout says so.
+          pace.limited = steps > MAX_BATCH;
+          if (pace.limited) steps = MAX_BATCH;
+          else dt = timePerFrame / steps;
+        }
+        pace.steps = steps;
+        flow.advance(dt, steps);
         pace.busy = true;
         device.queue.onSubmittedWorkDone().then(() => {
           const now = performance.now();
-          const rate = (1000 * stepsPerFrame) / Math.max(now - pace.sent, 1);
+          const rate = (1000 * steps) / Math.max(now - pace.sent, 1);
           pace.stepsPerSecond = pace.stepsPerSecond ? 0.9 * pace.stepsPerSecond + 0.1 * rate : rate;
           pace.sent = now;
           pace.busy = false;

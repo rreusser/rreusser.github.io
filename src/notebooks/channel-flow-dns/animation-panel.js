@@ -20,6 +20,10 @@ export function createAnimationPanel({ Inputs, html }) {
   const qpEl = Inputs.range([10, 34], { label: 'qp (lower = better)', value: 22, step: 1 });
   const limitEl = Inputs.range([0, 120], { label: 'stop after (s of video, 0 = never)', value: 0, step: 1 });
 
+  // With a positive value every frame covers this much flow time: the number
+  // of steps in a batch and their size are then chosen to add up to it.
+  const timeEl = Inputs.number({ label: 'flow time per frame (0 = fixed number of steps)', value: 0, min: 0, step: 'any' });
+
   const mono = 'font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; opacity:0.72;';
   const readout = html`<div style="${mono} margin:2px 0 6px 0;"></div>`;
   const status = html`<div style="${mono} margin:4px 0 0 0; min-height:1.5em;"></div>`;
@@ -30,7 +34,7 @@ export function createAnimationPanel({ Inputs, html }) {
     <summary style="cursor:pointer; user-select:none;">animation</summary>
   </details>`;
   const body = html`<div style="padding-top:4px;"></div>`;
-  for (const el of [qpEl, limitEl, fpsEl, readout, button, status]) body.appendChild(el);
+  for (const el of [qpEl, limitEl, timeEl, fpsEl, readout, button, status]) body.appendChild(el);
   details.appendChild(body);
 
   const panel = {
@@ -44,13 +48,15 @@ export function createAnimationPanel({ Inputs, html }) {
         quantizationParameter: Number(qpEl.value),
         // Seconds of video after which the recording stops; 0 for no limit.
         limit: Number(limitEl.value),
+        // Flow time each frame covers; 0 to advance by a fixed number of steps.
+        timePerFrame: Math.max(0, Number(timeEl.value) || 0),
       };
     },
 
     /** The stream geometry and rate are fixed once a recording starts. */
     setRecording(recording) {
       button.textContent = recording ? 'Stop and save' : 'Record mp4';
-      for (const el of [fpsEl, qpEl, limitEl]) {
+      for (const el of [fpsEl, qpEl, limitEl, timeEl]) {
         el.querySelectorAll('input, select').forEach((n) => { n.disabled = recording; });
       }
     },
