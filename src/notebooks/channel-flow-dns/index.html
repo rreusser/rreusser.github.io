@@ -465,14 +465,14 @@
     // Samples per cell along each ray of the volume. Too few and thin
     // structures show bands and broken edges; more costs time in proportion.
     const volumeQuality = kept(structures, 'quality', num(0.25, 4, 0.25), 1, Inputs.range([0.25, 4], { label: 'Volume quality (samples per cell)', step: 0.25, value: 1 }));
-    // How opaque the volume is. At 1 a structure hides what is behind it;
-    // lower values make it translucent, so that nested structures show.
-    const volumeDensity = kept(structures, 'density', sci(0.02, 4), 1, Inputs.range([0.02, 4], { label: 'Volume density', value: 1, transform: Math.log }));
     const showVortices = kept(structures, 'vortices', flag, true, Inputs.toggle({ label: 'Show vortices', value: true }));
     // Both thresholds are multiples of the current root-mean-square of
     // their quantity over the channel, so the surfaces follow the flow from
     // a weak disturbance to turbulence without adjustment.
     const qLevel = kept(structures, 'q', num(0.25, 20, 0.25), 2, Inputs.range([0.25, 20], { label: 'Q threshold (multiples of its rms)', step: 0.25, value: 2 }));
+    // How opaque the volume is, separately for the two fields. At 1 a
+    // structure hides what is behind it; lower values make it translucent.
+    const volumeDensity = kept(structures, 'density', sci(0.02, 4), 1, Inputs.range([0.02, 4], { label: 'Vortex density (volume)', value: 1, transform: Math.log }));
     const vortexColour = kept(structures, 'colour', oneOf({ velocity: 'velocity', wall: 'wall' }), 'velocity', Inputs.radio(
       new Map([['Streamwise velocity', 'velocity'], ['Distance from the wall', 'wall']]),
       { label: 'Colour vortices by', value: 'velocity' }
@@ -480,6 +480,7 @@
     const showStreaks = kept(structures, 'streaks', flag, true, Inputs.toggle({ label: 'Show low-speed streaks', value: true }));
     const streakLevel = kept(structures, 'deficit', num(0.25, 6, 0.25), 2, Inputs.range([0.25, 6], { label: 'Streak velocity deficit (multiples of the rms of u′)', step: 0.25, value: 2 }));
 
+    const streakDensity = kept(structures, 'sdensity', sci(0.02, 4), 1, Inputs.range([0.02, 4], { label: 'Streak density (volume)', value: 1, transform: Math.log }));
     const outlineOpacity = kept(structures, 'outline', num(0, 1, 0.05), 0.35, Inputs.range([0, 1], { label: 'Channel outline opacity', step: 0.05, value: 0.35 }));
 
     const slices = section('slices', false);
@@ -881,7 +882,7 @@
           if (volume) {
             volumeView.update(encoder, { hi });
             volumeView.draw(encoder, target, {
-              quality: volumeQuality, density: volumeDensity,
+              quality: volumeQuality, density: volumeDensity, streakDensity,
               outline: outlineOpacity, outlineColour: theme.foreground,
               depth: vortexView.drawBoxDepth(encoder, canvas.width, canvas.height),
               projView, eye, colourBy: vortexColour, vortices: showVortices, streaks: showStreaks,
@@ -1450,7 +1451,7 @@
   <script id="volume-text" type="text/markdown">
     A surface made of triangles shows a single level of the field, and a small change in the field can move it a long way, so that structures seem to appear and vanish abruptly. The default view therefore draws the same fields as a volume. For every pixel a ray is followed through the channel, and at each step along it the fields are read from a three-dimensional texture, which the GPU interpolates between the cells. The fluid is treated as transparent where a field is well below its threshold, as a faint haze from about a quarter of the threshold, and as nearly opaque just above it. Each step that contributes is lit as a surface would be, with the gradient of the field as its normal, and the contributions are added from front to back until the ray is blocked or leaves the channel. The result is close to the surface of the threshold, but its edge is soft and is resolved at the scale of a pixel, not of a cell, and the weaker field around a structure remains visible. The triangles of marching cubes are still available as the other choice of the control.
 
-    Two settings govern the volume. The quality is the number of samples a ray takes per cell. Below about one, a structure a cell or two thick is stepped over or caught by a single sample, and shows bands and broken edges; the cost rises in proportion. The density scales the opacity. At one a structure hides what is behind it, and at lower values it becomes translucent, so that structures nested inside one another can be seen.
+    Two settings govern the volume. The quality is the number of samples a ray takes per cell. Below about one, a structure a cell or two thick is stepped over or caught by a single sample, and shows bands and broken edges; the cost rises in proportion. The density scales the opacity, and is set separately for the vortices and for the streaks. At one a structure hides what is behind it, and at lower values it becomes translucent, so that structures nested inside one another can be seen, or the streaks reduced to a faint background for the vortices.
   </script>
 
   <script id="validation-heading" type="text/markdown">

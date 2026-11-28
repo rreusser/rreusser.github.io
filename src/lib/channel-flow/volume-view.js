@@ -65,8 +65,8 @@ struct Scene {
   showVortices: f32,
   tint: vec3f,
   showStreaks: f32,
-  density: f32,          // scales the opacity; 1 makes a structure opaque within a cell
-  pad0: f32,
+  density: f32,          // scales the opacity of the vortices; 1 makes a structure opaque within a cell
+  streakDensity: f32,    // the same for the streaks
   pad1: f32,
   pad2: f32,
   outline: vec4f,        // colour and opacity of the channel's edges
@@ -170,7 +170,7 @@ fn fs(in: VSOut) -> @location(0) vec4f {
 
   let ds = length(scene.boxMax - scene.boxMin) / scene.steps;
   // Full density becomes opaque within about a cell.
-  let strength = 3.0 * scene.density / scene.spacing;
+  let strength = 3.0 / scene.spacing;
   let h = scene.spacing;
   let l = normalize(scene.light);
   var colour = vec3f(0.0);
@@ -212,8 +212,8 @@ fn fs(in: VSOut) -> @location(0) vec4f {
     }
     previous = max(f.x * scene.showVortices, f.y * scene.showStreaks);
     previousT = t;
-    let dv = density(f.x) * scene.showVortices;
-    let dk = density(f.y) * scene.showStreaks;
+    let dv = density(f.x) * scene.showVortices * scene.density;
+    let dk = density(f.y) * scene.showStreaks * scene.streakDensity;
     let total = dv + dk;
     if (total > 0.0005) {
       // The fields grow towards the inside of a structure, so the outward
@@ -438,21 +438,25 @@ export function createVolumeView(device, flow, surface, format) {
      * @param {number} [view.quality] - samples per cell along a ray. Below
      *   about one, a structure a cell or two thick is stepped over or caught
      *   by a single sample, which shows as bands and broken edges
-     * @param {number} [view.density] - scales the opacity. At 1 a structure
-     *   is opaque within about a cell; lower values let the eye pass through
+     * @param {number} [view.density] - scales the opacity of the vortices.
+     *   At 1 a structure is opaque within about a cell; lower values let the
+     *   eye pass through
+     * @param {number} [view.streakDensity] - the same for the streaks; by
+     *   default equal to `density`
      * @param {number} [view.steps] - samples along the diagonal of the
      *   channel, overriding `quality`
      */
     draw(encoder, target, {
       depth, projView, eye,
       colourBy = 'velocity', vortices = true, streaks = false, streakColour = [0.86, 0.5, 0.3],
-      quality = 1, steps = null, density = 1,
+      quality = 1, steps = null, density = 1, streakDensity = density,
       outline = 0, outlineColour = [0.75, 0.78, 0.82],
     }) {
       const diagonal = Math.hypot(flow.Lx, y1 - y0, flow.Lz);
       const count = Math.max(32, Math.min(4096, Math.round(steps ?? (quality * diagonal) / spacing)));
       const data = new Float32Array(44);
       data[36] = density;
+      data[37] = streakDensity;
       data.set([...outlineColour.slice(0, 3), Math.min(1, Math.max(0, Number(outline)))], 40);
       data.set(invert(projView), 0);
       data.set([eye[0], eye[1], eye[2], count], 16);
