@@ -35,6 +35,12 @@
  *   1 pass                 projection, one thread per wavenumber pair
  *   3 inverse transforms   velocity back to physical space
  *
+ * The spectral buffers hold the retained wavenumbers only, which is four
+ * ninths of the half spectrum a real transform produces. A field passes
+ * through a scratch buffer between its x and z transforms, where it has the
+ * retained kx but still every z, and is packed in z by the second transform.
+ * The inverse unpacks in the same two steps.
+ *
  * The physical velocity is therefore always current, and is what `state`
  * exposes: vec4f(u, v, w, p) per grid point at index i + Nx * (k + Nz * j),
  * with u, w and p at the cell centre in y and v on the face below. Unlike
@@ -122,16 +128,18 @@ fn physicalValue(i: u32, k: u32, row: u32) -> f32 {
 function spectralHeader(cfg) {
   return /* wgsl */ `
 ${gridHeaderWGSL(cfg)}
-const MX = ${cfg.Mx}u;
-const PLANE = ${cfg.Mx * cfg.Nz}u;
+// Only the retained wavenumbers are stored. Site m + KXN * (n + NZC * j)
+// holds kx index m and, in n, the kz indices 0 .. KZN followed by
+// -KZN .. -1.
 const KXN = ${cfg.keptX}u;   // kx indices 0 .. KXN - 1 are kept
 const KZN = ${cfg.keptZ}u;   // kz indices with |n| <= KZN are kept
+const NZC = ${2 * cfg.keptZ + 1}u;
+const PLANE = ${cfg.keptX * (2 * cfg.keptZ + 1)}u;
 const KX0 = ${((2 * Math.PI) / cfg.Lx).toExponential(9)};
 const KZ0 = ${((2 * Math.PI) / cfg.Lz).toExponential(9)};
 
 fn mulI(k: f32, q: vec2f) -> vec2f { return vec2f(-k * q.y, k * q.x); }
-fn keptZ(n: u32) -> bool { return n <= KZN || n >= NZ - KZN; }
-fn waveZ(n: u32) -> f32 { return KZ0 * select(f32(n) - f32(NZ), f32(n), n <= NZ / 2u); }
+fn waveZ(n: u32) -> f32 { return KZ0 * select(f32(n) - f32(NZC), f32(n), n <= KZN); }
 `;
 }
 
@@ -150,15 +158,8 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   let m = gid.x;
   let n = gid.y;
   let j = gid.z;
-  if (m >= KXN || n >= NZ || j >= NY) { return; }
-  let s = m + MX * (n + NZ * j);
-  if (!keptZ(n)) {
-    for (var c = 0u; c < 3u; c++) {
-      star[4u * s + c] = vec2f(0.0);
-      rprev[4u * s + c] = vec2f(0.0);
-    }
-    return;
-  }
+  if (m >= KXN || n >= NZC || j >= NY) { return; }
+  let s = m + KXN * (n + NZC * j);
   let kx = KX0 * f32(m);
   let kz = waveZ(n);
   let k2 = kx * kx + kz * kz;
@@ -221,8 +222,7 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
 /**
  * One thread per wavenumber pair: form the divergence of the provisional
  * velocity and eliminate down the column, then substitute back up it,
- * subtracting the pressure gradient on the way. Wavenumbers outside the
- * retained set are zeroed.
+ * subtracting the pressure gradient on the way.
  */
 function projectionShader(cfg, header) {
   return /* wgsl */ `
@@ -239,15 +239,8 @@ ${header}
 fn main(@builtin(global_invocation_id) gid: vec3u) {
   let m = gid.x;
   let n = gid.y;
-  if (m >= KXN || n >= NZ) { return; }
-  let col = m + MX * n;
-  if (!keptZ(n)) {
-    for (var j = 0u; j < NY; j++) {
-      let s = col + PLANE * j;
-      for (var c = 0u; c < 4u; c++) { spec[4u * s + c] = vec2f(0.0); }
-    }
-    return;
-  }
+  if (m >= KXN || n >= NZC) { return; }
+  let col = m + KXN * n;
   let kx = KX0 * f32(m);
   let kz = waveZ(n);
 
@@ -296,11 +289,10 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   let j = gid.x;
   if (j >= NY) { return; }
   var total = 0.0;
-  for (var n = 0u; n < NZ; n++) {
-    if (!keptZ(n)) { continue; }
+  for (var n = 0u; n < NZC; n++) {
     let kz = waveZ(n);
     for (var m = 0u; m < KXN; m++) {
-      let s = m + MX * (n + NZ * j);
+      let s = m + KXN * (n + NZC * j);
       var vAbove = vec2f(0.0);
       if (j + 1u < NY) { vAbove = spec[4u * (s + PLANE) + 1u]; }
       let d = mulI(KX0 * f32(m), spec[4u * s]) + mulI(kz, spec[4u * s + 2u])
@@ -336,11 +328,20 @@ function secondOrderWallNormal(cfg, yFacesIn, waveX, waveZ) {
     coef[2 * j] = lower[j];
     coef[2 * j + 1] = upper[j];
   }
-  const piv = buildPivots({
+  const full = buildPivots({
     Nx, Ny, Nz, lower, upper,
     lamX: Float64Array.from({ length: Mx }, (_, m) => waveX(m) ** 2),
     lamZ: Float64Array.from({ length: Nz }, (_, n) => waveZ(n) ** 2),
   });
+  // Keep the pivots of the retained wavenumbers only, in the packed layout.
+  const { keptX, keptZ } = cfg;
+  const NzC = 2 * keptZ + 1;
+  const piv = new Float32Array(keptX * NzC * Ny);
+  for (let j = 0; j < Ny; j++)
+    for (let c = 0; c < NzC; c++) {
+      const n = c <= keptZ ? c : c + Nz - NzC;
+      for (let m = 0; m < keptX; m++) piv[m + keptX * (c + NzC * j)] = full[m + Mx * (n + Nz * j)];
+    }
   return {
     order: 2,
     rows: Ny,
@@ -374,11 +375,14 @@ export function createSpectralChannelFlow(device, opts) {
   const dz = Lz / Nz;
   const cells = Nx * Ny * Nz;
   const Mx = Nx / 2 + 1;
-  const plane = Mx * Nz;
-  const sites = plane * Ny;
   // Two-thirds rule: keep wavenumber indices strictly below N / 3.
   const keptX = Math.floor((Nx - 1) / 3) + 1;
   const keptZ = Math.floor((Nz - 1) / 3);
+  // The spectral buffers hold the retained wavenumbers only: keptX in x and
+  // NzC in z, which is four ninths of the full half spectrum.
+  const NzC = 2 * keptZ + 1;
+  const plane = keptX * NzC;
+  const sites = plane * Ny;
   const limits = device.limits;
   const maxInvocations = Math.min(
     opts.maxInvocations ?? 256,
@@ -439,7 +443,8 @@ export function createSpectralChannelFlow(device, opts) {
   const star = makeBuffer('flow spectral predictor', sites * 8 * STATE_FIELDS, S);
   const rprev = makeBuffer('flow previous rhs', sites * 8 * STATE_FIELDS, S);
   const prod = makeBuffer('flow products', plane * productRows * 8 * PRODUCT_FIELDS, S);
-  const work = makeBuffer('flow transform scratch', sites * 8, S);
+  // One field between its two transforms: retained kx, every z.
+  const work = makeBuffer('flow transform scratch', keptX * Nz * Math.max(productRows, Ny) * 8, S);
   const phi = makeBuffer('flow phi', sites * 8, S);
   const table = (label, data) => makeBuffer(label, data.byteLength, TABLE, data);
   // Mesh data in the layout the scheme's own shaders read, and in the one
@@ -475,20 +480,29 @@ export function createSpectralChannelFlow(device, opts) {
     pass.dispatchWorkgroups(...s.dispatch);
   };
 
-  const zLines = { N: Nz, stride: Mx, lineStrideY: plane, maxInvocations };
+  // Between its two transforms a field is in `work`, with the retained kx
+  // and every z: site m + keptX * (k + Nz * row). Fully transformed it is
+  // packed in z as well.
   const xLines = { N: Nx, linesX: Nz, maxInvocations };
+  const halfWay = { stride: keptX, lineStrideY: keptX * Nz };
+  const packedZ = { stride: keptX, lineStrideY: plane };
 
   // Forward transform of a real field defined by `body`, into field `field`
   // of an interleaved spectral buffer: real-to-complex along x for every
-  // line, then along z for the retained kx only.
+  // line, keeping the retained kx, then along z, keeping the retained kz.
   const forward = (label, body, usesMesh, target, field, rows) => {
     const src = physicalSource(cfg, body, usesMesh === null ? undefined : scheme.productPreamble);
-    const bindings = [[0, state], [1, target], [2, twX]];
+    const bindings = [[0, state], [1, work], [2, twX]];
     if (usesMesh) bindings.push([3, mesh]);
     return [
-      step(`${label}: r2c x`, generateR2C({ ...xLines, source: src, dst: field }).code, bindings, [Nz, rows]),
-      step(`${label}: c2c z`, generateC2C({ ...zLines, inverse: false, src: field }).code,
-        [[0, target], [1, twZ]], [keptX, rows]),
+      step(`${label}: r2c x`, generateR2C({ ...xLines, source: src, outModes: keptX }).code, bindings, [Nz, rows]),
+      step(`${label}: c2c z`,
+        generateC2C({
+          N: Nz, maxInvocations, inverse: false, ...halfWay,
+          dst: field, dstStride: packedZ.stride, dstLineStrideY: packedZ.lineStrideY,
+          truncate: { kept: keptZ, on: 'output' },
+        }).code,
+        [[0, work], [1, twZ], [2, target]], [keptX, rows]),
     ];
   };
   const productSteps = scheme.products.flatMap((p, f) =>
@@ -505,14 +519,19 @@ export function createSpectralChannelFlow(device, opts) {
   const scale = 1 / ((Nx / 2) * Nz);
   const inverse = [0, 1, 2, 3].map((c) => [
     step(`flow: inverse z ${c}`,
-      generateC2C({ ...zLines, inverse: true, src: { stride: STATE_FIELDS, offset: c }, dst: { stride: 1, offset: 0 } }).code,
+      generateC2C({
+        N: Nz, maxInvocations, inverse: true, ...packedZ,
+        src: { stride: STATE_FIELDS, offset: c }, dst: { stride: 1, offset: 0 },
+        dstStride: halfWay.stride, dstLineStrideY: halfWay.lineStrideY,
+        truncate: { kept: keptZ, on: 'input' },
+      }).code,
       [[0, spec], [1, twZ], [2, work]], [keptX, Ny]),
     step(`flow: inverse x ${c}`,
-      generateC2R({ ...xLines, scale, dst: { stride: 4, offset: c }, keptModes: keptX }).code,
+      generateC2R({ ...xLines, scale, dst: { stride: 4, offset: c }, inModes: keptX }).code,
       [[0, work], [1, state], [2, twX]], [Nz, Ny]),
   ]);
 
-  const grid = [Math.ceil(keptX / cfg.wg[0]), Math.ceil(Nz / cfg.wg[1]), Math.ceil(Ny / cfg.wg[2])];
+  const grid = [Math.ceil(keptX / cfg.wg[0]), Math.ceil(NzC / cfg.wg[1]), Math.ceil(Ny / cfg.wg[2])];
   const predictor = params.map((p) =>
     step('flow: spectral predictor', scheme.predictorShader(cfg, header),
       [[0, spec], [1, rprev], [2, prod], [3, star], [4, mesh], [5, p]], grid)
@@ -520,7 +539,7 @@ export function createSpectralChannelFlow(device, opts) {
   const projection = params.map((p) =>
     step('flow: spectral projection', scheme.projectionShader(cfg, header),
       [[0, star], [1, spec], [2, phi], ...solveTables, [5, mesh], [6, p]],
-      [Math.ceil(keptX / cfg.columnWorkgroup), Nz])
+      [Math.ceil(keptX / cfg.columnWorkgroup), NzC])
   );
   const divergenceStep = step('flow: spectral divergence', scheme.divergenceShader(cfg, header),
     [[0, spec], [1, mesh], [2, divergence]], [Ny]);

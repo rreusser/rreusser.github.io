@@ -126,8 +126,10 @@ const element = (field, site) =>
  * the line, on line (`a`, `b`) = workgroup_id.xy, all u32.
  *
  * @param {Object} [opts.dst] - { stride, offset } of the output field
+ * @param {number} [opts.outModes] - store only this many modes per line,
+ *   lines then occupying [l * outModes, ...). The default is all N/2+1.
  */
-export function generateR2C({ N, linesX, maxInvocations = 256, source = null, dst = ONE_FIELD }) {
+export function generateR2C({ N, linesX, maxInvocations = 256, source = null, dst = ONE_FIELD, outModes = null }) {
   if (!isPow2(N) || N < 4) throw new Error(`r2c length must be a power of two >= 4, got ${N}`);
   const H = N / 2;
   const M = H + 1;
@@ -138,6 +140,7 @@ export function generateR2C({ N, linesX, maxInvocations = 256, source = null, ds
     ? source.declarations
     : '@group(0) @binding(0) var<storage, read> src: array<f32>;';
   const value = source ? source.value : `src[(a + ${linesX}u * b) * ${N}u + i]`;
+  const stored = outModes ?? M;
   return {
     workgroupSize: W,
     code: /* wgsl */ `
@@ -154,7 +157,7 @@ fn load(i: u32, a: u32, b: u32) -> f32 {
 @compute @workgroup_size(${W})
 fn main(@builtin(local_invocation_index) lid: u32, @builtin(workgroup_id) wid: vec3u) {
   let line = wid.x + ${linesX}u * wid.y;
-  let outBase = line * ${M}u;
+  let outBase = line * ${stored}u;
 
   // Pack even samples into the real part and odd samples into the imaginary
   // part, in bit-reversed order.
@@ -172,10 +175,12 @@ ${stages.code}
     let zr = ${stages.result}[(${H}u - k) & ${H - 1}u];
     let zc = vec2f(zr.x, -zr.y);
     let d = cmul(tw[k], z - zc);
-    dst[${element(dst, 'outBase + k')}] = 0.5 * (z + zc + vec2f(d.y, -d.x));
-    if (k == 0u) {
-      dst[${element(dst, `outBase + ${H}u`)}] = vec2f(z.x - z.y, 0.0);
+    ${stored < H ? `if (k < ${stored}u) {` : '{'}
+      dst[${element(dst, 'outBase + k')}] = 0.5 * (z + zc + vec2f(d.y, -d.x));
     }
+    ${stored > H ? `if (k == 0u) {
+      dst[${element(dst, `outBase + ${H}u`)}] = vec2f(z.x - z.y, 0.0);
+    }` : ''}
   }
 }
 `,
@@ -191,15 +196,18 @@ ${stages.code}
  *   array<f32>, so one component of an interleaved real field can be written
  * @param {number} [opts.keptModes] - modes at and above this index are taken
  *   as zero without being read, for spectra truncated to remove aliasing
+ * @param {number} [opts.inModes] - the input holds only this many modes per
+ *   line, lines occupying [l * inModes, ...); the rest are taken as zero
  */
-export function generateC2R({ N, linesX, scale, maxInvocations = 256, src = ONE_FIELD, dst = ONE_FIELD, keptModes = null }) {
+export function generateC2R({ N, linesX, scale, maxInvocations = 256, src = ONE_FIELD, dst = ONE_FIELD, keptModes = null, inModes = null }) {
   if (!isPow2(N) || N < 4) throw new Error(`c2r length must be a power of two >= 4, got ${N}`);
   const H = N / 2;
   const M = H + 1;
   const L = Math.log2(H);
   const { W, E } = workgroupFor(H, maxInvocations);
   const stages = butterflyStages({ n: H, W, E, period: N, inverse: true });
-  const kept = keptModes ?? M;
+  const stored = inModes ?? M;
+  const kept = Math.min(keptModes ?? M, stored);
   return {
     workgroupSize: W,
     code: /* wgsl */ `
@@ -217,7 +225,7 @@ fn mode(base: u32, k: u32) -> vec2f {
 @compute @workgroup_size(${W})
 fn main(@builtin(local_invocation_index) lid: u32, @builtin(workgroup_id) wid: vec3u) {
   let line = wid.x + ${linesX}u * wid.y;
-  let inBase = line * ${M}u;
+  let inBase = line * ${stored}u;
   let outBase = line * ${N}u;
 
   // Tangle: Z[k] = (X[k] + conj(X[H-k])) / 2 + i conj(w^k) (X[k] - conj(X[H-k])) / 2
@@ -255,15 +263,49 @@ ${stages.code}
  * disjoint, so that is safe. With `dst` given, the result goes to a second
  * buffer on binding 2 instead and the input is left alone.
  *
+ * A spectrum truncated to the modes |n| <= kept can be stored without the
+ * modes that are dropped: the 2 kept + 1 survivors in the order 0 .. kept,
+ * then -kept .. -1. `truncate: { kept, on }` says that one side of the
+ * transform is stored that way, which needs `dst`:
+ *
+ *  - `on: 'output'` writes only the surviving modes of the result, packed.
+ *  - `on: 'input'` reads a packed spectrum and takes the other modes as zero.
+ *
+ * The packed side has its own geometry. For `on: 'output'` it is
+ * `dstStride` and `dstLineStrideY`; for `on: 'input'` it is `stride` and
+ * `lineStrideY`, and `dstStride` and `dstLineStrideY` describe the full
+ * output.
+ *
  * @param {Object} [opts.src] - { stride, offset } of the input field
  * @param {Object} [opts.dst] - { stride, offset } of a separate output field
+ * @param {number} [opts.dstStride], [opts.dstLineStrideY] - geometry of the
+ *   output when it differs from that of the input
  */
-export function generateC2C({ N, stride, lineStrideY, inverse, maxInvocations = 256, src = ONE_FIELD, dst = null }) {
+export function generateC2C({
+  N, stride, lineStrideY, inverse, maxInvocations = 256, src = ONE_FIELD, dst = null,
+  truncate = null, dstStride = stride, dstLineStrideY = lineStrideY,
+}) {
   if (!isPow2(N) || N < 2) throw new Error(`c2c length must be a power of two >= 2, got ${N}`);
+  if (truncate && !dst) throw new Error('c2c: a truncated transform needs a separate output');
   const L = Math.log2(N);
   const { W, E } = workgroupFor(N, maxInvocations);
   const stages = butterflyStages({ n: N, W, E, period: N, inverse });
   const out = dst ?? src;
+  // Mode n of a packed spectrum, or nothing if it was dropped.
+  const kept = truncate ? truncate.kept : 0;
+  const isKept = (n) => `(${n} <= ${kept}u || ${n} >= ${N - kept}u)`;
+  const packed = (n) => `select(${n} - ${N - (2 * kept + 1)}u, ${n}, ${n} <= ${kept}u)`;
+  const mode = `reverseBits(j) >> ${32 - L}u`;
+  const read = truncate && truncate.on === 'input'
+    ? `let n = ${mode};
+    var value = vec2f(0.0);
+    if ${isKept('n')} { value = data[${element(src, `base + ${stride}u * ${packed('n')}`)}]; }
+    wa[j] = value;`
+    : `wa[j] = data[${element(src, `base + ${stride}u * (${mode})`)}];`;
+  const target = dst ? 'result' : 'data';
+  const write = truncate && truncate.on === 'output'
+    ? `if ${isKept('j')} { ${target}[${element(out, `outBase + ${dstStride}u * ${packed('j')}`)}] = ${stages.result}[j]; }`
+    : `${target}[${element(out, `outBase + ${dstStride}u * j`)}] = ${stages.result}[j];`;
   return {
     workgroupSize: W,
     code: /* wgsl */ `
@@ -276,15 +318,16 @@ ${workgroupArrays(N)}
 @compute @workgroup_size(${W})
 fn main(@builtin(local_invocation_index) lid: u32, @builtin(workgroup_id) wid: vec3u) {
   let base = wid.x + ${lineStrideY}u * wid.y;
+  let outBase = wid.x + ${dstLineStrideY}u * wid.y;
   for (var e = 0u; e < ${E}u; e++) {
     let j = lid + e * ${W}u;
-    wa[j] = data[${element(src, `base + ${stride}u * (reverseBits(j) >> ${32 - L}u)`)}];
+    ${read}
   }
   workgroupBarrier();
 ${stages.code}
   for (var e = 0u; e < ${E}u; e++) {
     let j = lid + e * ${W}u;
-    ${dst ? 'result' : 'data'}[${element(out, `base + ${stride}u * j`)}] = ${stages.result}[j];
+    ${write}
   }
 }
 `,

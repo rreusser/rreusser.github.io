@@ -255,17 +255,10 @@ fn tangential(c: u32, a: u32, b: u32, g1: u32, g3: u32, col: u32, j: i32, kx: f3
 fn main(@builtin(global_invocation_id) gid: vec3u) {
   let m = gid.x;
   let n = gid.y;
-  if (m >= KXN || n >= NZ || gid.z >= NY) { return; }
-  let col = m + MX * n;
+  if (m >= KXN || n >= NZC || gid.z >= NY) { return; }
+  let col = m + KXN * n;
   let s = col + PLANE * gid.z;
   let j = i32(gid.z);
-  if (!keptZ(n)) {
-    for (var c = 0u; c < 3u; c++) {
-      star[4u * s + c] = vec2f(0.0);
-      rprev[4u * s + c] = vec2f(0.0);
-    }
-    return;
-  }
   let kx = KX0 * f32(m);
   let kz = waveZ(n);
 
@@ -318,15 +311,8 @@ fn ph(col: u32, j: i32) -> vec2f { return phi[col + PLANE * rc(j)]; }
 fn main(@builtin(global_invocation_id) gid: vec3u) {
   let m = gid.x;
   let n = gid.y;
-  if (m >= KXN || n >= NZ) { return; }
-  let col = m + MX * n;
-  if (!keptZ(n)) {
-    for (var r = 0u; r < NY; r++) {
-      let s = col + PLANE * r;
-      for (var c = 0u; c < 4u; c++) { spec[4u * s + c] = vec2f(0.0); }
-    }
-    return;
-  }
+  if (m >= KXN || n >= NZC) { return; }
+  let col = m + KXN * n;
   let kx = KX0 * f32(m);
   let kz = waveZ(n);
 
@@ -388,11 +374,10 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   if (gid.x >= NY) { return; }
   let j = i32(gid.x);
   var total = 0.0;
-  for (var n = 0u; n < NZ; n++) {
-    if (!keptZ(n)) { continue; }
+  for (var n = 0u; n < NZC; n++) {
     let kz = waveZ(n);
     for (var m = 0u; m < KXN; m++) {
-      let col = m + MX * n;
+      let col = m + KXN * n;
       let s = col + PLANE * gid.x;
       let kx = KX0 * f32(m);
       let d = ${divergenceOf('spec')};
@@ -465,12 +450,15 @@ export function fourthOrderWallNormal(cfg, mapping, waveX, waveZ) {
   }
 
   // Banded LU without pivoting for every retained wavenumber pair.
-  const plane = Mx * Nz;
+  // Stored for the retained wavenumbers only, packed as the solver packs
+  // its spectra: kz indices 0 .. keptZ, then -keptZ .. -1.
+  const NzC = 2 * keptZ + 1;
+  const plane = keptX * NzC;
   const lu = new Float32Array(plane * Ny * LU_FLOATS);
   const a = new Float64Array(Ny * width);
   let worstPivot = Infinity;
-  for (let n = 0; n < Nz; n++) {
-    if (!(n <= keptZ || n >= Nz - keptZ)) continue;
+  for (let packed = 0; packed < NzC; packed++) {
+    const n = packed <= keptZ ? packed : packed + Nz - NzC;
     for (let m = 0; m < keptX; m++) {
       const k2 = waveX(m) ** 2 + waveZ(n) ** 2;
       a.set(base);
@@ -493,7 +481,7 @@ export function fourthOrderWallNormal(cfg, mapping, waveX, waveZ) {
           }
         }
       }
-      const col = m + Mx * n;
+      const col = m + keptX * packed;
       for (let c = 0; c < Ny; c++) {
         const o = LU_FLOATS * (col + plane * c);
         // Multipliers for rows c-1 .. c-4, reciprocal pivot, entries c+1 .. c+4.
