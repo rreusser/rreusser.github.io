@@ -104,8 +104,9 @@ fn field(p: vec3f) -> vec3f {
 
 // How strongly a normalised field absorbs: a faint haze from a quarter of
 // the threshold, and a steep rise to full strength across the threshold.
+const EDGE = 0.8;
 fn density(x: f32) -> f32 {
-  return 0.03 * smoothstep(0.25, 0.8, x) + smoothstep(0.8, 1.25, x);
+  return 0.03 * smoothstep(0.25, EDGE, x) + smoothstep(EDGE, 1.25, x);
 }
 
 fn noise(p: vec2f) -> f32 {
@@ -149,12 +150,37 @@ fn fs(in: VSOut) -> @location(0) vec4f {
   let l = normalize(scene.light);
   var colour = vec3f(0.0);
   var transmittance = 1.0;
-  // Start each ray at a different offset, which trades banding for grain.
+  // Start each ray at a different offset, which trades banding in the haze
+  // for grain.
   var t = enter + ds * noise(in.pos.xy);
+  var previous = 0.0;
+  var previousT = t;
+  var refinements = 0;
   for (var n = 0; n < 1024; n++) {
     if (t >= leave || transmittance < 0.01) { break; }
-    let p = scene.eye + t * dir;
-    let f = field(p);
+    var p = scene.eye + t * dir;
+    var f = field(p);
+    // Where the ray passes into the steep part of the opacity ramp, find
+    // the crossing by bisection and continue from there. The samples that
+    // build up a structure's surface then sit at the same depths below it
+    // for every pixel, whatever offset the ray started with; without this
+    // the offsets show as a dither pattern on the surface.
+    let level = max(f.x * scene.showVortices, f.y * scene.showStreaks);
+    if (level >= EDGE && previous < EDGE && n > 0 && refinements < 8) {
+      var outside = previousT;
+      var inside = t;
+      for (var m = 0; m < 5; m++) {
+        let mid = 0.5 * (outside + inside);
+        let g = field(scene.eye + mid * dir);
+        if (max(g.x * scene.showVortices, g.y * scene.showStreaks) >= EDGE) { inside = mid; } else { outside = mid; }
+      }
+      t = inside;
+      p = scene.eye + t * dir;
+      f = field(p);
+      refinements++;
+    }
+    previous = max(f.x * scene.showVortices, f.y * scene.showStreaks);
+    previousT = t;
     let dv = density(f.x) * scene.showVortices;
     let dk = density(f.y) * scene.showStreaks;
     let total = dv + dk;
