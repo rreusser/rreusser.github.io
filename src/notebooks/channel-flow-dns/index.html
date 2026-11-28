@@ -317,13 +317,13 @@
       return Generators.input(input);
     };
     const scenarioCodec = oneOf({ ktype: 'ktype', localized: 'localized', turbulent: 'turbulent' });
-    const scenario = scenarioControl(urlSettings.persist('scenario', scenarioCodec, 'ktype', Inputs.radio(
+    const scenario = scenarioControl(urlSettings.persist('scenario', scenarioCodec, 'localized', Inputs.radio(
       new Map([
-        ['K-type transition', 'ktype'],
         ['Localized disturbance in laminar flow', 'localized'],
+        ['K-type transition', 'ktype'],
         ['Turbulent channel', 'turbulent'],
       ]),
-      { label: 'Scenario', value: 'ktype' }
+      { label: 'Scenario', value: 'localized' }
     )));
     const methodCodec = oneOf({ fourier: 'fourier', second: 'fourier-second', fd: 'finite-difference' });
     const method = scenarioControl(urlSettings.persist('method', methodCodec, 'fourier', Inputs.radio(
@@ -412,7 +412,7 @@
     // The URL's set-up values belong to the scenario the URL names. Just
     // after the scenario has been changed it still names the previous one,
     // and its values are then ignored in favour of the defaults.
-    const restore = (urlSettings.saved('scenario', scenarioCodec) ?? 'ktype') === scenario;
+    const restore = (urlSettings.saved('scenario', scenarioCodec) ?? 'localized') === scenario;
     const setupInputs = [];
     // The domain and the grid are chosen separately, each from a list in
     // order of size. A choice is written to the URL as its position.
@@ -694,9 +694,9 @@
   <script id="scenario-text" type="text/markdown">
     Three starting points are offered. Each is described in more detail in the section on transition below.
 
-    **K-type transition** starts from laminar flow carrying a plane wave of a few percent amplitude and a much weaker pair of oblique waves. Little is visible for about 150 time units while the oblique waves grow. Then Λ-shaped vortices appear, lift away from the walls, and the flow breaks down.
-
     **Localized disturbance** starts from laminar flow with one pair of counter-rotating vortices next to the lower wall. The pair lifts slow fluid into a streak, and a train of hairpin vortices forms along it within about ten time units.
+
+    **K-type transition** starts from laminar flow carrying a plane wave of a few percent amplitude and a much weaker pair of oblique waves. Little is visible for about 150 time units while the oblique waves grow. Then Λ-shaped vortices appear, lift away from the walls, and the flow breaks down.
 
     **Turbulent channel** starts from a strongly disturbed profile that breaks down almost at once, and settles into sustained turbulence at the chosen friction Reynolds number.
 
