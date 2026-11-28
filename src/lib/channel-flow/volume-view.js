@@ -20,8 +20,9 @@
  * sample is turned into a texture coordinate with a small lookup table.
  *
  * The view is blended over whatever the target already holds, which is
- * expected to be the outline of the channel. Rays stop at the depth of that
- * outline, so the lines in front of a structure stay in front of it.
+ * expected to be the lower wall of the channel. Rays stop at the wall, and
+ * the translucent edges of the channel are composited along each ray at
+ * their own depth.
  */
 
 import { gridHeaderWGSL } from './wgsl-common.js';
@@ -68,14 +69,17 @@ struct Scene {
   pad0: f32,
   pad1: f32,
   pad2: f32,
+  outline: vec4f,        // colour and opacity of the channel's edges
 }
 @group(0) @binding(0) var<uniform> scene: Scene;
 @group(0) @binding(1) var volume: texture_3d<f32>;
 @group(0) @binding(2) var linear: sampler;
 // Texture coordinate across the channel at ${MAP_SIZE} equally spaced heights.
 @group(0) @binding(3) var<storage, read> heightMap: array<f32>;
-// Depth of what is already in the target.
+// Depth of the opaque things already in the target, and of the channel's
+// edges, which this shader draws itself.
 @group(0) @binding(4) var sceneDepth: texture_depth_2d;
+@group(0) @binding(5) var lineDepth: texture_depth_2d;
 
 struct VSOut { @builtin(position) pos: vec4f, @location(0) ndc: vec2f }
 
@@ -130,23 +134,39 @@ fn fs(in: VSOut) -> @location(0) vec4f {
   let hi = max(a, b);
   let enter = max(max(lo.x, lo.y), max(lo.z, 0.0));
   var leave = min(hi.x, min(hi.y, hi.z));
-  // Stop at anything already drawn along this ray.
-  // The nearest depth among this pixel and its neighbours: the outline is
-  // antialiased in the target, so it colours pixels next to the ones its
-  // depth covers.
+  // Stop at anything opaque already drawn along this ray.
   let pixel = vec2i(in.pos.xy);
   let last = vec2i(textureDimensions(sceneDepth)) - 1;
-  var depth = 1.0;
+  let wallDepth = textureLoad(sceneDepth, pixel, 0);
+  var wallT = 1e30;
+  if (wallDepth < 1.0) {
+    let hit = scene.inverse * vec4f(in.ndc, wallDepth, 1.0);
+    wallT = dot(hit.xyz / hit.w - scene.eye, dir);
+    leave = min(leave, wallT);
+  }
+  // The edges of the channel are translucent, so they are composited here,
+  // at their depth along the ray, with the volume in front of and behind
+  // them. Their depth was drawn one pixel wide without antialiasing; a
+  // small weighted window turns it into a soft line.
+  var cover = 0.0;
+  var nearest = 1.0;
   for (var dy = -1; dy <= 1; dy++) {
     for (var dx = -1; dx <= 1; dx++) {
-      depth = min(depth, textureLoad(sceneDepth, clamp(pixel + vec2i(dx, dy), vec2i(0), last), 0));
+      let d = textureLoad(lineDepth, clamp(pixel + vec2i(dx, dy), vec2i(0), last), 0);
+      if (d < 1.0) {
+        cover += f32((2 - abs(dx)) * (2 - abs(dy))) / 16.0;
+        nearest = min(nearest, d);
+      }
     }
   }
-  if (depth < 1.0) {
-    let hit = scene.inverse * vec4f(in.ndc, depth, 1.0);
-    leave = min(leave, dot(hit.xyz / hit.w - scene.eye, dir));
+  cover = min(1.0, 2.0 * cover) * scene.outline.a;
+  var lineT = 1e30;
+  if (cover > 0.0) {
+    let hit = scene.inverse * vec4f(in.ndc, nearest, 1.0);
+    lineT = dot(hit.xyz / hit.w - scene.eye, dir);
+    // Hidden by the wall, unless it runs along the wall's own edge.
+    if (lineT > wallT + 0.02) { cover = 0.0; }
   }
-  if (leave <= enter) { return vec4f(0.0); }
 
   let ds = length(scene.boxMax - scene.boxMin) / scene.steps;
   // Full density becomes opaque within about a cell.
@@ -161,8 +181,14 @@ fn fs(in: VSOut) -> @location(0) vec4f {
   var previous = 0.0;
   var previousT = t;
   var refinements = 0;
+  var lineDone = cover <= 0.0;
   for (var n = 0; n < MAX_STEPS; n++) {
     if (t >= leave || transmittance < 0.01) { break; }
+    if (!lineDone && t >= lineT) {
+      colour += transmittance * cover * scene.outline.rgb;
+      transmittance *= 1.0 - cover;
+      lineDone = true;
+    }
     var p = scene.eye + t * dir;
     var f = field(p);
     // Where the ray passes into the steep part of the opacity ramp, find
@@ -216,6 +242,11 @@ fn fs(in: VSOut) -> @location(0) vec4f {
       transmittance *= 1.0 - alpha;
     }
     t += ds;
+  }
+  // An edge beyond the last sample, or on a ray that misses the channel.
+  if (!lineDone) {
+    colour += transmittance * cover * scene.outline.rgb;
+    transmittance *= 1.0 - cover;
   }
   // Premultiplied, for blending over the target.
   return vec4f(colour, 1.0 - transmittance);
@@ -347,8 +378,8 @@ export function createVolumeView(device, flow, surface, format) {
   let boundDepth = null;
   const bindFor = (depth) => {
     ensureVolume();
-    if (depth !== boundDepth) {
-      boundDepth = depth;
+    if (depth.wall !== boundDepth) {
+      boundDepth = depth.wall;
       marchBind = device.createBindGroup({
         layout: marchPipeline.getBindGroupLayout(0),
         entries: [
@@ -356,7 +387,8 @@ export function createVolumeView(device, flow, surface, format) {
           { binding: 1, resource: volumeView },
           { binding: 2, resource: sampler },
           { binding: 3, resource: { buffer: heightMap } },
-          { binding: 4, resource: depth },
+          { binding: 4, resource: depth.wall },
+          { binding: 5, resource: depth.lines },
         ],
       });
     }
@@ -391,8 +423,13 @@ export function createVolumeView(device, flow, surface, format) {
      * @param {GPUCommandEncoder} encoder
      * @param {GPUTextureView} target
      * @param {Object} view
-     * @param {GPUTextureView} view.depth - depth of what the target holds,
-     *   of the same size, as `drawBoxDepth` of the isosurface view returns
+     * @param {{ wall, lines }} view.depth - depths of the lower wall and of
+     *   the channel's edges, of the same size as the target, as
+     *   `drawBoxDepth` of the isosurface view returns them
+     * @param {number} [view.outline] - opacity of the channel's edges, which
+     *   this view draws itself so that the volume can pass in front of and
+     *   behind them
+     * @param {number[]} [view.outlineColour] - RGB in [0, 1]
      * @param {Float32Array} view.projView - column-major, depth in [0, 1]
      * @param {ArrayLike<number>} view.eye
      * @param {'velocity' | 'wall'} [view.colourBy]
@@ -410,11 +447,13 @@ export function createVolumeView(device, flow, surface, format) {
       depth, projView, eye,
       colourBy = 'velocity', vortices = true, streaks = false, streakColour = [0.86, 0.5, 0.3],
       quality = 1, steps = null, density = 1,
+      outline = 0, outlineColour = [0.75, 0.78, 0.82],
     }) {
       const diagonal = Math.hypot(flow.Lx, y1 - y0, flow.Lz);
       const count = Math.max(32, Math.min(4096, Math.round(steps ?? (quality * diagonal) / spacing)));
       const data = new Float32Array(44);
       data[36] = density;
+      data.set([...outlineColour.slice(0, 3), Math.min(1, Math.max(0, Number(outline)))], 40);
       data.set(invert(projView), 0);
       data.set([eye[0], eye[1], eye[2], count], 16);
       // The same light as the isosurface view.

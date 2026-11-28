@@ -165,8 +165,29 @@ export function createIsosurfaceView(device, flow, surface, format) {
       depthStencil,
       multisample,
     });
-  const linePipeline = flatPipeline('line-list');
   const wallPipeline = flatPipeline('triangle-list');
+  // The outline is blended over what is already drawn, and drawn last. It
+  // is tested against the depth of the surfaces but does not write its own,
+  // so that it hides nothing.
+  const linePipeline = device.createRenderPipeline({
+    label: 'channel box line-list',
+    layout: 'auto',
+    vertex: { module: flatModule, entryPoint: 'vs', buffers: flatLayout },
+    fragment: {
+      module: flatModule,
+      entryPoint: 'fs',
+      targets: [{
+        format,
+        blend: {
+          color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' },
+          alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' },
+        },
+      }],
+    },
+    primitive: { topology: 'line-list', cullMode: 'none' },
+    depthStencil: { ...depthStencil, depthWriteEnabled: false },
+    multisample,
+  });
   // The same geometry into a depth buffer that can be sampled, for a view
   // that has to stop at the outline and the wall (see drawBoxDepth).
   const depthPipeline = (topology) =>
@@ -245,6 +266,8 @@ export function createIsosurfaceView(device, flow, surface, format) {
      * @param {number[]} [view.streakColour] - RGB in [0, 1]
      * @param {number} [view.outline] - opacity of the edges of the channel,
      *   from 0, which leaves them out, to 1; the lower wall is drawn either way
+     * @param {boolean} [view.outlineInPass] - false to leave the edges to a
+     *   later view, which gets their depth from `drawBoxDepth`
      * @param {number[]} [view.background], [view.foreground] - RGB in [0, 1]
      *   for the clear colour and the channel outline; the lower wall is
      *   drawn as a tint between the two
@@ -252,17 +275,15 @@ export function createIsosurfaceView(device, flow, surface, format) {
     draw(encoder, target, width, height, {
       projView, eye, lo, hi,
       colourBy = 'velocity', vortices = true, streaks = false, streakColour = [0.86, 0.5, 0.3],
-      outline = true,
+      outline = 1, outlineInPass = true,
       background = [0.07, 0.08, 0.1], foreground = [0.75, 0.78, 0.82],
     }) {
       const data = new Float32Array(40);
       data.set([...streakColour.slice(0, 3), 1], 32);
       data.set([y0, y1, colourBy === 'wall' ? 1 : 0, 0], 36);
       const wall = background.map((b, n) => b + 0.1 * (foreground[n] - b));
-      // The outline is drawn opaque in a colour between the background and
-      // the foreground, which over the background is the same as blending.
       const strength = Math.min(1, Math.max(0, Number(outline)));
-      data.set([...background.slice(0, 3).map((b, n) => b + strength * (foreground[n] - b)), 1], 24);
+      data.set([...foreground.slice(0, 3), strength], 24);
       data.set([...wall, 1], 28);
       data.set(projView, 0);
       data.set([eye[0], eye[1], eye[2], lo], 16);
@@ -291,11 +312,6 @@ export function createIsosurfaceView(device, flow, surface, format) {
       pass.setBindGroup(0, wallBind);
       pass.draw(6, 1, lineVertices);
       outlineDrawn = strength > 0;
-      if (outlineDrawn) {
-        pass.setPipeline(linePipeline);
-        pass.setBindGroup(0, lineBind);
-        pass.draw(lineVertices);
-      }
       if (vortices) {
         pass.setPipeline(surfacePipeline);
         pass.setBindGroup(0, surfaceBind);
@@ -308,49 +324,52 @@ export function createIsosurfaceView(device, flow, surface, format) {
         pass.setVertexBuffer(0, surface.streaks.vertices);
         pass.drawIndirect(surface.streaks.indirect, 0);
       }
+      if (outlineDrawn && outlineInPass) {
+        pass.setVertexBuffer(0, boxBuffer);
+        pass.setPipeline(linePipeline);
+        pass.setBindGroup(0, lineBind);
+        pass.draw(lineVertices);
+      }
       pass.end();
     },
 
     /**
-     * Encode the depth of the channel outline and the lower wall, as the
-     * last `draw` saw them, into a single-sampled depth texture, and return
-     * a view of it. Call after `draw`, with the same size.
+     * Encode the depths of the lower wall and of the channel outline, as
+     * the last `draw` saw them, into two single-sampled depth textures, and
+     * return views of them: { wall, lines }. Call after `draw`, with the same
+     * size. With the outline at zero opacity `lines` is left empty.
      */
     drawBoxDepth(encoder, width, height) {
       if (!boxDepth || boxDepth.width !== width || boxDepth.height !== height) {
-        if (boxDepth) boxDepth.texture.destroy();
-        const texture = device.createTexture({
-          label: 'channel box depth',
+        if (boxDepth) for (const texture of boxDepth.textures) texture.destroy();
+        const textures = ['wall', 'lines'].map((name) => device.createTexture({
+          label: `channel ${name} depth`,
           size: [width, height],
           format: DEPTH_FORMAT,
           usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+        }));
+        boxDepth = { width, height, textures, wall: textures[0].createView(), lines: textures[1].createView() };
+      }
+      const depthPass = (view, pipeline, bind, first, count, draw) => {
+        const pass = encoder.beginRenderPass({
+          colorAttachments: [],
+          depthStencilAttachment: { view, depthLoadOp: 'clear', depthStoreOp: 'store', depthClearValue: 1 },
         });
-        boxDepth = { width, height, texture, view: texture.createView() };
-      }
-      const pass = encoder.beginRenderPass({
-        colorAttachments: [],
-        depthStencilAttachment: {
-          view: boxDepth.view,
-          depthLoadOp: 'clear',
-          depthStoreOp: 'store',
-          depthClearValue: 1,
-        },
-      });
-      pass.setVertexBuffer(0, boxBuffer);
-      pass.setPipeline(wallDepthPipeline);
-      pass.setBindGroup(0, wallDepthBind);
-      pass.draw(6, 1, lineVertices);
-      if (outlineDrawn) {
-        pass.setPipeline(lineDepthPipeline);
-        pass.setBindGroup(0, lineDepthBind);
-        pass.draw(lineVertices);
-      }
-      pass.end();
-      return boxDepth.view;
+        if (draw) {
+          pass.setVertexBuffer(0, boxBuffer);
+          pass.setPipeline(pipeline);
+          pass.setBindGroup(0, bind);
+          pass.draw(count, 1, first);
+        }
+        pass.end();
+      };
+      depthPass(boxDepth.wall, wallDepthPipeline, wallDepthBind, lineVertices, 6, true);
+      depthPass(boxDepth.lines, lineDepthPipeline, lineDepthBind, 0, lineVertices, outlineDrawn);
+      return { wall: boxDepth.wall, lines: boxDepth.lines };
     },
 
     destroy() {
-      if (boxDepth) boxDepth.texture.destroy();
+      if (boxDepth) for (const texture of boxDepth.textures) texture.destroy();
       scene.destroy();
       boxBuffer.destroy();
       if (targets) {

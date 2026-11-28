@@ -828,18 +828,19 @@
             march: !volume,
           });
           const target = texture.createView();
-          // In volume mode this draws only the channel outline. The volume
-          // is blended over it, stopping at the outline's depth.
+          // In volume mode this draws only the lower wall. The volume is
+          // blended over it and draws the channel's edges itself.
           vortexView.draw(encoder, target, canvas.width, canvas.height, {
             projView, eye, lo: 0, hi,
             colourBy: vortexColour, vortices: showVortices && !volume, streaks: showStreaks && !volume,
-            outline: outlineOpacity,
+            outline: outlineOpacity, outlineInPass: !volume,
             background: theme.background, foreground: theme.foreground,
           });
           if (volume) {
             volumeView.update(encoder, { hi });
             volumeView.draw(encoder, target, {
               quality: volumeQuality, density: volumeDensity,
+              outline: outlineOpacity, outlineColour: theme.foreground,
               depth: vortexView.drawBoxDepth(encoder, canvas.width, canvas.height),
               projView, eye, colourBy: vortexColour, vortices: showVortices, streaks: showStreaks,
             });
