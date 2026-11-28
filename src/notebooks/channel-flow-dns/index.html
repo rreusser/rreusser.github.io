@@ -70,7 +70,14 @@
   </script>
 
   <script id="scenario-input" type="module">
-    const scenario = view(Inputs.radio(
+    // In a container, like the two groups of controls below, so that all of
+    // them float beside the 3D view when it is expanded.
+    const scenarioContainer = html`<div id="channel-scenario"></div>`;
+    const scenarioControl = (input) => {
+      scenarioContainer.appendChild(input);
+      return Generators.input(input);
+    };
+    const scenario = scenarioControl(Inputs.radio(
       new Map([
         ['K-type transition', 'ktype'],
         ['Localized disturbance in laminar flow', 'localized'],
@@ -78,7 +85,7 @@
       ]),
       { label: 'Scenario', value: 'ktype' }
     ));
-    const method = view(Inputs.radio(
+    const method = scenarioControl(Inputs.radio(
       new Map([
         ['Fourier, fourth-order across the channel', 'fourier'],
         ['Fourier, second-order across the channel', 'fourier-second'],
@@ -86,6 +93,7 @@
       ]),
       { label: 'Method', value: 'fourier' }
     ));
+    display(scenarioContainer);
   </script>
 
   <script id="simulation-inputs" type="module">
@@ -132,19 +140,18 @@
           lx: Inputs.range([0.2, 2], { label: 'Streamwise extent', step: 0.05, value: 0.8 }),
           lz: Inputs.range([0.1, 1], { label: 'Spanwise extent', step: 0.05, value: 0.35 }),
         });
-    display(setupForm);
+    const restartButton = Inputs.button('Restart with these settings', {
+      value: { ...setupForm.value },
+      reduce: () => ({ ...setupForm.value }),
+    });
+    display(html`<div id="channel-setup">${setupForm}${restartButton}</div>`);
     // The simulation is rebuilt only when this button is pressed. Rebuilding
     // on every slider movement would allocate a new set of GPU buffers many
     // times a second, faster than the old ones are released.
-    const setup = view(Inputs.button('Restart with these settings', {
-      value: { ...setupForm.value },
-      reduce: () => ({ ...setupForm.value }),
-    }));
+    const setup = Generators.input(restartButton);
   </script>
 
   <script id="simulation-controls" type="module">
-    // Grouped in one container so that they float beside the 3D view when
-    // it is expanded.
     const controlsContainer = html`<div id="channel-controls"></div>`;
     const ctrl = (input) => {
       controlsContainer.appendChild(input);
@@ -368,7 +375,7 @@
       height: Math.round(0.62 * figureWidth),
       id: 'channel-vortices-figure',
       state: figureUi,
-      controls: '#channel-controls',
+      controls: ['#channel-scenario', '#channel-setup', '#channel-controls'],
       buttons: [{
         icon: ICON_RECORD,
         title: 'Record video (mp4)',
