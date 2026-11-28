@@ -90,6 +90,15 @@
       details.addEventListener('toggle', () => { figureUi.sections[title] = details.open; });
       return { details, body };
     };
+    // Whether the flow is advancing. The button for it is on the 3D view,
+    // next to the one that records; this input only holds the value, so
+    // that it can be kept in the URL and other cells can react to it.
+    const runInput = urlSettings.persist('run', flag, true, Inputs.toggle({ value: true }));
+    const setRunning = (value) => {
+      if (runInput.value === value) return;
+      runInput.value = value;
+      runInput.dispatchEvent(new Event('input', { bubbles: true }));
+    };
     // The video settings also outlive the recorder, which a restart replaces.
     const animationPanel = createAnimationPanel({ Inputs, html });
     {
@@ -151,10 +160,9 @@
       camera.destroy();
     });
 
-    // Video capture: one click on the button starts it, the next stops it
-    // and saves the file. While the flow runs, each batch of time steps
-    // becomes one frame of video. While it is paused, each redraw does, so
-    // a motionless view adds nothing.
+    // Video capture: one click on the button starts it, and the flow with
+    // it; the next stops both and saves the file. Each batch of time steps
+    // becomes one frame of video.
     const ICON_RECORD = '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5" fill="currentColor"/></svg>';
     const ICON_STOP = '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1" fill="#d33"/></svg>';
     const video = createVideoCapture(device, {
@@ -184,9 +192,12 @@
       button.innerHTML = recording ? ICON_STOP : ICON_RECORD;
       button.title = recording ? 'Stop recording and save the video' : 'Record video (mp4)';
     };
-    const finishRecording = async () => {
+    // Ending a recording also pauses the flow, so that what was recorded is
+    // what is left on screen.
+    const finishRecording = async ({ pause = true } = {}) => {
       if (recordButton.busy) return;
       recordButton.busy = true;
+      if (pause) setRunning(false);
       note('encoding the last frames');
       try {
         const file = await video.stop();
@@ -214,6 +225,8 @@
         await video.start();
         note('recording');
         showRecordButton(true);
+        // A recording is of the flow advancing, so it starts the flow.
+        setRunning(true);
       } catch (error) {
         note(`could not start recording: ${error.message}`);
       } finally {
@@ -223,9 +236,27 @@
     };
     // If this cell is replaced, save what has been recorded so far.
     animationPanel.onToggle = toggleRecording;
+
+    // Play and pause, beside the record button. Pausing ends a recording.
+    const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M5 3.5 L12.5 8 L5 12.5 Z" fill="currentColor"/></svg>';
+    const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="4" y="3.5" width="3" height="9" fill="currentColor"/><rect x="9" y="3.5" width="3" height="9" fill="currentColor"/></svg>';
+    const playButton = { element: null };
+    const showPlayButton = () => {
+      const button = playButton.element;
+      if (!button) return;
+      button.innerHTML = runInput.value ? ICON_PAUSE : ICON_PLAY;
+      button.title = runInput.value ? 'Pause the simulation' : 'Run the simulation';
+    };
+    const onRunChange = () => {
+      showPlayButton();
+      if (!runInput.value && video.recording) finishRecording();
+    };
+    runInput.addEventListener('input', onRunChange);
+    invalidation.then(() => runInput.removeEventListener('input', onRunChange));
+
     invalidation.then(async () => {
       animationPanel.onToggle = null;
-      if (video.recording) await finishRecording();
+      if (video.recording) await finishRecording({ pause: false });
       video.destroy();
     });
     // Given their proportions in the cell below, once the channel is known.
@@ -241,6 +272,13 @@
       state: figureUi,
       controls: ['#channel-scenario', '#channel-setup', '#channel-controls'],
       buttons: [{
+        icon: runInput.value ? ICON_PAUSE : ICON_PLAY,
+        title: runInput.value ? 'Pause the simulation' : 'Run the simulation',
+        onClick: (content, expanded, button) => {
+          playButton.element = button;
+          setRunning(!runInput.value);
+        },
+      }, {
         icon: ICON_RECORD,
         title: 'Record video (mp4)',
         onClick: (content, expanded, button) => {
@@ -257,7 +295,8 @@
         figureState.dirty = true;
       },
     });
-    recordButton.element = vortexFigure.querySelector('.expandable-custom-button');
+    [playButton.element, recordButton.element] = vortexFigure.querySelectorAll('.expandable-custom-button');
+    showPlayButton();
     display(vortexFigure);
     display(html`<figure id="channel-figure" style="max-width: ${figureWidth}px">
       <div style="font-size: 0.8em; margin-top: 6px">Side view (x–y) at mid-span</div>
@@ -453,7 +492,7 @@
     };
 
     const simulation = section('simulation');
-    const running = kept(simulation, 'run', flag, true, Inputs.toggle({ label: 'Run', value: true }));
+    const running = Generators.input(runInput);
     const stepsPerFrame = kept(simulation, 'steps', num(1, 20, 1), 4, Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
 
     const structures = section('vortices and streaks');
@@ -667,7 +706,7 @@
   </script>
 
   <script id="vortices-text" type="text/markdown">
-    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right expand it to fill the window, with the controls in a floating panel, and record it as an mp4 video. One click on the round button starts the recording and a second stops it and saves the file. While the flow is running, each frame of the video is one batch of time steps, of the size set by the steps per frame, however long the batch took to compute. The frame rate, the quality and an optional length limit are under "animation" at the foot of the controls, with a readout of how much flow time one second of video covers. Normally a frame is a fixed number of time steps, and since the size of a step follows the flow, the time a frame covers drifts. Switching on the fixed flow time per frame there makes every frame cover exactly the chosen time instead, with however many steps it takes. The video has the size of the view on screen, so expand the view first for a larger one.
+    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right run and pause the simulation, record the view as an mp4 video, and expand it to fill the window, with the controls in a floating panel. One click on the round button starts a recording, and starts the simulation if it was paused. A second click, or pausing, stops the recording, saves the file and leaves the simulation paused. While the flow is running, each frame of the video is one batch of time steps, of the size set by the steps per frame, however long the batch took to compute. The frame rate, the quality and an optional length limit are under "animation" at the foot of the controls, with a readout of how much flow time one second of video covers. Normally a frame is a fixed number of time steps, and since the size of a step follows the flow, the time a frame covers drifts. Switching on the fixed flow time per frame there makes every frame cover exactly the chosen time instead, with however many steps it takes. The video has the size of the view on screen, so expand the view first for a larger one.
 
     The scenario, the method, the set-up and the other controls are kept in the address of the page, so reloading it or sharing the link brings back the same configuration. The state of the flow is not kept; a reload starts the run again. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall. The slices are interpolated between the grid values.
   </script>
