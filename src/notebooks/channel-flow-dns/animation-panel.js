@@ -49,6 +49,10 @@ export function createAnimationPanel({ Inputs, html }) {
 
   const panel = {
     element: details,
+    // Exposed so that the notebook can keep the settings in the URL.
+    inputs: { fps: fpsEl, qp: qpEl, limit: limitEl, fixed: fixedEl, time: timeEl },
+    /** Call after setting `inputs.fixed` from outside. */
+    sync: syncTime,
     /** Assigned by the notebook: called when the button is clicked. */
     onToggle: null,
 

@@ -19,6 +19,7 @@
     import { createMp4Stream, downloadMp4, formatDuration } from './lib/mp4-recorder.js';
     import { createVideoCapture } from './lib/webgpu-video-capture.js';
     import { createAnimationPanel } from './animation-panel.js';
+    import { createUrlSettings, num, oneOf, flag } from './lib/url-params.js';
     import { tanhFaces } from './lib/webgpu-poisson/channel-poisson.js';
     import { validateChannelPoisson, benchmarkChannelPoisson } from './lib/webgpu-poisson/validation.js';
     import { createChannelFlow } from './lib/channel-flow/channel-flow.js';
@@ -69,6 +70,14 @@
     **Turbulent channel** starts from a strongly disturbed profile that breaks down almost at once, and settles into sustained turbulence at the chosen friction Reynolds number.
   </script>
 
+  <script id="url-settings" type="module">
+    // The configuration is kept in the query string, so a reload or a shared
+    // link comes back as it was. Each control is registered where it is
+    // created; values that match the defaults are not written.
+    const urlSettings = createUrlSettings();
+    invalidation.then(() => urlSettings.destroy());
+  </script>
+
   <script id="scenario-input" type="module">
     // In a container, like the two groups of controls below, so that all of
     // them float beside the 3D view when it is expanded.
@@ -77,69 +86,93 @@
       scenarioContainer.appendChild(input);
       return Generators.input(input);
     };
-    const scenario = scenarioControl(Inputs.radio(
+    const scenarioCodec = oneOf({ ktype: 'ktype', localized: 'localized', turbulent: 'turbulent' });
+    const scenario = scenarioControl(urlSettings.persist('scenario', scenarioCodec, 'ktype', Inputs.radio(
       new Map([
         ['K-type transition', 'ktype'],
         ['Localized disturbance in laminar flow', 'localized'],
         ['Turbulent channel', 'turbulent'],
       ]),
       { label: 'Scenario', value: 'ktype' }
-    ));
-    const method = scenarioControl(Inputs.radio(
+    )));
+    const methodCodec = oneOf({ fourier: 'fourier', second: 'fourier-second', fd: 'finite-difference' });
+    const method = scenarioControl(urlSettings.persist('method', methodCodec, 'fourier', Inputs.radio(
       new Map([
         ['Fourier, fourth-order across the channel', 'fourier'],
         ['Fourier, second-order across the channel', 'fourier-second'],
         ['Second-order differences throughout', 'finite-difference'],
       ]),
       { label: 'Method', value: 'fourier' }
-    ));
+    )));
     display(scenarioContainer);
   </script>
 
   <script id="simulation-inputs" type="module">
-    const setupForm = scenario === 'turbulent'
-      ? Inputs.form({
-          grid: Inputs.select(
-            new Map([
-              ['Minimal channel, 64 × 96 × 64', { Nx: 64, Ny: 96, Nz: 64, Lx: Math.PI, Lz: Math.PI / 2 }],
-              ['Small channel, 128 × 128 × 128', { Nx: 128, Ny: 128, Nz: 128, Lx: 2 * Math.PI, Lz: Math.PI }],
-              ['Full channel, 256 × 160 × 256', { Nx: 256, Ny: 160, Nz: 256, Lx: 4 * Math.PI, Lz: (4 * Math.PI) / 3 }],
-            ]),
-            { label: 'Domain and grid' }
-          ),
-          reynolds: Inputs.range([60, 400], { label: 'Friction Reynolds number', step: 10, value: 180 }),
-          amplitude: Inputs.range([0, 0.5], { label: 'Disturbance amplitude', step: 0.01, value: 0.2 }),
-        })
+    // Per scenario: the grids offered, and for every other setting its key
+    // in the URL, its name in the form, range, step, default and label.
+    const setupSpec = scenario === 'turbulent'
+      ? {
+          gridLabel: 'Domain and grid',
+          grids: [
+            ['Minimal channel, 64 × 96 × 64', { Nx: 64, Ny: 96, Nz: 64, Lx: Math.PI, Lz: Math.PI / 2 }],
+            ['Small channel, 128 × 128 × 128', { Nx: 128, Ny: 128, Nz: 128, Lx: 2 * Math.PI, Lz: Math.PI }],
+            ['Full channel, 256 × 160 × 256', { Nx: 256, Ny: 160, Nz: 256, Lx: 4 * Math.PI, Lz: (4 * Math.PI) / 3 }],
+          ],
+          fields: [
+            ['re', 'reynolds', [60, 400], 10, 180, 'Friction Reynolds number'],
+            ['amp', 'amplitude', [0, 0.5], 0.01, 0.2, 'Disturbance amplitude'],
+          ],
+        }
       : scenario === 'ktype'
-      ? Inputs.form({
-          grid: Inputs.select(
-            new Map([
-              ['128 × 96 × 128', { Nx: 128, Ny: 96, Nz: 128 }],
-              ['64 × 64 × 64', { Nx: 64, Ny: 64, Nz: 64 }],
-              ['256 × 128 × 256', { Nx: 256, Ny: 128, Nz: 256 }],
-            ]),
-            { label: 'Grid (one wavelength each way)' }
-          ),
-          reynolds: Inputs.range([3000, 10000], { label: 'Reynolds number', step: 100, value: 5000 }),
-          alpha: Inputs.range([0.8, 1.4], { label: 'Streamwise wavenumber α', step: 0.01, value: 1.12 }),
-          beta: Inputs.range([1, 3], { label: 'Spanwise wavenumber β', step: 0.05, value: 2.1 }),
-          amplitude2d: Inputs.range([0.005, 0.06], { label: 'Plane wave amplitude', step: 0.001, value: 0.03 }),
-          amplitude3d: Inputs.range([0.0001, 0.01], { label: 'Oblique pair amplitude', step: 0.0001, value: 0.001 }),
-        })
-      : Inputs.form({
-          grid: Inputs.select(
-            new Map([
-              ['4π × 2 × π, 256 × 64 × 128', { Nx: 256, Ny: 64, Nz: 128, Lx: 4 * Math.PI, Lz: Math.PI }],
-              ['2π × 2 × π, 128 × 64 × 128', { Nx: 128, Ny: 64, Nz: 128, Lx: 2 * Math.PI, Lz: Math.PI }],
-              ['8π × 2 × 2π, 512 × 96 × 256', { Nx: 512, Ny: 96, Nz: 256, Lx: 8 * Math.PI, Lz: 2 * Math.PI }],
-            ]),
-            { label: 'Domain and grid' }
-          ),
-          reynolds: Inputs.range([1000, 8000], { label: 'Reynolds number', step: 100, value: 3000 }),
-          amplitude: Inputs.range([0, 0.4], { label: 'Peak wall-normal velocity', step: 0.01, value: 0.15 }),
-          lx: Inputs.range([0.2, 2], { label: 'Streamwise extent', step: 0.05, value: 0.8 }),
-          lz: Inputs.range([0.1, 1], { label: 'Spanwise extent', step: 0.05, value: 0.35 }),
-        });
+      ? {
+          gridLabel: 'Grid (one wavelength each way)',
+          grids: [
+            ['128 × 96 × 128', { Nx: 128, Ny: 96, Nz: 128 }],
+            ['64 × 64 × 64', { Nx: 64, Ny: 64, Nz: 64 }],
+            ['256 × 128 × 256', { Nx: 256, Ny: 128, Nz: 256 }],
+          ],
+          fields: [
+            ['re', 'reynolds', [3000, 10000], 100, 5000, 'Reynolds number'],
+            ['alpha', 'alpha', [0.8, 1.4], 0.01, 1.12, 'Streamwise wavenumber α'],
+            ['beta', 'beta', [1, 3], 0.05, 2.1, 'Spanwise wavenumber β'],
+            ['a2d', 'amplitude2d', [0.005, 0.06], 0.001, 0.03, 'Plane wave amplitude'],
+            ['a3d', 'amplitude3d', [0.0001, 0.01], 0.0001, 0.001, 'Oblique pair amplitude'],
+          ],
+        }
+      : {
+          gridLabel: 'Domain and grid',
+          grids: [
+            ['4π × 2 × π, 256 × 64 × 128', { Nx: 256, Ny: 64, Nz: 128, Lx: 4 * Math.PI, Lz: Math.PI }],
+            ['2π × 2 × π, 128 × 64 × 128', { Nx: 128, Ny: 64, Nz: 128, Lx: 2 * Math.PI, Lz: Math.PI }],
+            ['8π × 2 × 2π, 512 × 96 × 256', { Nx: 512, Ny: 96, Nz: 256, Lx: 8 * Math.PI, Lz: 2 * Math.PI }],
+          ],
+          fields: [
+            ['re', 'reynolds', [1000, 8000], 100, 3000, 'Reynolds number'],
+            ['amp', 'amplitude', [0, 0.4], 0.01, 0.15, 'Peak wall-normal velocity'],
+            ['lx', 'lx', [0.2, 2], 0.05, 0.8, 'Streamwise extent'],
+            ['lz', 'lz', [0.1, 1], 0.05, 0.35, 'Spanwise extent'],
+          ],
+        };
+    // The URL's set-up values belong to the scenario the URL names. Just
+    // after the scenario has been changed it still names the previous one,
+    // and its values are then ignored in favour of the defaults.
+    const restore = (urlSettings.saved('scenario', scenarioCodec) ?? 'ktype') === scenario;
+    const setupInputs = [];
+    const gridInput = Inputs.select(new Map(setupSpec.grids), { label: setupSpec.gridLabel });
+    // The grid is written as its position in the list.
+    const gridAccess = {
+      get: () => setupSpec.grids.findIndex(([, grid]) => grid === gridInput.value),
+      set: (index) => { gridInput.value = setupSpec.grids[index][1]; },
+    };
+    setupInputs.push(urlSettings.persist('grid', num(0, setupSpec.grids.length - 1, 1), 0, gridAccess, { restore }));
+    const setupFields = { grid: gridInput };
+    for (const [key, name, range, step, value, label] of setupSpec.fields) {
+      const input = Inputs.range(range, { label, step, value });
+      setupFields[name] = urlSettings.persist(key, num(range[0], range[1], step), value, input, { restore });
+      setupInputs.push(input);
+    }
+    invalidation.then(() => urlSettings.release(setupInputs));
+    const setupForm = Inputs.form(setupFields);
     const restartButton = Inputs.button('Restart with these settings', {
       value: { ...setupForm.value },
       reduce: () => ({ ...setupForm.value }),
@@ -157,21 +190,24 @@
       controlsContainer.appendChild(input);
       return Generators.input(input);
     };
-    const running = ctrl(Inputs.toggle({ label: 'Run', value: true }));
-    const stepsPerFrame = ctrl(Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
-    const sliceComponent = ctrl(Inputs.radio(['u', 'v', 'w', 'p'], { label: 'Show', value: 'u' }));
-    const planHeight = ctrl(Inputs.range([0.01, 1], { label: 'Plan view height above the wall', step: 0.01, value: scenario === 'turbulent' ? 0.08 : 0.3 }));
-    const showVortices = ctrl(Inputs.toggle({ label: 'Show vortices', value: true }));
+    // Registered with the URL as well; see the url-settings cell.
+    const kept = (key, codec, value, input) => ctrl(urlSettings.persist(key, codec, value, input));
+    const running = kept('run', flag, true, Inputs.toggle({ label: 'Run', value: true }));
+    const stepsPerFrame = kept('steps', num(1, 20, 1), 4, Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
+    const sliceComponent = kept('show', oneOf({ u: 'u', v: 'v', w: 'w', p: 'p' }), 'u', Inputs.radio(['u', 'v', 'w', 'p'], { label: 'Show', value: 'u' }));
+    const planDefault = scenario === 'turbulent' ? 0.08 : 0.3;
+    const planHeight = kept('plan', num(0.01, 1, 0.01), planDefault, Inputs.range([0.01, 1], { label: 'Plan view height above the wall', step: 0.01, value: planDefault }));
+    const showVortices = kept('vortices', flag, true, Inputs.toggle({ label: 'Show vortices', value: true }));
     // Both thresholds are multiples of the current root-mean-square of
     // their quantity over the channel, so the surfaces follow the flow from
     // a weak disturbance to turbulence without adjustment.
-    const qLevel = ctrl(Inputs.range([0.25, 20], { label: 'Q threshold (multiples of its rms)', step: 0.25, value: 2 }));
-    const vortexColour = ctrl(Inputs.radio(
+    const qLevel = kept('q', num(0.25, 20, 0.25), 2, Inputs.range([0.25, 20], { label: 'Q threshold (multiples of its rms)', step: 0.25, value: 2 }));
+    const vortexColour = kept('colour', oneOf({ velocity: 'velocity', wall: 'wall' }), 'velocity', Inputs.radio(
       new Map([['Streamwise velocity', 'velocity'], ['Distance from the wall', 'wall']]),
       { label: 'Colour vortices by', value: 'velocity' }
     ));
-    const showStreaks = ctrl(Inputs.toggle({ label: 'Show low-speed streaks', value: true }));
-    const streakLevel = ctrl(Inputs.range([0.25, 6], { label: 'Streak velocity deficit (multiples of the rms of u′)', step: 0.25, value: 2 }));
+    const showStreaks = kept('streaks', flag, true, Inputs.toggle({ label: 'Show low-speed streaks', value: true }));
+    const streakLevel = kept('deficit', num(0.25, 6, 0.25), 2, Inputs.range([0.25, 6], { label: 'Streak velocity deficit (multiples of the rms of u′)', step: 0.25, value: 2 }));
     controlsContainer.appendChild(animationPanel.element);
     display(controlsContainer);
   </script>
@@ -238,7 +274,9 @@
   </script>
 
   <script id="vortices-text" type="text/markdown">
-    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right expand it to fill the window, with the controls in a floating panel, and record it as an mp4 video. One click on the round button starts the recording and a second stops it and saves the file. While the flow is running, each frame of the video is one batch of time steps, of the size set by the steps per frame, however long the batch took to compute. The frame rate, the quality and an optional length limit are under "animation" at the foot of the controls, with a readout of how much flow time one second of video covers. Normally a frame is a fixed number of time steps, and since the size of a step follows the flow, the time a frame covers drifts. Switching on the fixed flow time per frame there makes every frame cover exactly the chosen time instead, with however many steps it takes. The video has the size of the view on screen, so expand the view first for a larger one. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
+    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right expand it to fill the window, with the controls in a floating panel, and record it as an mp4 video. One click on the round button starts the recording and a second stops it and saves the file. While the flow is running, each frame of the video is one batch of time steps, of the size set by the steps per frame, however long the batch took to compute. The frame rate, the quality and an optional length limit are under "animation" at the foot of the controls, with a readout of how much flow time one second of video covers. Normally a frame is a fixed number of time steps, and since the size of a step follows the flow, the time a frame covers drifts. Switching on the fixed flow time per frame there makes every frame cover exactly the chosen time instead, with however many steps it takes. The video has the size of the view on screen, so expand the view first for a larger one.
+
+    The scenario, the method, the set-up and the other controls are kept in the address of the page, so reloading it or sharing the link brings back the same configuration. The state of the flow is not kept; a reload starts the run again. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
   </script>
 
   <script id="figure-state" type="module">
@@ -246,6 +284,15 @@
     const figureUi = { expanded: false };
     // The video settings also outlive the recorder, which a restart replaces.
     const animationPanel = createAnimationPanel({ Inputs, html });
+    {
+      const { fps, qp, limit, fixed, time } = animationPanel.inputs;
+      urlSettings.persist('fps', oneOf({ 24: 24, 30: 30, 60: 60 }), 30, fps);
+      urlSettings.persist('qp', num(10, 34, 1), 22, qp);
+      urlSettings.persist('limit', num(0, 120, 1), 0, limit);
+      urlSettings.persist('fixedtime', flag, false, fixed);
+      urlSettings.persist('frametime', num(0.0005, 1, 0.0001), 0.05, time);
+      animationPanel.sync();
+    }
   </script>
 
   <script id="simulation-figure" type="module">
