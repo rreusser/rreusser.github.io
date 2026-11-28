@@ -620,7 +620,7 @@
 
     The localized disturbance can also be run under a free-slip upper boundary, on which the fluid slides without friction. The upper wall is then no longer there to become turbulent itself, and the flow near the lower wall behaves more like a boundary layer under an open stream. The laminar flow in that case is half a parabola with its largest velocity, one, at the top, so at the same Reynolds number the layer is twice as deep as each half of the closed channel.
 
-    Every scenario also starts with a weak random disturbance, a ten-thousandth of the centreline velocity by default. Without it the starting states are exactly symmetric across the span and from one wavelength to the next, the equations keep them so, and the flow stays symmetric far longer than any real flow would.
+    Every scenario also starts with a weak random disturbance, a ten-thousandth of the centreline velocity by default. It is a sum of waves whose lengths run from about half a half-height up to the size of the domain, so that an instability of any wavelength the flow favours has something to grow from that does not depend on the grid. Without it the starting states are exactly symmetric across the span and from one wavelength to the next, the equations keep them so, and the flow stays symmetric far longer than any real flow would.
   </script>
 
   <script id="vortices-text" type="text/markdown">

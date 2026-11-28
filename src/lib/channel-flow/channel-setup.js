@@ -124,22 +124,37 @@ export function perturbedChannel(flow, { bulk = 15.6, amplitude = 0.2, seed = 1 
  * break them, which takes far longer than anything in a real flow would. A
  * disturbance without those symmetries does it at once.
  *
- * Each velocity component receives its own sum of long waves, up to
- * `maxMode` periods along x and z, with random amplitudes and phases and a
- * profile across the channel that vanishes at the walls and is not symmetric
- * about the centre. The largest value is about `amplitude`. The result is
- * not divergence-free; the solver projects the state it is given.
+ * Each velocity component receives its own sum of `modes` waves with random
+ * amplitudes and phases and a profile across the channel that vanishes at
+ * the walls and is not symmetric about the centre. Their wavelengths along
+ * x and z are spread evenly in the logarithm between `shortest`, in
+ * half-heights, and the size of the domain, whatever that size is, and some
+ * do not vary along one of the two directions. An instability can only
+ * grow from a disturbance that contains its wavelength; long waves alone
+ * would leave the short ones to be seeded by rounding and truncation
+ * errors, which depend on the grid. The largest value is about `amplitude`.
+ * The result is not divergence-free; the solver projects the state it is
+ * given.
  *
  * @param {Object} flow
  * @param {Float32Array} state - as the functions above return
  * @param {Object} [opts]
  * @param {number} [opts.amplitude] - in the units of the velocity
  * @param {number} [opts.seed]
- * @param {number} [opts.maxMode]
+ * @param {number} [opts.modes] - waves per velocity component
+ * @param {number} [opts.shortest] - shortest wavelength, in half-heights
  */
-export function addBackgroundDisturbance(flow, state, { amplitude = 1e-4, seed = 7, maxMode = 4 } = {}) {
+export function addBackgroundDisturbance(flow, state, { amplitude = 1e-4, seed = 7, modes: count = 24, shortest = 0.5 } = {}) {
   if (!(amplitude > 0)) return state;
-  const { Nx, Ny, Nz, yFaces, yCenters } = flow;
+  const { Nx, Ny, Nz, Lx, Lz, yFaces, yCenters } = flow;
+  // Number of periods along a direction of length L holding N points: zero
+  // one time in five, otherwise a wavelength between `shortest` and L, and
+  // never more periods than a third of the points can carry.
+  const periods = (L, N) => {
+    if (rand() < 0.2) return 0;
+    const wavelength = shortest * (Math.max(L / shortest, 1)) ** rand();
+    return Math.max(1, Math.min(Math.round(L / wavelength), Math.floor((N - 1) / 3)));
+  };
   const rand = mulberry32(seed);
   const y0 = yFaces[0];
   const height = yFaces[Ny] - y0;
@@ -147,15 +162,16 @@ export function addBackgroundDisturbance(flow, state, { amplitude = 1e-4, seed =
   for (let component = 0; component < 3; component++) {
     const modes = [];
     let scale = 0;
-    for (let kx = 0; kx <= maxMode; kx++)
-      for (let kz = 0; kz <= maxMode; kz++) {
-        if (kx === 0 && kz === 0) continue;
-        const amp = (0.5 + rand()) / Math.hypot(kx, kz);
-        modes.push({ kx, kz, amp, px: TAU * rand(), pz: TAU * rand(), skew: 2 * rand() - 1 });
-        scale += amp * amp;
-      }
+    while (modes.length < count) {
+      const kx = periods(Lx, Nx);
+      const kz = periods(Lz, Nz);
+      if (kx === 0 && kz === 0) continue;
+      const amp = 0.5 + rand();
+      modes.push({ kx, kz, amp, px: TAU * rand(), pz: TAU * rand(), skew: 2 * rand() - 1 });
+      scale += amp * amp;
+    }
     // Random phases: the sum is a few times its root-mean-square at most.
-    const norm = amplitude / (2.5 * Math.sqrt(scale / 4));
+    const norm = amplitude / (4 * Math.sqrt(scale / 4));
     // The waves separate into x and z factors, tabulated once per mode.
     const cx = modes.map((m) => Float64Array.from({ length: Nx }, (_, i) => Math.cos((TAU * m.kx * (i + 0.5)) / Nx + m.px)));
     const cz = modes.map((m) => Float64Array.from({ length: Nz }, (_, k) => Math.cos((TAU * m.kz * (k + 0.5)) / Nz + m.pz)));
