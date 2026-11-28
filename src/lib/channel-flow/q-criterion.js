@@ -411,6 +411,8 @@ export function createQCriterion(device, flow, opts = {}) {
     /** The low-speed streak surface: { vertices, indirect, capacity, vertexCount() }. */
     streaks: streakSurface,
     q,
+    /** For views that read the fields directly, such as the volume view. */
+    buffers: { q, rowStats, levels },
     get bytes() { return owned.reduce((sum, b) => sum + b.size, 0); },
 
     /**
@@ -425,16 +427,20 @@ export function createQCriterion(device, flow, opts = {}) {
      * or decays. `floors` = { q, streak } then bounds the levels from below.
      *
      * With `computeQ: false` the contents of the `q` buffer are used as they
-     * are, which lets the marching cubes pass be tested on its own.
+     * are, which lets the marching cubes pass be tested on its own. With
+     * `march: false` only the fields and the levels are computed, for a
+     * view that does not need the triangles.
      */
-    extract(encoder, isoLevel, { computeQ = true, vortices = true, streaks = null, relative = false, floors = {} } = {}) {
+    extract(encoder, isoLevel, { computeQ = true, vortices = true, streaks = null, relative = false, floors = {}, march = true } = {}) {
       const withStreaks = streaks !== null;
+      vortices = vortices && march;
       device.queue.writeBuffer(request, 0, new Float32Array([
         isoLevel, withStreaks ? streaks : 0, relative ? 1 : 0, 0,
         floors.q ?? 0, floors.streak ?? 0, 0, 0,
       ]));
       if (vortices) vortexSurface.prepare(encoder);
-      if (withStreaks) streakSurface.prepare(encoder);
+      const marchStreaks = withStreaks && march;
+      if (marchStreaks) streakSurface.prepare(encoder);
       const pass = encoder.beginComputePass({ label: 'isosurfaces' });
       if (computeQ) {
         pass.setPipeline(qPipe);
@@ -448,7 +454,7 @@ export function createQCriterion(device, flow, opts = {}) {
       pass.setBindGroup(0, levelBind);
       pass.dispatchWorkgroups(1);
       if (vortices) vortexSurface.encode(pass);
-      if (withStreaks) streakSurface.encode(pass);
+      if (marchStreaks) streakSurface.encode(pass);
       pass.end();
     },
 

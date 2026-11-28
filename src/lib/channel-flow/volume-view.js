@@ -1,0 +1,361 @@
+/**
+ * Volume rendering of the vortices and low-speed streaks, as an alternative
+ * to the triangles of marching cubes.
+ *
+ * Two steps per frame:
+ *
+ *  1. A compute pass copies the fields that `createQCriterion` has already
+ *     computed into a 3D texture, one texel per cell, each divided by its
+ *     current threshold: Q over the Q level, the velocity deficit over the
+ *     streak level, and the streamwise velocity over the top of the colour
+ *     scale. Half floats hold these comfortably, and the GPU interpolates
+ *     them between cells for free.
+ *  2. A fragment shader marches a ray through the channel for every pixel.
+ *     Opacity rises steeply where a normalised field passes one, so what is
+ *     drawn is close to the isosurface, but resolved per pixel with a soft
+ *     edge, and with a faint haze where the field is weaker. Each sample
+ *     that contributes is lit with the gradient of the field as its normal.
+ *
+ * The rows are unevenly spaced across the channel, so the height of a
+ * sample is turned into a texture coordinate with a small lookup table.
+ *
+ * The view is blended over whatever the target already holds, which is
+ * expected to be the outline of the channel.
+ */
+
+import { gridHeaderWGSL } from './wgsl-common.js';
+
+const FORMAT = 'rgba16float';
+const MAP_SIZE = 256;
+
+function fillShader(cfg) {
+  return /* wgsl */ `
+${gridHeaderWGSL(cfg)}
+struct Fill { hi: f32 }
+@group(0) @binding(0) var<storage, read> q: array<vec2f>;
+// Per row: (mean u, sum Q^2, sum u^2, 0)
+@group(0) @binding(1) var<storage, read> rowStats: array<vec4f>;
+// (Q level, streak level, rms Q, rms u')
+@group(0) @binding(2) var<storage, read> levels: array<f32>;
+@group(0) @binding(3) var<uniform> fill: Fill;
+@group(0) @binding(4) var volume: texture_storage_3d<${FORMAT}, write>;
+@compute @workgroup_size(${cfg.wg.join(', ')})
+fn main(@builtin(global_invocation_id) gid: vec3u) {
+  if (gid.x >= NX || gid.y >= NZ || gid.z >= NY) { return; }
+  let s = q[gid.x + NX * (gid.y + NZ * gid.z)];
+  let vortex = clamp(s.x / max(levels[0], 1e-30), -8.0, 32.0);
+  let streak = clamp((rowStats[gid.z].x - s.y) / max(levels[1], 1e-30), -8.0, 32.0);
+  textureStore(volume, vec3u(gid.x, gid.z, gid.y), vec4f(vortex, streak, s.y / fill.hi, 1.0));
+}
+`;
+}
+
+const MARCH = /* wgsl */ `
+struct Scene {
+  inverse: mat4x4f,      // clip space to world
+  eye: vec3f,
+  steps: f32,
+  light: vec3f,
+  spacing: f32,          // a typical cell size, for gradients and opacity
+  boxMin: vec3f,
+  wallColour: f32,       // 1 to colour by wall distance
+  boxMax: vec3f,
+  showVortices: f32,
+  tint: vec3f,
+  showStreaks: f32,
+}
+@group(0) @binding(0) var<uniform> scene: Scene;
+@group(0) @binding(1) var volume: texture_3d<f32>;
+@group(0) @binding(2) var linear: sampler;
+// Texture coordinate across the channel at ${MAP_SIZE} equally spaced heights.
+@group(0) @binding(3) var<storage, read> heightMap: array<f32>;
+
+struct VSOut { @builtin(position) pos: vec4f, @location(0) ndc: vec2f }
+
+@vertex
+fn vs(@builtin(vertex_index) i: u32) -> VSOut {
+  let p = vec2f(f32((i << 1u) & 2u), f32(i & 2u)) * 2.0 - 1.0;
+  return VSOut(vec4f(p, 0.0, 1.0), p);
+}
+
+fn viridis(t: f32) -> vec3f {
+  let c0 = vec3f(0.2777273272234177, 0.005407344544966578, 0.3340998053353061);
+  let c1 = vec3f(0.1050930431085774, 1.404613529898575, 1.384590162594685);
+  let c2 = vec3f(-0.3308618287255563, 0.214847559468213, 0.09509516302823659);
+  let c3 = vec3f(-4.634230498983486, -5.799100973351585, -19.33244095627987);
+  let c4 = vec3f(6.228269936347081, 14.17993336680509, 56.69055260068105);
+  let c5 = vec3f(4.776384997670288, -13.74514537774601, -65.35303263337234);
+  let c6 = vec3f(-5.435455855934631, 4.645852612178535, 26.3124352495832);
+  return c0 + t * (c1 + t * (c2 + t * (c3 + t * (c4 + t * (c5 + t * c6)))));
+}
+
+// (Q / level, deficit / level, u / top of scale) at a point in the channel.
+fn field(p: vec3f) -> vec3f {
+  let size = scene.boxMax - scene.boxMin;
+  let t = clamp((p.y - scene.boxMin.y) / size.y, 0.0, 1.0) * ${MAP_SIZE - 1}.0;
+  let n = min(u32(t), ${MAP_SIZE - 2}u);
+  let v = mix(heightMap[n], heightMap[n + 1u], t - f32(n));
+  let uvw = vec3f((p.x - scene.boxMin.x) / size.x, v, (p.z - scene.boxMin.z) / size.z);
+  return textureSampleLevel(volume, linear, uvw, 0.0).xyz;
+}
+
+// How strongly a normalised field absorbs: a faint haze from a quarter of
+// the threshold, and a steep rise to full strength across the threshold.
+fn density(x: f32) -> f32 {
+  return 0.03 * smoothstep(0.25, 0.8, x) + smoothstep(0.8, 1.25, x);
+}
+
+fn noise(p: vec2f) -> f32 {
+  return fract(52.9829189 * fract(dot(p, vec2f(0.06711056, 0.00583715))));
+}
+
+@fragment
+fn fs(in: VSOut) -> @location(0) vec4f {
+  let far = scene.inverse * vec4f(in.ndc, 1.0, 1.0);
+  let dir = normalize(far.xyz / far.w - scene.eye);
+  // Where the ray enters and leaves the channel.
+  let inv = 1.0 / dir;
+  let a = (scene.boxMin - scene.eye) * inv;
+  let b = (scene.boxMax - scene.eye) * inv;
+  let lo = min(a, b);
+  let hi = max(a, b);
+  let enter = max(max(lo.x, lo.y), max(lo.z, 0.0));
+  let leave = min(hi.x, min(hi.y, hi.z));
+  if (leave <= enter) { return vec4f(0.0); }
+
+  let ds = length(scene.boxMax - scene.boxMin) / scene.steps;
+  // Full density becomes opaque within about a cell.
+  let strength = 3.0 / scene.spacing;
+  let h = scene.spacing;
+  let l = normalize(scene.light);
+  var colour = vec3f(0.0);
+  var transmittance = 1.0;
+  // Start each ray at a different offset, which trades banding for grain.
+  var t = enter + ds * noise(in.pos.xy);
+  for (var n = 0; n < 1024; n++) {
+    if (t >= leave || transmittance < 0.01) { break; }
+    let p = scene.eye + t * dir;
+    let f = field(p);
+    let dv = density(f.x) * scene.showVortices;
+    let dk = density(f.y) * scene.showStreaks;
+    let total = dv + dk;
+    if (total > 0.0005) {
+      // The fields grow towards the inside of a structure, so the outward
+      // normal is minus the gradient of whichever one dominates here.
+      let gx = field(p + vec3f(h, 0.0, 0.0)) - field(p - vec3f(h, 0.0, 0.0));
+      let gy = field(p + vec3f(0.0, h, 0.0)) - field(p - vec3f(0.0, h, 0.0));
+      let gz = field(p + vec3f(0.0, 0.0, h)) - field(p - vec3f(0.0, 0.0, h));
+      let vortex = dv >= dk;
+      var normal = -select(vec3f(gx.y, gy.y, gz.y), vec3f(gx.x, gy.x, gz.x), vortex);
+      let len = length(normal);
+      normal = select(-dir, normal / max(len, 1e-20), len > 0.0);
+      if (dot(normal, dir) > 0.0) { normal = -normal; }
+
+      let size = scene.boxMax - scene.boxMin;
+      let wall = 2.0 * min(p.y - scene.boxMin.y, scene.boxMax.y - p.y) / size.y;
+      let scalar = clamp(select(f.z, wall, scene.wallColour > 0.5), 0.0, 1.0);
+      let vortexColour = clamp(viridis(scalar), vec3f(0.0), vec3f(1.0));
+      let base = (dv * vortexColour + dk * scene.tint) / total;
+      let diffuse = max(dot(normal, l), 0.0);
+      let ambient = 0.5 + 0.5 * normal.y;
+      let spec = pow(max(dot(normal, normalize(l - dir)), 0.0), 40.0);
+      let lit = base * (0.25 + 0.2 * ambient + 0.65 * diffuse) + vec3f(0.18 * spec);
+
+      let alpha = 1.0 - exp(-total * strength * ds);
+      colour += transmittance * alpha * lit;
+      transmittance *= 1.0 - alpha;
+    }
+    t += ds;
+  }
+  // Premultiplied, for blending over the target.
+  return vec4f(colour, 1.0 - transmittance);
+}
+`;
+
+// Inverse of a column-major 4x4 matrix.
+function invert(m) {
+  const out = new Float32Array(16);
+  const [a00, a01, a02, a03, a10, a11, a12, a13, a20, a21, a22, a23, a30, a31, a32, a33] = m;
+  const b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10;
+  const b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11;
+  const b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12;
+  const b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30;
+  const b08 = a20 * a33 - a23 * a30, b09 = a21 * a32 - a22 * a31;
+  const b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+  const det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+  const d = 1 / det;
+  out[0] = (a11 * b11 - a12 * b10 + a13 * b09) * d;
+  out[1] = (a02 * b10 - a01 * b11 - a03 * b09) * d;
+  out[2] = (a31 * b05 - a32 * b04 + a33 * b03) * d;
+  out[3] = (a22 * b04 - a21 * b05 - a23 * b03) * d;
+  out[4] = (a12 * b08 - a10 * b11 - a13 * b07) * d;
+  out[5] = (a00 * b11 - a02 * b08 + a03 * b07) * d;
+  out[6] = (a32 * b02 - a30 * b05 - a33 * b01) * d;
+  out[7] = (a20 * b05 - a22 * b02 + a23 * b01) * d;
+  out[8] = (a10 * b10 - a11 * b08 + a13 * b06) * d;
+  out[9] = (a01 * b08 - a00 * b10 - a03 * b06) * d;
+  out[10] = (a30 * b04 - a31 * b02 + a33 * b00) * d;
+  out[11] = (a21 * b02 - a20 * b04 - a23 * b00) * d;
+  out[12] = (a11 * b07 - a10 * b09 - a12 * b06) * d;
+  out[13] = (a00 * b09 - a01 * b07 + a02 * b06) * d;
+  out[14] = (a31 * b01 - a30 * b03 - a32 * b00) * d;
+  out[15] = (a20 * b03 - a21 * b01 + a22 * b00) * d;
+  return out;
+}
+
+/**
+ * @param {GPUDevice} device
+ * @param {Object} flow - result of createChannelFlow
+ * @param {Object} surface - result of createQCriterion, whose `buffers` this reads
+ * @param {GPUTextureFormat} format - format of the target
+ */
+export function createVolumeView(device, flow, surface, format) {
+  const { Nx, Ny, Nz, yFaces, yCenters } = flow;
+  const cfg = flow.config;
+  const y0 = yFaces[0];
+  const y1 = yFaces[Ny];
+
+  const volume = device.createTexture({
+    label: 'vortex volume',
+    dimension: '3d',
+    size: [Nx, Ny, Nz],
+    format: FORMAT,
+    usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
+  });
+  const volumeView = volume.createView();
+  // Periodic along the channel and across the span, held at the walls.
+  const sampler = device.createSampler({
+    magFilter: 'linear',
+    minFilter: 'linear',
+    addressModeU: 'repeat',
+    addressModeV: 'clamp-to-edge',
+    addressModeW: 'repeat',
+  });
+
+  // Texture coordinate of each height: rows hold their values at the cell
+  // centres, so a height between two centres falls between two texels.
+  const map = new Float32Array(MAP_SIZE);
+  for (let n = 0, j = 0; n < MAP_SIZE; n++) {
+    const y = y0 + ((y1 - y0) * n) / (MAP_SIZE - 1);
+    while (j < Ny - 2 && yCenters[j + 1] < y) j++;
+    const fraction = Ny > 1 ? (y - yCenters[j]) / (yCenters[j + 1] - yCenters[j]) : 0;
+    map[n] = (j + Math.min(1, Math.max(0, fraction)) + 0.5) / Ny;
+  }
+  const heightMap = device.createBuffer({ label: 'volume height map', size: map.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+  device.queue.writeBuffer(heightMap, 0, map);
+  const fillUniform = device.createBuffer({ label: 'volume fill', size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const scene = device.createBuffer({ label: 'volume scene', size: 160, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+
+  const fillModule = device.createShaderModule({ label: 'volume fill', code: fillShader(cfg) });
+  const fillPipeline = device.createComputePipeline({
+    label: 'volume fill',
+    layout: 'auto',
+    compute: { module: fillModule, entryPoint: 'main' },
+  });
+  const { q, rowStats, levels } = surface.buffers;
+  const fillBind = device.createBindGroup({
+    layout: fillPipeline.getBindGroupLayout(0),
+    entries: [
+      { binding: 0, resource: { buffer: q } },
+      { binding: 1, resource: { buffer: rowStats } },
+      { binding: 2, resource: { buffer: levels } },
+      { binding: 3, resource: { buffer: fillUniform } },
+      { binding: 4, resource: volumeView },
+    ],
+  });
+  const wg = cfg.wg;
+  const grid = [Math.ceil(Nx / wg[0]), Math.ceil(Nz / wg[1]), Math.ceil(Ny / wg[2])];
+
+  const marchModule = device.createShaderModule({ label: 'volume march', code: MARCH });
+  const marchPipeline = device.createRenderPipeline({
+    label: 'volume march',
+    layout: 'auto',
+    vertex: { module: marchModule, entryPoint: 'vs' },
+    fragment: {
+      module: marchModule,
+      entryPoint: 'fs',
+      targets: [{
+        format,
+        blend: {
+          color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' },
+          alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' },
+        },
+      }],
+    },
+    primitive: { topology: 'triangle-list' },
+  });
+  const marchBind = device.createBindGroup({
+    layout: marchPipeline.getBindGroupLayout(0),
+    entries: [
+      { binding: 0, resource: { buffer: scene } },
+      { binding: 1, resource: volumeView },
+      { binding: 2, resource: sampler },
+      { binding: 3, resource: { buffer: heightMap } },
+    ],
+  });
+
+  const spacing = Math.min(flow.dx, flow.dz, (y1 - y0) / Ny);
+
+  return {
+    bytes: Nx * Ny * Nz * 8 + map.byteLength,
+
+    /**
+     * Encode the copy of the current fields into the volume. Call after
+     * `surface.extract`, which computes them and their thresholds; it need
+     * not march (`march: false`).
+     *
+     * @param {number} hi - streamwise velocity at the top of the colour scale
+     */
+    update(encoder, { hi }) {
+      device.queue.writeBuffer(fillUniform, 0, new Float32Array([hi, 0, 0, 0]));
+      const pass = encoder.beginComputePass({ label: 'volume fill' });
+      pass.setPipeline(fillPipeline);
+      pass.setBindGroup(0, fillBind);
+      pass.dispatchWorkgroups(...grid);
+      pass.end();
+    },
+
+    /**
+     * Encode the ray march, blended over the contents of `target`.
+     *
+     * @param {GPUCommandEncoder} encoder
+     * @param {GPUTextureView} target
+     * @param {Object} view
+     * @param {Float32Array} view.projView - column-major, depth in [0, 1]
+     * @param {ArrayLike<number>} view.eye
+     * @param {'velocity' | 'wall'} [view.colourBy]
+     * @param {boolean} [view.vortices], [view.streaks] - which fields to draw
+     * @param {number[]} [view.streakColour] - RGB in [0, 1]
+     * @param {number} [view.steps] - samples along the diagonal of the channel
+     */
+    draw(encoder, target, {
+      projView, eye,
+      colourBy = 'velocity', vortices = true, streaks = false, streakColour = [0.86, 0.5, 0.3],
+      steps = 224,
+    }) {
+      const data = new Float32Array(40);
+      data.set(invert(projView), 0);
+      data.set([eye[0], eye[1], eye[2], Math.min(1024, steps)], 16);
+      // The same light as the isosurface view.
+      data.set([eye[0] - 0.5 * flow.Lx, Math.abs(eye[1]) + 2, eye[2] - 0.5 * flow.Lz, spacing], 20);
+      data.set([0, y0, 0, colourBy === 'wall' ? 1 : 0], 24);
+      data.set([flow.Lx, y1, flow.Lz, vortices ? 1 : 0], 28);
+      data.set([...streakColour.slice(0, 3), streaks ? 1 : 0], 32);
+      device.queue.writeBuffer(scene, 0, data);
+      const pass = encoder.beginRenderPass({
+        colorAttachments: [{ view: target, loadOp: 'load', storeOp: 'store' }],
+      });
+      pass.setPipeline(marchPipeline);
+      pass.setBindGroup(0, marchBind);
+      pass.draw(3);
+      pass.end();
+    },
+
+    destroy() {
+      volume.destroy();
+      heightMap.destroy();
+      fillUniform.destroy();
+      scene.destroy();
+    },
+  };
+}

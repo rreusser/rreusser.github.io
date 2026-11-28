@@ -34,6 +34,7 @@
     import { createSliceView } from './lib/channel-flow/slice-view.js';
     import { createQCriterion } from './lib/channel-flow/q-criterion.js';
     import { createIsosurfaceView } from './lib/channel-flow/isosurface-view.js';
+    import { createVolumeView } from './lib/channel-flow/volume-view.js';
     import { validateChannelFlow, validateQCriterion } from './lib/channel-flow/validation.js';
   </script>
 
@@ -220,7 +221,7 @@
     const planView = makeCanvas('channel-plan-view', 0.5);
     const statusLine = html`<div id="channel-status" style="font: 12px var(--monospace, monospace); white-space: pre-wrap"></div>`;
     const vortexContainer = html`<div id="channel-vortices-container" style="touch-action: none">${vortexCanvas.canvas}</div>`;
-    display(html`<div style="font-size: 0.8em; max-width: ${figureWidth}px">Vortices: isosurface of Q, coloured from dark to bright. Low-speed streaks in orange.</div>`);
+    display(html`<div style="font-size: 0.8em; max-width: ${figureWidth}px">Vortices: regions of high Q, coloured from dark to bright. Low-speed streaks in orange.</div>`);
     const vortexFigure = expandable(vortexContainer, {
       width: figureWidth,
       height: Math.round(0.62 * figureWidth),
@@ -397,6 +398,11 @@
     const stepsPerFrame = kept('steps', num(1, 20, 1), 4, Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
     const sliceComponent = kept('show', oneOf({ u: 'u', v: 'v', w: 'w', p: 'p' }), 'u', Inputs.radio(['u', 'v', 'w', 'p'], { label: 'Show', value: 'u' }));
     const planHeight = kept('plan', num(0.01, 1, 0.01), 0.15, Inputs.range([0.01, 1], { label: 'Plan view height above the wall', step: 0.01, value: 0.15 }));
+    // Triangles from marching cubes, or a ray-marched volume with soft edges.
+    const renderMode = kept('render', oneOf({ surfaces: 'surfaces', volume: 'volume' }), 'volume', Inputs.radio(
+      new Map([['Volume', 'volume'], ['Surfaces', 'surfaces']]),
+      { label: 'Draw structures as', value: 'volume' }
+    ));
     const showVortices = kept('vortices', flag, true, Inputs.toggle({ label: 'Show vortices', value: true }));
     // Both thresholds are multiples of the current root-mean-square of
     // their quantity over the channel, so the surfaces follow the flow from
@@ -454,7 +460,8 @@
     const sliceView = createSliceView(device, flow, canvasFormat);
     const vortices = createQCriterion(device, flow);
     const vortexView = createIsosurfaceView(device, flow, vortices, canvasFormat);
-    owned.push(sliceView, vortices, vortexView);
+    const volumeView = createVolumeView(device, flow, vortices, canvasFormat);
+    owned.push(sliceView, vortices, vortexView, volumeView);
     // Mutated by the frame loop; read by the plots.
     const firstStats = await flow.statistics();
     // Null means this run was replaced by a newer one while it waited. The
@@ -508,7 +515,7 @@
   <script id="simulation-resolution" type="module">
     const units = wallUnits(flow, nominalReTau);
     display(html`<p style="font-size: 0.9em">
-      ${(flow.cells / 1e6).toFixed(2)} million cells, ${((flow.bytes + vortices.bytes) / 2 ** 20).toFixed(0)} MB.
+      ${(flow.cells / 1e6).toFixed(2)} million cells, ${((flow.bytes + vortices.bytes + volumeView.bytes) / 2 ** 20).toFixed(0)} MB.
       Nominal friction Reynolds number ${nominalReTau.toFixed(0)}:
       domain ${units.LxPlus.toFixed(0)} × ${(2 * nominalReTau).toFixed(0)} × ${units.LzPlus.toFixed(0)} wall units;
       spacing Δx⁺ = ${units.dxPlus.toFixed(1)}, Δz⁺ = ${units.dzPlus.toFixed(1)},
@@ -603,12 +610,14 @@
           `max |div| ${stats.maxDivergence.toExponential(1)}\n` +
           resolutionLine(stats) +
           (showVortices
-            ? `\nvortices: Q = ${live.levels.q.toPrecision(3)}   ${Math.round(live.triangles).toLocaleString()} triangles` +
-              (3 * live.triangles > vortices.capacity ? ' (truncated: raise the threshold)' : '')
+            ? `\nvortices: Q = ${live.levels.q.toPrecision(3)}` + (renderMode === 'volume' ? '' :
+              `   ${Math.round(live.triangles).toLocaleString()} triangles` +
+              (3 * live.triangles > vortices.capacity ? ' (truncated: raise the threshold)' : ''))
             : '') +
           (showStreaks
-            ? `\nstreaks: u′ = −${live.levels.streak.toPrecision(3)}   ${Math.round(live.streakTriangles).toLocaleString()} triangles` +
-              (3 * live.streakTriangles > vortices.streaks.capacity ? ' (truncated: raise the deficit)' : '')
+            ? `\nstreaks: u′ = −${live.levels.streak.toPrecision(3)}` + (renderMode === 'volume' ? '' :
+              `   ${Math.round(live.streakTriangles).toLocaleString()} triangles` +
+              (3 * live.streakTriangles > vortices.streaks.capacity ? ' (truncated: raise the deficit)' : ''))
             : '') +
           (view.note ? `\n${view.note}` : '');
     };
@@ -719,17 +728,30 @@
           // The floors keep rounding noise out of view in a flow with no
           // disturbance at all.
           const centre = Math.abs(stats.u[flow.Ny >> 1]);
+          const volume = renderMode === 'volume';
+          const hi = 1.1 * stats.u[flow.Ny >> 1];
           vortices.extract(encoder, qLevel, {
             vortices: showVortices,
             streaks: showStreaks ? streakLevel : null,
             relative: true,
             floors: { q: 1e-6 * centre * centre, streak: 1e-4 * centre },
+            // The volume reads the fields themselves and needs no triangles.
+            march: !volume,
           });
-          vortexView.draw(encoder, texture.createView(), canvas.width, canvas.height, {
-            projView, eye, lo: 0, hi: 1.1 * stats.u[flow.Ny >> 1],
-            colourBy: vortexColour, vortices: showVortices, streaks: showStreaks,
+          const target = texture.createView();
+          // In volume mode this draws only the channel outline, and the
+          // volume is blended over it.
+          vortexView.draw(encoder, target, canvas.width, canvas.height, {
+            projView, eye, lo: 0, hi,
+            colourBy: vortexColour, vortices: showVortices && !volume, streaks: showStreaks && !volume,
             background: theme.background, foreground: theme.foreground,
           });
+          if (volume) {
+            volumeView.update(encoder, { hi });
+            volumeView.draw(encoder, target, {
+              projView, eye, colourBy: vortexColour, vortices: showVortices, streaks: showStreaks,
+            });
+          }
           // While the flow is running, a frame of video is exactly one
           // batch of time steps: redraws between batches, for the camera or
           // for new statistics, are not recorded. While it is paused, every
@@ -748,12 +770,12 @@
             live.levels = levels;
             if (!advancing) updateStatus();
           });
-          if (showVortices) vortices.vertexCount().then((n) => {
+          if (showVortices && renderMode !== 'volume') vortices.vertexCount().then((n) => {
             if (n === null) return;
             live.triangles = n / 3;
             if (!advancing) updateStatus();
           });
-          if (showStreaks) vortices.streaks.vertexCount().then((n) => {
+          if (showStreaks && renderMode !== 'volume') vortices.streaks.vertexCount().then((n) => {
             if (n === null) return;
             live.streakTriangles = n / 3;
             if (!advancing) updateStatus();
@@ -1284,6 +1306,10 @@
     Vortices are half of the picture near a wall. The other half is the streaks of slow fluid that they lift, which in turn give rise to new vortices. To show them, split the streamwise velocity into its average ${tex`\bar u(y)`} over the plane at each height and the remainder ${tex`u' = u - \bar u`}. The second surface in the view is drawn where ${tex`u'`} equals a chosen negative value, so it encloses fluid moving slower than its surroundings by at least that amount. It is extracted in the same way as the surface of ${tex`Q`}.
 
     Seen together, the two surfaces show the relation described earlier. Hairpins sit astride a streak with their legs along its flanks, and in the turbulent channel the vortices near the wall lie beside the streaks, not on them. Like the threshold on ${tex`Q`}, the velocity deficit is a free choice, and for the same reason it is a multiple of the current root-mean-square of ${tex`u'`} over the channel.
+  </script>
+
+  <script id="volume-text" type="text/markdown">
+    A surface made of triangles shows a single level of the field, and a small change in the field can move it a long way, so that structures seem to appear and vanish abruptly. The default view therefore draws the same fields as a volume. For every pixel a ray is followed through the channel, and at each step along it the fields are read from a three-dimensional texture, which the GPU interpolates between the cells. The fluid is treated as transparent where a field is well below its threshold, as a faint haze from about a quarter of the threshold, and as nearly opaque just above it. Each step that contributes is lit as a surface would be, with the gradient of the field as its normal, and the contributions are added from front to back until the ray is blocked or leaves the channel. The result is close to the surface of the threshold, but its edge is soft and is resolved at the scale of a pixel, not of a cell, and the weaker field around a structure remains visible. The triangles of marching cubes are still available as the other choice of the control.
   </script>
 
   <script id="validation-heading" type="text/markdown">
