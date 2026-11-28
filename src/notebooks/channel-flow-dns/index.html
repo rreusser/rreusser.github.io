@@ -328,6 +328,7 @@
             ['amp', 'amplitude', [0, 0.4], 0.01, 0.15, 'Peak wall-normal velocity'],
             ['lx', 'lx', [0.2, 2], 0.05, 0.8, 'Streamwise extent'],
             ['lz', 'lz', [0.1, 1], 0.05, 0.35, 'Spanwise extent'],
+            ['height', 'height', [0.2, 0.8], 0.01, 0.57, 'Height of the vortex pair above the wall'],
           ],
         };
     // The URL's set-up values belong to the scenario the URL names. Just
@@ -438,7 +439,13 @@
     const startingState =
       scenario === 'turbulent' ? perturbedChannel(flow, { amplitude: setup.amplitude })
       : scenario === 'ktype' ? waves.state
-      : localizedDisturbance(flow, { amplitude: setup.amplitude, lx: setup.lx, lz: setup.lz });
+      // The pair's profile across the channel is (1 + y)^p (1 - y)^q, which
+      // peaks 2p / (p + q) above the lower wall. A lower peak also keeps
+      // the disturbance away from the upper wall.
+      : localizedDisturbance(flow, {
+          amplitude: setup.amplitude, lx: setup.lx, lz: setup.lz,
+          p: 2, q: 2 * (2 / setup.height - 1),
+        });
     // The centreline velocity is one in the laminar scenarios and that of
     // the starting parabola in the turbulent one.
     const centreline = scenario === 'turbulent' ? 1.5 * 15.6 : 1;
