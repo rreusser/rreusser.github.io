@@ -193,6 +193,8 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
  * @param {number} [opts.forcing] - uniform streamwise body force (minus the
  *   mean pressure gradient)
  * @param {'no-slip'|'free-slip'} [opts.wall]
+ * @param {'no-slip'|'free-slip'} [opts.upperWall] - the upper wall alone;
+ *   by default the same as `wall`
  * @param {[number, number, number]} [opts.workgroup] - stencil workgroup size
  *   in (x, z, y) (tuning)
  */
@@ -203,7 +205,11 @@ export function createChannelFlow(device, opts) {
   const dz = Lz / Nz;
   const cells = Nx * Ny * Nz;
   const wg = opts.workgroup ?? [16, 4, 4];
-  const cfg = { Nx, Ny, Nz, dx, dz, wg, wallSign: opts.wall === 'free-slip' ? 1 : -1 };
+  const cfg = {
+    Nx, Ny, Nz, dx, dz, wg,
+    wallSign: opts.wall === 'free-slip' ? 1 : -1,
+    wallSignTop: (opts.upperWall ?? opts.wall) === 'free-slip' ? 1 : -1,
+  };
 
   if (cells * 16 > device.limits.maxStorageBufferBindingSize) {
     throw new Error(

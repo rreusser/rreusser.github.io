@@ -223,6 +223,42 @@ function discretePoiseuille(flow, G, nu) {
   return u;
 }
 
+/**
+ * With a free-slip upper boundary the steady forced flow is half a parabola,
+ * u = (G / 2 nu) (4 - (1 - y)^2), with no shear at the top. Started from it,
+ * the flow should stay put.
+ */
+async function testOpenChannel(device, results, create) {
+  const Nx = 8, Ny = 32, Nz = 8, nu = 0.05, G = 0.025;
+  const flow = create(device, {
+    Nx, Ny, Nz, Lx: 2, Lz: 2, ...tanhGrid(Ny, 1.5), nu, forcing: G, upperWall: 'free-slip',
+  });
+  const profile = (y) => (G / (2 * nu)) * (4 - (1 - y) ** 2);
+  const umax = profile(1);
+  const state = new Float32Array(4 * Nx * Ny * Nz);
+  for (let j = 0; j < Ny; j++)
+    for (let c = 0; c < Nx * Nz; c++) state[4 * (c + Nx * Nz * j)] = profile(flow.yCenters[j]);
+  flow.setState(state);
+  flow.project();
+  flow.advance(0.002, 100);
+  const got = await flow.readState();
+  const stats = await flow.statistics();
+  let moved = 0;
+  for (let j = 0; j < Ny; j++)
+    for (let c = 0; c < Nx * Nz; c++) {
+      const o = 4 * (c + Nx * Nz * j);
+      moved = Math.max(moved, Math.abs(got[o] - profile(flow.yCenters[j])), Math.abs(got[o + 1]), Math.abs(got[o + 2]));
+    }
+  const grid = `${Nx}x${Ny}x${Nz} tanh`;
+  // The second-order schemes hold their own discrete steady state, which
+  // differs from the exact profile at the level of their truncation error.
+  results.push({ test: 'Open channel: departure from the half parabola at t = 0.2', grid, value: moved / umax, limit: flow.wallNormalOrder === 4 ? 1e-4 : 5e-3 });
+  // All the driving force is taken by the lower wall: shear = G times the height.
+  results.push({ test: 'Open channel: lower wall shear over the driving force', grid, value: Math.abs(stats.wallShear[0] / (2 * G) - 1), limit: flow.wallNormalOrder === 4 ? 1e-3 : 2e-2 });
+  results.push({ test: 'Open channel: upper wall shear', grid, value: Math.abs(stats.wallShear[1]) / (2 * G), limit: 1e-6 });
+  flow.destroy();
+}
+
 /** Forced laminar flow on a stretched grid stays put, and is near the parabola. */
 async function testPoiseuille(device, results, create) {
   const Nx = 8, Ny = 32, Nz = 8, nu = 0.05, G = 0.1;
@@ -402,16 +438,25 @@ async function testTollmienSchlichting(device, results, create) {
  *
  * @param {'fourier'|'fourier-second'|'finite-difference'} [method] - which
  *   solver to test; see `FLOW_METHODS`
+ * @param {Object} [opts]
+ * @param {string[]} [opts.only] - names of the tests to run; all by default
  */
-export async function validateChannelFlow(device, method = 'fourier') {
+export async function validateChannelFlow(device, method = 'fourier', { only = null } = {}) {
   const create = FACTORIES[method];
   const results = [];
-  await testDivergence(device, results, create);
-  await testTaylorGreen(device, results, create);
-  await testEnergy(device, results, create);
-  await testPoiseuille(device, results, create);
-  await testStartup(device, results, create);
-  await testTollmienSchlichting(device, results, create);
+  const tests = {
+    divergence: testDivergence,
+    taylorGreen: testTaylorGreen,
+    energy: testEnergy,
+    poiseuille: testPoiseuille,
+    openChannel: testOpenChannel,
+    startup: testStartup,
+    tollmienSchlichting: testTollmienSchlichting,
+  };
+  // `only` restricts the run to the named tests, for a quick check of one.
+  for (const [name, test] of Object.entries(tests)) {
+    if (!only || only.includes(name)) await test(device, results, create);
+  }
   for (const r of results) {
     r.pass = Number.isFinite(r.value) && (r.atLeast ? r.value >= r.limit : r.value <= r.limit);
   }

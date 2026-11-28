@@ -331,6 +331,8 @@
             ['lz', 'lz', [0.1, 1], 0.05, 0.35, 'Spanwise extent'],
             ['height', 'height', [0.2, 0.8], 0.01, 0.57, 'Height of the vortex pair above the wall'],
           ],
+          // Key in the URL, name in the form, default and label.
+          toggles: [['open', 'open', false, 'Free-slip upper boundary']],
         };
     // The URL's set-up values belong to the scenario the URL names. Just
     // after the scenario has been changed it still names the previous one,
@@ -355,16 +357,22 @@
       setupFields[name] = urlSettings.persist(key, codec, value, input, { restore });
       setupInputs.push(input);
     }
+    for (const [key, name, value, label] of setupSpec.toggles ?? []) {
+      const input = Inputs.toggle({ label, value });
+      setupFields[name] = urlSettings.persist(key, flag, value, input, { restore });
+      setupInputs.push(input);
+    }
+    const setupNames = [...setupSpec.fields, ...(setupSpec.toggles ?? [])].map(([, name]) => name);
     // Coming back to a scenario brings back the values it last had.
     const remembered = figureUi.setup[scenario];
     if (remembered) {
       gridAccess.set(remembered.grid);
-      for (const [, name] of setupSpec.fields) setupFields[name].value = remembered[name];
+      for (const name of setupNames) setupFields[name].value = remembered[name];
     }
     invalidation.then(() => {
       figureUi.setup[scenario] = {
         grid: gridAccess.get(),
-        ...Object.fromEntries(setupSpec.fields.map(([, name]) => [name, setupFields[name].value])),
+        ...Object.fromEntries(setupNames.map((name) => [name, setupFields[name].value])),
       };
       urlSettings.release(setupInputs);
     });
@@ -375,7 +383,7 @@
     });
     display(html`<div id="channel-setup">
       ${setupForm}${restartButton}
-      <div style="font-size: 0.8em; opacity: 0.75">The Reynolds number takes effect at once. The other settings here define the grid and the starting state, and take effect on restart.</div>
+      <div style="font-size: 0.8em; opacity: 0.75">The Reynolds number takes effect at once. The other settings here define the grid, the boundaries and the starting state, and take effect on restart.</div>
     </div>`);
     // The Reynolds number is only the viscosity, which the running flow
     // reads at every step, so it is applied live in the cell below.
@@ -433,7 +441,7 @@
     const flow = createFlow(device,
       scenario === 'turbulent' ? channelOptions({ reTau: setup.reynolds, ...setup.grid })
       : scenario === 'ktype' ? kTypeOptions({ re: setup.reynolds, alpha: setup.alpha, beta: setup.beta, ...setup.grid })
-      : laminarOptions({ re: setup.reynolds, ...setup.grid }));
+      : laminarOptions({ re: setup.reynolds, openChannel: !!setup.open, ...setup.grid }));
     // The eigenmodes that seed the K-type run, for the stability section below.
     const waves = scenario === 'ktype'
       ? kTypeDisturbance(flow, {
@@ -450,6 +458,7 @@
       : localizedDisturbance(flow, {
           amplitude: setup.amplitude, lx: setup.lx, lz: setup.lz,
           p: 2, q: 2 * (2 / setup.height - 1),
+          openChannel: !!setup.open,
         });
     // The centreline velocity is one in the laminar scenarios and that of
     // the starting parabola in the turbulent one.
@@ -486,7 +495,10 @@
     // friction, against which the wall shear is reported, is updated here.
     // The turbulent scenario keeps its unit driving force.
     flow.sim.nu = 1 / reynolds;
-    if (scenario !== 'turbulent') scales.drive = 2 / reynolds;
+    // Under a free-slip upper boundary the lower wall alone balances the
+    // force over the whole height, and laminar friction there is 1 / Re.
+    const openChannel = flow.config.wallSignTop === 1 && flow.config.wallSign !== 1;
+    if (scenario !== 'turbulent') scales.drive = (openChannel ? 1 : 2) / reynolds;
     scales.reTau = Math.sqrt(scales.drive) / flow.sim.nu;
     const nominalReTau = scales.reTau;
     figureState.dirty = true;
@@ -532,6 +544,8 @@
 
     **Turbulent channel** starts from a strongly disturbed profile that breaks down almost at once, and settles into sustained turbulence at the chosen friction Reynolds number.
 
+    The localized disturbance can also be run under a free-slip upper boundary, on which the fluid slides without friction. The upper wall is then no longer there to become turbulent itself, and the flow near the lower wall behaves more like a boundary layer under an open stream. The laminar flow in that case is half a parabola with its largest velocity, one, at the top, so at the same Reynolds number the layer is twice as deep as each half of the closed channel.
+
     Every scenario also starts with a weak random disturbance, a ten-thousandth of the centreline velocity by default. Without it the starting states are exactly symmetric across the span and from one wavelength to the next, the equations keep them so, and the flow stays symmetric far longer than any real flow would.
   </script>
 
@@ -562,7 +576,8 @@
     // Grid spacing in wall units from the current wall shear, and how close
     // the streamwise velocity is to the grid scale (see the text).
     const resolutionLine = (stats) => {
-      const uTau = Math.sqrt(Math.max(0.5 * (stats.wallShear[0] + stats.wallShear[1]), 0));
+      // The larger of the two walls' shear, which also covers a free-slip upper boundary.
+      const uTau = Math.sqrt(Math.max(stats.wallShear[0], stats.wallShear[1], 0));
       const plus = uTau / flow.sim.nu;
       const g = stats.gridScale;
       const coarse = Math.max(g.x, g.z) > 0.5;
@@ -803,11 +818,15 @@
     const plotHolder = display(html`<div id="channel-statistics"></div>`);
     const drawPlots = () => {
       const stats = live.stats;
-      const half = flow.Ny >> 1;
-      const uTau = Math.sqrt(Math.max(0.5 * (stats.wallShear[0] + stats.wallShear[1]), 1e-12));
+      // Between two walls the two halves are averaged. Under a free-slip
+      // upper boundary there is one wall, and the profile runs to the top.
+      const open = flow.config.wallSignTop === 1 && flow.config.wallSign !== 1;
+      const half = open ? flow.Ny : flow.Ny >> 1;
+      const shear = open ? stats.wallShear[0] : 0.5 * (stats.wallShear[0] + stats.wallShear[1]);
+      const uTau = Math.sqrt(Math.max(shear, 1e-12));
       const profile = Array.from({ length: half }, (_, j) => ({
         yPlus: ((flow.yCenters[j] - flow.yFaces[0]) * uTau) / flow.sim.nu,
-        uPlus: (0.5 * (stats.u[j] + stats.u[flow.Ny - 1 - j])) / uTau,
+        uPlus: (open ? stats.u[j] : 0.5 * (stats.u[j] + stats.u[flow.Ny - 1 - j])) / uTau,
       }));
       const sublayer = d3.range(0.5, 12, 0.5).map((y) => ({ yPlus: y, uPlus: y }));
       const reNow = uTau / flow.sim.nu;

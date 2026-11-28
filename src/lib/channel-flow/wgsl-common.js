@@ -5,14 +5,17 @@
  */
 
 /** WGSL grid constants and the stage parameter struct, shared by every shader that reads the state. */
-export function gridHeaderWGSL({ Nx, Ny, Nz, dx, dz, wallSign }) {
+export function gridHeaderWGSL({ Nx, Ny, Nz, dx, dz, wallSign, wallSignTop = wallSign }) {
   return /* wgsl */ `
 const NX = ${Nx}u;
 const NY = ${Ny}u;
 const NZ = ${Nz}u;
 const IDX = ${(1 / dx).toExponential(9)};
 const IDZ = ${(1 / dz).toExponential(9)};
+// Ghost tangential velocity over the interior one, below the lower wall and
+// above the upper one: -1 for no slip, +1 for free slip.
 const WALL = ${wallSign.toFixed(1)};
+const WALL_TOP = ${wallSignTop.toFixed(1)};
 
 struct Params {
   a: f32,          // dt * gamma
@@ -34,7 +37,7 @@ struct Params {
 /**
  * WGSL accessor for the velocity buffer `name` with periodic wrap in x and z
  * and mirrored ghost cells beyond the walls. The ghost tangential velocity is
- * WALL times the interior one (-1: no slip, +1: free slip), and the ghost
+ * WALL (below) or WALL_TOP (above) times the interior one, and the ghost
  * wall-normal velocity is zero, which is also the value on the top wall.
  */
 export function stateAccessorWGSL(name) {
@@ -45,7 +48,8 @@ fn at(i: i32, j: i32, k: i32) -> vec4f {
   let jj = u32(clamp(j, 0, i32(NY) - 1));
   var q = ${name}[ii + NX * (kk + NZ * jj)];
   if (j < 0 || j >= i32(NY)) {
-    q = vec4f(WALL * q.x, 0.0, WALL * q.z, q.w);
+    let sign = select(WALL, WALL_TOP, j > 0);
+    q = vec4f(sign * q.x, 0.0, sign * q.z, q.w);
   }
   return q;
 }

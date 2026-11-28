@@ -202,6 +202,9 @@ export function createFlowStatistics(device, { cfg, state, ymesh, sim, grid, div
         out.wallShear = wallSlopes
           ? wallSlopes(out.u).map((slope) => sim.nu * slope)
           : [(sim.nu * out.u[0]) / (0.5 * h[0]), (sim.nu * out.u[Ny - 1]) / (0.5 * h[Ny - 1])];
+        // A free-slip wall carries no shear.
+        if (cfg.wallSign === 1) out.wallShear[0] = 0;
+        if ((cfg.wallSignTop ?? cfg.wallSign) === 1) out.wallShear[1] = 0;
         return out;
       } catch (error) {
         // Destroying the buffers rejects a read that is still in flight.

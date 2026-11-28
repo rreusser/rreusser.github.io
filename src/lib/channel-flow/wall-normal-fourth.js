@@ -100,6 +100,12 @@ function convectiveGhostRules(freeSlip) {
   };
 }
 
+/** The rules for the lower and the upper wall of a configuration. */
+function wallRules(cfg, convective = false) {
+  const rules = convective ? convectiveGhostRules : ghostRules;
+  return { lo: rules(cfg.wallSign === 1), hi: rules((cfg.wallSignTop ?? cfg.wallSign) === 1) };
+}
+
 const vec3 = (w) => `vec3f(${w.map((x) => x.toExponential(9)).join(', ')})`;
 
 /** WGSL for the mirrored metric lookups and the ghost weights. */
@@ -109,8 +115,11 @@ function metricWGSL(binding, ghosts) {
 // 1 / (J dxi) at face j, J at centre j, J at face j). Beyond the walls the
 // metric is that of the mapping continued smoothly, not a mirror image.
 @group(0) @binding(${binding}) var<storage, read> metric: array<vec4f>;
-const WC = array<vec3f, 3>(${ghosts.centre.map(vec3).join(', ')});
-const WF = array<vec3f, 2>(${ghosts.face.map(vec3).join(', ')});
+// Ghost weights below the lower wall, and above the upper one.
+const WC = array<vec3f, 3>(${ghosts.lo.centre.map(vec3).join(', ')});
+const WF = array<vec3f, 2>(${ghosts.lo.face.map(vec3).join(', ')});
+const WCT = array<vec3f, 3>(${ghosts.hi.centre.map(vec3).join(', ')});
+const WFT = array<vec3f, 2>(${ghosts.hi.face.map(vec3).join(', ')});
 fn rc(j: i32) -> u32 {
   if (j < 0) { return u32(-1 - j); }
   if (j >= i32(NY)) { return u32(2 * i32(NY) - 1 - j); }
@@ -136,7 +145,7 @@ fn ${name}(${args}j: i32) -> ${type} {
     let w = WC[u32(-1 - j)];
     return w.x * ${at('0u')} + w.y * ${at('1u')} + w.z * ${at('2u')};
   }
-  let w = WC[u32(j - i32(NY))];
+  let w = WCT[u32(j - i32(NY))];
   return w.x * ${at('NY - 1u')} + w.y * ${at('NY - 2u')} + w.z * ${at('NY - 3u')};
 }
 `;
@@ -152,7 +161,7 @@ fn ${name}(${args}j: i32) -> ${type} {
     let w = WF[u32(-1 - j)];
     return w.x * ${at('1u')} + w.y * ${at('2u')} + w.z * ${at('3u')};
   }
-  let w = WF[u32(j - i32(NY) - 1)];
+  let w = WFT[u32(j - i32(NY) - 1)];
   return w.x * ${at('NY - 1u')} + w.y * ${at('NY - 2u')} + w.z * ${at('NY - 3u')};
 }
 `;
@@ -210,7 +219,7 @@ fn carried(i: u32, k: u32, f: i32) -> vec2f {
 
 function predictorShader(cfg, header) {
   const F = FOURTH_ORDER_PRODUCTS;
-  const ghosts = ghostRules(cfg.wallSign === 1);
+  const ghosts = wallRules(cfg);
   return /* wgsl */ `
 ${header}
 @group(0) @binding(0) var<storage, read> spec: array<vec2f>;
@@ -289,7 +298,7 @@ const divergenceOf = (field) =>
 
 function projectionShader(cfg, header) {
   const L = LU_FLOATS;
-  const ghosts = ghostRules(cfg.wallSign === 1);
+  const ghosts = wallRules(cfg);
   return /* wgsl */ `
 ${header}
 @group(0) @binding(0) var<storage, read> star: array<vec2f>;
@@ -366,7 +375,7 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
 }
 
 function divergenceShader(cfg, header) {
-  const ghosts = ghostRules(cfg.wallSign === 1);
+  const ghosts = wallRules(cfg);
   return /* wgsl */ `
 ${header}
 @group(0) @binding(0) var<storage, read> spec: array<vec2f>;
@@ -405,9 +414,7 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
  */
 export function fourthOrderWallNormal(cfg, mapping, waveX, waveZ) {
   const { Ny, Nz, Mx, keptX, keptZ } = cfg;
-  const ghosts = ghostRules(cfg.wallSign === 1);
-  const CENTRE_GHOSTS = ghosts.centre;
-  const FACE_GHOSTS = ghosts.face;
+  const ghosts = wallRules(cfg);
   if (Ny < 8) throw new Error('Fourth-order wall-normal differences need at least 8 rows');
   const dxi = 1 / Ny;
   const yFaces = Float64Array.from({ length: Ny + 1 }, (_, j) => mapping.y(j * dxi));
@@ -437,8 +444,8 @@ export function fourthOrderWallNormal(cfg, mapping, waveX, waveZ) {
   const faceGhost = (get) => (j) => {
     if (j === 0 || j === Ny) return 0;
     if (j > 0 && j < Ny) return get(j);
-    if (j < 0) return FACE_GHOSTS[-1 - j].reduce((s, w, k) => s + w * get(k + 1), 0);
-    return FACE_GHOSTS[j - Ny - 1].reduce((s, w, k) => s + w * get(Ny - 1 - k), 0);
+    if (j < 0) return ghosts.lo.face[-1 - j].reduce((s, w, k) => s + w * get(k + 1), 0);
+    return ghosts.hi.face[j - Ny - 1].reduce((s, w, k) => s + w * get(Ny - 1 - k), 0);
   };
   const d4 = (hi, lo, far, near) => 1.125 * (hi - lo) - (far - near) / 24;
 
@@ -509,12 +516,12 @@ export function fourthOrderWallNormal(cfg, mapping, waveX, waveZ) {
 
   // du/dy on each wall from a mean profile, with the scheme's own stencil.
   const wallSlopes = (u) => {
-    const lower = (get) => {
-      const g1 = CENTRE_GHOSTS[0].reduce((s, w, k) => s + w * get(k), 0);
-      const g2 = CENTRE_GHOSTS[1].reduce((s, w, k) => s + w * get(k), 0);
+    const slope = (get, rules) => {
+      const g1 = rules.centre[0].reduce((s, w, k) => s + w * get(k), 0);
+      const g2 = rules.centre[1].reduce((s, w, k) => s + w * get(k), 0);
       return d4(get(0), g1, get(1), g2) / (Jf[0] * dxi);
     };
-    return [lower((k) => u[k]), lower((k) => u[Ny - 1 - k]) * (Jf[0] / Jf[Ny])];
+    return [slope((k) => u[k], ghosts.lo), slope((k) => u[Ny - 1 - k], ghosts.hi) * (Jf[0] / Jf[Ny])];
   };
 
   const preamble = products();
@@ -522,7 +529,7 @@ export function fourthOrderWallNormal(cfg, mapping, waveX, waveZ) {
     order: 4,
     rows: Ny + 2 * GHOST_ROWS,
     productFields: FOURTH_ORDER_PRODUCTS,
-    productPreamble: (binding) => metricWGSL(binding, convectiveGhostRules(cfg.wallSign === 1)) + preamble.preamble,
+    productPreamble: (binding) => metricWGSL(binding, wallRules(cfg, true)) + preamble.preamble,
     products: preamble.list,
     predictorShader,
     projectionShader,

@@ -172,11 +172,11 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   let ihp = mesh.z;
 
   // Tangential components at cell centres. Beyond a wall the ghost value is
-  // WALL times the interior one.
+  // WALL (below) or WALL_TOP (above) times the interior one.
   let u = spec[4u * s];
   let w = spec[4u * s + 2u];
-  var uP = WALL * u; var uM = WALL * u;
-  var wP = WALL * w; var wM = WALL * w;
+  var uP = WALL_TOP * u; var uM = WALL * u;
+  var wP = WALL_TOP * w; var wM = WALL * w;
   var fluxUP = vec2f(0.0); var fluxWP = vec2f(0.0);
   if (up) {
     uP = spec[4u * sp]; wP = spec[4u * sp + 2u];
@@ -406,6 +406,7 @@ export function createSpectralChannelFlow(device, opts) {
     wg: opts.workgroup ?? [16, 4, 4],
     columnWorkgroup: Math.min(64, maxInvocations),
     wallSign: opts.wall === 'free-slip' ? 1 : -1,
+    wallSignTop: (opts.upperWall ?? opts.wall) === 'free-slip' ? 1 : -1,
     collocated: true,
     cflX: kxMax * dx,
     cflZ: kzMax * dz,

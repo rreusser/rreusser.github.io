@@ -183,15 +183,23 @@ export function addBackgroundDisturbance(flow, state, { amplitude = 1e-4, seed =
  * force that holds the parabola steady is 2 / Re. Time is in half-heights
  * per centreline velocity.
  */
-export function laminarOptions({ re = 3000, Nx, Ny, Nz, Lx = 4 * Math.PI, Lz = 2 * Math.PI, stretch = 1.5 }) {
+export function laminarOptions({ re = 3000, Nx, Ny, Nz, Lx = 4 * Math.PI, Lz = 2 * Math.PI, stretch = 1.5, openChannel = false }) {
   return {
     Nx, Ny, Nz, Lx, Lz,
     yFaces: tanhFaces(Ny, stretch),
     mapping: tanhMapping(stretch),
     nu: 1 / re,
-    forcing: 2 / re,
+    // With `openChannel` the upper boundary is free of shear, and the
+    // laminar flow is the half parabola `openChannelProfile`, whose largest
+    // velocity, one, is at the top. It is the lower half of a channel twice
+    // as tall, so the force that holds it is four times smaller.
+    forcing: openChannel ? 1 / (2 * re) : 2 / re,
+    ...(openChannel ? { upperWall: 'free-slip' } : {}),
   };
 }
+
+/** Laminar profile between a wall at y = -1 and a free-slip boundary at y = 1. */
+export const openChannelProfile = (y) => 1 - 0.25 * (1 - y) ** 2;
 
 /**
  * Body force that steers the bulk velocity to `target`, for running at
@@ -220,6 +228,8 @@ export function fluxForcing(stats, target, relax = 1) {
  *
  * @param {number} [amplitude] - peak wall-normal velocity, in centreline velocities
  * @param {number} [lx], [lz] - streamwise and spanwise extent, in half-heights
+ * @param {boolean} [openChannel] - start from the laminar flow under a
+ *   free-slip upper boundary instead of the parabola
  */
 export function localizedDisturbance(flow, opts = {}) {
   const { Nx, Ny, Nz, Lx, Lz, dx, dz, yFaces, yCenters, zOffsetW = 0 } = flow;
@@ -231,7 +241,9 @@ export function localizedDisturbance(flow, opts = {}) {
     z0 = 0.5 * Lz,
     p = 2,
     q = 5,
+    openChannel = false,
   } = opts;
+  const base = openChannel ? openChannelProfile : (y) => 1 - y * y;
   const f = (y) => (1 + y) ** p * (1 - y) ** q;
   const df = (y) => p * (1 + y) ** (p - 1) * (1 - y) ** q - q * (1 + y) ** p * (1 - y) ** (q - 1);
   const yPeak = (p - q) / (p + q);
@@ -250,7 +262,7 @@ export function localizedDisturbance(flow, opts = {}) {
       for (let i = 0; i < Nx; i++) {
         const o = 4 * (i + Nx * (k + Nz * j));
         const xc = (i + 0.5) * dx;
-        data[o] = 1 - yCenters[j] ** 2;
+        data[o] = base(yCenters[j]);
         if (j > 0) {
           const { zt, e } = envelope(xc, (k + 0.5) * dz);
           data[o + 1] = (eps / lz) * f(yFaces[j]) * (1 - 2 * zt * zt) * e;
