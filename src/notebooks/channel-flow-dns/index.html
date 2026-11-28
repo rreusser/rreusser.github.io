@@ -480,7 +480,7 @@
     const showStreaks = kept(structures, 'streaks', flag, true, Inputs.toggle({ label: 'Show low-speed streaks', value: true }));
     const streakLevel = kept(structures, 'deficit', num(0.25, 6, 0.25), 2, Inputs.range([0.25, 6], { label: 'Streak velocity deficit (multiples of the rms of u′)', step: 0.25, value: 2 }));
 
-    const showOutline = kept(structures, 'outline', flag, true, Inputs.toggle({ label: 'Show the channel outline', value: true }));
+    const outlineOpacity = kept(structures, 'outline', num(0, 1, 0.05), 0.35, Inputs.range([0, 1], { label: 'Channel outline opacity', step: 0.05, value: 0.35 }));
 
     const slices = section('slices', false);
     const sliceComponent = kept(slices, 'show', oneOf({ u: 'u', v: 'v', w: 'w', p: 'p' }), 'u', Inputs.radio(['u', 'v', 'w', 'p'], { label: 'Show', value: 'u' }));
@@ -833,7 +833,7 @@
           vortexView.draw(encoder, target, canvas.width, canvas.height, {
             projView, eye, lo: 0, hi,
             colourBy: vortexColour, vortices: showVortices && !volume, streaks: showStreaks && !volume,
-            outline: showOutline,
+            outline: outlineOpacity,
             background: theme.background, foreground: theme.foreground,
           });
           if (volume) {

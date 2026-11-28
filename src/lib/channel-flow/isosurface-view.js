@@ -243,8 +243,8 @@ export function createIsosurfaceView(device, flow, surface, format) {
      *   the scalar or by the distance to the nearer wall
      * @param {boolean} [view.vortices], [view.streaks] - which surfaces to draw
      * @param {number[]} [view.streakColour] - RGB in [0, 1]
-     * @param {boolean} [view.outline] - draw the edges of the channel; the
-     *   lower wall is drawn either way
+     * @param {number} [view.outline] - opacity of the edges of the channel,
+     *   from 0, which leaves them out, to 1; the lower wall is drawn either way
      * @param {number[]} [view.background], [view.foreground] - RGB in [0, 1]
      *   for the clear colour and the channel outline; the lower wall is
      *   drawn as a tint between the two
@@ -259,7 +259,10 @@ export function createIsosurfaceView(device, flow, surface, format) {
       data.set([...streakColour.slice(0, 3), 1], 32);
       data.set([y0, y1, colourBy === 'wall' ? 1 : 0, 0], 36);
       const wall = background.map((b, n) => b + 0.1 * (foreground[n] - b));
-      data.set([...foreground.slice(0, 3), 1], 24);
+      // The outline is drawn opaque in a colour between the background and
+      // the foreground, which over the background is the same as blending.
+      const strength = Math.min(1, Math.max(0, Number(outline)));
+      data.set([...background.slice(0, 3).map((b, n) => b + strength * (foreground[n] - b)), 1], 24);
       data.set([...wall, 1], 28);
       data.set(projView, 0);
       data.set([eye[0], eye[1], eye[2], lo], 16);
@@ -287,8 +290,8 @@ export function createIsosurfaceView(device, flow, surface, format) {
       pass.setPipeline(wallPipeline);
       pass.setBindGroup(0, wallBind);
       pass.draw(6, 1, lineVertices);
-      outlineDrawn = outline;
-      if (outline) {
+      outlineDrawn = strength > 0;
+      if (outlineDrawn) {
         pass.setPipeline(linePipeline);
         pass.setBindGroup(0, lineBind);
         pass.draw(lineVertices);
