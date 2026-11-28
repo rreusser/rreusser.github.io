@@ -389,6 +389,7 @@
     const running = kept('run', flag, true, Inputs.toggle({ label: 'Run', value: true }));
     const stepsPerFrame = kept('steps', num(1, 20, 1), 4, Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
     const sliceComponent = kept('show', oneOf({ u: 'u', v: 'v', w: 'w', p: 'p' }), 'u', Inputs.radio(['u', 'v', 'w', 'p'], { label: 'Show', value: 'u' }));
+    const smoothSlices = kept('smooth', flag, true, Inputs.toggle({ label: 'Smooth the slices', value: true }));
     const planHeight = kept('plan', num(0.01, 1, 0.01), 0.15, Inputs.range([0.01, 1], { label: 'Plan view height above the wall', step: 0.01, value: 0.15 }));
     const showVortices = kept('vortices', flag, true, Inputs.toggle({ label: 'Show vortices', value: true }));
     // Both thresholds are multiples of the current root-mean-square of
@@ -512,7 +513,7 @@
   <script id="vortices-text" type="text/markdown">
     The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right expand it to fill the window, with the controls in a floating panel, and record it as an mp4 video. One click on the round button starts the recording and a second stops it and saves the file. While the flow is running, each frame of the video is one batch of time steps, of the size set by the steps per frame, however long the batch took to compute. The frame rate, the quality and an optional length limit are under "animation" at the foot of the controls, with a readout of how much flow time one second of video covers. Normally a frame is a fixed number of time steps, and since the size of a step follows the flow, the time a frame covers drifts. Switching on the fixed flow time per frame there makes every frame cover exactly the chosen time instead, with however many steps it takes. The video has the size of the view on screen, so expand the view first for a larger one.
 
-    The scenario, the method, the set-up and the other controls are kept in the address of the page, so reloading it or sharing the link brings back the same configuration. The state of the flow is not kept; a reload starts the run again. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
+    The scenario, the method, the set-up and the other controls are kept in the address of the page, so reloading it or sharing the link brings back the same configuration. The state of the flow is not kept; a reload starts the run again. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall. The slices are interpolated between the grid values. Switching off the smoothing shows one flat colour per cell, which is the way to judge whether a feature is carried by enough cells.
   </script>
 
   <script id="simulation-loop" type="module">
@@ -680,13 +681,13 @@
         let captured = null;
         if (onScreen.get(sideView.canvas)) {
           sliceView.draw(encoder, sideView.context.getCurrentTexture().createView(), {
-            plane: 'xy', index: flow.Nz >> 1, component: sliceComponent, ...range,
+            plane: 'xy', index: flow.Nz >> 1, component: sliceComponent, smooth: smoothSlices, ...range,
           });
           drawn = true;
         }
         if (onScreen.get(planView.canvas)) {
           sliceView.draw(encoder, planView.context.getCurrentTexture().createView(), {
-            plane: 'xz', index: planRow, component: sliceComponent, ...range,
+            plane: 'xz', index: planRow, component: sliceComponent, smooth: smoothSlices, ...range,
           });
           drawn = true;
         }

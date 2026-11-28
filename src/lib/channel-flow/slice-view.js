@@ -1,7 +1,13 @@
 /**
  * Draw a planar slice of the channel flow state straight from the GPU state
- * buffer: a full-screen triangle whose fragment shader looks up the cell
+ * buffer: a full-screen triangle whose fragment shader evaluates the field
  * under each pixel. Nothing is read back to the CPU.
+ *
+ * By default the field is interpolated between the grid values: with a
+ * cubic through four neighbours along the periodic directions, and linearly
+ * across the channel, where the rows are unevenly spaced. With
+ * `smooth: false` each pixel shows the value of the cell it falls in, which
+ * is the way to look at the grid itself.
  */
 
 export const SLICE_PLANES = { xy: 0, xz: 1, zy: 2 };
@@ -20,6 +26,7 @@ struct View {
   diverging: u32,
   lo: f32,
   hi: f32,
+  filtered: u32,
 }
 
 @group(0) @binding(0) var<storage, read> state: array<vec4f>;
@@ -65,20 +72,107 @@ fn coolwarm(t: f32) -> vec3f {
   return select(mix(mid, warm, t * 2.0 - 1.0), mix(cold, mid, t * 2.0), t < 0.5);
 }
 
-@fragment
-fn fs(in: VSOut) -> @location(0) vec4f {
+fn sampleAt(i: u32, j: u32, k: u32) -> f32 {
+  return state[i + NX * (k + NZ * j)][view.component];
+}
+
+// Height at which row j holds its value: v sits on the face below the cell,
+// everything else at the cell centre.
+fn node(j: u32) -> f32 {
+  if (view.component == 1u) { return yFaces[j]; }
+  return 0.5 * (yFaces[j] + yFaces[j + 1u]);
+}
+
+// The row at or below the height fraction t, and how far towards the next
+// row the height lies. Beyond the first and last rows the value is held.
+fn rowBlend(t: f32) -> vec2f {
+  let y = mix(yFaces[0], yFaces[NY], clamp(t, 0.0, 1.0));
+  var lo = 0u;
+  var hi = NY;
+  for (var s = 0u; s < 12u; s++) {
+    if (hi - lo <= 1u) { break; }
+    let mid = (lo + hi) / 2u;
+    if (node(mid) <= y) { lo = mid; } else { hi = mid; }
+  }
+  if (lo >= NY - 1u) { return vec2f(f32(NY - 1u), 0.0); }
+  let f = (y - node(lo)) / (node(lo + 1u) - node(lo));
+  return vec2f(f32(lo), clamp(f, 0.0, 1.0));
+}
+
+// Catmull-Rom weights for the four points around a position a fraction f
+// of the way from the second to the third.
+fn cubic(f: f32) -> vec4f {
+  let f2 = f * f;
+  let f3 = f2 * f;
+  return 0.5 * vec4f(-f3 + 2.0 * f2 - f, 3.0 * f3 - 5.0 * f2 + 2.0, -3.0 * f3 + 4.0 * f2 + f, f3 - f2);
+}
+
+fn wrap(i: i32, n: u32) -> u32 {
+  let m = i32(n);
+  return u32(((i % m) + m) % m);
+}
+
+// Interpolated value at the fractions (s, t) of the slice.
+fn smoothValue(uv: vec2f) -> f32 {
+  let horizontal = select(NX, NZ, view.plane == 2u);
+  // Values sit at the centres of the cells.
+  let a = uv.x * f32(horizontal) - 0.5;
+  let a0 = i32(floor(a));
+  let wa = cubic(a - floor(a));
+  var total = 0.0;
+  if (view.plane == 1u) {
+    let j = min(view.index, NY - 1u);
+    let b = uv.y * f32(NZ) - 0.5;
+    let b0 = i32(floor(b));
+    let wb = cubic(b - floor(b));
+    for (var m = 0; m < 4; m++) {
+      let k = wrap(b0 - 1 + m, NZ);
+      var rowSum = 0.0;
+      for (var n = 0; n < 4; n++) { rowSum += wa[n] * sampleAt(wrap(a0 - 1 + n, NX), j, k); }
+      total += wb[m] * rowSum;
+    }
+    return total;
+  }
+  let blend = rowBlend(uv.y);
+  let j0 = u32(blend.x);
+  let j1 = min(j0 + 1u, NY - 1u);
+  for (var n = 0; n < 4; n++) {
+    let h = wrap(a0 - 1 + n, horizontal);
+    var below = 0.0;
+    var above = 0.0;
+    if (view.plane == 0u) {
+      let k = min(view.index, NZ - 1u);
+      below = sampleAt(h, j0, k);
+      above = sampleAt(h, j1, k);
+    } else {
+      let i = min(view.index, NX - 1u);
+      below = sampleAt(i, j0, h);
+      above = sampleAt(i, j1, h);
+    }
+    total += wa[n] * mix(below, above, blend.y);
+  }
+  return total;
+}
+
+fn cellValue(uv: vec2f) -> f32 {
   var i = 0u;
   var j = 0u;
   var k = 0u;
-  let a = min(u32(in.uv.x * f32(NX)), NX - 1u);
+  let a = min(u32(uv.x * f32(NX)), NX - 1u);
   if (view.plane == 0u) {
-    i = a; j = row(in.uv.y); k = min(view.index, NZ - 1u);
+    i = a; j = row(uv.y); k = min(view.index, NZ - 1u);
   } else if (view.plane == 1u) {
-    i = a; j = min(view.index, NY - 1u); k = min(u32(in.uv.y * f32(NZ)), NZ - 1u);
+    i = a; j = min(view.index, NY - 1u); k = min(u32(uv.y * f32(NZ)), NZ - 1u);
   } else {
-    i = min(view.index, NX - 1u); j = row(in.uv.y); k = min(u32(in.uv.x * f32(NZ)), NZ - 1u);
+    i = min(view.index, NX - 1u); j = row(uv.y); k = min(u32(uv.x * f32(NZ)), NZ - 1u);
   }
-  let value = state[i + NX * (k + NZ * j)][view.component];
+  return sampleAt(i, j, k);
+}
+
+@fragment
+fn fs(in: VSOut) -> @location(0) vec4f {
+  var value = 0.0;
+  if (view.filtered != 0u) { value = smoothValue(in.uv); } else { value = cellValue(in.uv); }
   if (value != value) { return vec4f(1.0, 0.0, 1.0, 1.0); }
   let t = clamp((value - view.lo) / (view.hi - view.lo), 0.0, 1.0);
   let rgb = select(viridis(t), coolwarm(t), view.diverging != 0u);
@@ -114,7 +208,7 @@ export function createSliceView(device, flow, format) {
   const slot = (key) => {
     if (!slots.has(key)) {
       const uniform = device.createBuffer({
-        size: 24,
+        size: 32,
         usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
       });
       const bindGroup = device.createBindGroup({
@@ -140,15 +234,17 @@ export function createSliceView(device, flow, format) {
      * @param {'u'|'v'|'w'|'p'} opts.component
      * @param {number} opts.lo, opts.hi - values mapped to the ends of the colour scale
      * @param {boolean} [opts.diverging]
+     * @param {boolean} [opts.smooth=true] - interpolate between grid values
      * @param {string} [opts.key] - identifies the target; defaults to the plane
      */
-    draw(encoder, target, { plane, index, component, lo, hi, diverging = false, key = plane }) {
+    draw(encoder, target, { plane, index, component, lo, hi, diverging = false, smooth = true, key = plane }) {
       const { uniform, bindGroup } = slot(key);
-      const data = new ArrayBuffer(24);
+      const data = new ArrayBuffer(32);
       new Uint32Array(data, 0, 4).set([
         SLICE_PLANES[plane], index, SLICE_COMPONENTS[component], diverging ? 1 : 0,
       ]);
       new Float32Array(data, 16, 2).set([lo, hi]);
+      new Uint32Array(data, 24, 1).set([smooth ? 1 : 0]);
       device.queue.writeBuffer(uniform, 0, data);
       const pass = encoder.beginRenderPass({
         colorAttachments: [{ view: target, loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] }],
