@@ -303,11 +303,19 @@
     // in the URL, its name in the form, range, step, default and label.
     const setupSpec = scenario === 'turbulent'
       ? {
-          gridLabel: 'Domain and grid',
-          grids: [
-            ['Minimal channel, 64 × 96 × 64', { Nx: 64, Ny: 96, Nz: 64, Lx: Math.PI, Lz: Math.PI / 2 }],
-            ['Small channel, 128 × 128 × 128', { Nx: 128, Ny: 128, Nz: 128, Lx: 2 * Math.PI, Lz: Math.PI }],
-            ['Full channel, 256 × 160 × 256', { Nx: 256, Ny: 160, Nz: 256, Lx: 4 * Math.PI, Lz: (4 * Math.PI) / 3 }],
+          choices: [
+            ['domain', 'domain', 'Domain', 0, [
+              ['π × 2 × π/2 (minimal)', { Lx: Math.PI, Lz: Math.PI / 2 }],
+              ['2π × 2 × π', { Lx: 2 * Math.PI, Lz: Math.PI }],
+              ['4π × 2 × 4π/3', { Lx: 4 * Math.PI, Lz: (4 * Math.PI) / 3 }],
+            ]],
+            ['grid', 'grid', 'Grid', 0, [
+              ['64 × 96 × 64', { Nx: 64, Ny: 96, Nz: 64 }],
+              ['128 × 96 × 128', { Nx: 128, Ny: 96, Nz: 128 }],
+              ['128 × 128 × 128', { Nx: 128, Ny: 128, Nz: 128 }],
+              ['256 × 128 × 256', { Nx: 256, Ny: 128, Nz: 256 }],
+              ['256 × 160 × 256', { Nx: 256, Ny: 160, Nz: 256 }],
+            ]],
           ],
           fields: [
             ['re', 'reynolds', [60, 400], 10, 180, 'Friction Reynolds number'],
@@ -316,11 +324,14 @@
         }
       : scenario === 'ktype'
       ? {
-          gridLabel: 'Grid (one wavelength each way)',
-          grids: [
-            ['128 × 96 × 128', { Nx: 128, Ny: 96, Nz: 128 }],
-            ['64 × 64 × 64', { Nx: 64, Ny: 64, Nz: 64 }],
-            ['256 × 128 × 256', { Nx: 256, Ny: 128, Nz: 256 }],
+          // The domain is one wavelength each way, set by the wavenumbers.
+          choices: [
+            ['grid', 'grid', 'Grid', 1, [
+              ['64 × 64 × 64', { Nx: 64, Ny: 64, Nz: 64 }],
+              ['128 × 96 × 128', { Nx: 128, Ny: 96, Nz: 128 }],
+              ['256 × 96 × 256', { Nx: 256, Ny: 96, Nz: 256 }],
+              ['256 × 128 × 256', { Nx: 256, Ny: 128, Nz: 256 }],
+            ]],
           ],
           fields: [
             ['re', 'reynolds', [3000, 10000], 100, 5000, 'Reynolds number'],
@@ -331,11 +342,23 @@
           ],
         }
       : {
-          gridLabel: 'Domain and grid',
-          grids: [
-            ['4π × 2 × π, 256 × 64 × 128', { Nx: 256, Ny: 64, Nz: 128, Lx: 4 * Math.PI, Lz: Math.PI }],
-            ['2π × 2 × π, 128 × 64 × 128', { Nx: 128, Ny: 64, Nz: 128, Lx: 2 * Math.PI, Lz: Math.PI }],
-            ['8π × 2 × 2π, 512 × 96 × 256', { Nx: 512, Ny: 96, Nz: 256, Lx: 8 * Math.PI, Lz: 2 * Math.PI }],
+          choices: [
+            ['domain', 'domain', 'Domain', 1, [
+              ['2π × 2 × π', { Lx: 2 * Math.PI, Lz: Math.PI }],
+              ['4π × 2 × π', { Lx: 4 * Math.PI, Lz: Math.PI }],
+              ['4π × 2 × 2π', { Lx: 4 * Math.PI, Lz: 2 * Math.PI }],
+              ['8π × 2 × π', { Lx: 8 * Math.PI, Lz: Math.PI }],
+              ['8π × 2 × 2π', { Lx: 8 * Math.PI, Lz: 2 * Math.PI }],
+            ]],
+            ['grid', 'grid', 'Grid', 1, [
+              ['128 × 64 × 128', { Nx: 128, Ny: 64, Nz: 128 }],
+              ['256 × 64 × 128', { Nx: 256, Ny: 64, Nz: 128 }],
+              ['256 × 96 × 128', { Nx: 256, Ny: 96, Nz: 128 }],
+              ['256 × 96 × 256', { Nx: 256, Ny: 96, Nz: 256 }],
+              ['512 × 96 × 128', { Nx: 512, Ny: 96, Nz: 128 }],
+              ['512 × 96 × 256', { Nx: 512, Ny: 96, Nz: 256 }],
+              ['512 × 128 × 256', { Nx: 512, Ny: 128, Nz: 256 }],
+            ]],
           ],
           fields: [
             ['re', 'reynolds', [1000, 8000], 100, 3000, 'Reynolds number'],
@@ -352,14 +375,20 @@
     // and its values are then ignored in favour of the defaults.
     const restore = (urlSettings.saved('scenario', scenarioCodec) ?? 'ktype') === scenario;
     const setupInputs = [];
-    const gridInput = Inputs.select(new Map(setupSpec.grids), { label: setupSpec.gridLabel });
-    // The grid is written as its position in the list.
-    const gridAccess = {
-      get: () => setupSpec.grids.findIndex(([, grid]) => grid === gridInput.value),
-      set: (index) => { gridInput.value = setupSpec.grids[index][1]; },
-    };
-    setupInputs.push(urlSettings.persist('grid', num(0, setupSpec.grids.length - 1, 1), 0, gridAccess, { restore }));
-    const setupFields = { grid: gridInput };
+    // The domain and the grid are chosen separately, each from a list in
+    // order of size. A choice is written to the URL as its position.
+    const setupFields = {};
+    const choiceAccess = {};
+    for (const [key, name, label, initial, options] of setupSpec.choices) {
+      const input = Inputs.select(new Map(options), { label, value: options[initial][1] });
+      const access = {
+        get: () => options.findIndex(([, option]) => option === input.value),
+        set: (index) => { input.value = options[index][1]; },
+      };
+      setupInputs.push(urlSettings.persist(key, num(0, options.length - 1, 1), initial, access, { restore }));
+      setupFields[name] = input;
+      choiceAccess[name] = access;
+    }
     // Every scenario also takes a weak random disturbance, which breaks the
     // exact symmetries of the starting states. Its slider is logarithmic.
     setupSpec.fields.push(['noise', 'noise', [1e-6, 1e-2], 'log', 1e-4, 'Background disturbance (fraction of the centreline velocity)']);
@@ -379,12 +408,12 @@
     // Coming back to a scenario brings back the values it last had.
     const remembered = figureUi.setup[scenario];
     if (remembered) {
-      gridAccess.set(remembered.grid);
+      for (const [name, access] of Object.entries(choiceAccess)) access.set(remembered.choices[name]);
       for (const name of setupNames) setupFields[name].value = remembered[name];
     }
     invalidation.then(() => {
       figureUi.setup[scenario] = {
-        grid: gridAccess.get(),
+        choices: Object.fromEntries(Object.entries(choiceAccess).map(([name, access]) => [name, access.get()])),
         ...Object.fromEntries(setupNames.map((name) => [name, setupFields[name].value])),
       };
       urlSettings.release(setupInputs);
@@ -475,9 +504,9 @@
     // it can be reported as that and not as whatever fails next.
     device.pushErrorScope('out-of-memory');
     const flow = createFlow(device,
-      scenario === 'turbulent' ? channelOptions({ reTau: setup.reynolds, ...setup.grid })
+      scenario === 'turbulent' ? channelOptions({ reTau: setup.reynolds, ...setup.domain, ...setup.grid })
       : scenario === 'ktype' ? kTypeOptions({ re: setup.reynolds, alpha: setup.alpha, beta: setup.beta, ...setup.grid })
-      : laminarOptions({ re: setup.reynolds, openChannel: !!setup.open, ...setup.grid }));
+      : laminarOptions({ re: setup.reynolds, openChannel: !!setup.open, ...setup.domain, ...setup.grid }));
     // The eigenmodes that seed the K-type run, for the stability section below.
     const waves = scenario === 'ktype'
       ? kTypeDisturbance(flow, {
