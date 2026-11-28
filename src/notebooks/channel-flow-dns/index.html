@@ -154,23 +154,16 @@
     const sliceComponent = ctrl(Inputs.radio(['u', 'v', 'w', 'p'], { label: 'Show', value: 'u' }));
     const planHeight = ctrl(Inputs.range([0.01, 1], { label: 'Plan view height above the wall', step: 0.01, value: scenario === 'turbulent' ? 0.08 : 0.3 }));
     const showVortices = ctrl(Inputs.toggle({ label: 'Show vortices', value: true }));
-    // Q is in wall units for the turbulent channel, where Q nu^2 / u_tau^4
-    // of order 0.01 marks the near-wall vortices, and in outer units
-    // (centreline velocity / half-height)^2 for the laminar case.
-    const qLevel = ctrl(scenario === 'turbulent'
-      ? Inputs.range([0.001, 0.05], { label: 'Q threshold (wall units)', step: 0.0005, value: 0.006 })
-      : Inputs.range([0.001, 1], { label: 'Q threshold', step: 0.001, value: scenario === 'ktype' ? 0.01 : 0.05 }));
+    // Both thresholds are multiples of the current root-mean-square of
+    // their quantity over the channel, so the surfaces follow the flow from
+    // a weak disturbance to turbulence without adjustment.
+    const qLevel = ctrl(Inputs.range([0.25, 20], { label: 'Q threshold (multiples of its rms)', step: 0.25, value: 2 }));
     const vortexColour = ctrl(Inputs.radio(
       new Map([['Streamwise velocity', 'velocity'], ['Distance from the wall', 'wall']]),
       { label: 'Colour vortices by', value: 'velocity' }
     ));
     const showStreaks = ctrl(Inputs.toggle({ label: 'Show low-speed streaks', value: true }));
-    // How far the streamwise velocity must fall below the plane average: in
-    // units of the friction velocity for the turbulent channel, and of the
-    // laminar centreline velocity otherwise.
-    const streakLevel = ctrl(scenario === 'turbulent'
-      ? Inputs.range([0.5, 8], { label: 'Streak velocity deficit (wall units)', step: 0.1, value: 3.5 })
-      : Inputs.range([0.005, 0.5], { label: 'Streak velocity deficit', step: 0.005, value: scenario === 'ktype' ? 0.05 : 0.1 }));
+    const streakLevel = ctrl(Inputs.range([0.25, 6], { label: 'Streak velocity deficit (multiples of the rms of u′)', step: 0.25, value: 2 }));
     display(controlsContainer);
   </script>
 
@@ -212,7 +205,7 @@
     // Null means this run was replaced by a newer one while it waited. The
     // newer one owns the page now, so this one simply never finishes.
     if (!firstStats) await new Promise(() => {});
-    const live = { stats: firstStats, history: [], failed: false, triangles: 0, streakTriangles: 0 };
+    const live = { stats: firstStats, history: [], failed: false, triangles: 0, streakTriangles: 0, levels: { q: 0, streak: 0 } };
     // Scales that differ between the scenarios. The nominal friction Reynolds
     // number is the one at which the wall shear balances the initial driving
     // force. The laminar case runs at fixed mass flux, the turbulent one at
@@ -220,7 +213,6 @@
     const scales = {
       drive: flow.sim.forcing,
       reTau: Math.sqrt(flow.sim.forcing) / flow.sim.nu,
-      qScale: scenario === 'turbulent' ? setup.reynolds ** 2 : 1,
       fluxTarget: scenario === 'turbulent' ? null : live.stats.bulkVelocity,
     };
   </script>
@@ -440,11 +432,11 @@
           `max |div| ${stats.maxDivergence.toExponential(1)}\n` +
           resolutionLine(stats) +
           (showVortices
-            ? `\nvortices: ${Math.round(live.triangles).toLocaleString()} triangles` +
+            ? `\nvortices: Q = ${live.levels.q.toPrecision(3)}   ${Math.round(live.triangles).toLocaleString()} triangles` +
               (3 * live.triangles > vortices.capacity ? ' (truncated: raise the threshold)' : '')
             : '') +
           (showStreaks
-            ? `\nstreaks: ${Math.round(live.streakTriangles).toLocaleString()} triangles` +
+            ? `\nstreaks: u′ = −${live.levels.streak.toPrecision(3)}   ${Math.round(live.streakTriangles).toLocaleString()} triangles` +
               (3 * live.streakTriangles > vortices.streaks.capacity ? ' (truncated: raise the deficit)' : '')
             : '') +
           (view.note ? `\n${view.note}` : '');
@@ -531,9 +523,14 @@
           const { canvas, context } = vortexCanvas;
           const { projView, eye } = camera.update(canvas.width / canvas.height);
           const texture = context.getCurrentTexture();
-          vortices.extract(encoder, qLevel * scales.qScale, {
+          // The floors keep rounding noise out of view in a flow with no
+          // disturbance at all.
+          const centre = Math.abs(stats.u[flow.Ny >> 1]);
+          vortices.extract(encoder, qLevel, {
             vortices: showVortices,
             streaks: showStreaks ? streakLevel : null,
+            relative: true,
+            floors: { q: 1e-6 * centre * centre, streak: 1e-4 * centre },
           });
           vortexView.draw(encoder, texture.createView(), canvas.width, canvas.height, {
             projView, eye, lo: 0, hi: 1.1 * stats.u[flow.Ny >> 1],
@@ -547,6 +544,11 @@
         if (drawn) device.queue.submit([encoder.finish()]);
         if (captured) captured();
         if (drawVortices && (!advancing || frame % 30 === 0)) {
+          vortices.levels().then((levels) => {
+            if (!levels) return;
+            live.levels = levels;
+            if (!advancing) updateStatus();
+          });
           if (showVortices) vortices.vertexCount().then((n) => {
             if (n === null) return;
             live.triangles = n / 3;
@@ -1068,7 +1070,9 @@
 
     ${tex.block`Q = \tfrac{1}{2}\left(\lVert\boldsymbol{\Omega}\rVert^2 - \lVert\mathbf{S}\rVert^2\right) = -\tfrac{1}{2}\,\frac{\partial u_i}{\partial x_j}\frac{\partial u_j}{\partial x_i} > 0.`}
 
-    In a pure shear the two parts are equal and ${tex`Q`} vanishes, so the mean flow by itself contributes nothing. In practice one draws the surface on which ${tex`Q`} equals some positive threshold. The threshold is a free choice, and the picture depends on it. A high value shows only the strongest cores, and a low one fills the view. For the turbulent scenario the threshold is given in wall units.
+    In a pure shear the two parts are equal and ${tex`Q`} vanishes, so the mean flow by itself contributes nothing. In practice one draws the surface on which ${tex`Q`} equals some positive threshold. The threshold is a free choice, and the picture depends on it. A high value shows only the strongest cores, and a low one fills the view.
+
+    No fixed value serves a flow that develops. The vortices of a growing disturbance are orders of magnitude weaker than those of the turbulence that follows, so a threshold suited to one shows nothing of the other or fills the channel. The threshold here is therefore a multiple of the root-mean-square of ${tex`Q`} over the whole channel at the current instant, and the status line reports the value in use. The surface then shows the strongest rotation present at each moment. It says nothing about how strong that is, which the wall shear and the fluctuation profiles show instead.
   </script>
 
   <script id="marching-text" type="text/markdown">
@@ -1080,7 +1084,7 @@
   <script id="streaks-text" type="text/markdown">
     Vortices are half of the picture near a wall. The other half is the streaks of slow fluid that they lift, which in turn give rise to new vortices. To show them, split the streamwise velocity into its average ${tex`\bar u(y)`} over the plane at each height and the remainder ${tex`u' = u - \bar u`}. The second surface in the view is drawn where ${tex`u'`} equals a chosen negative value, so it encloses fluid moving slower than its surroundings by at least that amount. It is extracted in the same way as the surface of ${tex`Q`}.
 
-    Seen together, the two surfaces show the relation described earlier. Hairpins sit astride a streak with their legs along its flanks, and in the turbulent channel the vortices near the wall lie beside the streaks, not on them. Like the threshold on ${tex`Q`}, the velocity deficit is a free choice. In the turbulent scenario it is in units of the friction velocity, in which the fluctuations of ${tex`u`} near the wall have a root-mean-square of a little under three.
+    Seen together, the two surfaces show the relation described earlier. Hairpins sit astride a streak with their legs along its flanks, and in the turbulent channel the vortices near the wall lie beside the streaks, not on them. Like the threshold on ${tex`Q`}, the velocity deficit is a free choice, and for the same reason it is a multiple of the current root-mean-square of ${tex`u'`} over the channel.
   </script>
 
   <script id="validation-heading" type="text/markdown">

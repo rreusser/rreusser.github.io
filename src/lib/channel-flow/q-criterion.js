@@ -24,6 +24,9 @@
  * the buffer written in step 1, and the marching cubes pass is the same with
  * a different scalar.
  *
+ * Either threshold can be given as a multiple of the current root-mean-square
+ * of its scalar, which the same extra pass provides.
+ *
  * Vertices are two vec4f: (position, colour scalar) and (grad Q, 0). The
  * gradient points into the vortex core, so the outward normal is its negative.
  */
@@ -104,22 +107,60 @@ ${cfg.collocated ? `
 `;
 }
 
-function meanShader(cfg) {
+function rowShader(cfg) {
   return /* wgsl */ `
 ${gridHeaderWGSL(cfg)}
 @group(0) @binding(0) var<storage, read> q: array<vec2f>;
-@group(0) @binding(1) var<storage, read_write> mean: array<f32>;
+// Per row: (mean u, sum Q^2, sum u^2, 0)
+@group(0) @binding(1) var<storage, read_write> rowStats: array<vec4f>;
 @compute @workgroup_size(16)
 fn main(@builtin(global_invocation_id) gid: vec3u) {
   if (gid.x >= NY) { return; }
   // Summed line by line so that the partial sums stay comparable in size.
-  var total = 0.0;
+  var total = vec3f(0.0);
   for (var k = 0u; k < NZ; k++) {
-    var partial = 0.0;
-    for (var i = 0u; i < NX; i++) { partial += q[i + NX * (k + NZ * gid.x)].y; }
+    var partial = vec3f(0.0);
+    for (var i = 0u; i < NX; i++) {
+      let s = q[i + NX * (k + NZ * gid.x)];
+      partial += vec3f(s.y, s.x * s.x, s.y * s.y);
+    }
     total += partial;
   }
-  mean[gid.x] = total / f32(NX * NZ);
+  rowStats[gid.x] = vec4f(total.x / f32(NX * NZ), total.y, total.z, 0.0);
+}
+`;
+}
+
+// Turns the requested thresholds into the levels the marching cubes passes
+// use. A relative threshold is a multiple of the root-mean-square over the
+// whole channel, of Q for the vortices and of the departure of u from its
+// plane average for the streaks, and is kept above a floor so that a flow
+// with no fluctuations does not show its rounding noise.
+function levelShader(cfg) {
+  return /* wgsl */ `
+${gridHeaderWGSL(cfg)}
+struct Request { q: f32, streak: f32, relative: f32, pad: f32, qFloor: f32, streakFloor: f32 }
+@group(0) @binding(0) var<storage, read> rowStats: array<vec4f>;
+@group(0) @binding(1) var<uniform> request: Request;
+// (Q level, streak level, rms Q, rms u')
+@group(0) @binding(2) var<storage, read_write> levels: array<f32>;
+@compute @workgroup_size(1)
+fn main() {
+  let n = f32(NX * NZ);
+  var q2 = 0.0;
+  var u2 = 0.0;
+  for (var j = 0u; j < NY; j++) {
+    let s = rowStats[j];
+    q2 += s.y;
+    u2 += max(s.z - n * s.x * s.x, 0.0);
+  }
+  let qRms = sqrt(q2 / (n * f32(NY)));
+  let uRms = sqrt(u2 / (n * f32(NY)));
+  let relative = request.relative > 0.5;
+  levels[0] = select(request.q, max(request.q * qRms, request.qFloor), relative);
+  levels[1] = select(request.streak, max(request.streak * uRms, request.streakFloor), relative);
+  levels[2] = qRms;
+  levels[3] = uRms;
 }
 `;
 }
@@ -135,7 +176,6 @@ const CAPACITY = ${capacity}u;
 
 struct Vertex { position: vec4f, gradient: vec4f }
 struct Counter { count: atomic<u32> }
-struct Iso { level: f32 }
 
 @group(0) @binding(0) var<storage, read> q: array<vec2f>;
 @group(0) @binding(1) var<storage, read> rows: array<vec4f>;
@@ -143,8 +183,8 @@ struct Iso { level: f32 }
 @group(0) @binding(2) var<storage, read> tables: array<i32>;
 @group(0) @binding(3) var<storage, read_write> vertices: array<Vertex>;
 @group(0) @binding(4) var<storage, read_write> counter: Counter;
-@group(0) @binding(5) var<uniform> iso: Iso;
-${streak ? '@group(0) @binding(6) var<storage, read> mean: array<f32>;' : ''}
+@group(0) @binding(5) var<storage, read> levels: array<f32>;
+${streak ? '@group(0) @binding(6) var<storage, read> rowStats: array<vec4f>;' : ''}
 
 fn sample(i: i32, j: i32, k: i32) -> vec2f {
   let ii = u32(i + i32(NX)) & (NX - 1u);
@@ -157,7 +197,7 @@ fn sample(i: i32, j: i32, k: i32) -> vec2f {
 // of the structure.
 fn field(i: i32, j: i32, k: i32) -> f32 {
   ${streak
-    ? 'return mean[u32(clamp(j, 0, i32(NY) - 1))] - sample(i, j, k).y;'
+    ? 'return rowStats[u32(clamp(j, 0, i32(NY) - 1))].x - sample(i, j, k).y;'
     : 'return sample(i, j, k).x;'}
 }
 
@@ -177,11 +217,12 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
 
   var value: array<f32, 8>;
   var scalar: array<f32, 8>;
+  let level = levels[${streak ? 1 : 0}];
   var cube = 0u;
   for (var n = 0u; n < 8u; n++) {
     let o = ${CORNER_BASE}u + 3u * n;
     let p = origin + vec3i(tables[o], tables[o + 1u], tables[o + 2u]);
-    value[n] = field(p.x, p.y, p.z) - iso.level;
+    value[n] = field(p.x, p.y, p.z) - level;
     scalar[n] = sample(p.x, p.y, p.z).y;
     if (value[n] > 0.0) { cube |= 1u << n; }
   }
@@ -285,15 +326,21 @@ export function createQCriterion(device, flow, opts = {}) {
       entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer } })),
     });
 
-  const mean = makeBuffer('plane mean velocity', Ny * 4, S);
+  const rowStats = makeBuffer('isosurface row statistics', Ny * 16, S);
+  const request = makeBuffer('isosurface request', 32, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
+  const levels = makeBuffer('isosurface levels', 16, S | GPUBufferUsage.COPY_SRC);
+  const levelsRead = makeBuffer('isosurface levels readback', 16, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
   const qPipe = pipeline('q criterion', qShader(cfg));
-  const meanPipe = pipeline('plane mean velocity', meanShader(cfg));
+  const rowPipe = pipeline('isosurface row statistics', rowShader(cfg));
+  const levelPipe = pipeline('isosurface levels', levelShader(cfg));
   const qBind = bind(qPipe, [flow.state, q, rows]);
-  const meanBind = bind(meanPipe, [q, mean]);
+  const rowBind = bind(rowPipe, [q, rowStats]);
+  const levelBind = bind(levelPipe, [rowStats, request, levels]);
 
   const wg = cfg.wg;
   const grid = [Math.ceil(Nx / wg[0]), Math.ceil(Nz / wg[1]), Math.ceil(Ny / wg[2])];
   let destroyed = false;
+  let levelsBusy = false;
 
   // One extracted surface: its vertices, the counter the threads share, and
   // the draw arguments derived from it.
@@ -306,11 +353,10 @@ export function createQCriterion(device, flow, opts = {}) {
       S | GPUBufferUsage.INDIRECT | GPUBufferUsage.COPY_DST,
       new Uint32Array([0, 1, 0, 0])
     );
-    const level = makeBuffer(`${name} level`, 16, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
     const countRead = makeBuffer(`${name} count readback`, 4, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
     const marchPipe = pipeline(`marching cubes: ${name}`, marchShader(cfg, capacity, streak));
     const finalizePipe = pipeline(`${name} finalize`, finalizeShader(capacity));
-    const marchBind = bind(marchPipe, [q, rows, tables, vertices, counter, level, ...(streak ? [mean] : [])]);
+    const marchBind = bind(marchPipe, [q, rows, tables, vertices, counter, levels, ...(streak ? [rowStats] : [])]);
     const finalizeBind = bind(finalizePipe, [counter, indirect]);
     let countBusy = false;
     return {
@@ -318,8 +364,7 @@ export function createQCriterion(device, flow, opts = {}) {
       indirect,
       capacity,
       // To be called before the compute pass begins.
-      prepare(encoder, isoLevel) {
-        device.queue.writeBuffer(level, 0, new Float32Array([isoLevel, 0, 0, 0]));
+      prepare(encoder) {
         encoder.clearBuffer(counter);
       },
       encode(pass) {
@@ -372,28 +417,63 @@ export function createQCriterion(device, flow, opts = {}) {
      * Encode an extraction from the current state: the surface Q = `isoLevel`
      * and, if `streaks` is a number, the surface on which the streamwise
      * velocity is that far below its plane average. With `vortices: false`
-     * the first is skipped. With `computeQ: false` the contents of the `q`
-     * buffer are used as they are, which lets the marching cubes pass be
-     * tested on its own.
+     * the first is skipped.
+     *
+     * With `relative: true` both numbers are multiples of the current
+     * root-mean-square over the channel, of Q and of the departure of u from
+     * its plane average, so that the surfaces follow the flow as it grows
+     * or decays. `floors` = { q, streak } then bounds the levels from below.
+     *
+     * With `computeQ: false` the contents of the `q` buffer are used as they
+     * are, which lets the marching cubes pass be tested on its own.
      */
-    extract(encoder, isoLevel, { computeQ = true, vortices = true, streaks = null } = {}) {
+    extract(encoder, isoLevel, { computeQ = true, vortices = true, streaks = null, relative = false, floors = {} } = {}) {
       const withStreaks = streaks !== null;
-      if (vortices) vortexSurface.prepare(encoder, isoLevel);
-      if (withStreaks) streakSurface.prepare(encoder, streaks);
+      device.queue.writeBuffer(request, 0, new Float32Array([
+        isoLevel, withStreaks ? streaks : 0, relative ? 1 : 0, 0,
+        floors.q ?? 0, floors.streak ?? 0, 0, 0,
+      ]));
+      if (vortices) vortexSurface.prepare(encoder);
+      if (withStreaks) streakSurface.prepare(encoder);
       const pass = encoder.beginComputePass({ label: 'isosurfaces' });
       if (computeQ) {
         pass.setPipeline(qPipe);
         pass.setBindGroup(0, qBind);
         pass.dispatchWorkgroups(...grid);
       }
+      pass.setPipeline(rowPipe);
+      pass.setBindGroup(0, rowBind);
+      pass.dispatchWorkgroups(Math.ceil(Ny / 16));
+      pass.setPipeline(levelPipe);
+      pass.setBindGroup(0, levelBind);
+      pass.dispatchWorkgroups(1);
       if (vortices) vortexSurface.encode(pass);
-      if (withStreaks) {
-        pass.setPipeline(meanPipe);
-        pass.setBindGroup(0, meanBind);
-        pass.dispatchWorkgroups(Math.ceil(Ny / 16));
-        streakSurface.encode(pass);
-      }
+      if (withStreaks) streakSurface.encode(pass);
       pass.end();
+    },
+
+    /**
+     * The levels the last extraction used and the root-mean-square values
+     * behind them: { q, streak, qRms, uRms }. Returns null if a read is in
+     * flight or the buffers are destroyed before it completes.
+     */
+    async levels() {
+      if (levelsBusy || destroyed) return null;
+      levelsBusy = true;
+      try {
+        const encoder = device.createCommandEncoder();
+        encoder.copyBufferToBuffer(levels, 0, levelsRead, 0, 16);
+        device.queue.submit([encoder.finish()]);
+        await levelsRead.mapAsync(GPUMapMode.READ);
+        const [qLevel, streak, qRms, uRms] = new Float32Array(levelsRead.getMappedRange());
+        levelsRead.unmap();
+        return { q: qLevel, streak, qRms, uRms };
+      } catch (error) {
+        if (destroyed) return null;
+        throw error;
+      } finally {
+        levelsBusy = false;
+      }
     },
 
     destroy() {
