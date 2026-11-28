@@ -18,6 +18,7 @@
     import { expandable } from './lib/expandable.js';
     import { createMp4Stream, downloadMp4, formatDuration } from './lib/mp4-recorder.js';
     import { createVideoCapture } from './lib/webgpu-video-capture.js';
+    import { createAnimationPanel } from './animation-panel.js';
     import { tanhFaces } from './lib/webgpu-poisson/channel-poisson.js';
     import { validateChannelPoisson, benchmarkChannelPoisson } from './lib/webgpu-poisson/validation.js';
     import { createChannelFlow } from './lib/channel-flow/channel-flow.js';
@@ -164,6 +165,7 @@
     ));
     const showStreaks = ctrl(Inputs.toggle({ label: 'Show low-speed streaks', value: true }));
     const streakLevel = ctrl(Inputs.range([0.25, 6], { label: 'Streak velocity deficit (multiples of the rms of u′)', step: 0.25, value: 2 }));
+    controlsContainer.appendChild(animationPanel.element);
     display(controlsContainer);
   </script>
 
@@ -229,19 +231,26 @@
   </script>
 
   <script id="vortices-text" type="text/markdown">
-    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right expand it to fill the window, with the controls in a floating panel, and record it as an mp4 video. One click on the round button starts the recording and a second stops it and saves the file. While the flow is running, each frame of the video is one batch of time steps, of the size set by the steps per frame, however long the batch took to compute. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
+    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right expand it to fill the window, with the controls in a floating panel, and record it as an mp4 video. One click on the round button starts the recording and a second stops it and saves the file. While the flow is running, each frame of the video is one batch of time steps, of the size set by the steps per frame, however long the batch took to compute. The frame rate, the quality and an optional length limit are under "animation" at the foot of the controls, with a readout of how much flow time one second of video covers. The video has the size of the view on screen, so expand the view first for a larger one. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
   </script>
 
   <script id="figure-state" type="module">
     // Survives restarts of the simulation, so an expanded view stays expanded.
     const figureUi = { expanded: false };
+    // The video settings also outlive the recorder, which a restart replaces.
+    const animationPanel = createAnimationPanel({ Inputs, html });
   </script>
 
   <script id="simulation-figure" type="module">
     const figureWidth = Math.min(width, 640);
     // Shared with the frame loop, which draws when `dirty` is set and offers
     // each frame of the 3D view to `video`.
-    const figureState = { dirty: true, video: null, note: '' };
+    const figureState = { dirty: true, video: null, note: '', fps: 30, frameLimit: Infinity, issued: 0 };
+    const note = (text) => {
+      figureState.note = text;
+      animationPanel.setStatus(text);
+      figureState.dirty = true;
+    };
     const makeCanvas = (id, aspect) => {
       const canvas = html`<canvas id="${id}" style="width: 100%; display: block; image-rendering: pixelated"></canvas>`;
       canvas.width = Math.round(figureWidth * devicePixelRatio);
@@ -276,14 +285,21 @@
     // and saves the file. While the flow runs, each batch of time steps
     // becomes one frame of video. While it is paused, each redraw does, so
     // a motionless view adds nothing.
-    const VIDEO_FPS = 30;
     const ICON_RECORD = '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5" fill="currentColor"/></svg>';
     const ICON_STOP = '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1" fill="#d33"/></svg>';
     const video = createVideoCapture(device, {
       format: canvasFormat,
-      createStream: () => createMp4Stream({ fps: VIDEO_FPS, filename: 'channel-flow.mp4' }),
+      // The settings of the animation panel are read when a recording starts.
+      createStream: () => {
+        const { fps, quantizationParameter, limit } = animationPanel.settings();
+        figureState.fps = fps;
+        figureState.frameLimit = limit > 0 ? Math.round(limit * fps) : Infinity;
+        figureState.issued = 0;
+        return createMp4Stream({ fps, quantizationParameter, filename: 'channel-flow.mp4' });
+      },
       onFrame: (count) => {
-        figureState.note = `recording: ${count} frames, ${formatDuration((1000 * count) / VIDEO_FPS)} of video`;
+        note(`recording: ${count} frames, ${formatDuration((1000 * count) / figureState.fps)} of video`);
+        if (count >= figureState.frameLimit) finishRecording();
       },
       // Expanding or collapsing the figure changes the frame size, which a
       // video cannot do, so the recording ends there.
@@ -292,6 +308,7 @@
     figureState.video = video;
     const recordButton = { element: null, busy: false };
     const showRecordButton = (recording) => {
+      animationPanel.setRecording(recording);
       const button = recordButton.element;
       if (!button) return;
       button.innerHTML = recording ? ICON_STOP : ICON_RECORD;
@@ -300,43 +317,44 @@
     const finishRecording = async () => {
       if (recordButton.busy) return;
       recordButton.busy = true;
-      figureState.note = 'encoding the last frames';
+      note('encoding the last frames');
       try {
         const file = await video.stop();
         if (file) {
           downloadMp4(file.bytes, 'channel-flow.mp4');
-          figureState.note = `saved ${file.frameCount} frames, ${file.width} × ${file.height}`;
+          note(`saved ${file.frameCount} frames, ${file.width} × ${file.height}`);
         } else {
-          figureState.note = 'nothing recorded: no frame was drawn';
+          note('nothing recorded: no frame was drawn');
         }
       } catch (error) {
-        figureState.note = `recording failed: ${error.message}`;
+        note(`recording failed: ${error.message}`);
       } finally {
         recordButton.busy = false;
         showRecordButton(false);
         figureState.dirty = true;
       }
     };
-    const toggleRecording = async (button) => {
-      recordButton.element = button;
+    const toggleRecording = async () => {
       if (recordButton.busy) return;
       if (video.recording) return finishRecording();
       recordButton.busy = true;
-      figureState.note = 'loading the video encoder';
+      note('loading the video encoder');
       figureState.dirty = true;
       try {
         await video.start();
-        figureState.note = 'recording';
+        note('recording');
         showRecordButton(true);
       } catch (error) {
-        figureState.note = `could not start recording: ${error.message}`;
+        note(`could not start recording: ${error.message}`);
       } finally {
         recordButton.busy = false;
         figureState.dirty = true;
       }
     };
     // A restart replaces this cell: save what has been recorded so far.
+    animationPanel.onToggle = toggleRecording;
     invalidation.then(async () => {
+      animationPanel.onToggle = null;
       if (video.recording) await finishRecording();
       video.destroy();
     });
@@ -345,7 +363,7 @@
     const statusLine = html`<div id="channel-status" style="font: 12px var(--monospace, monospace); white-space: pre-wrap"></div>`;
     const vortexContainer = html`<div id="channel-vortices-container" style="touch-action: none">${vortexCanvas.canvas}</div>`;
     display(html`<div style="font-size: 0.8em; max-width: ${figureWidth}px">Vortices: isosurface of Q, coloured from dark to bright. Low-speed streaks in orange.</div>`);
-    display(expandable(vortexContainer, {
+    const vortexFigure = expandable(vortexContainer, {
       width: figureWidth,
       height: Math.round(0.62 * figureWidth),
       id: 'channel-vortices-figure',
@@ -354,7 +372,10 @@
       buttons: [{
         icon: ICON_RECORD,
         title: 'Record video (mp4)',
-        onClick: (content, expanded, button) => toggleRecording(button),
+        onClick: (content, expanded, button) => {
+          recordButton.element = button;
+          toggleRecording();
+        },
       }],
       onResize(el, w, h) {
         const { canvas } = vortexCanvas;
@@ -364,7 +385,9 @@
         canvas.style.height = `${h}px`;
         figureState.dirty = true;
       },
-    }));
+    });
+    recordButton.element = vortexFigure.querySelector('.expandable-custom-button');
+    display(vortexFigure);
     display(html`<figure id="channel-figure" style="max-width: ${figureWidth}px">
       <div style="font-size: 0.8em; margin-top: 6px">Side view (x–y) at mid-span</div>
       ${sideView.canvas}
@@ -424,6 +447,14 @@
 
     const updateStatus = () => {
       const stats = live.stats;
+      // What a recording made now would hold.
+      const { fps } = animationPanel.settings();
+      const perFrame = stepsPerFrame * (flow.sim.dt || 0);
+      animationPanel.setReadout(
+        `${stepsPerFrame} steps/frame · Δt ≈ ${perFrame.toPrecision(3)} per frame · ` +
+        `${(fps * perFrame).toPrecision(3)} time units per second of video · ` +
+        `${vortexCanvas.canvas.width & ~1} × ${vortexCanvas.canvas.height & ~1}`
+      );
       statusLine.textContent = live.failed
         ? 'The solution became non-finite. Restart with a finer grid or a smaller disturbance.'
         : `t = ${stats.time.toFixed(3)}   step ${flow.steps}   dt = ${(flow.sim.dt || 0).toExponential(2)}   ` +
@@ -546,7 +577,10 @@
           // batch of time steps: redraws between batches, for the camera or
           // for new statistics, are not recorded. While it is paused, every
           // redraw is recorded unless the encoder is behind.
-          if (advancing ? advanced : !encoding) captured = view.video.capture(encoder, texture);
+          if ((advancing ? advanced : !encoding) && view.issued < view.frameLimit) {
+            captured = view.video.capture(encoder, texture);
+            if (captured) view.issued++;
+          }
           drawn = true;
         }
         if (drawn) device.queue.submit([encoder.finish()]);
