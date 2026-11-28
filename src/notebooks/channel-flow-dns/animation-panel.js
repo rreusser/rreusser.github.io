@@ -20,9 +20,15 @@ export function createAnimationPanel({ Inputs, html }) {
   const qpEl = Inputs.range([10, 34], { label: 'qp (lower = better)', value: 22, step: 1 });
   const limitEl = Inputs.range([0, 120], { label: 'stop after (s of video, 0 = never)', value: 0, step: 1 });
 
-  // With a positive value every frame covers this much flow time: the number
-  // of steps in a batch and their size are then chosen to add up to it.
-  const timeEl = Inputs.number({ label: 'flow time per frame (0 = fixed number of steps)', value: 0, min: 0, step: 'any' });
+  // When switched on, every frame covers this much flow time: the number of
+  // steps in a batch and their size are then chosen to add up to it. The
+  // slider is logarithmic because the time scales of the scenarios differ by
+  // more than a factor of ten.
+  const fixedEl = Inputs.toggle({ label: 'fixed flow time per frame', value: false });
+  const timeEl = Inputs.range([0.0005, 1], { label: 'flow time per frame', value: 0.05, transform: Math.log });
+  const showTime = () => { timeEl.style.display = fixedEl.value ? '' : 'none'; };
+  fixedEl.addEventListener('input', showTime);
+  showTime();
 
   const mono = 'font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; opacity:0.72;';
   const readout = html`<div style="${mono} margin:2px 0 6px 0;"></div>`;
@@ -34,7 +40,7 @@ export function createAnimationPanel({ Inputs, html }) {
     <summary style="cursor:pointer; user-select:none;">animation</summary>
   </details>`;
   const body = html`<div style="padding-top:4px;"></div>`;
-  for (const el of [qpEl, limitEl, timeEl, fpsEl, readout, button, status]) body.appendChild(el);
+  for (const el of [qpEl, limitEl, fpsEl, fixedEl, timeEl, readout, button, status]) body.appendChild(el);
   details.appendChild(body);
 
   const panel = {
@@ -49,14 +55,14 @@ export function createAnimationPanel({ Inputs, html }) {
         // Seconds of video after which the recording stops; 0 for no limit.
         limit: Number(limitEl.value),
         // Flow time each frame covers; 0 to advance by a fixed number of steps.
-        timePerFrame: Math.max(0, Number(timeEl.value) || 0),
+        timePerFrame: fixedEl.value ? Math.max(0, Number(timeEl.value) || 0) : 0,
       };
     },
 
     /** The stream geometry and rate are fixed once a recording starts. */
     setRecording(recording) {
       button.textContent = recording ? 'Stop and save' : 'Record mp4';
-      for (const el of [fpsEl, qpEl, limitEl, timeEl]) {
+      for (const el of [fpsEl, qpEl, limitEl, fixedEl, timeEl]) {
         el.querySelectorAll('input, select').forEach((n) => { n.disabled = recording; });
       }
     },
