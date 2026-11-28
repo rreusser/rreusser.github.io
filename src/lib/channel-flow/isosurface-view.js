@@ -25,7 +25,8 @@ struct Scene {
   wall: vec4f,
   // Colour of the streak surface.
   tint: vec4f,
-  // (lower wall, upper wall, 1 to colour by wall distance, 0)
+  // (lower wall, upper wall, 1 to colour by wall distance, distance the
+  // view has travelled along the channel)
   walls: vec4f,
 }
 @group(0) @binding(0) var<uniform> scene: Scene;
@@ -94,17 +95,24 @@ fn fsTint(in: VSOut) -> @location(0) vec4f {
 
 const FLAT = /* wgsl */ `
 ${COMMON}
-struct VSOut { @builtin(position) clip: vec4f, @location(0) kind: f32 }
+struct VSOut { @builtin(position) clip: vec4f, @location(0) kind: f32, @location(1) world: vec3f }
 
 // kind is 0 for the outline and 1 for the wall.
 @vertex
 fn vs(@location(0) position: vec3f, @location(1) kind: f32) -> VSOut {
-  return VSOut(scene.projView * vec4f(position, 1.0), kind);
+  return VSOut(scene.projView * vec4f(position, 1.0), kind, position);
 }
 
 @fragment
 fn fs(in: VSOut) -> @location(0) vec4f {
-  return mix(scene.line, scene.wall, in.kind);
+  // A faint grid on the wall, one half-height apart, fixed to the wall. In
+  // a view that travels with the flow it is what shows the wall moving.
+  // (Derivatives have to be taken before any branch.)
+  let p = vec2f(in.world.x + scene.walls.w, in.world.z);
+  let cell = abs(fract(p - 0.5) - 0.5) / fwidth(p);
+  let grid = 1.0 - min(min(cell.x, cell.y), 1.0);
+  if (in.kind < 0.5) { return scene.line; }
+  return vec4f(mix(scene.wall.rgb, scene.line.rgb, 0.2 * grid), 1.0);
 }
 `;
 
@@ -266,6 +274,9 @@ export function createIsosurfaceView(device, flow, surface, format) {
      * @param {number[]} [view.streakColour] - RGB in [0, 1]
      * @param {number} [view.outline] - opacity of the edges of the channel,
      *   from 0, which leaves them out, to 1; the lower wall is drawn either way
+     * @param {number} [view.shift] - distance the view has travelled along
+     *   the channel, which moves the grid drawn on the wall; the surfaces
+     *   themselves are moved where they are extracted
      * @param {boolean} [view.outlineInPass] - false to leave the edges to a
      *   later view, which gets their depth from `drawBoxDepth`
      * @param {number[]} [view.background], [view.foreground] - RGB in [0, 1]
@@ -275,12 +286,12 @@ export function createIsosurfaceView(device, flow, surface, format) {
     draw(encoder, target, width, height, {
       projView, eye, lo, hi,
       colourBy = 'velocity', vortices = true, streaks = false, streakColour = [0.86, 0.5, 0.3],
-      outline = 1, outlineInPass = true,
+      outline = 1, outlineInPass = true, shift = 0,
       background = [0.07, 0.08, 0.1], foreground = [0.75, 0.78, 0.82],
     }) {
       const data = new Float32Array(40);
       data.set([...streakColour.slice(0, 3), 1], 32);
-      data.set([y0, y1, colourBy === 'wall' ? 1 : 0, 0], 36);
+      data.set([y0, y1, colourBy === 'wall' ? 1 : 0, shift], 36);
       const wall = background.map((b, n) => b + 0.1 * (foreground[n] - b));
       const strength = Math.min(1, Math.max(0, Number(outline)));
       data.set([...foreground.slice(0, 3), strength], 24);

@@ -67,7 +67,7 @@ struct Scene {
   showStreaks: f32,
   density: f32,          // scales the opacity of the vortices; 1 makes a structure opaque within a cell
   streakDensity: f32,    // the same for the streaks
-  pad1: f32,
+  shift: f32,            // distance the view has travelled along the channel
   pad2: f32,
   outline: vec4f,        // colour and opacity of the channel's edges
 }
@@ -106,7 +106,8 @@ fn field(p: vec3f) -> vec3f {
   let t = clamp((p.y - scene.boxMin.y) / size.y, 0.0, 1.0) * ${MAP_SIZE - 1}.0;
   let n = min(u32(t), ${MAP_SIZE - 2}u);
   let v = mix(heightMap[n], heightMap[n + 1u], t - f32(n));
-  let uvw = vec3f((p.x - scene.boxMin.x) / size.x, v, (p.z - scene.boxMin.z) / size.z);
+  // The texture repeats along x, so a shifted view simply reads further along.
+  let uvw = vec3f((p.x - scene.boxMin.x + scene.shift) / size.x, v, (p.z - scene.boxMin.z) / size.z);
   return textureSampleLevel(volume, linear, uvw, 0.0).xyz;
 }
 
@@ -430,6 +431,8 @@ export function createVolumeView(device, flow, surface, format) {
      *   this view draws itself so that the volume can pass in front of and
      *   behind them
      * @param {number[]} [view.outlineColour] - RGB in [0, 1]
+     * @param {number} [view.shift] - distance the view has travelled along
+     *   the channel with the flow
      * @param {Float32Array} view.projView - column-major, depth in [0, 1]
      * @param {ArrayLike<number>} view.eye
      * @param {'velocity' | 'wall'} [view.colourBy]
@@ -450,13 +453,14 @@ export function createVolumeView(device, flow, surface, format) {
       depth, projView, eye,
       colourBy = 'velocity', vortices = true, streaks = false, streakColour = [0.86, 0.5, 0.3],
       quality = 1, steps = null, density = 1, streakDensity = density,
-      outline = 0, outlineColour = [0.75, 0.78, 0.82],
+      outline = 0, outlineColour = [0.75, 0.78, 0.82], shift = 0,
     }) {
       const diagonal = Math.hypot(flow.Lx, y1 - y0, flow.Lz);
       const count = Math.max(32, Math.min(4096, Math.round(steps ?? (quality * diagonal) / spacing)));
       const data = new Float32Array(44);
       data[36] = density;
       data[37] = streakDensity;
+      data[38] = shift;
       data.set([...outlineColour.slice(0, 3), Math.min(1, Math.max(0, Number(outline)))], 40);
       data.set(invert(projView), 0);
       data.set([eye[0], eye[1], eye[2], count], 16);

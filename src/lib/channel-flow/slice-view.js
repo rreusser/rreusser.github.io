@@ -27,6 +27,7 @@ struct View {
   lo: f32,
   hi: f32,
   filtered: u32,
+  shift: f32,      // fraction of the channel's length the view has travelled
 }
 
 @group(0) @binding(0) var<storage, read> state: array<vec4f>;
@@ -171,8 +172,12 @@ fn cellValue(uv: vec2f) -> f32 {
 
 @fragment
 fn fs(in: VSOut) -> @location(0) vec4f {
+  // A view that travels with the flow reads further along x, wrapping
+  // around. The plane across the stream has no x to shift.
+  var uv = in.uv;
+  if (view.plane != 2u) { uv.x = fract(uv.x + view.shift); }
   var value = 0.0;
-  if (view.filtered != 0u) { value = smoothValue(in.uv); } else { value = cellValue(in.uv); }
+  if (view.filtered != 0u) { value = smoothValue(uv); } else { value = cellValue(uv); }
   if (value != value) { return vec4f(1.0, 0.0, 1.0, 1.0); }
   let t = clamp((value - view.lo) / (view.hi - view.lo), 0.0, 1.0);
   let rgb = select(viridis(t), coolwarm(t), view.diverging != 0u);
@@ -235,9 +240,11 @@ export function createSliceView(device, flow, format) {
      * @param {number} opts.lo, opts.hi - values mapped to the ends of the colour scale
      * @param {boolean} [opts.diverging]
      * @param {boolean} [opts.smooth=true] - interpolate between grid values
+     * @param {number} [opts.shift] - fraction of the channel's length by
+     *   which the view has moved downstream, for a view travelling with the flow
      * @param {string} [opts.key] - identifies the target; defaults to the plane
      */
-    draw(encoder, target, { plane, index, component, lo, hi, diverging = false, smooth = true, key = plane }) {
+    draw(encoder, target, { plane, index, component, lo, hi, diverging = false, smooth = true, shift = 0, key = plane }) {
       const { uniform, bindGroup } = slot(key);
       const data = new ArrayBuffer(32);
       new Uint32Array(data, 0, 4).set([
@@ -245,6 +252,7 @@ export function createSliceView(device, flow, format) {
       ]);
       new Float32Array(data, 16, 2).set([lo, hi]);
       new Uint32Array(data, 24, 1).set([smooth ? 1 : 0]);
+      new Float32Array(data, 28, 1).set([shift]);
       device.queue.writeBuffer(uniform, 0, data);
       const pass = encoder.beginRenderPass({
         colorAttachments: [{ view: target, loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] }],

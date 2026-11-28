@@ -139,10 +139,10 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
 function levelShader(cfg) {
   return /* wgsl */ `
 ${gridHeaderWGSL(cfg)}
-struct Request { q: f32, streak: f32, relative: f32, pad: f32, qFloor: f32, streakFloor: f32 }
+struct Request { q: f32, streak: f32, relative: f32, shift: f32, qFloor: f32, streakFloor: f32 }
 @group(0) @binding(0) var<storage, read> rowStats: array<vec4f>;
 @group(0) @binding(1) var<uniform> request: Request;
-// (Q level, streak level, rms Q, rms u')
+// (Q level, streak level, rms Q, rms u', shift of the view along x)
 @group(0) @binding(2) var<storage, read_write> levels: array<f32>;
 @compute @workgroup_size(1)
 fn main() {
@@ -161,6 +161,7 @@ fn main() {
   levels[1] = select(request.streak, max(request.streak * uRms, request.streakFloor), relative);
   levels[2] = qRms;
   levels[3] = uRms;
+  levels[4] = request.shift;
 }
 `;
 }
@@ -218,6 +219,11 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   var value: array<f32, 8>;
   var scalar: array<f32, 8>;
   let level = levels[${streak ? 1 : 0}];
+  // The view may move along the channel with the flow: positions are then
+  // shifted back by the distance it has travelled, and a cube that would
+  // fall off the upstream end reappears at the other.
+  let shift = levels[4];
+  let wrapped = select(0.0, f32(NX) / IDX, (f32(origin.x) + 0.5) / IDX < shift);
   var cube = 0u;
   for (var n = 0u; n < 8u; n++) {
     let o = ${CORNER_BASE}u + 3u * n;
@@ -238,7 +244,7 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   for (var n = 0u; n < 8u; n++) {
     let o = ${CORNER_BASE}u + 3u * n;
     let p = origin + vec3i(tables[o], tables[o + 1u], tables[o + 2u]);
-    position[n] = vec3f((f32(p.x) + 0.5) / IDX, rows[u32(p.y)].x, (f32(p.z) + 0.5) / IDZ);
+    position[n] = vec3f((f32(p.x) + 0.5) / IDX - shift + wrapped, rows[u32(p.y)].x, (f32(p.z) + 0.5) / IDZ);
     grad[n] = gradient(p.x, p.y, p.z);
   }
 
@@ -328,7 +334,7 @@ export function createQCriterion(device, flow, opts = {}) {
 
   const rowStats = makeBuffer('isosurface row statistics', Ny * 16, S);
   const request = makeBuffer('isosurface request', 32, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
-  const levels = makeBuffer('isosurface levels', 16, S | GPUBufferUsage.COPY_SRC);
+  const levels = makeBuffer('isosurface levels', 32, S | GPUBufferUsage.COPY_SRC);
   const levelsRead = makeBuffer('isosurface levels readback', 16, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
   const qPipe = pipeline('q criterion', qShader(cfg));
   const rowPipe = pipeline('isosurface row statistics', rowShader(cfg));
@@ -433,16 +439,20 @@ export function createQCriterion(device, flow, opts = {}) {
      * its plane average, so that the surfaces follow the flow as it grows
      * or decays. `floors` = { q, streak } then bounds the levels from below.
      *
+     * `shift`, between 0 and the length of the channel, moves the triangles
+     * that far upstream, wrapping around, for a view that travels with the
+     * flow.
+     *
      * With `computeQ: false` the contents of the `q` buffer are used as they
      * are, which lets the marching cubes pass be tested on its own. With
      * `march: false` only the fields and the levels are computed, for a
      * view that does not need the triangles.
      */
-    extract(encoder, isoLevel, { computeQ = true, vortices = true, streaks = null, relative = false, floors = {}, march = true } = {}) {
+    extract(encoder, isoLevel, { computeQ = true, vortices = true, streaks = null, relative = false, floors = {}, march = true, shift = 0 } = {}) {
       const withStreaks = streaks !== null;
       vortices = vortices && march;
       device.queue.writeBuffer(request, 0, new Float32Array([
-        isoLevel, withStreaks ? streaks : 0, relative ? 1 : 0, 0,
+        isoLevel, withStreaks ? streaks : 0, relative ? 1 : 0, shift,
         floors.q ?? 0, floors.streak ?? 0, 0, 0,
       ]));
       if (vortices) vortexSurface().prepare(encoder);
