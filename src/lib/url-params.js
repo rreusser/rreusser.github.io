@@ -39,6 +39,23 @@ export function num(min, max, step) {
 }
 
 /**
+ * A positive number on a logarithmic slider, clamped to its range and
+ * written with `digits` significant figures, as 1.5e-4.
+ */
+export function sci(min, max, digits = 2) {
+  const snap = (v) => Number(Math.min(max, Math.max(min, v)).toExponential(digits - 1));
+  return {
+    format: (v) => snap(Number(v)).toExponential(digits - 1).replace(/\.?0+e/, 'e'),
+    parse: (s) => {
+      if (!/^\d*\.?\d+(e-?\d+)?$/i.test(s)) return undefined;
+      const v = Number(s);
+      return Number.isFinite(v) && v > 0 ? snap(v) : undefined;
+    },
+    equal: (a, b) => snap(Number(a)) === snap(Number(b)),
+  };
+}
+
+/**
  * One of a fixed set of values. `tokens` maps the short token written to
  * the URL onto the control's own value.
  */

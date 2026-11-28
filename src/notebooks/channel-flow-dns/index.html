@@ -19,7 +19,7 @@
     import { createMp4Stream, downloadMp4, formatDuration } from './lib/mp4-recorder.js';
     import { createVideoCapture } from './lib/webgpu-video-capture.js';
     import { createAnimationPanel } from './animation-panel.js';
-    import { createUrlSettings, num, oneOf, flag } from './lib/url-params.js';
+    import { createUrlSettings, num, sci, oneOf, flag } from './lib/url-params.js';
     import { tanhFaces } from './lib/webgpu-poisson/channel-poisson.js';
     import { validateChannelPoisson, benchmarkChannelPoisson } from './lib/webgpu-poisson/validation.js';
     import { createChannelFlow } from './lib/channel-flow/channel-flow.js';
@@ -27,6 +27,7 @@
     import {
       channelOptions, laminarOptions, kTypeOptions, wallUnits,
       perturbedChannel, localizedDisturbance, kTypeDisturbance, fluxForcing,
+      addBackgroundDisturbance,
     } from './lib/channel-flow/channel-setup.js';
     import { orrSommerfeldSpectrum, orrSommerfeldMode } from './lib/channel-flow/orr-sommerfeld.js';
     import { channelDiagram, staggeredCellDiagram, rungeKuttaStabilityBoundary } from './figures.js';
@@ -342,9 +343,14 @@
     };
     setupInputs.push(urlSettings.persist('grid', num(0, setupSpec.grids.length - 1, 1), 0, gridAccess, { restore }));
     const setupFields = { grid: gridInput };
+    // Every scenario also takes a weak random disturbance, which breaks the
+    // exact symmetries of the starting states. Its slider is logarithmic.
+    setupSpec.fields.push(['noise', 'noise', [1e-6, 1e-2], 'log', 1e-4, 'Background disturbance (fraction of the centreline velocity)']);
     for (const [key, name, range, step, value, label] of setupSpec.fields) {
-      const input = Inputs.range(range, { label, step, value });
-      setupFields[name] = urlSettings.persist(key, num(range[0], range[1], step), value, input, { restore });
+      const log = step === 'log';
+      const input = Inputs.range(range, log ? { label, value, transform: Math.log } : { label, step, value });
+      const codec = log ? sci(range[0], range[1]) : num(range[0], range[1], step);
+      setupFields[name] = urlSettings.persist(key, codec, value, input, { restore });
       setupInputs.push(input);
     }
     // Coming back to a scenario brings back the values it last had.
@@ -429,10 +435,14 @@
           amplitude2d: setup.amplitude2d, amplitude3d: setup.amplitude3d,
         })
       : null;
-    flow.setState(
+    const startingState =
       scenario === 'turbulent' ? perturbedChannel(flow, { amplitude: setup.amplitude })
       : scenario === 'ktype' ? waves.state
-      : localizedDisturbance(flow, { amplitude: setup.amplitude, lx: setup.lx, lz: setup.lz }));
+      : localizedDisturbance(flow, { amplitude: setup.amplitude, lx: setup.lx, lz: setup.lz });
+    // The centreline velocity is one in the laminar scenarios and that of
+    // the starting parabola in the turbulent one.
+    const centreline = scenario === 'turbulent' ? 1.5 * 15.6 : 1;
+    flow.setState(addBackgroundDisturbance(flow, startingState, { amplitude: setup.noise * centreline }));
     owned.push(flow);
     flow.project();
     const sliceView = createSliceView(device, flow, canvasFormat);
@@ -508,6 +518,8 @@
     **Localized disturbance** starts from laminar flow with one pair of counter-rotating vortices next to the lower wall. The pair lifts slow fluid into a streak, and a train of hairpin vortices forms along it within about ten time units.
 
     **Turbulent channel** starts from a strongly disturbed profile that breaks down almost at once, and settles into sustained turbulence at the chosen friction Reynolds number.
+
+    Every scenario also starts with a weak random disturbance, a ten-thousandth of the centreline velocity by default. Without it the starting states are exactly symmetric across the span and from one wavelength to the next, the equations keep them so, and the flow stays symmetric far longer than any real flow would.
   </script>
 
   <script id="vortices-text" type="text/markdown">

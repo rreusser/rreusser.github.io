@@ -117,6 +117,67 @@ export function perturbedChannel(flow, { bulk = 15.6, amplitude = 0.2, seed = 1 
 }
 
 /**
+ * Add a weak random disturbance to an interleaved state, in place, and
+ * return it. The starting states above are exactly symmetric, some about
+ * the mid-plane of the span and all in how they repeat along the channel,
+ * and the equations preserve such symmetries. Only rounding error would
+ * break them, which takes far longer than anything in a real flow would. A
+ * disturbance without those symmetries does it at once.
+ *
+ * Each velocity component receives its own sum of long waves, up to
+ * `maxMode` periods along x and z, with random amplitudes and phases and a
+ * profile across the channel that vanishes at the walls and is not symmetric
+ * about the centre. The largest value is about `amplitude`. The result is
+ * not divergence-free; the solver projects the state it is given.
+ *
+ * @param {Object} flow
+ * @param {Float32Array} state - as the functions above return
+ * @param {Object} [opts]
+ * @param {number} [opts.amplitude] - in the units of the velocity
+ * @param {number} [opts.seed]
+ * @param {number} [opts.maxMode]
+ */
+export function addBackgroundDisturbance(flow, state, { amplitude = 1e-4, seed = 7, maxMode = 4 } = {}) {
+  if (!(amplitude > 0)) return state;
+  const { Nx, Ny, Nz, yFaces, yCenters } = flow;
+  const rand = mulberry32(seed);
+  const y0 = yFaces[0];
+  const height = yFaces[Ny] - y0;
+  const TAU = 2 * Math.PI;
+  for (let component = 0; component < 3; component++) {
+    const modes = [];
+    let scale = 0;
+    for (let kx = 0; kx <= maxMode; kx++)
+      for (let kz = 0; kz <= maxMode; kz++) {
+        if (kx === 0 && kz === 0) continue;
+        const amp = (0.5 + rand()) / Math.hypot(kx, kz);
+        modes.push({ kx, kz, amp, px: TAU * rand(), pz: TAU * rand(), skew: 2 * rand() - 1 });
+        scale += amp * amp;
+      }
+    // Random phases: the sum is a few times its root-mean-square at most.
+    const norm = amplitude / (2.5 * Math.sqrt(scale / 4));
+    // The waves separate into x and z factors, tabulated once per mode.
+    const cx = modes.map((m) => Float64Array.from({ length: Nx }, (_, i) => Math.cos((TAU * m.kx * (i + 0.5)) / Nx + m.px)));
+    const cz = modes.map((m) => Float64Array.from({ length: Nz }, (_, k) => Math.cos((TAU * m.kz * (k + 0.5)) / Nz + m.pz)));
+    for (let j = 0; j < Ny; j++) {
+      // v sits on the face below the cell; the wall face stays at zero.
+      if (component === 1 && j === 0) continue;
+      const t = ((component === 1 ? yFaces[j] : yCenters[j]) - y0) / height;
+      const eta = 2 * t - 1;
+      const envelope = (1 - eta * eta) ** 2;
+      const profile = modes.map((m) => norm * m.amp * envelope * (1 + 0.5 * m.skew * eta));
+      for (let k = 0; k < Nz; k++)
+        for (let i = 0; i < Nx; i++) {
+          let sum = 0;
+          for (let n = 0; n < modes.length; n++) sum += profile[n] * cx[n][i] * cz[n][k];
+          state[4 * (i + Nx * (k + Nz * j)) + component] += sum;
+        }
+    }
+  }
+  return state;
+}
+
+/**
  * Options for `createChannelFlow` for laminar-scaled runs: half-height 1 and
  * centreline velocity 1 for the parabolic profile, so nu = 1 / Re and the
  * force that holds the parabola steady is 2 / Re. Time is in half-heights
