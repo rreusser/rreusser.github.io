@@ -229,7 +229,7 @@
   </script>
 
   <script id="vortices-text" type="text/markdown">
-    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right expand it to fill the window, with the controls in a floating panel, and record it as an mp4 video. One click on the round button starts the recording and a second stops it and saves the file. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
+    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right expand it to fill the window, with the controls in a floating panel, and record it as an mp4 video. One click on the round button starts the recording and a second stops it and saves the file. While the flow is running, each frame of the video is one batch of time steps, of the size set by the steps per frame, however long the batch took to compute. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
   </script>
 
   <script id="figure-state" type="module">
@@ -273,8 +273,9 @@
     invalidation.then(() => camera.destroy());
 
     // Video capture: one click on the button starts it, the next stops it
-    // and saves the file. Each frame the loop draws becomes one frame of
-    // video, so a paused, motionless view adds nothing.
+    // and saves the file. While the flow runs, each batch of time steps
+    // becomes one frame of video. While it is paused, each redraw does, so
+    // a motionless view adds nothing.
     const VIDEO_FPS = 30;
     const ICON_RECORD = '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5" fill="currentColor"/></svg>';
     const ICON_STOP = '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1" fill="#d33"/></svg>';
@@ -457,7 +458,9 @@
       // Encoding video is slower than drawing. While frames are waiting to
       // be encoded the flow holds still, so that none is skipped.
       const encoding = view.video.pending >= 2;
+      let advanced = false;
       if (advancing && !pace.busy && !encoding) {
+        advanced = true;
         flow.advance(flow.stableTimeStep(live.stats, 0.5), stepsPerFrame);
         pace.busy = true;
         device.queue.onSubmittedWorkDone().then(() => {
@@ -518,7 +521,9 @@
           });
           drawn = true;
         }
-        const drawVortices = (showVortices || showStreaks) && onScreen.get(vortexCanvas.canvas);
+        // A recording keeps the view drawing even when it is off screen.
+        const drawVortices = (showVortices || showStreaks) &&
+          (onScreen.get(vortexCanvas.canvas) || view.video.recording);
         if (drawVortices) {
           const { canvas, context } = vortexCanvas;
           const { projView, eye } = camera.update(canvas.width / canvas.height);
@@ -537,8 +542,11 @@
             colourBy: vortexColour, vortices: showVortices, streaks: showStreaks,
             background: theme.background, foreground: theme.foreground,
           });
-          // Camera motion while the encoder is behind is not recorded.
-          if (!encoding) captured = view.video.capture(encoder, texture);
+          // While the flow is running, a frame of video is exactly one
+          // batch of time steps: redraws between batches, for the camera or
+          // for new statistics, are not recorded. While it is paused, every
+          // redraw is recorded unless the encoder is behind.
+          if (advancing ? advanced : !encoding) captured = view.video.capture(encoder, texture);
           drawn = true;
         }
         if (drawn) device.queue.submit([encoder.finish()]);
