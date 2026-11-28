@@ -26,9 +26,13 @@ export function createAnimationPanel({ Inputs, html }) {
   // more than a factor of ten.
   const fixedEl = Inputs.toggle({ label: 'fixed flow time per frame', value: false });
   const timeEl = Inputs.range([0.0005, 1], { label: 'flow time per frame', value: 0.05, transform: Math.log });
-  const showTime = () => { timeEl.style.display = fixedEl.value ? '' : 'none'; };
-  fixedEl.addEventListener('input', showTime);
-  showTime();
+  // The slider stays visible and is disabled while the mode is off or a
+  // recording is running.
+  let recording = false;
+  const disable = (el, off) => el.querySelectorAll('input, select').forEach((n) => { n.disabled = off; });
+  const syncTime = () => disable(timeEl, recording || !fixedEl.value);
+  fixedEl.addEventListener('input', syncTime);
+  syncTime();
 
   const mono = 'font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; opacity:0.72;';
   const readout = html`<div style="${mono} margin:2px 0 6px 0;"></div>`;
@@ -60,11 +64,11 @@ export function createAnimationPanel({ Inputs, html }) {
     },
 
     /** The stream geometry and rate are fixed once a recording starts. */
-    setRecording(recording) {
+    setRecording(active) {
+      recording = active;
       button.textContent = recording ? 'Stop and save' : 'Record mp4';
-      for (const el of [fpsEl, qpEl, limitEl, fixedEl, timeEl]) {
-        el.querySelectorAll('input, select').forEach((n) => { n.disabled = recording; });
-      }
+      for (const el of [fpsEl, qpEl, limitEl, fixedEl]) disable(el, recording);
+      syncTime();
     },
 
     setStatus(text) { status.textContent = text || ''; },
