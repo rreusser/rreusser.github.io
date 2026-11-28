@@ -15,6 +15,9 @@
     import { createFrameLoop } from './lib/frame-loop.js';
     import { observeTheme } from './lib/theme.js';
     import { createUnifiedCamera } from './lib/unified-camera.js';
+    import { expandable } from './lib/expandable.js';
+    import { createMp4Stream, downloadMp4, formatDuration } from './lib/mp4-recorder.js';
+    import { createVideoCapture } from './lib/webgpu-video-capture.js';
     import { tanhFaces } from './lib/webgpu-poisson/channel-poisson.js';
     import { validateChannelPoisson, benchmarkChannelPoisson } from './lib/webgpu-poisson/validation.js';
     import { createChannelFlow } from './lib/channel-flow/channel-flow.js';
@@ -139,28 +142,36 @@
   </script>
 
   <script id="simulation-controls" type="module">
-    const running = view(Inputs.toggle({ label: 'Run', value: true }));
-    const stepsPerFrame = view(Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
-    const sliceComponent = view(Inputs.radio(['u', 'v', 'w', 'p'], { label: 'Show', value: 'u' }));
-    const planHeight = view(Inputs.range([0.01, 1], { label: 'Plan view height above the wall', step: 0.01, value: scenario === 'turbulent' ? 0.08 : 0.3 }));
-    const showVortices = view(Inputs.toggle({ label: 'Show vortices', value: true }));
+    // Grouped in one container so that they float beside the 3D view when
+    // it is expanded.
+    const controlsContainer = html`<div id="channel-controls"></div>`;
+    const ctrl = (input) => {
+      controlsContainer.appendChild(input);
+      return Generators.input(input);
+    };
+    const running = ctrl(Inputs.toggle({ label: 'Run', value: true }));
+    const stepsPerFrame = ctrl(Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
+    const sliceComponent = ctrl(Inputs.radio(['u', 'v', 'w', 'p'], { label: 'Show', value: 'u' }));
+    const planHeight = ctrl(Inputs.range([0.01, 1], { label: 'Plan view height above the wall', step: 0.01, value: scenario === 'turbulent' ? 0.08 : 0.3 }));
+    const showVortices = ctrl(Inputs.toggle({ label: 'Show vortices', value: true }));
     // Q is in wall units for the turbulent channel, where Q nu^2 / u_tau^4
     // of order 0.01 marks the near-wall vortices, and in outer units
     // (centreline velocity / half-height)^2 for the laminar case.
-    const qLevel = view(scenario === 'turbulent'
+    const qLevel = ctrl(scenario === 'turbulent'
       ? Inputs.range([0.001, 0.05], { label: 'Q threshold (wall units)', step: 0.0005, value: 0.006 })
       : Inputs.range([0.001, 1], { label: 'Q threshold', step: 0.001, value: scenario === 'ktype' ? 0.01 : 0.05 }));
-    const vortexColour = view(Inputs.radio(
+    const vortexColour = ctrl(Inputs.radio(
       new Map([['Streamwise velocity', 'velocity'], ['Distance from the wall', 'wall']]),
       { label: 'Colour vortices by', value: 'velocity' }
     ));
-    const showStreaks = view(Inputs.toggle({ label: 'Show low-speed streaks', value: true }));
+    const showStreaks = ctrl(Inputs.toggle({ label: 'Show low-speed streaks', value: true }));
     // How far the streamwise velocity must fall below the plane average: in
     // units of the friction velocity for the turbulent channel, and of the
     // laminar centreline velocity otherwise.
-    const streakLevel = view(scenario === 'turbulent'
+    const streakLevel = ctrl(scenario === 'turbulent'
       ? Inputs.range([0.5, 8], { label: 'Streak velocity deficit (wall units)', step: 0.1, value: 3.5 })
       : Inputs.range([0.005, 0.5], { label: 'Streak velocity deficit', step: 0.005, value: scenario === 'ktype' ? 0.05 : 0.1 }));
+    display(controlsContainer);
   </script>
 
   <script id="simulation-state" type="module">
@@ -226,17 +237,29 @@
   </script>
 
   <script id="vortices-text" type="text/markdown">
-    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
+    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right expand it to fill the window, with the controls in a floating panel, and record it as an mp4 video. One click on the round button starts the recording and a second stops it and saves the file. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
+  </script>
+
+  <script id="figure-state" type="module">
+    // Survives restarts of the simulation, so an expanded view stays expanded.
+    const figureUi = { expanded: false };
   </script>
 
   <script id="simulation-figure" type="module">
     const figureWidth = Math.min(width, 640);
+    // Shared with the frame loop, which draws when `dirty` is set and offers
+    // each frame of the 3D view to `video`.
+    const figureState = { dirty: true, video: null, note: '' };
     const makeCanvas = (id, aspect) => {
       const canvas = html`<canvas id="${id}" style="width: 100%; display: block; image-rendering: pixelated"></canvas>`;
       canvas.width = Math.round(figureWidth * devicePixelRatio);
       canvas.height = Math.max(1, Math.round(canvas.width * aspect));
       const context = canvas.getContext('webgpu');
-      context.configure({ device, format: canvasFormat, alphaMode: 'opaque' });
+      // COPY_SRC lets frames be read back for video capture.
+      context.configure({
+        device, format: canvasFormat, alphaMode: 'opaque',
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+      });
       return { canvas, context };
     };
     const vortexCanvas = makeCanvas('channel-vortices', 0.62);
@@ -252,16 +275,104 @@
       near: 0.05,
       far: 200,
       renderContinuously: false,
-      // The canvas keeps the size given above; the camera must not resize it.
+      // The figure sizes the canvas; the camera must not.
       observeResize: false,
     });
     invalidation.then(() => camera.destroy());
+
+    // Video capture: one click on the button starts it, the next stops it
+    // and saves the file. Each frame the loop draws becomes one frame of
+    // video, so a paused, motionless view adds nothing.
+    const VIDEO_FPS = 30;
+    const ICON_RECORD = '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5" fill="currentColor"/></svg>';
+    const ICON_STOP = '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1" fill="#d33"/></svg>';
+    const video = createVideoCapture(device, {
+      format: canvasFormat,
+      createStream: () => createMp4Stream({ fps: VIDEO_FPS, filename: 'channel-flow.mp4' }),
+      onFrame: (count) => {
+        figureState.note = `recording: ${count} frames, ${formatDuration((1000 * count) / VIDEO_FPS)} of video`;
+      },
+      // Expanding or collapsing the figure changes the frame size, which a
+      // video cannot do, so the recording ends there.
+      onSizeChange: () => finishRecording(),
+    });
+    figureState.video = video;
+    const recordButton = { element: null, busy: false };
+    const showRecordButton = (recording) => {
+      const button = recordButton.element;
+      if (!button) return;
+      button.innerHTML = recording ? ICON_STOP : ICON_RECORD;
+      button.title = recording ? 'Stop recording and save the video' : 'Record video (mp4)';
+    };
+    const finishRecording = async () => {
+      if (recordButton.busy) return;
+      recordButton.busy = true;
+      figureState.note = 'encoding the last frames';
+      try {
+        const file = await video.stop();
+        if (file) {
+          downloadMp4(file.bytes, 'channel-flow.mp4');
+          figureState.note = `saved ${file.frameCount} frames, ${file.width} × ${file.height}`;
+        } else {
+          figureState.note = 'nothing recorded: no frame was drawn';
+        }
+      } catch (error) {
+        figureState.note = `recording failed: ${error.message}`;
+      } finally {
+        recordButton.busy = false;
+        showRecordButton(false);
+        figureState.dirty = true;
+      }
+    };
+    const toggleRecording = async (button) => {
+      recordButton.element = button;
+      if (recordButton.busy) return;
+      if (video.recording) return finishRecording();
+      recordButton.busy = true;
+      figureState.note = 'loading the video encoder';
+      figureState.dirty = true;
+      try {
+        await video.start();
+        figureState.note = 'recording';
+        showRecordButton(true);
+      } catch (error) {
+        figureState.note = `could not start recording: ${error.message}`;
+      } finally {
+        recordButton.busy = false;
+        figureState.dirty = true;
+      }
+    };
+    // A restart replaces this cell: save what has been recorded so far.
+    invalidation.then(async () => {
+      if (video.recording) await finishRecording();
+      video.destroy();
+    });
     const sideView = makeCanvas('channel-side-view', 2 / flow.Lx);
     const planView = makeCanvas('channel-plan-view', flow.Lz / flow.Lx);
     const statusLine = html`<div id="channel-status" style="font: 12px var(--monospace, monospace); white-space: pre-wrap"></div>`;
+    const vortexContainer = html`<div id="channel-vortices-container" style="touch-action: none">${vortexCanvas.canvas}</div>`;
+    display(html`<div style="font-size: 0.8em; max-width: ${figureWidth}px">Vortices: isosurface of Q, coloured from dark to bright. Low-speed streaks in orange.</div>`);
+    display(expandable(vortexContainer, {
+      width: figureWidth,
+      height: Math.round(0.62 * figureWidth),
+      id: 'channel-vortices-figure',
+      state: figureUi,
+      controls: '#channel-controls',
+      buttons: [{
+        icon: ICON_RECORD,
+        title: 'Record video (mp4)',
+        onClick: (content, expanded, button) => toggleRecording(button),
+      }],
+      onResize(el, w, h) {
+        const { canvas } = vortexCanvas;
+        canvas.width = Math.max(2, Math.round(w * devicePixelRatio));
+        canvas.height = Math.max(2, Math.round(h * devicePixelRatio));
+        canvas.style.width = `${w}px`;
+        canvas.style.height = `${h}px`;
+        figureState.dirty = true;
+      },
+    }));
     display(html`<figure id="channel-figure" style="max-width: ${figureWidth}px">
-      <div style="font-size: 0.8em">Vortices: isosurface of Q, coloured from dark to bright. Low-speed streaks in orange.</div>
-      <div id="channel-vortices-container" style="touch-action: none">${vortexCanvas.canvas}</div>
       <div style="font-size: 0.8em; margin-top: 6px">Side view (x–y) at mid-span</div>
       ${sideView.canvas}
       <div style="font-size: 0.8em; margin-top: 6px">Plan view (x–z)</div>
@@ -305,8 +416,9 @@
     // camera moved, a canvas scrolled into view, or this cell re-ran because
     // a control or the theme changed. Canvases that are off screen are
     // skipped, though the flow itself keeps advancing while it is running.
-    const view = { dirty: true };
+    const view = figureState;
     const markDirty = () => { view.dirty = true; };
+    markDirty();
     camera.on('render', markDirty);
     const onScreen = new Map([vortexCanvas, sideView, planView].map((c) => [c.canvas, true]));
     const visibility = new IntersectionObserver((entries) => {
@@ -334,7 +446,8 @@
           (showStreaks
             ? `\nstreaks: ${Math.round(live.streakTriangles).toLocaleString()} triangles` +
               (3 * live.streakTriangles > vortices.streaks.capacity ? ' (truncated: raise the deficit)' : '')
-            : '');
+            : '') +
+          (view.note ? `\n${view.note}` : '');
     };
 
     // The GPU runs behind the commands sent to it. If a batch of time steps
@@ -349,7 +462,10 @@
     let pending = false;
     const loop = createFrameLoop(() => {
       const advancing = running && !live.failed;
-      if (advancing && !pace.busy) {
+      // Encoding video is slower than drawing. While frames are waiting to
+      // be encoded the flow holds still, so that none is skipped.
+      const encoding = view.video.pending >= 2;
+      if (advancing && !pace.busy && !encoding) {
         flow.advance(flow.stableTimeStep(live.stats, 0.5), stepsPerFrame);
         pace.busy = true;
         device.queue.onSubmittedWorkDone().then(() => {
@@ -397,6 +513,7 @@
         const range = colourRange(stats);
         const encoder = device.createCommandEncoder();
         let drawn = false;
+        let captured = null;
         if (onScreen.get(sideView.canvas)) {
           sliceView.draw(encoder, sideView.context.getCurrentTexture().createView(), {
             plane: 'xy', index: flow.Nz >> 1, component: sliceComponent, ...range,
@@ -413,18 +530,22 @@
         if (drawVortices) {
           const { canvas, context } = vortexCanvas;
           const { projView, eye } = camera.update(canvas.width / canvas.height);
+          const texture = context.getCurrentTexture();
           vortices.extract(encoder, qLevel * scales.qScale, {
             vortices: showVortices,
             streaks: showStreaks ? streakLevel : null,
           });
-          vortexView.draw(encoder, context.getCurrentTexture().createView(), canvas.width, canvas.height, {
+          vortexView.draw(encoder, texture.createView(), canvas.width, canvas.height, {
             projView, eye, lo: 0, hi: 1.1 * stats.u[flow.Ny >> 1],
             colourBy: vortexColour, vortices: showVortices, streaks: showStreaks,
             background: theme.background, foreground: theme.foreground,
           });
+          // Camera motion while the encoder is behind is not recorded.
+          if (!encoding) captured = view.video.capture(encoder, texture);
           drawn = true;
         }
         if (drawn) device.queue.submit([encoder.finish()]);
+        if (captured) captured();
         if (drawVortices && (!advancing || frame % 30 === 0)) {
           if (showVortices) vortices.vertexCount().then((n) => {
             if (n === null) return;
@@ -437,7 +558,7 @@
             if (!advancing) updateStatus();
           });
         }
-        if (!advancing || frame % 10 === 0) updateStatus();
+        if (!advancing || frame % 10 === 0 || view.video.recording) updateStatus();
       }
       frame++;
     });

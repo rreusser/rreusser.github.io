@@ -128,3 +128,80 @@ export function formatDuration(ms) {
   const s = total % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
 }
+
+/**
+ * An open-ended recording: frames are added as they become available and
+ * the file is produced when the caller decides to stop. Use this when the
+ * length is not known in advance; `recordMp4` drives a fixed number of frames.
+ *
+ * The stream geometry is fixed by the first frame. `addFrame` returns false
+ * for a frame of another size, without adding it.
+ *
+ * @param {Object} [opts]
+ * @param {number} [opts.fps=30]
+ * @param {number} [opts.quantizationParameter=22] - x264 qp; lower is better quality
+ * @param {string} [opts.filename='recording.mp4'] - Name inside the wasm FS
+ * @returns {Promise<{
+ *   addFrame: (frame: { data: Uint8Array, width: number, height: number }) => boolean,
+ *   finish: () => null | { bytes: Uint8Array, width: number, height: number, frameCount: number, fps: number },
+ *   cancel: () => void,
+ *   frameCount: number,
+ * }>} `finish` returns null if no frame was added.
+ */
+export async function createMp4Stream({ fps = 30, quantizationParameter = 22, filename = 'recording.mp4' } = {}) {
+  const HME = await loadH264Encoder();
+  const enc = await HME.createH264MP4Encoder();
+  let width = 0;
+  let height = 0;
+  let frameCount = 0;
+  let closed = false;
+  const release = () => {
+    if (closed) return;
+    closed = true;
+    try {
+      enc.delete();
+    } catch (_) {}
+  };
+
+  return {
+    get frameCount() { return frameCount; },
+
+    addFrame(frame) {
+      if (closed) return false;
+      if (frameCount === 0) {
+        if (frame.width % 2 !== 0 || frame.height % 2 !== 0) {
+          throw new Error(`createMp4Stream: frame size ${frame.width}×${frame.height} must be even in both axes`);
+        }
+        width = frame.width;
+        height = frame.height;
+        enc.outputFilename = filename;
+        enc.width = width;
+        enc.height = height;
+        enc.frameRate = fps;
+        enc.quantizationParameter = quantizationParameter;
+        enc.initialize();
+      } else if (frame.width !== width || frame.height !== height) {
+        return false;
+      }
+      enc.addFrameRgba(frame.data);
+      frameCount++;
+      return true;
+    },
+
+    finish() {
+      if (closed) return null;
+      try {
+        if (frameCount === 0) return null;
+        enc.finalize();
+        // readFile hands back a view into the wasm heap; copy before
+        // delete() frees it.
+        const bytes = new Uint8Array(enc.FS.readFile(filename));
+        return { bytes, width, height, frameCount, fps };
+      } finally {
+        release();
+      }
+    },
+
+    cancel: release,
+  };
+}
