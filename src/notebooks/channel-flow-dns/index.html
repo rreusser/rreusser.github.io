@@ -600,13 +600,55 @@
 
   <script id="simulation-resolution" type="module">
     const units = wallUnits(flow, nominalReTau);
-    display(html`<p style="font-size: 0.9em">
-      ${(flow.cells / 1e6).toFixed(2)} million cells, ${((flow.bytes + vortices.bytes + volumeView.bytes) / 2 ** 20).toFixed(0)} MB.
-      Nominal friction Reynolds number ${nominalReTau.toFixed(0)}:
-      domain ${units.LxPlus.toFixed(0)} × ${(2 * nominalReTau).toFixed(0)} × ${units.LzPlus.toFixed(0)} wall units;
-      spacing Δx⁺ = ${units.dxPlus.toFixed(1)}, Δz⁺ = ${units.dzPlus.toFixed(1)},
-      Δy⁺ = ${units.dyWallPlus.toFixed(2)} at the wall to ${units.dyCentrePlus.toFixed(1)} at the centre.
-    </p>`);
+    // Spacings in half-heights. Across the channel the rows are finest at
+    // the walls and coarsest at the centre.
+    const dyWall = Math.min(...flow.heights);
+    const dyCentre = Math.max(...flow.heights);
+    const digits = (value) => value.toPrecision(3);
+    const ratio = (value) => (value / dyCentre).toFixed(2);
+    display(html`<div style="font-size: 0.9em">
+      <p style="margin: 0.4em 0">
+        ${flow.Nx} × ${flow.Ny} × ${flow.Nz} grid, ${(flow.cells / 1e6).toFixed(2)} million cells,
+        ${((flow.bytes + vortices.bytes + volumeView.bytes) / 2 ** 20).toFixed(0)} MB.
+      </p>
+      <table style="font: 12px var(--monospace, monospace); border-collapse: collapse; margin: 0.4em 0">
+        <thead><tr style="text-align: right">
+          <th style="text-align: left; padding-right: 1.5em">Grid spacing</th>
+          <th style="padding-right: 1.5em">Δx</th>
+          <th style="padding-right: 1.5em">Δy at the wall</th>
+          <th style="padding-right: 1.5em">Δy at the centre</th>
+          <th>Δz</th>
+        </tr></thead>
+        <tbody style="text-align: right">
+          <tr>
+            <td style="text-align: left; padding-right: 1.5em">in half-heights</td>
+            <td style="padding-right: 1.5em">${digits(flow.dx)}</td>
+            <td style="padding-right: 1.5em">${digits(dyWall)}</td>
+            <td style="padding-right: 1.5em">${digits(dyCentre)}</td>
+            <td>${digits(flow.dz)}</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-right: 1.5em">relative to Δy at the centre</td>
+            <td style="padding-right: 1.5em">${ratio(flow.dx)}</td>
+            <td style="padding-right: 1.5em">${ratio(dyWall)}</td>
+            <td style="padding-right: 1.5em">1.00</td>
+            <td>${ratio(flow.dz)}</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-right: 1.5em">in wall units, at Re<sub>τ</sub> = ${nominalReTau.toFixed(0)}</td>
+            <td style="padding-right: 1.5em">${units.dxPlus.toFixed(1)}</td>
+            <td style="padding-right: 1.5em">${units.dyWallPlus.toFixed(2)}</td>
+            <td style="padding-right: 1.5em">${units.dyCentrePlus.toFixed(1)}</td>
+            <td>${units.dzPlus.toFixed(1)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin: 0.4em 0">
+        Domain ${digits(flow.Lx)} × 2 × ${digits(flow.Lz)} half-heights, or
+        ${units.LxPlus.toFixed(0)} × ${(2 * nominalReTau).toFixed(0)} × ${units.LzPlus.toFixed(0)} wall units
+        at the nominal friction Reynolds number.
+      </p>
+    </div>`);
   </script>
 
   <script id="scenario-text" type="text/markdown">
