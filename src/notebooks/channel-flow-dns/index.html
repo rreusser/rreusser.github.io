@@ -672,6 +672,10 @@
     const streakDensity = kept(structures, 'sdensity', sci(0.02, 1), 1, Inputs.range([0.02, 1], { label: 'Streak opacity (volume)', value: 1, transform: Math.log }));
     const outlineOpacity = kept(structures, 'outline', num(0, 1, 0.05), 0.35, Inputs.range([0, 1], { label: 'Channel outline opacity', step: 0.05, value: 0.35 }));
 
+    // The channel is periodic along its length, so it can be drawn with a
+    // copy of itself at each end. Only the picture changes.
+    const repeatView = kept(structures, 'repeat', flag, false, Inputs.toggle({ label: 'Repeat the channel upstream and downstream', value: false }));
+
     const slices = section('slices', false);
     const sliceComponent = kept(slices, 'show', oneOf({ u: 'u', v: 'v', w: 'w', p: 'p' }), 'u', Inputs.radio(['u', 'v', 'w', 'p'], { label: 'Show', value: 'u' }));
     const planHeight = kept(slices, 'plan', num(0.01, 1, 0.01), 0.15, Inputs.range([0.01, 1], { label: 'Plan view height above the wall', step: 0.01, value: 0.15 }));
@@ -836,7 +840,7 @@
 
     Drag to rotate the view and scroll to zoom. The buttons at its upper right restart the run, pause it, record it as a video and expand it to fill the window. The settings are kept in the address of the page, so a link reproduces a configuration, though not the state of the flow.
 
-    The structures travel downstream, leaving the view at one end and returning at the other. To follow one as it develops, let the view travel with it at a chosen fraction of the peak velocity. Nothing in the flow changes, only the frame from which it is seen, and the grid drawn on the lower wall slides back beneath it.
+    The structures travel downstream, leaving the view at one end and returning at the other. To follow one as it develops, let the view travel with it at a chosen fraction of the peak velocity. Nothing in the flow changes, only the frame from which it is seen, and the grid drawn on the lower wall slides back beneath it. Because the channel is periodic, the view can also be drawn with a copy of the channel at each end, which shows a structure that straddles the boundary in one piece. The copies are only drawn. The simulation still holds one period.
   </script>
 
   <script id="simulation-loop" type="module">
@@ -1105,14 +1109,14 @@
           vortexView.draw(encoder, target, canvas.width, canvas.height, {
             projView, eye, lo: 0, hi,
             colourBy: vortexColour, vortices: showVortices && !volume, streaks: showStreaks && !volume,
-            outline: outlineOpacity, outlineInPass: !volume, shift,
+            outline: outlineOpacity, outlineInPass: !volume, shift, repeat: repeatView ? 1 : 0,
             background: theme.background, foreground: theme.foreground,
           });
           if (volume) {
             volumeView.update(encoder, { hi });
             volumeView.draw(encoder, target, {
               quality: volumeQuality, density: 1, streakDensity,
-              outline: outlineOpacity, outlineColour: theme.foreground, shift: fieldShift,
+              outline: outlineOpacity, outlineColour: theme.foreground, shift: fieldShift, repeat: repeatView ? 1 : 0,
               depth: vortexView.drawBoxDepth(encoder, canvas.width, canvas.height),
               projView, eye, colourBy: vortexColour, vortices: showVortices, streaks: showStreaks,
             });

@@ -68,7 +68,7 @@ struct Scene {
   density: f32,          // scales the opacity of the vortices; 1 makes a structure opaque within a cell
   streakDensity: f32,    // the same for the streaks
   shift: f32,            // distance the view has travelled along the channel
-  pad2: f32,
+  period: f32,           // length of the channel, which the box may hold several times over
   outline: vec4f,        // colour and opacity of the channel's edges
 }
 @group(0) @binding(0) var<uniform> scene: Scene;
@@ -106,8 +106,9 @@ fn field(p: vec3f) -> vec3f {
   let t = clamp((p.y - scene.boxMin.y) / size.y, 0.0, 1.0) * ${MAP_SIZE - 1}.0;
   let n = min(u32(t), ${MAP_SIZE - 2}u);
   let v = mix(heightMap[n], heightMap[n + 1u], t - f32(n));
-  // The texture repeats along x, so a shifted view simply reads further along.
-  let uvw = vec3f((p.x - scene.boxMin.x + scene.shift) / size.x, v, (p.z - scene.boxMin.z) / size.z);
+  // The texture repeats along x, so a shifted view simply reads further
+  // along, and so does a box that holds copies of the channel on each side.
+  let uvw = vec3f((p.x + scene.shift) / scene.period, v, (p.z - scene.boxMin.z) / size.z);
   return textureSampleLevel(volume, linear, uvw, 0.0).xyz;
 }
 
@@ -454,6 +455,9 @@ export function createVolumeView(device, flow, surface, format) {
      * @param {number[]} [view.outlineColour] - RGB in [0, 1]
      * @param {number} [view.shift] - distance the view has travelled along
      *   the channel with the flow
+     * @param {number} [view.repeat] - copies of the channel drawn upstream
+     *   and downstream of it. The rays cross one wider box and the texture
+     *   repeats, so the cost grows only with the length of the rays
      * @param {Float32Array} view.projView - column-major, depth in [0, 1]
      * @param {ArrayLike<number>} view.eye
      * @param {'velocity' | 'wall'} [view.colourBy]
@@ -474,21 +478,23 @@ export function createVolumeView(device, flow, surface, format) {
       depth, projView, eye,
       colourBy = 'velocity', vortices = true, streaks = false, streakColour = [0.86, 0.5, 0.3],
       quality = 1, steps = null, density = 1, streakDensity = density,
-      outline = 0, outlineColour = [0.75, 0.78, 0.82], shift = 0,
+      outline = 0, outlineColour = [0.75, 0.78, 0.82], shift = 0, repeat = 0,
     }) {
-      const diagonal = Math.hypot(flow.Lx, y1 - y0, flow.Lz);
+      const copies = Math.max(0, Math.round(repeat));
+      const diagonal = Math.hypot((2 * copies + 1) * flow.Lx, y1 - y0, flow.Lz);
       const count = Math.max(32, Math.min(4096, Math.round(steps ?? (quality * diagonal) / spacing)));
       const data = new Float32Array(44);
       data[36] = density;
       data[37] = streakDensity;
       data[38] = shift;
+      data[39] = flow.Lx;
       data.set([...outlineColour.slice(0, 3), Math.min(1, Math.max(0, Number(outline)))], 40);
       data.set(invert(projView), 0);
       data.set([eye[0], eye[1], eye[2], count], 16);
       // The same light as the isosurface view.
       data.set([eye[0] - 0.5 * flow.Lx, Math.abs(eye[1]) + 2, eye[2] - 0.5 * flow.Lz, spacing], 20);
-      data.set([0, y0, 0, colourBy === 'wall' ? 1 : 0], 24);
-      data.set([flow.Lx, y1, flow.Lz, vortices ? 1 : 0], 28);
+      data.set([-copies * flow.Lx, y0, 0, colourBy === 'wall' ? 1 : 0], 24);
+      data.set([(copies + 1) * flow.Lx, y1, flow.Lz, vortices ? 1 : 0], 28);
       data.set([...streakColour.slice(0, 3), streaks ? 1 : 0], 32);
       device.queue.writeBuffer(scene, 0, data);
       const pass = encoder.beginRenderPass({

@@ -28,6 +28,13 @@ struct Scene {
   // (lower wall, upper wall, 1 to colour by wall distance, distance the
   // view has travelled along the channel)
   walls: vec4f,
+  // (length of the channel, copies drawn on each side of it)
+  period: vec4f,
+}
+// The channel is periodic along x, so it can be drawn with copies of
+// itself upstream and downstream. Each copy is one instance.
+fn copyOffset(instance: u32) -> vec3f {
+  return vec3f((f32(instance) - scene.period.y) * scene.period.x, 0.0, 0.0);
 }
 @group(0) @binding(0) var<uniform> scene: Scene;
 `;
@@ -42,8 +49,9 @@ struct VSOut {
 }
 
 @vertex
-fn vs(@location(0) position: vec4f, @location(1) gradient: vec4f) -> VSOut {
-  return VSOut(scene.projView * vec4f(position.xyz, 1.0), position.xyz, gradient.xyz, position.w);
+fn vs(@builtin(instance_index) instance: u32, @location(0) position: vec4f, @location(1) gradient: vec4f) -> VSOut {
+  let world = position.xyz + copyOffset(instance);
+  return VSOut(scene.projView * vec4f(world, 1.0), world, gradient.xyz, position.w);
 }
 
 fn viridis(t: f32) -> vec3f {
@@ -99,8 +107,9 @@ struct VSOut { @builtin(position) clip: vec4f, @location(0) kind: f32, @location
 
 // kind is 0 for the outline and 1 for the wall.
 @vertex
-fn vs(@location(0) position: vec3f, @location(1) kind: f32) -> VSOut {
-  return VSOut(scene.projView * vec4f(position, 1.0), kind, position);
+fn vs(@builtin(instance_index) instance: u32, @location(0) position: vec3f, @location(1) kind: f32) -> VSOut {
+  let world = position + copyOffset(instance);
+  return VSOut(scene.projView * vec4f(world, 1.0), kind, world);
 }
 
 @fragment
@@ -125,7 +134,7 @@ fn fs(in: VSOut) -> @location(0) vec4f {
 export function createIsosurfaceView(device, flow, surface, format) {
   const scene = device.createBuffer({
     label: 'isosurface scene',
-    size: 160,
+    size: 176,
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
   });
 
@@ -238,8 +247,11 @@ export function createIsosurfaceView(device, flow, surface, format) {
   const lineDepthBind = sceneBind(lineDepthPipeline);
   const wallDepthBind = sceneBind(wallDepthPipeline);
   let boxDepth = null;
-  // Whether the last `draw` included the outline, for `drawBoxDepth`.
+  // Whether the last `draw` included the outline, and how many copies of
+  // the channel it drew, for `drawBoxDepth`.
   let outlineDrawn = true;
+  let instances = 1;
+  const instanceCount = new Uint32Array(1);
 
   let targets = null;
   const ensureTargets = (width, height) => {
@@ -279,6 +291,9 @@ export function createIsosurfaceView(device, flow, surface, format) {
      *   themselves are moved where they are extracted
      * @param {boolean} [view.outlineInPass] - false to leave the edges to a
      *   later view, which gets their depth from `drawBoxDepth`
+     * @param {number} [view.repeat] - copies of the channel drawn upstream
+     *   and downstream of it, each one period along; the surfaces, the wall
+     *   and the outline are all repeated
      * @param {number[]} [view.background], [view.foreground] - RGB in [0, 1]
      *   for the clear colour and the channel outline; the lower wall is
      *   drawn as a tint between the two
@@ -286,10 +301,13 @@ export function createIsosurfaceView(device, flow, surface, format) {
     draw(encoder, target, width, height, {
       projView, eye, lo, hi,
       colourBy = 'velocity', vortices = true, streaks = false, streakColour = [0.86, 0.5, 0.3],
-      outline = 1, outlineInPass = true, shift = 0,
+      outline = 1, outlineInPass = true, shift = 0, repeat = 0,
       background = [0.07, 0.08, 0.1], foreground = [0.75, 0.78, 0.82],
     }) {
-      const data = new Float32Array(40);
+      const copies = Math.max(0, Math.round(repeat));
+      instances = 2 * copies + 1;
+      const data = new Float32Array(44);
+      data.set([flow.Lx, copies, 0, 0], 40);
       data.set([...streakColour.slice(0, 3), 1], 32);
       data.set([y0, y1, colourBy === 'wall' ? 1 : 0, shift], 36);
       const wall = background.map((b, n) => b + 0.1 * (foreground[n] - b));
@@ -321,15 +339,19 @@ export function createIsosurfaceView(device, flow, surface, format) {
       pass.setVertexBuffer(0, boxBuffer);
       pass.setPipeline(wallPipeline);
       pass.setBindGroup(0, wallBind);
-      pass.draw(6, 1, lineVertices);
+      pass.draw(6, instances, lineVertices);
       outlineDrawn = strength > 0;
+      // The extraction writes only the vertex count of each indirect draw.
+      instanceCount[0] = instances;
       if (vortices) {
+        device.queue.writeBuffer(surface.indirect, 4, instanceCount);
         pass.setPipeline(surfacePipeline);
         pass.setBindGroup(0, surfaceBind);
         pass.setVertexBuffer(0, surface.vertices);
         pass.drawIndirect(surface.indirect, 0);
       }
       if (streaks) {
+        device.queue.writeBuffer(surface.streaks.indirect, 4, instanceCount);
         pass.setPipeline(streakPipeline);
         pass.setBindGroup(0, streakBind);
         pass.setVertexBuffer(0, surface.streaks.vertices);
@@ -339,7 +361,7 @@ export function createIsosurfaceView(device, flow, surface, format) {
         pass.setVertexBuffer(0, boxBuffer);
         pass.setPipeline(linePipeline);
         pass.setBindGroup(0, lineBind);
-        pass.draw(lineVertices);
+        pass.draw(lineVertices, instances);
       }
       pass.end();
     },
@@ -370,7 +392,7 @@ export function createIsosurfaceView(device, flow, surface, format) {
           pass.setVertexBuffer(0, boxBuffer);
           pass.setPipeline(pipeline);
           pass.setBindGroup(0, bind);
-          pass.draw(count, 1, first);
+          pass.draw(count, instances, first);
         }
         pass.end();
       };
