@@ -102,6 +102,10 @@
     // Small copies of the two statistics plots, shown among the controls so
     // that they can be watched beside the flow. The statistics cell fills it.
     const miniStatistics = html`<div id="channel-mini-statistics"></div>`;
+    // Counts presses of the start-over button on the figure. The cell that
+    // builds the run reads the count, and so runs again at each press.
+    const startOver = Object.assign(html`<span></span>`, { value: 0 });
+    const startOverCount = Generators.input(startOver);
     // The video settings also outlive the recorder, which a restart replaces.
     const animationPanel = createAnimationPanel({ Inputs, html });
     {
@@ -276,13 +280,13 @@
       state: figureUi,
       controls: ['#channel-scenario', '#channel-setup', '#channel-controls'],
       buttons: [{
-        // Starts the run again from its initial state, with the set-up as
-        // it now stands: the same as the restart button under the set-up.
-        // That button is rebuilt when the scenario changes, so it is looked
-        // up when needed.
+        // Starts the run again from its initial state.
         icon: ICON_REWIND,
         title: 'Start over',
-        onClick: () => document.querySelector('#channel-setup button')?.click(),
+        onClick: () => {
+          startOver.value += 1;
+          startOver.dispatchEvent(new Event('input'));
+        },
       }, {
         icon: runInput.value ? ICON_PAUSE : ICON_PLAY,
         title: runInput.value ? 'Pause the simulation' : 'Run the simulation',
@@ -470,24 +474,45 @@
       urlSettings.release(setupInputs);
     });
     const setupForm = Inputs.form(setupFields);
-    const restartButton = Inputs.button('Restart with these settings', {
-      value: { ...setupForm.value },
-      reduce: () => ({ ...setupForm.value }),
-    });
     const setupSection = controlSection('set-up');
     setupSection.body.append(
       setupForm,
-      restartButton,
-      html`<div style="font-size: 0.8em; opacity: 0.75">The Reynolds number takes effect at once. The other settings here define the grid, the boundaries and the starting state, and take effect on restart.</div>`
+      html`<div style="font-size: 0.8em; opacity: 0.75">The Reynolds number changes the flow as it runs. The other settings here define the grid, the boundaries and the starting state, so changing one starts the run again.</div>`
     );
     display(html`<div id="channel-setup">${setupSection.details}</div>`);
     // The Reynolds number is only the viscosity, which the running flow
     // reads at every step, so it is applied live in the cell below.
     const reynolds = Generators.input(setupFields.reynolds);
-    // The simulation is rebuilt only when this button is pressed. Rebuilding
-    // on every slider movement would allocate a new set of GPU buffers many
-    // times a second, faster than the old ones are released.
-    const setup = Generators.input(restartButton);
+    // Every other setting defines the run, and changing one starts the run
+    // again with it. The new value is taken once the control has been still
+    // for a moment: rebuilding at every position a slider passes through
+    // would allocate GPU buffers many times a second, faster than the old
+    // ones are released. The Reynolds number is left out, so that it alone
+    // never restarts anything.
+    const setup = Generators.observe((notify) => {
+      const read = () => {
+        const { reynolds: ignored, ...rest } = setupForm.value;
+        return rest;
+      };
+      let current = JSON.stringify(read());
+      let timer = 0;
+      notify(read());
+      const onInput = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          const next = read();
+          const key = JSON.stringify(next);
+          if (key === current) return;
+          current = key;
+          notify(next);
+        }, 300);
+      };
+      setupForm.addEventListener('input', onInput);
+      return () => {
+        clearTimeout(timer);
+        setupForm.removeEventListener('input', onInput);
+      };
+    });
   </script>
 
   <script id="simulation-controls" type="module">
@@ -569,17 +594,22 @@
       : (gpu, options) => createSpectralChannelFlow(gpu, {
           ...options, wallNormalOrder: method === 'fourier' ? 4 : 2, implicitViscosity: method === 'fourier',
         });
+    // Reading the count makes this cell run again when the button is pressed.
+    void startOverCount;
+    // The Reynolds number the run starts with. It is read here, not taken
+    // from `setup`, so that changing it later does not start the run again.
+    const initialReynolds = setupFields.reynolds.value;
     // Catch the GPU running out of memory while the run is set up, so that
     // it can be reported as that and not as whatever fails next.
     device.pushErrorScope('out-of-memory');
     const flow = createFlow(device,
-      scenario === 'turbulent' ? channelOptions({ reTau: setup.reynolds, ...setup.domain, ...setup.grid })
-      : scenario === 'ktype' ? kTypeOptions({ re: setup.reynolds, alpha: setup.alpha, beta: setup.beta, ...setup.grid })
-      : laminarOptions({ re: setup.reynolds, openChannel: !!setup.open, ...setup.domain, ...setup.grid }));
+      scenario === 'turbulent' ? channelOptions({ reTau: initialReynolds, ...setup.domain, ...setup.grid })
+      : scenario === 'ktype' ? kTypeOptions({ re: initialReynolds, alpha: setup.alpha, beta: setup.beta, ...setup.grid })
+      : laminarOptions({ re: initialReynolds, openChannel: !!setup.open, ...setup.domain, ...setup.grid }));
     // The eigenmodes that seed the K-type run, for the stability section below.
     const waves = scenario === 'ktype'
       ? kTypeDisturbance(flow, {
-          re: setup.reynolds, alpha: setup.alpha, beta: setup.beta,
+          re: initialReynolds, alpha: setup.alpha, beta: setup.beta,
           amplitude2d: setup.amplitude2d, amplitude3d: setup.amplitude3d,
         })
       : null;
@@ -802,7 +832,7 @@
         `${vortexCanvas.canvas.width & ~1} × ${vortexCanvas.canvas.height & ~1}`
       );
       statusLine.textContent = live.failed
-        ? 'The solution became non-finite. Restart with a finer grid or a smaller disturbance.'
+        ? 'The solution became non-finite. Choose a finer grid or a smaller disturbance.'
         : `t = ${stats.time.toFixed(3)}   step ${flow.steps}   dt = ${(flow.sim.dt || 0).toExponential(2)}   ` +
           `${pace.stepsPerSecond.toFixed(0)} steps/s\n` +
           `bulk velocity ${stats.bulkVelocity.toFixed(3)}   wall shear / initial drive ` +

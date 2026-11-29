@@ -324,9 +324,9 @@ Cells that matter for the simulation, and what they depend on:
 | `figure-state` | `figureUi` (expanded state, camera, per-scenario set-up memory, section open states), `controlSection`, `runInput` / `setRunning`, `animationPanel`. Stable. |
 | `simulation-figure` | Canvases, camera, video capture, play and record buttons, the expandable. Does **not** depend on the flow, so a restart keeps the camera. Owns `figureState` (dirty flag, video, shift). |
 | `scenario-input` | Scenario and method radios. |
-| `simulation-inputs` | The set-up form, built from `setupSpec` per scenario; `setup` (emitted by the Restart button) and `reynolds` (live). |
+| `simulation-inputs` | The set-up form, built from `setupSpec` per scenario; `setup` (every set-up value except the Reynolds number, emitted 300 ms after the form was last touched) and `reynolds` (live). |
 | `simulation-controls` | Run-time controls in collapsible sections. Does not depend on the scenario. |
-| `simulation-state` | Creates the flow and the views; `live`, `scales`. Re-runs on Restart, scenario or method change. |
+| `simulation-state` | Creates the flow and the views; `live`, `scales`. Re-runs when `setup`, the scenario or the method changes, or the start-over button is pressed (`startOverCount`). |
 | `apply-reynolds` | Sets `flow.sim.nu` from the live Reynolds slider. |
 | `figure-fit` | Sizes the slice canvases and re-centres the camera when the domain size changes. |
 | `simulation-loop` | The frame loop. Re-runs when any control changes. |
@@ -362,8 +362,10 @@ lists), `re`, `amp`, `alpha`, `beta`, `a2d`, `a3d`, `lx`, `lz`, `height`,
 `q`, `density`, `colour`, `streaks`, `deficit`, `sdensity`, `outline`,
 `show`, `plan`, `fps`, `qp`, `limit`, `fixedtime`, `frametime`.
 
-The Reynolds number applies to the running flow at once. Everything else in
-the set-up form takes effect on Restart.
+The Reynolds number applies to the running flow at once. Changing anything
+else in the set-up form starts the run again, once the control has been
+still for 300 ms. There is no restart button; the start-over button on the
+figure reruns the same set-up.
 
 ### 6.4 Visualisation
 
@@ -657,7 +659,9 @@ Not on the table: changing the convective scheme. A rotational form needs
 ## 10. Things that went wrong, so they are not repeated
 
 - Rebuilding the simulation on every slider event exhausted GPU buffers. The
-  set-up is applied by a button.
+  set-up is now applied after a 300 ms pause in the form's input events.
+  (It was first applied by a button, which let the settings on screen
+  disagree with the run.)
 - A fixed number of volume samples per ray skipped cells on fine grids. The
   count follows the grid.
 - A uniform written at the wrong float offset (the scene struct was 144
