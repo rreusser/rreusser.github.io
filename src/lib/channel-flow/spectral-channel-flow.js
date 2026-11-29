@@ -326,6 +326,52 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
 `;
 }
 
+/**
+ * Energy spectra of the fluctuations on each plane, straight from the
+ * Fourier coefficients. Per row, KXN + KZN + 1 floats: the kinetic energy
+ * at each streamwise wavenumber index 0 .. KXN - 1, summed over the
+ * spanwise ones, then at each spanwise index 0 .. KZN, summed over the
+ * streamwise ones and over both signs. The mean flow, kx = kz = 0, is left
+ * out. By Parseval's theorem either set sums to the mean over the plane of
+ * (u'^2 + v^2 + w'^2) / 2.
+ */
+function spectraShader(cfg, header) {
+  return /* wgsl */ `
+${header}
+@group(0) @binding(0) var<storage, read> spec: array<vec2f>;
+@group(0) @binding(1) var<storage, read_write> result: array<f32>;
+const WIDTH = KXN + KZN + 1u;
+
+fn energy(m: u32, n: u32, j: u32) -> f32 {
+  if (m == 0u && n == 0u) { return 0.0; }
+  let s = 4u * (m + KXN * (n + NZC * j));
+  let u = spec[s];
+  let v = spec[s + 1u];
+  let w = spec[s + 2u];
+  // Only kx >= 0 is stored; the other half is its mirror image.
+  return select(2.0, 1.0, m == 0u) * (dot(u, u) + dot(v, v) + dot(w, w));
+}
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) gid: vec3u) {
+  let index = gid.x;
+  let j = gid.y;
+  if (index >= WIDTH || j >= NY) { return; }
+  var total = 0.0;
+  if (index < KXN) {
+    for (var n = 0u; n < NZC; n++) { total += energy(index, n, j); }
+  } else {
+    let q = index - KXN;
+    for (var m = 0u; m < KXN; m++) {
+      total += energy(m, q, j);
+      if (q > 0u) { total += energy(m, NZC - q, j); }
+    }
+  }
+  result[index + WIDTH * j] = 0.5 * total / ${((cfg.Nx * cfg.Nz) ** 2).toExponential(9)};
+}
+`;
+}
+
 /** The second-order staggered differences across the channel. */
 function secondOrderWallNormal(cfg, yFacesIn, waveX, waveZ) {
   const { Nx, Ny, Nz, Mx } = cfg;
@@ -659,6 +705,13 @@ export function createSpectralChannelFlow(device, opts) {
   // solved in, and `frameOffset` how far that frame has travelled: grid
   // point i is at x = (i + 1/2) dx + frameOffset in the frame of the walls.
   // The speed may be changed between calls to `advance`.
+  const spectraWidth = keptX + keptZ + 1;
+  const spectraBuffer = makeBuffer('flow spectra', spectraWidth * Ny * 4, S | GPUBufferUsage.COPY_SRC);
+  const spectraRead = makeBuffer('flow spectra readback', spectraWidth * Ny * 4, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
+  const spectraStep = step('spectra', spectraShader(cfg, header),
+    [[0, spec], [1, spectraBuffer]], [Math.ceil(spectraWidth / 64), Ny]);
+  const spectraState = { busy: false, destroyed: false };
+
   const sim = { nu: opts.nu, forcing: opts.forcing ?? 0, dt: NaN, time: 0, steps: 0, frameSpeed: 0, frameOffset: 0 };
   const travel = (distance) => {
     sim.frameOffset = (((sim.frameOffset + distance) % Lx) + Lx) % Lx;
@@ -820,6 +873,51 @@ export function createSpectralChannelFlow(device, opts) {
      */
     statistics: () => statistics.read(),
 
+    /**
+     * Energy spectra of the fluctuations on every plane, from the Fourier
+     * coefficients: { time, kx, kz, streamwise, spanwise }. `streamwise`
+     * holds, for row j and streamwise wavenumber kx[m], the kinetic energy
+     * summed over the spanwise wavenumbers, at j * kx.length + m;
+     * `spanwise` the same with the roles exchanged and both signs of kz
+     * together. The mean flow is left out, so each row of either sums to
+     * the mean of (u'^2 + v^2 + w'^2) / 2 over that plane. Returns null if
+     * a read is already in flight or the flow has been destroyed.
+     */
+    async spectra() {
+      if (spectraState.busy || spectraState.destroyed) return null;
+      spectraState.busy = true;
+      try {
+        const encoder = device.createCommandEncoder();
+        const pass = encoder.beginComputePass({ label: 'flow spectra' });
+        run(pass, spectraStep);
+        pass.end();
+        encoder.copyBufferToBuffer(spectraBuffer, 0, spectraRead, 0, spectraRead.size);
+        device.queue.submit([encoder.finish()]);
+        const time = sim.time;
+        await spectraRead.mapAsync(GPUMapMode.READ);
+        const raw = new Float32Array(spectraRead.getMappedRange().slice(0));
+        spectraRead.unmap();
+        const streamwise = new Float32Array(keptX * Ny);
+        const spanwise = new Float32Array((keptZ + 1) * Ny);
+        for (let j = 0; j < Ny; j++) {
+          streamwise.set(raw.subarray(spectraWidth * j, spectraWidth * j + keptX), keptX * j);
+          spanwise.set(raw.subarray(spectraWidth * j + keptX, spectraWidth * (j + 1)), (keptZ + 1) * j);
+        }
+        return {
+          time,
+          kx: Float64Array.from({ length: keptX }, (_, m) => waveX(m)),
+          kz: Float64Array.from({ length: keptZ + 1 }, (_, n) => waveZ(n)),
+          streamwise,
+          spanwise,
+        };
+      } catch (error) {
+        if (spectraState.destroyed) return null;
+        throw error;
+      } finally {
+        spectraState.busy = false;
+      }
+    },
+
     stableTimeStep(stats, safety = 0.5) {
       let hmin = Infinity;
       for (let j = 0; j < Ny; j++) hmin = Math.min(hmin, h[j]);
@@ -846,6 +944,7 @@ export function createSpectralChannelFlow(device, opts) {
     },
 
     destroy() {
+      spectraState.destroyed = true;
       statistics.destroy();
       for (const b of owned) b.destroy();
     },
