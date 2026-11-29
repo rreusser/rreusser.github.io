@@ -356,8 +356,8 @@ Every control is registered with `urlSettings.persist(key, codec, default,
 input)`. Values at their defaults are not written. Set-up values are
 restored from the URL only when the URL names the same scenario.
 
-Keys: `scenario`, `method`, `domain`, `grid` (positions in the per-scenario
-lists), `re`, `amp`, `alpha`, `beta`, `a2d`, `a3d`, `lx`, `lz`, `height`,
+Keys: `scenario`, `method`, `sx`, `sz` (box lengths in multiples of π; the
+K-type box follows `alpha` and `beta`), `nx`, `ny`, `nz`, `re`, `amp`, `alpha`, `beta`, `a2d`, `a3d`, `lx`, `lz`, `height`,
 `open`, `noise`, `run`, `steps`, `frame`, `render`, `quality`, `vortices`,
 `q`, `colour`, `streaks`, `deficit`, `sdensity`, `outline`,
 `show`, `plan`, `fps`, `qp`, `limit`, `fixedtime`, `frametime`.
@@ -443,7 +443,7 @@ Treat all of this as untested until seen on a real GPU:
   produced from the library; page behaviour was checked with a harness that
   stubs canvas presentation. Never watched running: recording synced with
   play/pause, the travelling view over time, a restart keeping the camera,
-  the grid-spacing table's layout, volume quality on fine grids.
+  the sizing table's layout, volume quality on fine grids.
 - **Large grids.** Nothing above 64³ was run for more than a few steps.
   512 × 96 × 256 failed to start on the user's machine before the memory
   work (lazy view buffers, packed spectra); whether it starts now is
@@ -491,7 +491,7 @@ A configuration proposed as most likely to succeed on the largest grid,
 untested:
 
 ```
-?scenario=localized&domain=4&grid=6&re=4000&amp=0.25&lx=1.2&lz=0.5&height=0.35&noise=1e-3
+?scenario=localized&sx=8&sz=2&nx=512&ny=128&nz=256&re=4000&amp=0.25&lx=1.2&lz=0.5&height=0.35&noise=1e-3
 ```
 
 That is 8π × 2 × 2π at 512 × 128 × 256, about 8 and 4 wall units in x and z

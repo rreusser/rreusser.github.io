@@ -7,7 +7,7 @@
 
     Push a fluid slowly between two flat plates and it slides along in smooth layers. Push it faster and the layers break up into the tangle of eddies called turbulence, and the force needed to keep the fluid moving jumps. The same change happens in the thin layer of air against a wing, of water against a hull, and of anything pumped through a pipe, and the friction of those turbulent layers is a large part of the energy spent moving things through fluids. The channel is the simplest place to study it. The geometry is two planes, a single number governs the flow, and everything that makes turbulence near a wall difficult is still present.
 
-    This notebook solves that flow in the browser, on the GPU, and follows it from the laminar state through transition to turbulence. It is a direct numerical simulation, which means that the Navier–Stokes equations are solved as they stand, with no turbulence model and no numerical smoothing. Every eddy has to be carried by the grid, and the only dissipation is that of the fluid's own viscosity. When Kim, Moin and Moser published the first such simulation of a turbulent channel in 1987, it took about four million grid points and a supercomputer. The grids offered here run from a tenth of that to more than twice it. Moin and Mahesh review what simulations of this kind have taught since.
+    This notebook solves that flow in the browser, on the GPU, and follows it from the laminar state through transition to turbulence. It is a direct numerical simulation, which means that the Navier–Stokes equations are solved as they stand, with no turbulence model and no numerical smoothing. Every eddy has to be carried by the grid, and the only dissipation is that of the fluid's own viscosity. When Kim, Moin and Moser published the first such simulation of a turbulent channel in 1987, it took about four million grid points and a supercomputer. The default grids here hold between a tenth and a half of that, and the set-up allows several times more. Moin and Mahesh review what simulations of this kind have taught since.
 
     The problem dictates the method. Whether a disturbance grows into turbulence or dies away is decided by a fine balance between instability and viscosity, and a numerical scheme that adds even a little damping of its own tips that balance. The scheme used here adds none. It represents the flow by Fourier series along the two directions in which the channel repeats, which differentiate without error, and by fourth-order differences between the walls.
 
@@ -29,7 +29,7 @@
     import { createChannelFlow } from './lib/channel-flow/channel-flow.js';
     import { createSpectralChannelFlow } from './lib/channel-flow/spectral-channel-flow.js';
     import {
-      channelOptions, laminarOptions, kTypeOptions, wallUnits,
+      channelOptions, laminarOptions, kTypeOptions,
       perturbedChannel, localizedDisturbance, kTypeDisturbance, fluxForcing,
       addBackgroundDisturbance,
     } from './lib/channel-flow/channel-setup.js';
@@ -368,24 +368,16 @@
   </script>
 
   <script id="simulation-inputs" type="module">
-    // Per scenario: the grids offered, and for every other setting its key
-    // in the URL, its name in the form, range, step, default and label.
+    // Per scenario: the size of the box in multiples of π (the K-type box
+    // is one wavelength each way, set by the wavenumbers), the grid, how
+    // strongly the rows are thinned towards the walls, and for every other
+    // setting its key in the URL, its name in the form, range, step,
+    // default and label.
     const setupSpec = scenario === 'turbulent'
       ? {
-          choices: [
-            ['domain', 'domain', 'Domain', 0, [
-              ['π × 2 × π/2 (minimal)', { Lx: Math.PI, Lz: Math.PI / 2 }],
-              ['2π × 2 × π', { Lx: 2 * Math.PI, Lz: Math.PI }],
-              ['4π × 2 × 4π/3', { Lx: 4 * Math.PI, Lz: (4 * Math.PI) / 3 }],
-            ]],
-            ['grid', 'grid', 'Grid', 0, [
-              ['64 × 96 × 64', { Nx: 64, Ny: 96, Nz: 64 }],
-              ['128 × 96 × 128', { Nx: 128, Ny: 96, Nz: 128 }],
-              ['128 × 128 × 128', { Nx: 128, Ny: 128, Nz: 128 }],
-              ['256 × 128 × 256', { Nx: 256, Ny: 128, Nz: 256 }],
-              ['256 × 160 × 256', { Nx: 256, Ny: 160, Nz: 256 }],
-            ]],
-          ],
+          box: { x: 1, z: 0.5 },
+          points: { Nx: 64, Ny: 96, Nz: 64 },
+          stretch: 2,
           fields: [
             ['re', 'reynolds', [60, 400], 10, 180, 'Friction Reynolds number'],
             ['amp', 'amplitude', [0, 0.5], 0.01, 0.2, 'Disturbance amplitude'],
@@ -393,15 +385,9 @@
         }
       : scenario === 'ktype'
       ? {
-          // The domain is one wavelength each way, set by the wavenumbers.
-          choices: [
-            ['grid', 'grid', 'Grid', 1, [
-              ['64 × 64 × 64', { Nx: 64, Ny: 64, Nz: 64 }],
-              ['128 × 96 × 128', { Nx: 128, Ny: 96, Nz: 128 }],
-              ['256 × 96 × 256', { Nx: 256, Ny: 96, Nz: 256 }],
-              ['256 × 128 × 256', { Nx: 256, Ny: 128, Nz: 256 }],
-            ]],
-          ],
+          box: null,
+          points: { Nx: 128, Ny: 96, Nz: 128 },
+          stretch: 1.5,
           fields: [
             ['re', 'reynolds', [3000, 10000], 100, 5000, 'Reynolds number'],
             ['alpha', 'alpha', [0.8, 1.4], 0.01, 1.12, 'Streamwise wavenumber α'],
@@ -411,24 +397,9 @@
           ],
         }
       : {
-          choices: [
-            ['domain', 'domain', 'Domain', 1, [
-              ['2π × 2 × π', { Lx: 2 * Math.PI, Lz: Math.PI }],
-              ['4π × 2 × π', { Lx: 4 * Math.PI, Lz: Math.PI }],
-              ['4π × 2 × 2π', { Lx: 4 * Math.PI, Lz: 2 * Math.PI }],
-              ['8π × 2 × π', { Lx: 8 * Math.PI, Lz: Math.PI }],
-              ['8π × 2 × 2π', { Lx: 8 * Math.PI, Lz: 2 * Math.PI }],
-            ]],
-            ['grid', 'grid', 'Grid', 1, [
-              ['128 × 64 × 128', { Nx: 128, Ny: 64, Nz: 128 }],
-              ['256 × 64 × 128', { Nx: 256, Ny: 64, Nz: 128 }],
-              ['256 × 96 × 128', { Nx: 256, Ny: 96, Nz: 128 }],
-              ['256 × 96 × 256', { Nx: 256, Ny: 96, Nz: 256 }],
-              ['512 × 96 × 128', { Nx: 512, Ny: 96, Nz: 128 }],
-              ['512 × 96 × 256', { Nx: 512, Ny: 96, Nz: 256 }],
-              ['512 × 128 × 256', { Nx: 512, Ny: 128, Nz: 256 }],
-            ]],
-          ],
+          box: { x: 4, z: 1 },
+          points: { Nx: 256, Ny: 64, Nz: 128 },
+          stretch: 1.5,
           fields: [
             ['re', 'reynolds', [1000, 8000], 100, 3000, 'Reynolds number'],
             ['amp', 'amplitude', [0, 0.4], 0.01, 0.15, 'Peak wall-normal velocity'],
@@ -444,20 +415,60 @@
     // and its values are then ignored in favour of the defaults.
     const restore = (urlSettings.saved('scenario', scenarioCodec) ?? 'localized') === scenario;
     const setupInputs = [];
-    // The domain and the grid are chosen separately, each from a list in
-    // order of size. A choice is written to the URL as its position.
     const setupFields = {};
-    const choiceAccess = {};
-    for (const [key, name, label, initial, options] of setupSpec.choices) {
-      const input = Inputs.select(new Map(options), { label, value: options[initial][1] });
-      const access = {
-        get: () => options.findIndex(([, option]) => option === input.value),
-        set: (index) => { input.value = options[index][1]; },
-      };
-      setupInputs.push(urlSettings.persist(key, num(0, options.length - 1, 1), initial, access, { restore }));
-      setupFields[name] = input;
-      choiceAccess[name] = access;
-    }
+    const setupNames = [];
+    // The box and the grid are edited in a table with a row for each
+    // direction. A length is a number box holding a multiple of π, the
+    // conventional unit for a periodic box. Its value is the last valid
+    // number typed, held to the range.
+    const lengthCell = (value, [min, max], step) => {
+      const box = html`<input type="number" min=${min} max=${max} step=${step} style="width: 3.8em; font: inherit">`;
+      const cell = html`<span style="white-space: nowrap">${box} π</span>`;
+      let current = value;
+      box.value = value;
+      Object.defineProperty(cell, 'value', {
+        get() {
+          const typed = box.valueAsNumber;
+          if (Number.isFinite(typed)) current = Math.min(max, Math.max(min, typed));
+          return current;
+        },
+        set(next) { current = next; box.value = next; },
+      });
+      // Leaving the box shows the value that was taken.
+      box.addEventListener('change', () => { box.value = cell.value; });
+      return cell;
+    };
+    // The transforms along x and z need a power of two. Across the channel
+    // any count will do, and a few are offered.
+    const countCell = (value, options) => {
+      const select = html`<select style="font: inherit">${options.map((n) => html`<option value=${n}>${n}</option>`)}</select>`;
+      const cell = html`<span>${select}</span>`;
+      select.value = value;
+      Object.defineProperty(cell, 'value', {
+        get: () => Number(select.value),
+        set: (next) => { select.value = next; },
+      });
+      return cell;
+    };
+    const tableField = (key, name, codec, value, input) => {
+      setupFields[name] = urlSettings.persist(key, codec, value, input, { restore });
+      setupInputs.push(input);
+      setupNames.push(name);
+      return input;
+    };
+    const PERIODIC_COUNTS = [32, 64, 128, 256, 512];
+    const WALL_NORMAL_COUNTS = [32, 48, 64, 96, 128, 160, 192];
+    const BOX_RANGE = { x: [0.5, 16], z: [0.25, 8] };
+    const sizeCells = setupSpec.box && {
+      x: tableField('sx', 'boxX', num(...BOX_RANGE.x, 0.001), setupSpec.box.x, lengthCell(setupSpec.box.x, BOX_RANGE.x, 0.5)),
+      z: tableField('sz', 'boxZ', num(...BOX_RANGE.z, 0.001), setupSpec.box.z, lengthCell(setupSpec.box.z, BOX_RANGE.z, 0.25)),
+    };
+    const countCells = {
+      x: tableField('nx', 'Nx', oneOf(Object.fromEntries(PERIODIC_COUNTS.map((n) => [n, n]))), setupSpec.points.Nx, countCell(setupSpec.points.Nx, PERIODIC_COUNTS)),
+      z: tableField('nz', 'Nz', oneOf(Object.fromEntries(PERIODIC_COUNTS.map((n) => [n, n]))), setupSpec.points.Nz, countCell(setupSpec.points.Nz, PERIODIC_COUNTS)),
+      y: tableField('ny', 'Ny', oneOf(Object.fromEntries(WALL_NORMAL_COUNTS.map((n) => [n, n]))), setupSpec.points.Ny, countCell(setupSpec.points.Ny, WALL_NORMAL_COUNTS)),
+    };
+    const sliderInputs = [];
     // Every scenario also takes a weak random disturbance, which breaks the
     // exact symmetries of the starting states. Its slider is logarithmic.
     setupSpec.fields.push(['noise', 'noise', [1e-6, 1e-2], 'log', 1e-4, 'Background disturbance (fraction of the centreline velocity)']);
@@ -467,27 +478,106 @@
       const codec = log ? sci(range[0], range[1]) : num(range[0], range[1], step);
       setupFields[name] = urlSettings.persist(key, codec, value, input, { restore });
       setupInputs.push(input);
+      setupNames.push(name);
+      sliderInputs.push(input);
     }
     for (const [key, name, value, label] of setupSpec.toggles ?? []) {
       const input = Inputs.toggle({ label, value });
       setupFields[name] = urlSettings.persist(key, flag, value, input, { restore });
       setupInputs.push(input);
+      setupNames.push(name);
+      sliderInputs.push(input);
     }
-    const setupNames = [...setupSpec.fields, ...(setupSpec.toggles ?? [])].map(([, name]) => name);
     // Coming back to a scenario brings back the values it last had.
     const remembered = figureUi.setup[scenario];
     if (remembered) {
-      for (const [name, access] of Object.entries(choiceAccess)) access.set(remembered.choices[name]);
       for (const name of setupNames) setupFields[name].value = remembered[name];
     }
     invalidation.then(() => {
-      figureUi.setup[scenario] = {
-        choices: Object.fromEntries(Object.entries(choiceAccess).map(([name, access]) => [name, access.get()])),
-        ...Object.fromEntries(setupNames.map((name) => [name, setupFields[name].value])),
-      };
+      figureUi.setup[scenario] = Object.fromEntries(setupNames.map((name) => [name, setupFields[name].value]));
       urlSettings.release(setupInputs);
     });
-    const setupForm = Inputs.form(setupFields);
+    // The rest of each row is worked out from the two entries and follows
+    // them as they change, before the run is rebuilt: the spacing in
+    // half-heights, the same relative to the thickest row across the
+    // channel, and in wall units. Across the channel the rows are thinnest
+    // at the walls and thickest at the centre, and both ends are given.
+    const readout = () => html`<td style="text-align: right; padding-left: 0.8em; white-space: nowrap"></td>`;
+    // Beside a box for the length, its value in half-heights is a span.
+    const rows = ['x', 'z', 'y'].map((axis) => ({
+      axis,
+      size: axis !== 'y' && sizeCells ? html`<span style="display: inline-block; min-width: 2.4em"></span>` : readout(),
+      spacing: readout(), relative: readout(), plus: readout(),
+    }));
+    const tableNote = html`<div style="font-size: 0.8em; opacity: 0.75; margin: 4px 0 8px"></div>`;
+    const rowLabels = { x: 'Streamwise x', z: 'Spanwise z', y: 'Wall-normal y' };
+    const heading = (text, title) => html`<th style="text-align: right; padding-left: 0.8em; font-weight: normal; opacity: 0.75; white-space: nowrap" title=${title}>${text}</th>`;
+    const sizingTable = html`<div style="overflow-x: auto"><table style="font: 12px var(--monospace, monospace); border-collapse: collapse; margin: 4px 0; width: auto">
+      <thead><tr>
+        <th></th>
+        ${heading('Size', 'In half-heights of the channel')}
+        ${heading('Points', '')}
+        ${heading('Spacing', 'In half-heights')}
+        ${heading('Relative', 'Spacing relative to the thickest row across the channel')}
+        ${heading('Wall units', 'Spacing in wall units at the nominal friction Reynolds number')}
+      </tr></thead>
+      <tbody>${rows.map((row) => html`<tr>
+        <td style="white-space: nowrap; padding: 2px 0">${rowLabels[row.axis]}</td>
+        ${row.axis !== 'y' && sizeCells ? html`<td style="text-align: right; padding-left: 0.8em; white-space: nowrap">${sizeCells[row.axis]} = ${row.size}</td>` : row.size}
+        <td style="text-align: right; padding-left: 0.8em">${countCells[row.axis]}</td>
+        ${row.spacing}${row.relative}${row.plus}
+      </tr>`)}</tbody>
+    </table></div>`;
+    const setupForm = html`<div>${sizingTable}${tableNote}${sliderInputs}</div>`;
+    Object.defineProperty(setupForm, 'value', {
+      get: () => Object.fromEntries(Object.entries(setupFields).map(([name, input]) => [name, input.value])),
+    });
+    const refreshTable = () => {
+      const value = setupForm.value;
+      const length = {
+        x: sizeCells ? Math.PI * value.boxX : (2 * Math.PI) / value.alpha,
+        z: sizeCells ? Math.PI * value.boxZ : (2 * Math.PI) / value.beta,
+      };
+      const faces = tanhFaces(value.Ny, setupSpec.stretch);
+      // The rows are symmetric about the centre, where they are thickest.
+      const wall = faces[1] - faces[0];
+      const centre = faces[(value.Ny >> 1) + 1] - faces[value.Ny >> 1];
+      // The friction Reynolds number is set directly in the turbulent
+      // scenario. In the others it is that of the laminar flow, whose wall
+      // shear balances a driving force of 2 / Re, or 1 / Re under a
+      // free-slip upper boundary.
+      const reTau = scenario === 'turbulent'
+        ? value.reynolds
+        : Math.sqrt((value.open ? 1 : 2) * value.reynolds);
+      const digits = (x) => x.toPrecision(3);
+      const plus = (x) => (x * reTau >= 10 ? (x * reTau).toFixed(0) : (x * reTau).toPrecision(2));
+      for (const row of rows) {
+        if (row.axis === 'y') {
+          row.size.textContent = '2';
+          row.spacing.textContent = `${digits(wall)}–${digits(centre)}`;
+          row.relative.textContent = `${(wall / centre).toFixed(2)}–1`;
+          row.plus.textContent = `${plus(wall)}–${plus(centre)}`;
+        } else {
+          const h = length[row.axis] / value[row.axis === 'x' ? 'Nx' : 'Nz'];
+          row.size.textContent = digits(length[row.axis]);
+          row.spacing.textContent = digits(h);
+          row.relative.textContent = (h / centre).toFixed(2);
+          row.plus.textContent = plus(h);
+        }
+      }
+      const cells = value.Nx * value.Ny * value.Nz;
+      tableNote.textContent =
+        `${(cells / 1e6).toPrecision(cells < 1e6 ? 2 : 3)} million cells in a box of ` +
+        `${digits(length.x)} × 2 × ${digits(length.z)} half-heights, or ` +
+        `${(length.x * reTau).toFixed(0)} × ${(2 * reTau).toFixed(0)} × ${(length.z * reTau).toFixed(0)} wall units ` +
+        `at a friction Reynolds number of ${reTau.toFixed(0)}` +
+        `${scenario === 'turbulent' ? '' : ', that of the laminar flow'}. ` +
+        'Spacings are in half-heights, then relative to the thickest row across the channel, then in wall units. ' +
+        'The rows are thinnest at the walls and thickest at the centre.';
+    };
+    refreshTable();
+    setupForm.addEventListener('input', refreshTable);
+    invalidation.then(() => setupForm.removeEventListener('input', refreshTable));
     const setupSection = controlSection('set-up');
     setupSection.body.append(
       setupForm,
@@ -614,10 +704,13 @@
     // Catch the GPU running out of memory while the run is set up, so that
     // it can be reported as that and not as whatever fails next.
     device.pushErrorScope('out-of-memory');
+    const grid = { Nx: setup.Nx, Ny: setup.Ny, Nz: setup.Nz };
+    // The table holds the lengths as multiples of π.
+    const box = { Lx: Math.PI * setup.boxX, Lz: Math.PI * setup.boxZ };
     const flow = createFlow(device,
-      scenario === 'turbulent' ? channelOptions({ reTau: initialReynolds, ...setup.domain, ...setup.grid })
-      : scenario === 'ktype' ? kTypeOptions({ re: initialReynolds, alpha: setup.alpha, beta: setup.beta, ...setup.grid })
-      : laminarOptions({ re: initialReynolds, openChannel: !!setup.open, ...setup.domain, ...setup.grid }));
+      scenario === 'turbulent' ? channelOptions({ reTau: initialReynolds, ...box, ...grid })
+      : scenario === 'ktype' ? kTypeOptions({ re: initialReynolds, alpha: setup.alpha, beta: setup.beta, ...grid })
+      : laminarOptions({ re: initialReynolds, openChannel: !!setup.open, ...box, ...grid }));
     // The eigenmodes that seed the K-type run, for the stability section below.
     const waves = scenario === 'ktype'
       ? kTypeDisturbance(flow, {
@@ -720,56 +813,12 @@
   </script>
 
   <script id="simulation-resolution" type="module">
-    const units = wallUnits(flow, nominalReTau);
-    // Spacings in half-heights. Across the channel the rows are finest at
-    // the walls and coarsest at the centre.
-    const dyWall = Math.min(...flow.heights);
-    const dyCentre = Math.max(...flow.heights);
-    const digits = (value) => value.toPrecision(3);
-    const ratio = (value) => (value / dyCentre).toFixed(2);
-    display(html`<div style="font-size: 0.9em">
-      <p style="margin: 0.4em 0">
-        ${flow.Nx} × ${flow.Ny} × ${flow.Nz} grid, ${(flow.cells / 1e6).toFixed(2)} million cells,
-        ${((flow.bytes + vortices.bytes + volumeView.bytes) / 2 ** 20).toFixed(0)} MB.
-      </p>
-      <table style="font: 12px var(--monospace, monospace); border-collapse: collapse; margin: 0.4em 0">
-        <thead><tr style="text-align: right">
-          <th style="text-align: left; padding-right: 1.5em">Grid spacing</th>
-          <th style="padding-right: 1.5em">Δx</th>
-          <th style="padding-right: 1.5em">Δy at the wall</th>
-          <th style="padding-right: 1.5em">Δy at the centre</th>
-          <th>Δz</th>
-        </tr></thead>
-        <tbody style="text-align: right">
-          <tr>
-            <td style="text-align: left; padding-right: 1.5em">in half-heights</td>
-            <td style="padding-right: 1.5em">${digits(flow.dx)}</td>
-            <td style="padding-right: 1.5em">${digits(dyWall)}</td>
-            <td style="padding-right: 1.5em">${digits(dyCentre)}</td>
-            <td>${digits(flow.dz)}</td>
-          </tr>
-          <tr>
-            <td style="text-align: left; padding-right: 1.5em">relative to Δy at the centre</td>
-            <td style="padding-right: 1.5em">${ratio(flow.dx)}</td>
-            <td style="padding-right: 1.5em">${ratio(dyWall)}</td>
-            <td style="padding-right: 1.5em">1.00</td>
-            <td>${ratio(flow.dz)}</td>
-          </tr>
-          <tr>
-            <td style="text-align: left; padding-right: 1.5em">in wall units, at Re<sub>τ</sub> = ${nominalReTau.toFixed(0)}</td>
-            <td style="padding-right: 1.5em">${units.dxPlus.toFixed(1)}</td>
-            <td style="padding-right: 1.5em">${units.dyWallPlus.toFixed(2)}</td>
-            <td style="padding-right: 1.5em">${units.dyCentrePlus.toFixed(1)}</td>
-            <td>${units.dzPlus.toFixed(1)}</td>
-          </tr>
-        </tbody>
-      </table>
-      <p style="margin: 0.4em 0">
-        Domain ${digits(flow.Lx)} × 2 × ${digits(flow.Lz)} half-heights, or
-        ${units.LxPlus.toFixed(0)} × ${(2 * nominalReTau).toFixed(0)} × ${units.LzPlus.toFixed(0)} wall units
-        at the nominal friction Reynolds number.
-      </p>
-    </div>`);
+    // The spacings are in the table of the set-up. What is known only once
+    // the run exists is the memory it takes.
+    display(html`<p style="font-size: 0.9em; margin: 0.4em 0">
+      ${flow.Nx} × ${flow.Ny} × ${flow.Nz} grid, ${(flow.cells / 1e6).toFixed(2)} million cells,
+      ${((flow.bytes + vortices.bytes + volumeView.bytes) / 2 ** 20).toFixed(0)} MB.
+    </p>`);
   </script>
 
   <script id="scenario-text" type="text/markdown">
@@ -1747,7 +1796,7 @@ ${summary.join('\n')}</div>`
   </script>
 
   <script id="resolution-cost-text" type="text/markdown">
-    The practical rule for a code of this kind is a streamwise spacing of about ten wall units, a spanwise spacing of about five, and a first row of about one. Since the wall unit shrinks as the Reynolds number rises, the number of grid points needed grows roughly as ${tex`Re_\tau^{9/4}`}. The friction Reynolds number slider goes further than the grids offered can follow, on purpose, so that the failure can be seen.
+    The practical rule for a code of this kind is a streamwise spacing of about ten wall units, a spanwise spacing of about five, and a first row of about one. Since the wall unit shrinks as the Reynolds number rises, the number of grid points needed grows roughly as ${tex`Re_\tau^{9/4}`}. The friction Reynolds number slider goes further than the default grids can follow, on purpose, so that the failure can be seen.
 
     Two readouts under the figure show where a run stands. One is the grid spacing in wall units, computed from the wall shear stress the flow has at that moment. The other measures the solution itself. For a single wave of wavenumber ${tex`k`}, the ratio of the mean squared second difference to the mean squared first difference is ${tex`\tan^2(kh/2)`}. Applied to the streamwise velocity, the same ratio gives a typical wavenumber of the field, weighted towards the short waves that carry the gradients, as a fraction of the largest the grid can hold. Above about one half, waves of fewer than four points dominate and the run should not be trusted. The spectra under the statistics give the fuller picture.
   </script>
