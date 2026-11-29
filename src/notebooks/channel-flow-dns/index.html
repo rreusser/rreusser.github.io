@@ -99,6 +99,9 @@
       runInput.value = value;
       runInput.dispatchEvent(new Event('input', { bubbles: true }));
     };
+    // Small copies of the two statistics plots, shown among the controls so
+    // that they can be watched beside the flow. The statistics cell fills it.
+    const miniStatistics = html`<div id="channel-mini-statistics"></div>`;
     // The video settings also outlive the recorder, which a restart replaces.
     const animationPanel = createAnimationPanel({ Inputs, html });
     {
@@ -512,6 +515,8 @@
     // middle of the picture. Raising it moves everything downstream.
     const viewOffset = kept(simulation, 'offset', num(0, 1, 0.01), 0, Inputs.range([0, 1], { label: 'View offset along the channel (fraction of its length)', step: 0.01, value: 0 }));
     const stepsPerFrame = kept(simulation, 'steps', num(1, 20, 1), 4, Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
+
+    section('statistics').appendChild(miniStatistics);
 
     const structures = section('vortices and streaks');
     // Triangles from marching cubes, or a ray-marched volume with soft edges.
@@ -1040,8 +1045,14 @@
 
   <script id="statistics-plots" type="module">
     const plotHolder = display(html`<div id="channel-statistics"></div>`);
+    // Each target is redrawn when it is on screen and the statistics are
+    // newer than the ones it shows.
+    const shown = new Map();
     const drawPlots = () => {
       const stats = live.stats;
+      const targets = [plotHolder, miniStatistics].filter((el) => onScreen(el) && shown.get(el) !== stats.time);
+      if (targets.length === 0) return;
+      for (const el of targets) shown.set(el, stats.time);
       // Between two walls the two halves are averaged. Under a free-slip
       // upper boundary there is one wall, and the profile runs to the top.
       const open = flow.config.wallSignTop === 1 && flow.config.wallSign !== 1;
@@ -1055,44 +1066,56 @@
       const sublayer = d3.range(0.5, 12, 0.5).map((y) => ({ yPlus: y, uPlus: y }));
       const reNow = uTau / flow.sim.nu;
       const logLaw = d3.range(10, Math.max(reNow, 15), 5).map((y) => ({ yPlus: y, uPlus: Math.log(y) / 0.41 + 5.2 }));
-      const plotWidth = Math.min(width, 640);
-      plotHolder.replaceChildren(
+      // The same two plots at full size under the simulation and, small,
+      // among the controls.
+      const plots = (plotWidth, heights, compact) => [
         Plot.plot({
           width: plotWidth,
-          height: 280,
-          x: { type: 'log', label: 'y⁺', domain: [0.5, Math.max(reNow, 15)] },
-          y: { label: 'u⁺', domain: [0, Math.max(25, 1.05 * d3.max(profile, (d) => d.uPlus))] },
+          height: heights[0],
+          ...(compact ? { marginLeft: 34, marginBottom: 28, marginTop: 16, style: { fontSize: '9px' } } : {}),
+          x: { type: 'log', label: 'y⁺', domain: [0.5, Math.max(reNow, 15)], ...(compact ? { ticks: 4 } : {}) },
+          y: { label: 'u⁺', domain: [0, Math.max(25, 1.05 * d3.max(profile, (d) => d.uPlus))], ...(compact ? { ticks: 4 } : {}) },
           marks: [
             Plot.line(sublayer, { x: 'yPlus', y: 'uPlus', strokeDasharray: '4 3', stroke: ink, strokeOpacity: 0.5 }),
             Plot.line(logLaw, { x: 'yPlus', y: 'uPlus', strokeDasharray: '4 3', stroke: ink, strokeOpacity: 0.5 }),
-            Plot.line(profile, { x: 'yPlus', y: 'uPlus', stroke: palette[0], strokeWidth: 2 }),
+            Plot.line(profile, { x: 'yPlus', y: 'uPlus', stroke: palette[0], strokeWidth: compact ? 1.5 : 2 }),
           ],
         }),
         Plot.plot({
           width: plotWidth,
-          height: 200,
-          x: { label: 'time' },
-          y: { label: 'wall shear stress / initial driving force' },
+          height: heights[1],
+          ...(compact ? { marginLeft: 34, marginBottom: 28, marginTop: 16, style: { fontSize: '9px' } } : {}),
+          x: { label: 'time', ...(compact ? { ticks: 4 } : {}) },
+          // The small plot keeps zero and the laminar value in view, so that
+          // a rise to several times that value reads at a glance.
+          y: {
+            label: compact ? 'wall shear / initial' : 'wall shear stress / initial driving force',
+            ...(compact ? { ticks: 4, domain: [0, Math.max(1.5, 1.1 * d3.max(live.history, (d) => Math.max(d.lower, d.upper)) || 0)] } : {}),
+          },
           marks: [
             Plot.ruleY([1], { strokeOpacity: 0.4 }),
             Plot.line(live.history, { x: 'time', y: 'lower', stroke: palette[0] }),
             Plot.line(live.history, { x: 'time', y: 'upper', stroke: palette[1] }),
           ],
-        })
-      );
+        }),
+      ];
+      if (targets.includes(plotHolder)) plotHolder.replaceChildren(...plots(Math.min(width, 640), [280, 200], false));
+      if (targets.includes(miniStatistics)) {
+        miniStatistics.replaceChildren(...plots(Math.max(200, Math.min(miniStatistics.clientWidth || 300, 360)), [130, 110], true));
+      }
     };
+    // Laid out and within the window; a plot in a closed section is neither.
+    function onScreen(element) {
+      const box = element.getBoundingClientRect();
+      return box.width > 0 && box.bottom >= 0 && box.top <= window.innerHeight;
+    }
     drawPlots();
-    // Redraw once a second, but only if there are new statistics and the
-    // plots are on screen.
-    let plotted = live.stats.time;
-    const plotTimer = setInterval(() => {
-      if (live.stats.time === plotted) return;
-      const box = plotHolder.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > window.innerHeight) return;
-      plotted = live.stats.time;
-      drawPlots();
-    }, 1000);
-    invalidation.then(() => clearInterval(plotTimer));
+    // Checked once a second.
+    const plotTimer = setInterval(drawPlots, 1000);
+    invalidation.then(() => {
+      clearInterval(plotTimer);
+      miniStatistics.replaceChildren();
+    });
   </script>
 
   <script id="flow-heading" type="text/markdown">
