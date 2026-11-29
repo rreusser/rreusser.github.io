@@ -28,18 +28,23 @@
  *
  * One stage:
  *
- *   8 forward transforms   products, formed from the physical velocity as
- *                          they are loaded
- *   1 pass                 right-hand side and provisional velocity, per
- *                          wavenumber and row
- *   1 pass                 projection, one thread per wavenumber pair
- *   3 inverse transforms   velocity back to physical space
+ *   forward transform   of every product at once, formed from the physical
+ *                       velocity as it is loaded
+ *   1 pass              right-hand side and provisional velocity
+ *   1 pass              projection, one thread per wavenumber pair
+ *   inverse transform   of the three velocity components at once
+ *
+ * A pass costs about what it takes to sweep the buffers it touches once,
+ * and far less for its arithmetic, so fields that share a buffer are
+ * always transformed together: the physical state is read once per stage
+ * and written once.
  *
  * The spectral buffers hold the retained wavenumbers only, which is four
- * ninths of the half spectrum a real transform produces. A field passes
- * through a scratch buffer between its x and z transforms, where it has the
- * retained kx but still every z, and is packed in z by the second transform.
- * The inverse unpacks in the same two steps.
+ * ninths of the half spectrum a real transform produces. Between their x
+ * and z transforms the fields pass through a scratch buffer, where they
+ * have the retained kx but still every z, and are packed in z by the second
+ * transform. The inverse unpacks in the same two steps. Both go through the
+ * scratch buffer a few rows at a time, so it stays small.
  *
  * The physical velocity is therefore always current, and is what `state`
  * exposes: vec4f(u, v, w, p) per grid point at index i + Nx * (k + Nz * j),
@@ -48,16 +53,16 @@
  */
 
 import {
-  generateR2C,
-  generateC2R,
-  generateC2C,
+  generateBatchedR2C,
+  generateBatchedC2R,
+  generateBatchedC2C,
   makeTwiddles,
-  workgroupStorageBytes,
+  batchedStorageBytes,
 } from '../webgpu-poisson/line-fft.js';
 import { buildPivots, wallNormalCoefficients } from '../webgpu-poisson/channel-poisson.js';
 import { gridHeaderWGSL } from './wgsl-common.js';
 import { createFlowStatistics } from './flow-statistics.js';
-import { RK3_IMAGINARY_LIMIT, RK3_REAL_LIMIT } from './channel-flow.js';
+import { rk3TimeStep } from './channel-flow.js';
 import { fourthOrderWallNormal } from './wall-normal-fourth.js';
 
 const GAMMA = [8 / 15, 5 / 12, 3 / 4];
@@ -80,36 +85,41 @@ const STATE_FIELDS = 4; // u, v, w, p
  * stretched grid: the plain mean is the value carried through a face of a
  * u or w control volume, and the weighted mean is the flux that carries v.
  * On a uniform grid they coincide.
+ *
+ * `sample` returns all eight at one point, from one reading of the rows
+ * they need.
  */
-const PRODUCTS = [
-  { value: 'let j = row; let q = P(i, k, j); return q.x * q.x;' },
-  { value: 'let j = row; let q = P(i, k, j); return q.x * q.z;' },
-  { value: 'let j = row; let q = P(i, k, j); return q.z * q.z;' },
-  {
-    value: `let j = row;
+const PRODUCT_SAMPLE = /* wgsl */ `
+fn sample(i: u32, k: u32, row: u32) -> array<f32, 8> {
+  let j = row;
+  let q = P(i, k, j);
+  var out = array<f32, 8>();
+  out[0] = q.x * q.x;
+  out[1] = q.x * q.z;
+  out[2] = q.z * q.z;
   var above = 0.0;
   if (j + 1u < NY) { above = P(i, k, j + 1u).y; }
-  let vc = 0.5 * (P(i, k, j).y + above);
-  return vc * vc;`,
-  },
-  { value: 'let j = row; if (j == 0u) { return 0.0; } let q = P(i, k, j); return q.y * 0.5 * (P(i, k, j - 1u).x + q.x);' },
-  { value: 'let j = row; if (j == 0u) { return 0.0; } let q = P(i, k, j); return q.y * 0.5 * (P(i, k, j - 1u).z + q.z);' },
-  {
-    mesh: true,
-    value: 'let j = row; if (j == 0u) { return 0.0; } let q = P(i, k, j); let m = ymesh[j].w; return q.y * (m * P(i, k, j - 1u).x + (1.0 - m) * q.x);',
-  },
-  {
-    mesh: true,
-    value: 'let j = row; if (j == 0u) { return 0.0; } let q = P(i, k, j); let m = ymesh[j].w; return q.y * (m * P(i, k, j - 1u).z + (1.0 - m) * q.z);',
-  },
-];
+  let vc = 0.5 * (q.y + above);
+  out[3] = vc * vc;
+  if (j > 0u) {
+    let d = P(i, k, j - 1u);
+    let m = ymesh[j].w;
+    out[4] = q.y * 0.5 * (d.x + q.x);
+    out[5] = q.y * 0.5 * (d.z + q.z);
+    out[6] = q.y * (m * d.x + (1.0 - m) * q.x);
+    out[7] = q.y * (m * d.z + (1.0 - m) * q.z);
+  }
+  return out;
+}
+`;
 
 /**
- * Input of a forward transform: an expression of the physical velocity,
- * evaluated at point i of line (k, row). `preamble(binding)` declares the
- * mesh data, on the given binding, and any helpers the expression uses.
+ * Input of a forward transform: WGSL declaring `sample(i, k, row)`, which
+ * returns every field to be transformed at point i of line (k, row) as an
+ * array of floats. The declarations may read the physical velocity through
+ * P(i, k, j) = (u, v, w, p), and mesh data on binding 3.
  */
-function physicalSource(cfg, body, preamble = () => '') {
+function physicalSource(cfg, declarations) {
   return {
     declarations: /* wgsl */ `
 const NX = ${cfg.Nx}u;
@@ -117,11 +127,8 @@ const NY = ${cfg.Ny}u;
 const NZ = ${cfg.Nz}u;
 @group(0) @binding(0) var<storage, read> phys: array<vec4f>;
 fn P(i: u32, k: u32, j: u32) -> vec4f { return phys[i + NX * (k + NZ * j)]; }
-${preamble(3)}
-fn physicalValue(i: u32, k: u32, row: u32) -> f32 {
-  ${body}
-}`,
-    value: 'physicalValue(i, a, b)',
+${declarations}`,
+    sample: (i) => `sample(${i}, a, b)`,
   };
 }
 
@@ -346,8 +353,7 @@ function secondOrderWallNormal(cfg, yFacesIn, waveX, waveZ) {
     order: 2,
     rows: Ny,
     productFields: 8,
-    productPreamble: (binding) => `@group(0) @binding(${binding}) var<storage, read> ymesh: array<vec4f>;`,
-    products: PRODUCTS,
+    productSample: (binding) => `@group(0) @binding(${binding}) var<storage, read> ymesh: array<vec4f>;\n${PRODUCT_SAMPLE}`,
     predictorShader,
     projectionShader,
     divergenceShader,
@@ -389,10 +395,15 @@ export function createSpectralChannelFlow(device, opts) {
     limits.maxComputeInvocationsPerWorkgroup,
     limits.maxComputeWorkgroupSizeX
   );
-  if (workgroupStorageBytes(Math.max(Nx / 2, Nz)) > limits.maxComputeWorkgroupStorageSize) {
+  // How many fields one transform pass can hold in workgroup memory.
+  const maxFields = Math.floor(
+    Math.min(opts.maxWorkgroupStorage ?? Infinity, limits.maxComputeWorkgroupStorageSize) /
+      batchedStorageBytes(Math.max(Nx / 2, Nz), 1)
+  );
+  if (maxFields < 1) {
     throw new Error(`Nx = ${Nx}, Nz = ${Nz} exceeds the device's workgroup storage`);
   }
-  const largest = Math.max(cells * 16, plane * (Ny + 4) * 8 * 11);
+  const largest = Math.max(cells * 16, plane * Ny * 8 * 8);
   if (largest > limits.maxStorageBufferBindingSize) {
     throw new Error(
       `Grid needs a ${largest} byte storage binding; the device allows ` +
@@ -443,8 +454,16 @@ export function createSpectralChannelFlow(device, opts) {
   const star = makeBuffer('flow spectral predictor', sites * 8 * STATE_FIELDS, S);
   const rprev = makeBuffer('flow previous rhs', sites * 8 * STATE_FIELDS, S);
   const prod = makeBuffer('flow products', plane * productRows * 8 * PRODUCT_FIELDS, S);
-  // One field between its two transforms: retained kx, every z.
-  const work = makeBuffer('flow transform scratch', keptX * Nz * Math.max(productRows, Ny) * 8, S);
+  // Fields between their two transforms, with the retained kx and every z.
+  // Only a few rows are there at a time: both transforms of those rows run
+  // before the next rows are started, which keeps this buffer small however
+  // many fields are transformed together.
+  const scratchBudget = opts.scratchBytes ?? 16 * 2 ** 20;
+  const rowBytes = (fields) => keptX * Nz * fields * 8;
+  const rowsAtOnce = (fields, rows) => Math.max(1, Math.min(rows, Math.floor(scratchBudget / rowBytes(fields))));
+  // Room for the budget, or for one row of the most fields if that is more.
+  const work = makeBuffer('flow transform scratch',
+    Math.max(scratchBudget, rowBytes(Math.min(maxFields, Math.max(PRODUCT_FIELDS, STATE_FIELDS)))), S);
   const phi = makeBuffer('flow phi', sites * 8, S);
   const table = (label, data) => makeBuffer(label, data.byteLength, TABLE, data);
   // Mesh data in the layout the scheme's own shaders read, and in the one
@@ -461,18 +480,20 @@ export function createSpectralChannelFlow(device, opts) {
     makeBuffer(`flow params ${s}`, PARAM_FLOATS * 4, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST)
   );
 
-  const step = (label, code, buffers, dispatch) => {
-    const pipeline = device.createComputePipeline({
-      label,
-      layout: 'auto',
-      compute: { module: device.createShaderModule({ label, code }), entryPoint: 'main' },
-    });
-    const bindGroup = device.createBindGroup({
-      label,
-      layout: pipeline.getBindGroupLayout(0),
-      entries: buffers.map(([binding, buffer]) => ({ binding, resource: { buffer } })),
-    });
-    return { pipeline, bindGroup, dispatch };
+  const pipelineFor = (label, code) => device.createComputePipeline({
+    label,
+    layout: 'auto',
+    compute: { module: device.createShaderModule({ label, code }), entryPoint: 'main' },
+  });
+  const bind = (pipeline, buffers) => device.createBindGroup({
+    label: pipeline.label,
+    layout: pipeline.getBindGroupLayout(0),
+    entries: buffers.map(([binding, buffer]) => ({ binding, resource: { buffer } })),
+  });
+  // `kind` names the sort of pass, for the profile.
+  const step = (kind, code, buffers, dispatch) => {
+    const pipeline = pipelineFor(`flow: ${kind}`, code);
+    return { pipeline, bindGroup: bind(pipeline, buffers), dispatch, kind };
   };
   const run = (pass, s) => {
     pass.setPipeline(s.pipeline);
@@ -480,68 +501,129 @@ export function createSpectralChannelFlow(device, opts) {
     pass.dispatchWorkgroups(...s.dispatch);
   };
 
-  // Between its two transforms a field is in `work`, with the retained kx
-  // and every z: site m + keptX * (k + Nz * row). Fully transformed it is
-  // packed in z as well.
-  const xLines = { N: Nx, linesX: Nz, maxInvocations };
+  // A transform in both directions is two passes, with the fields in `work`
+  // in between: site m + keptX * (k + Nz * r), where r counts from the first
+  // row of the group of rows being transformed. The row a group starts at
+  // reaches the shaders through a small uniform, one per starting row.
+  const CHUNK_BINDING = 4;
+  const rowUniforms = new Map();
+  const rowUniform = (row) => {
+    if (!rowUniforms.has(row)) {
+      rowUniforms.set(row, makeBuffer(`flow first row ${row}`, 16,
+        GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, new Uint32Array([row, 0, 0, 0])));
+    }
+    return rowUniforms.get(row);
+  };
+  const twoPasses = (kinds, rows, atOnce, first, second) => {
+    const stages = [first, second].map((t, i) => ({ ...t, kind: kinds[i], pipeline: pipelineFor(`flow: ${kinds[i]}`, t.code) }));
+    const steps = [];
+    for (let row = 0; row < rows; row += atOnce) {
+      const count = Math.min(atOnce, rows - row);
+      for (const t of stages) {
+        steps.push({
+          pipeline: t.pipeline,
+          bindGroup: bind(t.pipeline, [...t.buffers, [CHUNK_BINDING, rowUniform(row)]]),
+          dispatch: [t.lines, count],
+          kind: t.kind,
+        });
+      }
+    }
+    return steps;
+  };
+  // As many fields at a time as workgroup memory allows; all of them, on
+  // the devices and grids this has been run on.
+  const fieldGroups = (fields) => {
+    const groups = [];
+    for (let first = 0; first < fields; first += maxFields) groups.push([first, Math.min(maxFields, fields - first)]);
+    return groups;
+  };
   const halfWay = { stride: keptX, lineStrideY: keptX * Nz };
   const packedZ = { stride: keptX, lineStrideY: plane };
 
-  // Forward transform of a real field defined by `body`, into field `field`
-  // of an interleaved spectral buffer: real-to-complex along x for every
+  // Forward transform of `fields` real fields, defined by the WGSL function
+  // `sample`, into fields 0 .. fields - 1 of an interleaved spectral buffer
+  // with `targetStride` fields per site: real-to-complex along x for every
   // line, keeping the retained kx, then along z, keeping the retained kz.
-  const forward = (label, body, usesMesh, target, field, rows) => {
-    const src = physicalSource(cfg, body, usesMesh === null ? undefined : scheme.productPreamble);
-    const bindings = [[0, state], [1, work], [2, twX]];
-    if (usesMesh) bindings.push([3, mesh]);
-    return [
-      step(`${label}: r2c x`, generateR2C({ ...xLines, source: src, outModes: keptX }).code, bindings, [Nz, rows]),
-      step(`${label}: c2c z`,
-        generateC2C({
-          N: Nz, maxInvocations, inverse: false, ...halfWay,
-          dst: field, dstStride: packedZ.stride, dstLineStrideY: packedZ.lineStrideY,
-          truncate: { kept: keptZ, on: 'output' },
+  // The physical state is read once for all of them.
+  const forward = (sample, usesMesh, fields, target, targetStride, rows) => {
+    const source = physicalSource(cfg, sample);
+    return fieldGroups(fields).flatMap(([first, count]) =>
+      twoPasses(['forward x', 'forward z'], rows, rowsAtOnce(count, rows), {
+        code: generateBatchedR2C({
+          N: Nx, linesX: Nz, maxInvocations, fuse: opts.fuse, fields: count, firstField: first, source, outModes: keptX,
+          rowOffset: { binding: CHUNK_BINDING, on: 'src' },
         }).code,
-        [[0, work], [1, twZ], [2, target]], [keptX, rows]),
-    ];
+        buffers: [[0, state], [1, work], [2, twX], ...(usesMesh ? [[3, mesh]] : [])],
+        lines: Nz,
+      }, {
+        code: generateBatchedC2C({
+          N: Nz, maxInvocations, fuse: opts.fuse, inverse: false, fields: count, ...halfWay,
+          dst: { stride: targetStride, offset: first }, dstStride: packedZ.stride, dstLineStrideY: packedZ.lineStrideY,
+          truncate: { kept: keptZ, on: 'output' },
+          rowOffset: { binding: CHUNK_BINDING, on: 'dst' },
+        }).code,
+        buffers: [[0, work], [1, twZ], [2, target]],
+        lines: keptX,
+      })
+    );
   };
-  const productSteps = scheme.products.flatMap((p, f) =>
-    forward(`flow: product ${f}`, p.value, !!p.mesh, prod, { stride: PRODUCT_FIELDS, offset: f }, productRows)
-  );
+  const productSteps = forward(scheme.productSample(3), true, PRODUCT_FIELDS, prod, PRODUCT_FIELDS, productRows);
   // For setState: the velocity components themselves, into the predictor
   // buffer, from which the projection produces a valid state.
-  const loadSteps = ['x', 'y', 'z'].flatMap((component, c) =>
-    forward(`flow: load ${component}`, `return P(i, k, row).${component};`, null, star, { stride: STATE_FIELDS, offset: c }, Ny)
-  );
+  const loadSteps = forward(
+    'fn sample(i: u32, k: u32, row: u32) -> array<f32, 3> { let q = P(i, k, row); return array<f32, 3>(q.x, q.y, q.z); }',
+    false, 3, star, STATE_FIELDS, Ny);
 
+  // Back to physical space: the first `fields` of (u, v, w, p), written
+  // together so that the physical state is swept once. Without the
+  // pressure its place is filled with zero, which is cheaper than leaving
+  // it alone: a point written in full need not be read first.
   // The unscaled round trip gains Nx / 2 from the half-length x transform
   // and Nz from the z transform.
   const scale = 1 / ((Nx / 2) * Nz);
-  const inverse = [0, 1, 2, 3].map((c) => [
-    step(`flow: inverse z ${c}`,
-      generateC2C({
-        N: Nz, maxInvocations, inverse: true, ...packedZ,
-        src: { stride: STATE_FIELDS, offset: c }, dst: { stride: 1, offset: 0 },
-        dstStride: halfWay.stride, dstLineStrideY: halfWay.lineStrideY,
-        truncate: { kept: keptZ, on: 'input' },
-      }).code,
-      [[0, spec], [1, twZ], [2, work]], [keptX, Ny]),
-    step(`flow: inverse x ${c}`,
-      generateC2R({ ...xLines, scale, dst: { stride: 4, offset: c }, inModes: keptX }).code,
-      [[0, work], [1, state], [2, twX]], [Nz, Ny]),
-  ]);
+  const inverse = (fields) => {
+    const groups = fieldGroups(fields);
+    return groups.flatMap(([first, count]) =>
+      twoPasses(['inverse z', 'inverse x'], Ny, rowsAtOnce(count, Ny), {
+        code: generateBatchedC2C({
+          N: Nz, maxInvocations, fuse: opts.fuse, inverse: true, fields: count, ...packedZ,
+          src: { stride: STATE_FIELDS, offset: first },
+          dstStride: halfWay.stride, dstLineStrideY: halfWay.lineStrideY,
+          truncate: { kept: keptZ, on: 'input' },
+          rowOffset: { binding: CHUNK_BINDING, on: 'src' },
+        }).code,
+        buffers: [[0, spec], [1, twZ], [2, work]],
+        lines: keptX,
+      }, {
+        code: generateBatchedC2R({
+          N: Nx, linesX: Nz, maxInvocations, fuse: opts.fuse, fields: count, scale, inModes: keptX,
+          dst: { stride: STATE_FIELDS, offset: first }, zeroFill: groups.length === 1,
+          rowOffset: { binding: CHUNK_BINDING, on: 'dst' },
+        }).code,
+        buffers: [[0, work], [1, state], [2, twX]],
+        lines: Nz,
+      })
+    );
+  };
+  const toVelocity = inverse(3);
+  const toVelocityAndPressure = inverse(4);
 
-  const grid = [Math.ceil(keptX / cfg.wg[0]), Math.ceil(NzC / cfg.wg[1]), Math.ceil(Ny / cfg.wg[2])];
+  const columns = [Math.ceil(keptX / cfg.columnWorkgroup), NzC];
+  // The fourth-order predictor has a thread per wavenumber pair, like the
+  // projection; the second-order one has a thread per site.
+  const grid = scheme.predictorByColumn
+    ? columns
+    : [Math.ceil(keptX / cfg.wg[0]), Math.ceil(NzC / cfg.wg[1]), Math.ceil(Ny / cfg.wg[2])];
   const predictor = params.map((p) =>
-    step('flow: spectral predictor', scheme.predictorShader(cfg, header),
+    step('predictor', scheme.predictorShader(cfg, header),
       [[0, spec], [1, rprev], [2, prod], [3, star], [4, mesh], [5, p]], grid)
   );
   const projection = params.map((p) =>
-    step('flow: spectral projection', scheme.projectionShader(cfg, header),
+    step('projection', scheme.projectionShader(cfg, header),
       [[0, star], [1, spec], [2, phi], ...solveTables, [5, mesh], [6, p]],
-      [Math.ceil(keptX / cfg.columnWorkgroup), NzC])
+      columns)
   );
-  const divergenceStep = step('flow: spectral divergence', scheme.divergenceShader(cfg, header),
+  const divergenceStep = step('divergence', scheme.divergenceShader(cfg, header),
     [[0, spec], [1, mesh], [2, divergence]], [Ny]);
 
   const sim = { nu: opts.nu, forcing: opts.forcing ?? 0, dt: NaN, time: 0, steps: 0 };
@@ -558,10 +640,6 @@ export function createSpectralChannelFlow(device, opts) {
       device.queue.writeBuffer(params[s], 0, data);
     }
     written = { dt, nu: sim.nu, fx: sim.forcing };
-  };
-
-  const toPhysical = (pass, components) => {
-    for (const c of components) for (const s of inverse[c]) run(pass, s);
   };
 
   const statistics = createFlowStatistics(device, {
@@ -597,16 +675,62 @@ export function createSpectralChannelFlow(device, opts) {
           for (const p of productSteps) run(pass, p);
           run(pass, predictor[s]);
           run(pass, projection[s]);
-          toPhysical(pass, [0, 1, 2]);
+          // Pressure is only looked at, never fed back, so it is brought
+          // back to physical space once per call, with the final velocity.
+          const last = i === n - 1 && s === 2;
+          for (const t of last ? toVelocityAndPressure : toVelocity) run(pass, t);
         }
       }
-      // Pressure is only looked at, never fed back, so once per call is enough.
-      toPhysical(pass, [3]);
       pass.end();
       device.queue.submit([encoder.finish()]);
       sim.dt = dt;
       sim.time += n * dt;
       sim.steps += n;
+    },
+
+    /**
+     * Take one time step with every pass timed on the GPU, and return the
+     * milliseconds spent in each kind of pass. Needs `timestamp-query`.
+     */
+    async profile(dt) {
+      if (!device.features.has('timestamp-query')) throw new Error('profile needs the timestamp-query feature');
+      writeParams(dt);
+      const steps = [];
+      for (let s = 0; s < 3; s++) {
+        steps.push(...productSteps, predictor[s], projection[s], ...(s === 2 ? toVelocityAndPressure : toVelocity));
+      }
+      const querySet = device.createQuerySet({ type: 'timestamp', count: 2 * steps.length });
+      const resolve = device.createBuffer({ size: 16 * steps.length, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC });
+      const staging = device.createBuffer({ size: 16 * steps.length, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+      const encoder = device.createCommandEncoder();
+      steps.forEach((s, i) => {
+        const pass = encoder.beginComputePass({
+          timestampWrites: { querySet, beginningOfPassWriteIndex: 2 * i, endOfPassWriteIndex: 2 * i + 1 },
+        });
+        run(pass, s);
+        pass.end();
+      });
+      encoder.resolveQuerySet(querySet, 0, 2 * steps.length, resolve, 0);
+      encoder.copyBufferToBuffer(resolve, 0, staging, 0, 16 * steps.length);
+      device.queue.submit([encoder.finish()]);
+      sim.dt = dt;
+      sim.time += dt;
+      sim.steps += 1;
+      await staging.mapAsync(GPUMapMode.READ);
+      const times = new BigInt64Array(staging.getMappedRange().slice(0));
+      staging.unmap();
+      staging.destroy();
+      resolve.destroy();
+      querySet.destroy();
+      const out = {};
+      let total = 0;
+      steps.forEach((s, i) => {
+        const ms = Number(times[2 * i + 1] - times[2 * i]) / 1e6;
+        out[s.kind] = (out[s.kind] ?? 0) + ms;
+        total += ms;
+      });
+      out.total = total;
+      return out;
     },
 
     /**
@@ -622,7 +746,7 @@ export function createSpectralChannelFlow(device, opts) {
       const pass = encoder.beginComputePass({ label: 'flow load' });
       for (const s of loadSteps) run(pass, s);
       run(pass, projection[0]);
-      toPhysical(pass, [0, 1, 2, 3]);
+      for (const t of toVelocityAndPressure) run(pass, t);
       pass.end();
       device.queue.submit([encoder.finish()]);
     },
@@ -656,11 +780,7 @@ export function createSpectralChannelFlow(device, opts) {
       let hmin = Infinity;
       for (let j = 0; j < Ny; j++) hmin = Math.min(hmin, h[j]);
       const viscous = sim.nu * (kxMax * kxMax + kzMax * kzMax + scheme.viscousY / (hmin * hmin));
-      const convective = stats.maxCfl;
-      return safety * Math.min(
-        convective > 0 ? RK3_IMAGINARY_LIMIT / convective : Infinity,
-        viscous > 0 ? RK3_REAL_LIMIT / viscous : Infinity
-      );
+      return rk3TimeStep(stats.maxCfl, viscous, safety);
     },
 
     destroy() {

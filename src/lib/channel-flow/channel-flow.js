@@ -43,6 +43,26 @@ const ZETA = [0, -17 / 60, -5 / 12];
 export const RK3_IMAGINARY_LIMIT = Math.sqrt(3);
 export const RK3_REAL_LIMIT = 2.5127;
 
+/**
+ * The largest stable step of the three-stage scheme for a convective rate
+ * (an imaginary eigenvalue) and a viscous rate (a negative real one) acting
+ * together, times `safety`.
+ *
+ * Each rate alone allows a step of its limit over the rate. Together they
+ * place the eigenvalue off both axes, where the smaller of those two steps
+ * can be too large: with both at their limits the scheme is unstable. The
+ * half ellipse through the two limits does lie inside the stability
+ * region, touching its boundary only where it meets the axes, so
+ *
+ *   (convective dt / sqrt(3))^2 + (viscous dt / 2.51)^2 <= safety^2
+ *
+ * is stable for any safety up to one, whichever rate dominates.
+ */
+export function rk3TimeStep(convective, viscous, safety) {
+  const rate = Math.hypot(convective / RK3_IMAGINARY_LIMIT, viscous / RK3_REAL_LIMIT);
+  return rate > 0 ? safety / rate : Infinity;
+}
+
 const PARAM_FLOATS = 8;
 
 function predictorShader(cfg) {
@@ -424,11 +444,7 @@ export function createChannelFlow(device, opts) {
       let hmin = Infinity;
       for (let j = 0; j < Ny; j++) hmin = Math.min(hmin, h[j]);
       const viscous = 4 * sim.nu * (1 / (dx * dx) + 1 / (dz * dz) + 1 / (hmin * hmin));
-      const convective = stats.maxCfl;
-      return safety * Math.min(
-        convective > 0 ? RK3_IMAGINARY_LIMIT / convective : Infinity,
-        viscous > 0 ? RK3_REAL_LIMIT / viscous : Infinity
-      );
+      return rk3TimeStep(stats.maxCfl, viscous, safety);
     },
 
     destroy() {

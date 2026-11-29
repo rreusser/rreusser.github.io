@@ -815,76 +815,98 @@
     // never come back and a paused view could not be redrawn until the
     // backlog cleared. So a new batch is sent only once the previous one has
     // finished, and the achieved rate is whatever the GPU can sustain.
-    const pace = { busy: false, sent: performance.now(), stepsPerSecond: 0, steps: stepsPerFrame, limited: false };
+    const pace = { busy: false, sent: performance.now(), stepsPerSecond: 0, steps: stepsPerFrame, limited: false, frames: 0, advanced: false };
     const MAX_BATCH = 400;
+    // The share of the largest stable step that is taken. The bound on the
+    // step is itself cautious, and the measured rates it is computed from
+    // are refreshed with every batch, so little margin is needed.
+    const STEP_SAFETY = 0.8;
+    let stopped = false;
 
     let frame = 0;
     let pending = false;
+    const canAdvance = () => running && !live.failed && !stopped;
+
+    // Statistics lag the state by a batch or two; the time step has enough
+    // margin to absorb that.
+    const refreshStatistics = () => {
+      if (pending) return;
+      pending = true;
+      flow.statistics().then((next) => {
+        pending = false;
+        if (!next) return;
+        if (!Number.isFinite(next.maxCfl) || !Number.isFinite(next.kineticEnergy)) {
+          live.failed = true;
+          updateStatus();
+          return;
+        }
+        live.stats = next;
+        if (scales.fluxTarget !== null) flow.sim.forcing = fluxForcing(next, scales.fluxTarget, 1);
+        const last = live.history[live.history.length - 1];
+        if (!last || next.time > last.time) {
+          live.history.push({
+            time: next.time,
+            lower: next.wallShear[0] / scales.drive,
+            upper: next.wallShear[1] / scales.drive,
+            bulk: next.bulkVelocity,
+          });
+          if (live.history.length > 4000) live.history.splice(0, 2000);
+        }
+        // The colour ranges follow the statistics.
+        markDirty();
+      });
+    };
+
+    // A batch is either a fixed number of steps at the largest stable
+    // size, or, when the animation panel asks for a fixed flow time per
+    // frame, as many equal steps of at most that size as add up to it.
+    const sendBatch = () => {
+      const stable = flow.stableTimeStep(live.stats, STEP_SAFETY);
+      const { timePerFrame } = animationPanel.settings();
+      let steps = stepsPerFrame;
+      let dt = stable;
+      pace.limited = false;
+      if (timePerFrame > 0 && stable > 0) {
+        steps = Math.ceil(timePerFrame / stable);
+        // Beyond this the page would stall; the time per frame is then
+        // not met, and the readout says so.
+        pace.limited = steps > MAX_BATCH;
+        if (pace.limited) steps = MAX_BATCH;
+        else dt = timePerFrame / steps;
+      }
+      pace.steps = steps;
+      flow.advance(dt, steps);
+      pace.busy = true;
+      pace.frames = 0;
+      pace.advanced = true;
+      refreshStatistics();
+      device.queue.onSubmittedWorkDone().then(() => {
+        const now = performance.now();
+        const rate = (1000 * steps) / Math.max(now - pace.sent, 1);
+        pace.stepsPerSecond = pace.stepsPerSecond ? 0.9 * pace.stepsPerSecond + 0.1 * rate : rate;
+        pace.sent = now;
+        pace.busy = false;
+        // A batch that outlasted a frame means the GPU sets the pace, and
+        // waiting for the next frame to send another would leave it idle.
+        // A recording stays in step with the frames: one batch to each.
+        if (pace.frames > 0 && canAdvance() && !view.video.recording) sendBatch();
+      });
+      markDirty();
+    };
+
     const loop = createFrameLoop(() => {
-      const advancing = running && !live.failed;
+      const advancing = canAdvance();
       // Encoding video is slower than drawing. While frames are waiting to
       // be encoded the flow holds still, so that none is skipped.
       const encoding = view.video.pending >= 2;
-      let advanced = false;
-      if (advancing && !pace.busy && !encoding) {
-        advanced = true;
-        // A batch is either a fixed number of steps at the largest stable
-        // size, or, when the animation panel asks for a fixed flow time per
-        // frame, as many equal steps of at most that size as add up to it.
-        const stable = flow.stableTimeStep(live.stats, 0.5);
-        const { timePerFrame } = animationPanel.settings();
-        let steps = stepsPerFrame;
-        let dt = stable;
-        pace.limited = false;
-        if (timePerFrame > 0 && stable > 0) {
-          steps = Math.ceil(timePerFrame / stable);
-          // Beyond this the page would stall; the time per frame is then
-          // not met, and the readout says so.
-          pace.limited = steps > MAX_BATCH;
-          if (pace.limited) steps = MAX_BATCH;
-          else dt = timePerFrame / steps;
-        }
-        pace.steps = steps;
-        flow.advance(dt, steps);
-        pace.busy = true;
-        device.queue.onSubmittedWorkDone().then(() => {
-          const now = performance.now();
-          const rate = (1000 * steps) / Math.max(now - pace.sent, 1);
-          pace.stepsPerSecond = pace.stepsPerSecond ? 0.9 * pace.stepsPerSecond + 0.1 * rate : rate;
-          pace.sent = now;
-          pace.busy = false;
-        });
-        markDirty();
-      }
-      // Statistics lag the state by a few frames; the time step has enough
-      // margin to absorb that. While paused they are fetched once, when this
-      // cell starts, so that they describe the state being shown.
-      if ((advancing || frame === 0) && !pending && frame % 5 === 0) {
-        pending = true;
-        flow.statistics().then((next) => {
-          pending = false;
-          if (!next) return;
-          if (!Number.isFinite(next.maxCfl) || !Number.isFinite(next.kineticEnergy)) {
-            live.failed = true;
-            updateStatus();
-            return;
-          }
-          live.stats = next;
-          if (scales.fluxTarget !== null) flow.sim.forcing = fluxForcing(next, scales.fluxTarget, 1);
-          const last = live.history[live.history.length - 1];
-          if (!last || next.time > last.time) {
-            live.history.push({
-              time: next.time,
-              lower: next.wallShear[0] / scales.drive,
-              upper: next.wallShear[1] / scales.drive,
-              bulk: next.bulkVelocity,
-            });
-            if (live.history.length > 4000) live.history.splice(0, 2000);
-          }
-          // The colour ranges follow the statistics.
-          markDirty();
-        });
-      }
+      if (pace.busy) pace.frames++;
+      if (advancing && !pace.busy && !encoding) sendBatch();
+      // Whether the flow has moved on since the last frame.
+      const advanced = pace.advanced;
+      pace.advanced = false;
+      // While paused the statistics are fetched once, when this cell starts,
+      // so that they describe the state being shown.
+      if (frame === 0) refreshStatistics();
 
       if (view.dirty) {
         view.dirty = false;
@@ -985,6 +1007,7 @@
       frame++;
     });
     invalidation.then(() => {
+      stopped = true;
       loop.cancel();
       visibility.disconnect();
       camera.off('render', markDirty);
@@ -1417,7 +1440,7 @@
 
     ${tex.block`\Delta t\left(\frac{|u|}{\Delta x} + \frac{|v|}{\Delta y} + \frac{|w|}{\Delta z}\right) \le \sqrt{3}, \qquad 4\,\nu\,\Delta t\left(\frac{1}{\Delta x^2} + \frac{1}{\Delta y^2} + \frac{1}{\Delta z^2}\right) \le 2.51,`}
 
-    the first from convection and the second from diffusion. The simulation measures the left-hand sides on the GPU as it runs and takes half the largest step they allow. In the turbulent scenario the two bounds are comparable, because the wall cells are thin. That is why the viscous term is treated explicitly here, where larger simulations treat it implicitly.
+    the first from convection and the second from diffusion. The simulation measures the left-hand sides on the GPU as it runs. When both terms act at once, a step that satisfies each bound separately can still be unstable, so the two are combined: if a step uses a fraction ${tex`a`} of the first bound and ${tex`b`} of the second, it is chosen so that ${tex`a^2 + b^2 = 0.8^2`}, which lies inside the stable region whichever term dominates. In the turbulent scenario the two bounds are comparable, because the wall cells are thin. That is why the viscous term is treated explicitly here, where larger simulations treat it implicitly.
   </script>
 
   <script id="projection-text" type="text/markdown">
@@ -1482,7 +1505,7 @@
   </script>
 
   <script id="gpu-fourier-text" type="text/markdown">
-    The Fourier method reorganises the stage around the transforms. Eight products, or eleven with fourth-order differences, are transformed forward, and each is formed from the grid values as they are loaded into the transform, so the products never exist as arrays of their own. One pass then assembles the right-hand side and the provisional velocity for every wavenumber and row. A second pass does the whole projection with one thread per wavenumber pair, eliminating down the column and substituting back up it. Three inverse transforms return the velocity to the grid for the next stage, which is also what the figures and statistics read. Wavenumbers beyond the retained two thirds are skipped wherever a pass can skip them.
+    The Fourier method reorganises the stage around the transforms. Eight fields are transformed forward together, in one pass over the grid. They are products of velocity components, and with fourth-order differences three of them are differences across the channel of such products, taken before the transform because differencing across the channel commutes with it. All are formed from the grid values as they are loaded into the transform, so they never exist as arrays of their own. One pass then assembles the right-hand side and the provisional velocity for every wavenumber and row. A second pass does the whole projection with one thread per wavenumber pair, eliminating down the column and substituting back up it. One inverse transform of the three components together returns the velocity to the grid for the next stage, which is also what the figures and statistics read. Wavenumbers beyond the retained two thirds are skipped wherever a pass can skip them.
   </script>
 
   <script id="q-heading" type="text/markdown">

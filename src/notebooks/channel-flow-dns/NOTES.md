@@ -5,10 +5,12 @@ exists, how it is put together, what has been verified and how, what has
 not, and what was planned next. Everything described here is on the branch
 `slop/ecstatic-volta-la1tpk`.
 
-All of the development so far was done in a cloud container with a software
-GPU (SwiftShader). That made anything beyond small grids very slow, so the
+Most of the development was done in a cloud container with a software GPU
+(SwiftShader). That made anything beyond small grids very slow, so the
 record below distinguishes carefully between what was measured there and
-what has never been run. Nothing has been timed on a real GPU.
+what has never been run. The performance work in section 9 was done and
+measured on a real GPU (Apple, Metal), where the validation suites were
+also re-run in full.
 
 ## 1. What this is
 
@@ -117,41 +119,54 @@ are `KXN`, `KZN`, `NZC` and `PLANE = KXN * NZC`; `waveZ(n)` takes the packed
 index. This was a pure storage change: results were identical digit for
 digit before and after.
 
-**Transforms.** A forward transform of one field is two passes:
+**Transforms.** All the fields of a transform go through together, in two
+passes:
 
-1. `r2c` along x for every (z, row) line, reading the physical state and
-   forming the product as it loads, writing only the retained kx into a
-   scratch buffer `work` at `m + keptX * (k + Nz * row)`.
+1. `r2c` along x for every (z, row) line, reading the physical state once
+   and forming every product as it loads, writing only the retained kx into
+   a scratch buffer `work`, fields interleaved per site.
 2. `c2c` along z for each retained kx, reading `work` and writing the packed
-   result into one field of the target buffer.
+   result into the target buffer.
 
 The inverse is the mirror image: `c2c` unpacks z into `work`, `c2r` writes
-one component of the physical state. `line-fft.js` gained `outModes`
-(r2c), `inModes` (c2r), and `truncate`, `dstStride`, `dstLineStrideY` (c2c)
-for this.
+the components of the physical state together. These are the batched
+generators at the end of `line-fft.js` (`generateBatchedR2C`,
+`generateBatchedC2C`, `generateBatchedC2R`); the single-field generators
+above them are still what the finite-difference Poisson solver uses.
 
-Each FFT runs in workgroup memory: radix-2, two ping-pong arrays, one
-barrier per stage, twiddles precomputed in double precision, all sizes baked
-into the WGSL. Workgroup storage is `2 * n * 8` bytes for a length-n
-transform; the default device limit is 16 KB.
+Each line's FFTs run in workgroup memory: radix-2 in place, one array per
+field, two stages fused between barriers (`FUSED_STAGES`), twiddles
+precomputed in double precision, all sizes baked into the WGSL. Workgroup
+storage is `fields * n * 8` bytes for transforms of complex length n; the
+default device limit is 16 KB, which holds the eight fields of the default
+method up to Nx = 512, Nz = 256. If it did not, `fieldGroups` splits the
+fields over several passes (tested with `opts.maxWorkgroupStorage`).
+
+Both passes go through `work` a few rows at a time (`opts.scratchBytes`,
+16 MB by default), so that buffer stays small however many fields there
+are. The first row of each group reaches the shaders in a 16-byte uniform.
 
 **One stage** of the default method:
 
-- 11 products × (r2c x + c2c z) = 22 transform passes
-- 1 predictor pass (right-hand side and provisional velocity)
+- forward: `r2c` x and `c2c` z of 8 fields at once
+- 1 predictor pass (right-hand side and provisional velocity), one thread
+  per wavenumber pair marching up the column
 - 1 projection pass (one thread per wavenumber pair, marching up and down
   the column)
-- 3 components × (c2c z + c2r x) = 6 transform passes
+- inverse: `c2c` z and `c2r` x of u, v, w at once (and p on the last stage
+  of an `advance` call)
 
-So 84 transform passes per time step, plus the pressure transformed back
-once per `advance` call. The second-order wall-normal scheme has 8 products.
+`flow.profile(dt)` takes one step with every pass timed by
+`timestamp-query` and returns milliseconds per kind of pass.
 
 **Buffers** (default method): `state` (physical, always current), `spec`,
-`star`, `rprev` (4 complex fields per packed site), `prod` (11 complex
-fields per packed site, over `Ny + 4` rows), `phi`, `work`, and the pressure
-factorisation `lu` (9 floats per packed site).
+`star`, `rprev` (4 complex fields per packed site), `prod` (8 complex
+fields per packed site), `phi`, `work`, and the pressure factorisation `lu`
+(9 floats per packed site).
 
-Memory of the solver alone, in MB, after packing:
+Memory of the solver alone, in MB, after packing. These figures predate
+the performance work, which made `prod` smaller and `work` a fixed 16 MB;
+256 × 64 × 128 now takes 140 MB with its statistics.
 
 | Grid | MB |
 |---|---|
@@ -172,8 +187,14 @@ On a mapped grid y(ξ) with J = dy/dξ:
 - Differences: `D = [9/8 (Δ1) − 1/24 (Δ3)] / Δξ`; interpolation
   `9/16, −1/16`.
 - Convective term in the Morinishi/Vasilyev conservative form: 9/8 of the
-  one-cell fluxes minus 1/8 of the three-cell fluxes. This is what needs 11
-  products.
+  one-cell fluxes minus 1/8 of the three-cell fluxes. That is 11 products,
+  of which six are wall-normal fluxes that are only ever differenced
+  across the channel. Differencing commutes with the transforms and the
+  truncation, so it is done on the grid first and 8 fields are transformed:
+  uu, uw, ww, the two flux differences for u and w, v ũ, v w̃, and the flux
+  difference for v. The scheme is unchanged; results agree with the
+  11-product form to rounding (nine digits of kinetic energy after ten
+  steps).
 - The pressure operator couples each row to four on either side. Its banded
   LU factors (no pivoting) are computed on the CPU in double precision for
   every retained wavenumber pair.
@@ -198,11 +219,20 @@ must be parenthesised, `PLANE * (${r})`.
 
 ### 3.5 Time step
 
-`flow.stableTimeStep(stats, safety)` takes the smaller of the convective
-limit (`1.73 / maxCfl`) and the viscous limit. `maxCfl` comes from the
-statistics pass and already includes the factors for spectral derivatives
-(`cfg.cflX`, `cflZ`) and the fourth-order scheme (`cflY = 1.25`,
-`viscousY = 5.5`). The notebook calls it with safety 0.5.
+`flow.stableTimeStep(stats, safety)` combines the convective rate `maxCfl`
+and the viscous rate through `rk3TimeStep` in `channel-flow.js`:
+
+    (convective dt / 1.73)^2 + (viscous dt / 2.51)^2 <= safety^2
+
+The half ellipse through the two axis limits lies inside the RK3 stability
+region (checked numerically: |R| <= 1 on it, with equality only on the
+axes), so this is stable for any safety up to one whichever rate dominates.
+The earlier rule, the smaller of the two limits, is not: with both rates at
+0.8 of their limits |R| = 1.13. `maxCfl` comes from the statistics pass and
+already includes the factors for spectral derivatives (`cfg.cflX`, `cflZ`)
+and the fourth-order scheme (`cflY = 1.25`, `viscousY = 5.5`). The notebook
+calls it with safety 0.8 (`STEP_SAFETY`) and refreshes the statistics with
+every batch.
 
 ## 4. Validation
 
@@ -310,11 +340,14 @@ only; no npm imports inside lib files.
   moved, a canvas came on screen, or a control changed.
 - Sends a batch of steps only when the previous batch has finished
   (`device.queue.onSubmittedWorkDone`). Without this the GPU queue grew
-  without bound on slow machines.
+  without bound on slow machines. If the batch outlasted a frame, the next
+  one is sent from that callback instead of waiting for the next frame,
+  except during a recording, which keeps one batch to each frame.
 - A batch is `stepsPerFrame` steps at the stable size, or, with "fixed flow
   time per frame" on, as many equal steps as add up to that time (capped at
   400).
-- Statistics are read every fifth frame and lag the state slightly.
+- Statistics are requested with every batch and lag the state by a batch
+  or two.
 
 ### 6.3 Controls and the URL
 
@@ -378,7 +411,8 @@ Treat all of this as untested until seen on a real GPU:
   default method. The earliest finite-difference turbulent run (32 × 48 × 32
   at Re_τ = 180) did sustain turbulence with plausible bulk and centreline
   velocities.
-- **Performance.** No timings exist.
+- **Performance.** Measured on one machine only (Apple GPU, Metal); see
+  section 9.
 - **References and quoted figures** in the notebook's text were written from
   memory and should be checked before publication.
 
@@ -422,38 +456,116 @@ once turbulent. If it decays, raise `amp` to 0.3 and 0.35, then `re` to
 5000. A steady localized forcing was offered as the faithful way to get a
 sustained train and has not been built.
 
-## 9. Performance: analysis and plan
+## 9. Performance: what was measured and what was done
 
-The step is almost certainly limited by memory traffic: 84 transform passes,
-each reading or writing the whole grid once. The plan, in order:
+All figures are from one Apple GPU (Metal 3) in Chrome, with
+`flow.profile` and wall-clock timing of `advance` around
+`onSubmittedWorkDone`. The test flow is the default localized disturbance.
 
-1. **Profile.** The device requests `timestamp-query`. Add a "profile one
-   step" readout: milliseconds per kind of pass (product transforms,
-   predictor, projection, inverse transforms, views). Do this first; the
-   ordering of everything below is a guess without it.
-2. **Larger time step.** Raise the safety factor from 0.5 towards 0.8. The
-   margin exists because the statistics lag by a few frames. About 1.6
-   times faster with no change to the spatial scheme. Re-run the energy and
-   Tollmien–Schlichting tests.
-3. **Keep the GPU fed.** A batch is sent only on the animation frame after
-   the previous one finishes. Send the next on completion, and size batches
-   to a time budget.
-4. **Implicit wall-normal viscosity.** The explicit viscous limit scales
-   with the smallest wall cell squared. Solving that term implicitly is the
-   standard choice in channel codes and no less rigorous. It helps only when
-   the viscous limit binds; needs one banded solve per component per stage.
-5. **Memory layout of the transforms.** Two questionable choices to test:
-   the spectral buffers interleave fields per site, so a transform writing
-   one field strides widely through memory; and each of the 11 products
-   re-reads the velocity field in its own pass. Batching products per pass
-   is limited by workgroup storage at the largest grids.
+### 9.1 What the profile showed
 
-Not on the table: reducing the 11 products. A rotational form needs 3 but
-gives up the energy conservation the scheme was chosen for.
+At 256 × 64 × 128 the original step took 73 ms on the GPU: 22.5 in the
+product `r2c` passes, 21 in the product `c2c` passes, 9.5 predictor, 4.2
+projection, 4.1 inverse z, 11.5 inverse x.
 
-After every change, run `validateChannelFlow(device, method)` for all three
-methods. The packed-storage change showed the standard to hold: identical
-digits.
+Isolated passes showed where that went. A single-field `r2c` took 0.66 ms
+reading the physical state and 0.16 ms reading nothing: the butterflies
+were a quarter of the pass. Reading six rows of the state instead of one
+added 8%. Writing one field of the 11-field product buffer took 0.62 ms
+against 0.21 ms into a buffer of its own, and `c2r` into one component of
+the `vec4` state took 1.37 ms against 0.20 ms. Changing the number of
+invocations per workgroup from 256 to 8 changed nothing.
+
+So a pass costs roughly one sweep of every buffer it touches, at about
+70 GB/s, whatever fraction of each cache line it uses, and the arithmetic
+is minor. The original design swept the physical state 11 times per stage
+to read it and 3 times to write it, and the product buffer 11 times.
+
+### 9.2 Changes, with the step time after each
+
+Wall-clock ms per step at 256 × 64 × 128, default method:
+
+| Change | ms/step |
+|---|---|
+| Original | 75.9 |
+| All products in one forward transform, all components in one inverse (batched in-place FFTs, row groups through a small scratch buffer) | 29.4 |
+| Two butterfly stages per barrier | 28.3 |
+| Wall-normal flux differences taken before the transforms: 8 fields, no ghost rows, no stencil on the products | 25.0 |
+| Interior fast path in the product sample (seven row reads) | 21.3 |
+
+Things tried that did not help: three or four fused stages (slower when
+they reduced the invocations loading the line, no better otherwise);
+scratch budgets from 0.5 to 64 MB (flat above 8 MB); the column-marching
+predictor on its own (same time as before, since the pass was bound by the
+product buffer, but it is kept because it fetches each value once).
+
+Across grids, ms per step before and after, default method:
+
+| Grid | Before | After | Ratio |
+|---|---|---|---|
+| 128 × 64 × 128 | 38.9 | 10.1 | 3.9 |
+| 256 × 64 × 128 | 75.9 | 21.3 | 3.6 |
+| 256 × 96 × 256 | 258 | 66 | 3.9 |
+| 512 × 96 × 256 | 522 | 136 | 3.8 |
+| 512 × 128 × 256 | not measured | 180 | |
+
+The cost is now close to 10 ns per grid point per step at every size. The
+second-order Fourier method takes 18.7 ms at 256 × 64 × 128 (not measured
+before).
+
+Per pass after the changes, ms per step at 256 × 64 × 128: forward x 4.4,
+forward z 2.9, predictor 4.5, projection 3.5, inverse z 1.5, inverse x 1.9.
+
+### 9.3 Time step and pacing
+
+- Safety factor 0.5 to 0.8 with the combined bound of section 3.5, and
+  statistics refreshed every batch. Run with statistics every four steps,
+  the turbulent scenario (64 × 96 × 64, Re_τ = 180, 2400 steps) and the
+  localized disturbance at amplitude 0.3 and Re = 4000 (128 × 64 × 128,
+  800 steps) stayed stable at 0.8 and at 0.95; the second also at 1.1.
+- The next batch is sent when the last one finishes if it outlasted a
+  frame.
+
+In the notebook at its defaults (256 × 64 × 128, 4 steps per frame, volume
+view drawing), measured over several seconds:
+
+| | Before | After | Ratio |
+|---|---|---|---|
+| Steps per second | 14.0 | 41.6 | 3.0 |
+| Flow time per second | 0.263 | 1.164 | 4.4 |
+
+### 9.4 Validation after the changes
+
+All suites pass: `validateChannelFlow` with `validateQCriterion` 26 of 26
+(fourier), 28 of 28 (fourier-second), 29 of 29 (finite-difference), and the
+Poisson suite 18 of 18. The batched transforms alone reproduced Taylor–Green,
+Poiseuille and open-channel results digit for digit, and the remaining
+tests to rounding; multi-chunk and split-field configurations are bitwise
+identical to the single-pass one. With 8 fields the values move in the last
+digits, as expected of a reordering of sums: Tollmien–Schlichting growth
+rate error 0.33% and 0.013% with order 4.7, inviscid energy drift 2.16e-5
+and 6.87e-6, start-up order 3.9.
+
+### 9.5 What is left
+
+- **The convective limit is set by the mean flow.** In every scenario the
+  step is bound by the centreline velocity times the largest streamwise
+  wavenumber. Solving in a frame moving at about half the centreline speed
+  (walls moving backwards) would nearly halve that rate, exactly, since x
+  is periodic. It touches the wall rules and everything that reads the
+  state, so it has not been attempted.
+- **Implicit wall-normal viscosity** would help only where the viscous rate
+  is comparable to the convective one. It was not in the cases measured:
+  at the defaults the viscous limit is about six times the convective
+  one. The turbulent scenario has not been checked for this.
+- **Predictor and projection** are now 8 of the 21 ms. Both are bound by
+  the buffers they sweep. Merging them into one column pass would save one
+  sweep of `star`; writing the provisional velocity over `spec` in place
+  would remove `star` altogether.
+- The `rprev` and `star` buffers carry a fourth field that is never used.
+
+Not on the table: changing the convective scheme. A rotational form needs
+3 products but gives up the energy conservation the scheme was chosen for.
 
 ## 10. Things that went wrong, so they are not repeated
 
