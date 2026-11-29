@@ -359,7 +359,7 @@ restored from the URL only when the URL names the same scenario.
 Keys: `scenario`, `method`, `domain`, `grid` (positions in the per-scenario
 lists), `re`, `amp`, `alpha`, `beta`, `a2d`, `a3d`, `lx`, `lz`, `height`,
 `open`, `noise`, `run`, `steps`, `frame`, `render`, `quality`, `vortices`,
-`q`, `density`, `colour`, `streaks`, `deficit`, `sdensity`, `outline`,
+`q`, `colour`, `streaks`, `deficit`, `sdensity`, `outline`,
 `show`, `plan`, `fps`, `qp`, `limit`, `fixedtime`, `frametime`.
 
 The Reynolds number applies to the running flow at once. Changing anything
