@@ -1208,13 +1208,22 @@
       });
       const plotWidth = Math.min(width, 640);
       const colour = { energy: palette[0], dissipation: palette[1] };
+      // The vertical range follows the data: from the decade below the
+      // smallest value drawn, but never fewer than two decades nor more than
+      // twelve, and the same in both panels so that they can be compared.
+      let smallest = 1;
+      for (const { whole, one } of panels)
+        for (const { value } of [...whole.rows, ...one.rows])
+          if (value > 0 && value < smallest) smallest = value;
+      const floor = Math.min(1e-2, Math.max(1e-12, 10 ** Math.floor(Math.log10(smallest))));
+      const spanned = Math.round(-Math.log10(floor));
       const plots = panels.map(({ label, k, whole, one }) =>
         Plot.plot({
           width: plotWidth / 2,
           height: 260,
           marginLeft: 48,
           x: { type: 'log', label, domain: [k[1], k[k.length - 1]] },
-          y: { type: 'log', label: 'relative to peak', domain: [1e-12, 2], ticks: 7, tickFormat: (d) => decades(d) },
+          y: { type: 'log', label: 'relative to peak', domain: [floor, 2], ticks: Math.min(7, spanned + 1), tickFormat: (d) => decades(d) },
           marks: [
             Plot.line(one.rows, { x: 'k', y: 'value', z: 'kind', stroke: (d) => colour[d.kind], strokeDasharray: '4 3', strokeOpacity: 0.8, clip: true }),
             Plot.line(whole.rows, { x: 'k', y: 'value', z: 'kind', stroke: (d) => colour[d.kind], strokeWidth: 2, clip: true }),
