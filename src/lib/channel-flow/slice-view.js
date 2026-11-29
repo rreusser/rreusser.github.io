@@ -28,6 +28,7 @@ struct View {
   hi: f32,
   filtered: u32,
   shift: f32,      // fraction of the channel's length the view has travelled
+  grid: u32,       // draw the edges of every grid-th cell; 0 for none
 }
 
 @group(0) @binding(0) var<storage, read> state: array<vec4f>;
@@ -170,18 +171,45 @@ fn cellValue(uv: vec2f) -> f32 {
   return sampleAt(i, j, k);
 }
 
+// Position across the channel in rows: a whole number on the face between
+// two rows, and linear in height within a row.
+fn rowCoordinate(t: f32) -> f32 {
+  let j = row(t);
+  let y = mix(yFaces[0], yFaces[NY], clamp(t, 0.0, 1.0));
+  return f32(j) + (y - yFaces[j]) / (yFaces[j + 1u] - yFaces[j]);
+}
+
+// How much of a pixel is covered by the grid lines that fall on every
+// n-th cell edge (n = every), at position g in cells. The lines are about a pixel
+// wide, and fade out where they would be closer than a few pixels, as the
+// thin rows next to a wall are.
+fn gridLine(g: f32, every: f32) -> f32 {
+  let s = g / every;
+  let perPixel = max(fwidth(s), 1e-6);
+  let pixels = abs(fract(s - 0.5) - 0.5) / perPixel;
+  return (1.0 - smoothstep(0.5, 1.5, pixels)) * smoothstep(3.0, 6.0, 1.0 / perPixel);
+}
+
 @fragment
 fn fs(in: VSOut) -> @location(0) vec4f {
   // A view that travels with the flow reads further along x, wrapping
   // around. The plane across the stream has no x to shift.
   var uv = in.uv;
   if (view.plane != 2u) { uv.x = fract(uv.x + view.shift); }
+  // The grid, before anything that may return early: derivatives need it.
+  let every = f32(max(view.grid, 1u));
+  let across = uv.x * f32(select(NX, NZ, view.plane == 2u));
+  var up = uv.y * f32(NZ);
+  if (view.plane != 1u) { up = rowCoordinate(uv.y); }
+  let grid = max(gridLine(across, every), gridLine(up, every)) * f32(min(view.grid, 1u));
   var value = 0.0;
   if (view.filtered != 0u) { value = smoothValue(uv); } else { value = cellValue(uv); }
   if (value != value) { return vec4f(1.0, 0.0, 1.0, 1.0); }
   let t = clamp((value - view.lo) / (view.hi - view.lo), 0.0, 1.0);
-  let rgb = select(viridis(t), coolwarm(t), view.diverging != 0u);
-  return vec4f(clamp(rgb, vec3f(0.0), vec3f(1.0)), 1.0);
+  let rgb = clamp(select(viridis(t), coolwarm(t), view.diverging != 0u), vec3f(0.0), vec3f(1.0));
+  // Grid lines lighten dark colours and darken light ones.
+  let ink = select(vec3f(0.0), vec3f(1.0), dot(rgb, vec3f(0.299, 0.587, 0.114)) < 0.5);
+  return vec4f(mix(rgb, ink, 0.4 * grid), 1.0);
 }
 `;
 }
@@ -213,7 +241,7 @@ export function createSliceView(device, flow, format) {
   const slot = (key) => {
     if (!slots.has(key)) {
       const uniform = device.createBuffer({
-        size: 32,
+        size: 48,
         usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
       });
       const bindGroup = device.createBindGroup({
@@ -242,17 +270,20 @@ export function createSliceView(device, flow, format) {
      * @param {boolean} [opts.smooth=true] - interpolate between grid values
      * @param {number} [opts.shift] - fraction of the channel's length by
      *   which the view has moved downstream, for a view travelling with the flow
+     * @param {number} [opts.grid] - draw the edges of every `grid`-th cell
+     *   in both directions of the slice; 0 for none
      * @param {string} [opts.key] - identifies the target; defaults to the plane
      */
-    draw(encoder, target, { plane, index, component, lo, hi, diverging = false, smooth = true, shift = 0, key = plane }) {
+    draw(encoder, target, { plane, index, component, lo, hi, diverging = false, smooth = true, shift = 0, grid = 0, key = plane }) {
       const { uniform, bindGroup } = slot(key);
-      const data = new ArrayBuffer(32);
+      const data = new ArrayBuffer(48);
       new Uint32Array(data, 0, 4).set([
         SLICE_PLANES[plane], index, SLICE_COMPONENTS[component], diverging ? 1 : 0,
       ]);
       new Float32Array(data, 16, 2).set([lo, hi]);
       new Uint32Array(data, 24, 1).set([smooth ? 1 : 0]);
       new Float32Array(data, 28, 1).set([shift]);
+      new Uint32Array(data, 32, 1).set([Math.max(0, Math.round(grid))]);
       device.queue.writeBuffer(uniform, 0, data);
       const pass = encoder.beginRenderPass({
         colorAttachments: [{ view: target, loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] }],

@@ -106,6 +106,9 @@
     // builds the run reads the count, and so runs again at each press.
     const startOver = Object.assign(html`<span></span>`, { value: 0 });
     const startOverCount = Generators.input(startOver);
+    // Whether the slices show the grid. The checkbox sits with the slices.
+    const gridInput = urlSettings.persist('cells', flag, false, Inputs.toggle({ label: 'Show the grid on the slices', value: false }));
+    const showGrid = Generators.input(gridInput);
     // The video settings also outlive the recorder, which a restart replaces.
     const animationPanel = createAnimationPanel({ Inputs, html });
     {
@@ -314,7 +317,11 @@
     [, playButton.element, recordButton.element] = vortexFigure.querySelectorAll('.expandable-custom-button');
     showPlayButton();
     display(vortexFigure);
+    // Says how many cells apart the grid lines are, when they are shown.
+    const gridNote = html`<span style="font-size: 0.8em; opacity: 0.75"></span>`;
+    figureState.gridNote = gridNote;
     display(html`<figure id="channel-figure" style="max-width: ${figureWidth}px">
+      <div style="margin-top: 6px; display: flex; align-items: baseline; gap: 1em; flex-wrap: wrap">${gridInput}${gridNote}</div>
       <div style="font-size: 0.8em; margin-top: 6px">Side view (x–y) at mid-span</div>
       ${sideView.canvas}
       <div style="font-size: 0.8em; margin-top: 6px">Plan view (x–z)</div>
@@ -980,15 +987,31 @@
         const encoder = device.createCommandEncoder();
         let drawn = false;
         let captured = null;
+        // The cells are mostly smaller than a few pixels, so the grid is
+        // drawn on every n-th cell edge, with the same n along both
+        // directions of a slice so that the boxes keep the cells' shape.
+        const gridEvery = (canvas, across, up) => {
+          if (!showGrid) return 0;
+          const pixels = Math.min(canvas.width / across, canvas.height / up);
+          let every = 1;
+          while (every * pixels < 6) every *= 2;
+          return every;
+        };
+        const sideGrid = gridEvery(sideView.canvas, flow.Nx, flow.Ny);
+        const planGrid = gridEvery(planView.canvas, flow.Nx, flow.Nz);
+        const cells = (n) => (n === 1 ? 'every cell' : `every ${n} cells`);
+        view.gridNote.textContent = showGrid
+          ? `lines on ${cells(sideGrid)} in the side view and ${cells(planGrid)} in the plan view`
+          : '';
         if (onScreen.get(sideView.canvas)) {
           sliceView.draw(encoder, sideView.context.getCurrentTexture().createView(), {
-            plane: 'xy', index: flow.Nz >> 1, component: sliceComponent, shift: fieldShift / flow.Lx, ...range,
+            plane: 'xy', index: flow.Nz >> 1, component: sliceComponent, shift: fieldShift / flow.Lx, grid: sideGrid, ...range,
           });
           drawn = true;
         }
         if (onScreen.get(planView.canvas)) {
           sliceView.draw(encoder, planView.context.getCurrentTexture().createView(), {
-            plane: 'xz', index: planRow, component: sliceComponent, shift: fieldShift / flow.Lx, ...range,
+            plane: 'xz', index: planRow, component: sliceComponent, shift: fieldShift / flow.Lx, grid: planGrid, ...range,
           });
           drawn = true;
         }
