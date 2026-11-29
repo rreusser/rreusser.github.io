@@ -385,6 +385,21 @@ the set-up form takes effect on Restart.
   the peak mean velocity, wrapping around. A grid on the lower wall shows
   the wall sliding back.
 
+### 6.4a Spectra
+
+`flow.spectra()` (Fourier solvers) reduces the Fourier coefficients on the
+GPU to the fluctuation energy at each streamwise and each spanwise
+wavenumber on every plane, the mean flow left out. Each plane's spectrum
+sums to that plane's fluctuation energy; checked against the statistics
+pass to five or six digits. The `spectra-plots` cell draws E(k) and
+k² E(k), each relative to its peak, for the whole channel and for the
+plane holding the most fluctuation energy, and reports what is left of
+each at the largest retained wavenumber. That is the measure of whether a
+run is resolved: the dissipation spectrum should be well past its peak
+there. Rounding noise puts a floor about ten decades below the peak of
+k² E. Refreshed once a second while on screen. Not yet looked at in a
+settled turbulent flow.
+
 ### 6.5 Recording
 
 Record and play/pause are buttons on the 3D figure. Starting a recording

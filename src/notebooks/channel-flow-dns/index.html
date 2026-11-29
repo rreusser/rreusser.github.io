@@ -1123,6 +1123,110 @@
     });
   </script>
 
+  <script id="spectra-plots" type="module">
+    // Energy spectra of the fluctuations along and across the stream, with
+    // the corresponding part of the dissipation, k^2 E(k). Whether a run is
+    // resolved shows in how far both have fallen by the largest wavenumber
+    // the grid holds.
+    const spectraHolder = display(html`<div id="channel-spectra"></div>`);
+    // Rounding noise in single precision sits about fourteen decades below
+    // the largest coefficient squared.
+    const SPECTRUM_FLOOR = 1e-14;
+    const spectrumOf = (values, count, weights) => {
+      // Sum over the rows with the given weights, leaving out k = 0.
+      const out = new Float64Array(count);
+      for (let j = 0; j < flow.Ny; j++) {
+        if (!weights[j]) continue;
+        for (let m = 0; m < count; m++) out[m] += weights[j] * values[j * count + m];
+      }
+      return out;
+    };
+    const curves = (k, energy, where) => {
+      const peakE = d3.max(energy.subarray(1)) || 1;
+      const dissipation = energy.map((e, m) => k[m] * k[m] * e);
+      const peakD = d3.max(dissipation.subarray(1)) || 1;
+      const rows = [];
+      for (let m = 1; m < k.length; m++) {
+        rows.push({ k: k[m], value: Math.max(energy[m] / peakE, SPECTRUM_FLOOR), kind: 'energy', where });
+        rows.push({ k: k[m], value: Math.max(dissipation[m] / peakD, SPECTRUM_FLOOR), kind: 'dissipation', where });
+      }
+      const last = k.length - 1;
+      return { rows, energyAtCutoff: energy[last] / peakE, dissipationAtCutoff: dissipation[last] / peakD };
+    };
+    const decades = (x) => (x > 0 ? `10${String(Math.round(Math.log10(x))).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}` : '0');
+    const drawSpectra = (spectra) => {
+      if (!spectra) return;
+      const height = flow.yFaces[flow.Ny] - flow.yFaces[0];
+      const channel = Array.from(flow.heights, (h) => h / height);
+      // The plane holding the most fluctuation energy, where the smallest
+      // scales usually are.
+      const nx = spectra.kx.length, nz = spectra.kz.length;
+      let busiest = 0, most = -1;
+      for (let j = 0; j < flow.Ny; j++) {
+        let total = 0;
+        for (let m = 0; m < nx; m++) total += spectra.streamwise[j * nx + m];
+        if (total > most) { most = total; busiest = j; }
+      }
+      const plane = Array.from({ length: flow.Ny }, (_, j) => (j === busiest ? 1 : 0));
+      const panels = [
+        ['streamwise wavenumber kx', spectra.kx, spectra.streamwise, nx],
+        ['spanwise wavenumber kz', spectra.kz, spectra.spanwise, nz],
+      ].map(([label, k, values, count]) => {
+        const whole = curves(k, spectrumOf(values, count, channel), 'channel');
+        const one = curves(k, spectrumOf(values, count, plane), 'plane');
+        return { label, k, whole, one };
+      });
+      const plotWidth = Math.min(width, 640);
+      const colour = { energy: palette[0], dissipation: palette[1] };
+      const plots = panels.map(({ label, k, whole, one }) =>
+        Plot.plot({
+          width: plotWidth / 2,
+          height: 260,
+          marginLeft: 48,
+          x: { type: 'log', label, domain: [k[1], k[k.length - 1]] },
+          y: { type: 'log', label: 'relative to peak', domain: [1e-12, 2], ticks: 7, tickFormat: (d) => decades(d) },
+          marks: [
+            Plot.line(one.rows, { x: 'k', y: 'value', z: 'kind', stroke: (d) => colour[d.kind], strokeDasharray: '4 3', strokeOpacity: 0.8, clip: true }),
+            Plot.line(whole.rows, { x: 'k', y: 'value', z: 'kind', stroke: (d) => colour[d.kind], strokeWidth: 2, clip: true }),
+          ],
+        })
+      );
+      const summary = panels.map(({ label, whole, one }) =>
+        `${label.split(' ')[0]}: energy ${decades(whole.energyAtCutoff)}, dissipation ${decades(whole.dissipationAtCutoff)} ` +
+        `(busiest plane ${decades(one.energyAtCutoff)}, ${decades(one.dissipationAtCutoff)})`
+      );
+      const where = `solid: whole channel   dashed: plane at y = ${flow.yCenters[busiest].toFixed(2)}`;
+      const note = `left at the largest wavenumber the grid holds, as a fraction of the peak, at t = ${spectra.time.toFixed(2)}`;
+      spectraHolder.replaceChildren(
+        html`<div style="display: flex; flex-wrap: wrap">${plots}</div>`,
+        html`<div style="font: 12px var(--monospace, monospace); white-space: pre-wrap; margin: 4px 0 0"><span style=${{ color: colour.energy }}>━ energy E(k)</span>   <span style=${{ color: colour.dissipation }}>━ dissipation k² E(k)</span>   ${where}
+${note}
+${summary.join('\n')}</div>`
+      );
+    };
+    if (!flow.spectra) {
+      spectraHolder.replaceChildren(html`<div style="font-size: 0.85em; opacity: 0.7">Spectra are available with the two Fourier methods.</div>`);
+    } else {
+      let shown = -1;
+      let waiting = false;
+      const refresh = () => {
+        if (waiting || live.stats.time === shown) return;
+        const box = spectraHolder.getBoundingClientRect();
+        if (shown >= 0 && (box.bottom < 0 || box.top > window.innerHeight)) return;
+        waiting = true;
+        flow.spectra().then((spectra) => {
+          waiting = false;
+          if (!spectra) return;
+          shown = live.stats.time;
+          drawSpectra(spectra);
+        });
+      };
+      refresh();
+      const spectraTimer = setInterval(refresh, 1000);
+      invalidation.then(() => clearInterval(spectraTimer));
+    }
+  </script>
+
   <script id="flow-heading" type="text/markdown">
     ## The flow
 
