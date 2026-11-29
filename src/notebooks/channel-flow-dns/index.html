@@ -36,6 +36,8 @@
     import { createIsosurfaceView } from './lib/channel-flow/isosurface-view.js';
     import { createVolumeView } from './lib/channel-flow/volume-view.js';
     import { validateChannelFlow, validateQCriterion } from './lib/channel-flow/validation.js';
+    import { createTimeAverage } from './lib/channel-flow/time-average.js';
+    import { CHANNEL_180 } from './lib/channel-flow/reference-channel-180.js';
   </script>
 
   <script id="context" type="module">
@@ -653,7 +655,13 @@
     // Null means this run was replaced by a newer one while it waited. The
     // newer one owns the page now, so this one simply never finishes.
     if (!firstStats) await new Promise(() => {});
-    const live = { stats: firstStats, history: [], failed: false, triangles: 0, streakTriangles: 0, levels: { q: 0, streak: 0 } };
+    const live = {
+      stats: firstStats, history: [], failed: false, triangles: 0, streakTriangles: 0, levels: { q: 0, streak: 0 },
+      // The average over time of the turbulent scenario's statistics, and
+      // the time from which it is taken.
+      average: createTimeAverage(flow.Ny),
+      averageFrom: Infinity,
+    };
     // Scales that differ between the scenarios. The nominal friction Reynolds
     // number is the one at which the wall shear balances the initial driving
     // force. The laminar case runs at fixed mass flux, the turbulent one at
@@ -678,6 +686,12 @@
     if (scenario !== 'turbulent') scales.drive = (openChannel ? 1 : 2) / reynolds;
     scales.reTau = Math.sqrt(scales.drive) / flow.sim.nu;
     const nominalReTau = scales.reTau;
+    // An average over time means something only once the flow has settled,
+    // so it starts some time after the run does, and again after the
+    // Reynolds number changes. Time is in half-heights per friction velocity.
+    const AVERAGE_DELAY = 8;
+    live.average.reset();
+    live.averageFrom = scenario === 'turbulent' ? flow.time + AVERAGE_DELAY : Infinity;
     figureState.dirty = true;
   </script>
 
@@ -890,6 +904,7 @@
           return;
         }
         live.stats = next;
+        if (next.time >= live.averageFrom) live.average.add(next);
         if (scales.fluxTarget !== null) flow.sim.forcing = fluxForcing(next, scales.fluxTarget, 1);
         const last = live.history[live.history.length - 1];
         if (!last || next.time > last.time) {
@@ -1173,6 +1188,106 @@
       clearInterval(plotTimer);
       miniStatistics.replaceChildren();
     });
+  </script>
+
+  <script id="averaged-text" type="text/markdown">
+    In the turbulent scenario the same statistics are also averaged over time, which is what published results report. The average starts eight time units into the run, once the flow that follows transition has settled, and it starts again if the Reynolds number is changed. Twenty time units or so are enough for the curves below to stop moving visibly. At ${tex`Re_\tau = 180`} the circles are the simulation of Moser, Kim and Mansour (1999), made with the method of Kim, Moin and Moser. Their box was sixteen times the area of the default one here and their grid finer, and the default settings leave the streamwise fluctuations visibly too strong near the wall. With a box of ${tex`2\pi \times \pi`} and 128 points in each direction the curves fall on the circles to within a few percent.
+  </script>
+
+  <script id="averaged-plots" type="module">
+    const averagedHolder = display(html`<div id="channel-averaged"></div>`);
+    if (scenario !== 'turbulent') {
+      averagedHolder.replaceChildren(html`<div style="font-size: 0.85em; opacity: 0.7">Averages over time are taken in the turbulent scenario.</div>`);
+    } else {
+      // The reference is for one Reynolds number.
+      const reference = Math.abs(nominalReTau - 180) <= 5 ? CHANNEL_180 : null;
+      const referenceRows = reference
+        ? reference.yPlus.map((yPlus, i) => ({
+            yPlus,
+            u: reference.u[i],
+            uRms: Math.sqrt(reference.uu[i]),
+            vRms: Math.sqrt(reference.vv[i]),
+            wRms: Math.sqrt(reference.ww[i]),
+            uv: -reference.uv[i],
+          }))
+        : [];
+      const colour = { u: palette[0], v: palette[1], w: palette[2], uv: ink };
+      const restart = Inputs.button('Start the average again from now', {
+        reduce: () => {
+          live.average.reset();
+          live.averageFrom = flow.time;
+          shownAt = null;
+          drawAveraged();
+        },
+      });
+      const body = html`<div></div>`;
+      averagedHolder.replaceChildren(body, restart);
+      let shownAt = null;
+      const drawAveraged = () => {
+        if (!inView(averagedHolder)) return;
+        const result = live.average.profiles(flow, flow.sim.nu);
+        const stamp = result ? result.end : `waiting ${live.stats.time}`;
+        if (stamp === shownAt) return;
+        shownAt = stamp;
+        if (!result) {
+          body.replaceChildren(html`<div style="font: 12px var(--monospace, monospace); margin: 4px 0 8px">The average starts at t = ${live.averageFrom.toFixed(2)}. The run is at t = ${live.stats.time.toFixed(2)}.</div>`);
+          return;
+        }
+        const reNow = Math.max(result.reTau, 15);
+        const plotWidth = Math.min(width, 640);
+        const centres = result.centres.map((d) => ({
+          yPlus: d.yPlus, u: d.u, uRms: Math.sqrt(Math.max(d.uu, 0)), wRms: Math.sqrt(Math.max(d.ww, 0)), uv: -d.uv,
+        }));
+        const faces = result.faces.map((d) => ({ yPlus: d.yPlus, vRms: Math.sqrt(Math.max(d.vv, 0)) }));
+        const dots = (y, stroke) =>
+          Plot.dot(referenceRows.filter((d) => d.yPlus >= 0.5), { x: 'yPlus', y, r: 2, stroke, strokeOpacity: 0.7 });
+        const plots = [
+          Plot.plot({
+            width: plotWidth,
+            height: 280,
+            x: { type: 'log', label: 'y⁺', domain: [0.5, reNow] },
+            y: { label: 'mean u⁺', domain: [0, Math.max(20, 1.05 * d3.max(centres, (d) => d.u))] },
+            marks: [
+              dots('u', ink),
+              Plot.line(centres, { x: 'yPlus', y: 'u', stroke: colour.u, strokeWidth: 2 }),
+            ],
+          }),
+          Plot.plot({
+            width: plotWidth,
+            height: 280,
+            x: { label: 'y⁺', domain: [0, reNow] },
+            y: { label: 'fluctuations, in wall units', domain: [0, Math.max(3, 1.05 * d3.max(centres, (d) => d.uRms))] },
+            marks: [
+              dots('uRms', colour.u), dots('vRms', colour.v), dots('wRms', colour.w), dots('uv', colour.uv),
+              Plot.line(centres, { x: 'yPlus', y: 'uRms', stroke: colour.u, strokeWidth: 2 }),
+              Plot.line(faces, { x: 'yPlus', y: 'vRms', stroke: colour.v, strokeWidth: 2 }),
+              Plot.line(centres, { x: 'yPlus', y: 'wRms', stroke: colour.w, strokeWidth: 2 }),
+              Plot.line(centres, { x: 'yPlus', y: 'uv', stroke: colour.uv, strokeWidth: 2 }),
+            ],
+          }),
+        ];
+        // How far the total shear stress is from the straight line that a
+        // settled flow must have; this falls as the average lengthens.
+        const balance = d3.max(result.total, (d) => Math.abs(d.stress + d.y));
+        const against = (value, known, digits) =>
+          reference ? `${value.toFixed(digits)} (${known.toFixed(digits)})` : value.toFixed(digits);
+        const lines = [
+          `averaged over t = ${result.start.toFixed(2)} to ${result.end.toFixed(2)}, ${result.samples} samples`,
+          `wall shear / driving force   ${(result.wallShear[0] / scales.drive).toFixed(4)} below, ${(result.wallShear[1] / scales.drive).toFixed(4)} above`,
+          `bulk velocity   ${against(result.bulkVelocity, reference?.bulkVelocity, 2)}      centreline velocity   ${against(result.centreline, reference?.centreline, 2)}`,
+          `total shear stress departs from a straight line by at most ${balance.toFixed(4)}`,
+        ];
+        if (reference) lines.push(`○ and the values in brackets: Moser, Kim & Mansour (1999), Re_τ = ${reference.reTau}`);
+        body.replaceChildren(
+          ...plots,
+          html`<div style="font: 12px var(--monospace, monospace); white-space: pre-wrap; margin: 4px 0 8px"><span style=${{ color: colour.u }}>━ u rms</span>   <span style=${{ color: colour.v }}>━ v rms</span>   <span style=${{ color: colour.w }}>━ w rms</span>   <span style=${{ color: colour.uv }}>━ −⟨u v⟩</span>
+${lines.join('\n')}</div>`
+        );
+      };
+      drawAveraged();
+      const averagedTimer = setInterval(drawAveraged, 1000);
+      invalidation.then(() => clearInterval(averagedTimer));
+    }
   </script>
 
   <script id="spectra-plots" type="module">
@@ -1930,6 +2045,7 @@ ${summary.join('\n')}</div>`
     - Morinishi, Y., Lund, T. S., Vasilyev, O. V. & Moin, P. (1998). Fully conservative higher order finite difference schemes for incompressible flow. *Journal of Computational Physics* 143, 90–124.
     - Vasilyev, O. V. (2000). High order finite difference schemes on non-uniform meshes with good conservation properties. *Journal of Computational Physics* 157, 746–761.
     - Verstappen, R. W. C. P. & Veldman, A. E. P. (2003). Symmetry-preserving discretization of turbulent flow. *Journal of Computational Physics* 187, 343–368.
+    - Moser, R. D., Kim, J. & Mansour, N. N. (1999). Direct numerical simulation of turbulent channel flow up to Re_τ = 590. *Physics of Fluids* 11, 943–945.
     - Le, H. & Moin, P. (1991). An improvement of fractional step methods for the incompressible Navier–Stokes equations. *Journal of Computational Physics* 92, 369–379.
     - Spalart, P. R., Moser, R. D. & Rogers, M. M. (1991). Spectral methods for the Navier–Stokes equations with one infinite and two periodic directions. *Journal of Computational Physics* 96, 297–324.
     - Trefethen, L. N. (2000). *Spectral Methods in MATLAB*. SIAM.

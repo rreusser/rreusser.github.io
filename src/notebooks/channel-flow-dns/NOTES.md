@@ -402,6 +402,29 @@ there. Rounding noise puts a floor about ten decades below the peak of
 k² E. Refreshed once a second while on screen. Not yet looked at in a
 settled turbulent flow.
 
+### 6.4b Averages over time
+
+`lib/channel-flow/time-average.js` accumulates the plane statistics,
+weighted by the time between samples, and returns profiles in wall units
+with the two halves of the channel folded together. The loop feeds it
+every statistics read from `live.averageFrom` on, in the turbulent
+scenario only. `apply-reynolds` resets it and sets the start to 8 time
+units ahead, both at the start of a run and when the Reynolds number
+changes; a button under the plots restarts it at once.
+
+The `averaged-plots` cell draws the mean profile and the three rms
+velocities and the Reynolds shear stress, with the Moser, Kim & Mansour
+values (`lib/channel-flow/reference-channel-180.js`, all 65 rows of their
+two profile files) as circles when the nominal Re_τ is within 5 of 180.
+Below them: the averaging interval, the wall shear on each wall, bulk and
+centreline velocity against the reference, and how far the total shear
+stress is from a straight line, which is the measure of convergence.
+
+Checked live at the default 64 × 96 × 64 in π × π/2 over 5 time units:
+bulk 15.79, centreline 18.29, peak u'u' 8.4 against the reference 7.08.
+That excess is the small box and coarse grid, not the averaging: the same
+solver at 128³ in 2π × π gives 7.35 (section 9.7).
+
 ### 6.5 Recording
 
 Record and play/pause are buttons on the 3D figure. Starting a recording
@@ -425,10 +448,12 @@ Treat all of this as untested until seen on a real GPU:
   512 × 96 × 256 failed to start on the user's machine before the memory
   work (lazy view buffers, packed spectra); whether it starts now is
   unknown. A failed allocation at set-up now reports itself as such.
-- **Long runs.** No scenario has been run to a settled state with the
-  default method. The earliest finite-difference turbulent run (32 × 48 × 32
-  at Re_τ = 180) did sustain turbulence with plausible bulk and centreline
-  velocities.
+- **Long runs.** The turbulent scenario has been run to a settled state
+  and averaged with the default method, and agrees with the reference data
+  (section 9.7). That run was made with a separate solver in the page, at
+  one grid and one box only. The notebook's own time average (section
+  6.4b) has been watched for 5 time units at the default grid. The
+  laminar and K-type scenarios have not been run long.
 - **Performance.** Measured on one machine only (Apple GPU, Metal); see
   section 9.
 - **References and quoted figures** in the notebook's text were written from
@@ -656,7 +681,71 @@ Cost and gain:
 - Default scenario in the notebook: step about 0.061 against 0.05, flow
   time per second 2.47 against 2.35.
 
-### 9.7 What is left
+### 9.7 Long-run turbulence statistics
+
+The check that the implicit scheme gives the right turbulence, not only
+the right laminar test cases. Two runs that differ only in
+`implicitViscosity`, compared with each other and with Moser, Kim &
+Mansour (1999), Re_τ = 178.12 (`chan180.means` and `chan180.reystress`
+from turbulence.oden.utexas.edu).
+
+Set-up: Re_τ = 180, box 2π × 2 × π, 128 × 128 × 128, stretch 2 (Δx⁺ = 8.8,
+Δz⁺ = 4.4, Δy⁺ from 0.42 to 5.8), fourth-order Fourier solver, moving
+frame, safety 0.8, started from `perturbedChannel`. The first 8 time
+units are discarded and the next 20 averaged, sampling the plane
+statistics every 20 steps. The two halves of the channel are averaged
+together. Everything is in wall units with the nominal friction velocity
+of one.
+
+| | implicit | explicit | reference |
+|---|---|---|---|
+| wall shear, lower / upper | 1.0015 / 1.0016 | 1.0045 / 1.0056 | 1 |
+| bulk velocity | 15.76 | 15.70 | 15.68 |
+| centreline velocity | 18.33 | 18.22 | 18.30 |
+| U⁺ at y⁺ = 10 | 8.57 | 8.56 | 8.52 |
+| U⁺ at y⁺ = 30 | 14.00 | 13.93 | 13.87 |
+| U⁺ at y⁺ = 100 | 17.16 | 17.11 | 17.15 |
+| largest error in U⁺ | 0.14 | 0.085 | |
+| peak u'u' (at y⁺) | 7.35 (14.8) | 7.37 (14.7) | 7.08 (14.6) |
+| peak v'v' (at y⁺) | 0.714 (57) | 0.709 (55) | 0.699 (53) |
+| peak w'w' (at y⁺) | 1.157 (41) | 1.176 (35) | 1.182 (35) |
+| peak -u'v' (at y⁺) | 0.725 (31.5) | 0.727 (31.4) | 0.723 (31.0) |
+| total stress, largest departure from linear | 0.0067 | 0.0071 | 0 |
+| largest difference in U between the halves | 0.14 | 0.35 | 0 |
+| largest divergence seen | 3.8e-6 | 5.4e-6 | |
+| mean time step | 1.65e-3 | 3.55e-4 | |
+| ms per step | 23.3 | 19.9 | |
+| flow time per second | 0.0710 | 0.0178 | |
+
+What it shows:
+
+- **The two schemes agree to within the sampling error.** Their largest
+  differences are 0.10 in U⁺, 0.12 in u'u', 0.035 in w'w', 0.013 in v'v'
+  and 0.011 in u'v'. The two halves of one run differ by more than that
+  in U (0.14 and 0.35), which is the measure of how far 20 time units in
+  this box are from converged.
+- **Both agree with the reference**: the mean profile within 0.14 of a
+  wall unit everywhere, the Reynolds shear stress within 0.01, the wall
+  shear within 0.6% of the driving force, and the total stress linear to
+  0.7%.
+- **u'u' peaks about 4% high in both runs**, in the right place. Since it
+  is common to both it is not the time scheme. Candidates, not separated
+  here: the box is a quarter of the reference's 4π × 2π, the streamwise
+  resolution is coarser than the wall-normal and spanwise, and Re_τ is 180
+  against 178.
+- **The implicit scheme is 4.0 times faster in flow time per second**: a
+  step 4.65 times longer at 17% more cost per step. At this grid the
+  explicit step is held down by the viscous limit of the 0.42 wall-unit
+  cells.
+
+How it was run: a second solver created in the notebook page through the
+debug MCP, with the notebook's own run paused, sampling every 20 steps
+with equal weights. The notebook now takes the same average itself
+(section 6.4b), so the comparison can be repeated there by choosing the
+turbulent scenario with this box and grid; that has not been done for the
+full 20 time units.
+
+### 9.8 What is left
 
 - **The time step is now set by convection alone**, at about half the
   centreline speed in x plus the spanwise and wall-normal parts. In the
