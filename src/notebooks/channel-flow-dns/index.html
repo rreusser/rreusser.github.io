@@ -240,6 +240,7 @@
     // Play and pause, beside the record button. Pausing ends a recording.
     const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M5 3.5 L12.5 8 L5 12.5 Z" fill="currentColor"/></svg>';
     const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="4" y="3.5" width="3" height="9" fill="currentColor"/><rect x="9" y="3.5" width="3" height="9" fill="currentColor"/></svg>';
+    const ICON_REWIND = '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="3" y="3.5" width="2" height="9" fill="currentColor"/><path d="M13 3.5 L6 8 L13 12.5 Z" fill="currentColor"/></svg>';
     const playButton = { element: null };
     const showPlayButton = () => {
       const button = playButton.element;
@@ -272,6 +273,14 @@
       state: figureUi,
       controls: ['#channel-scenario', '#channel-setup', '#channel-controls'],
       buttons: [{
+        // Starts the run again from its initial state, with the set-up as
+        // it now stands: the same as the restart button under the set-up.
+        // That button is rebuilt when the scenario changes, so it is looked
+        // up when needed.
+        icon: ICON_REWIND,
+        title: 'Start over',
+        onClick: () => document.querySelector('#channel-setup button')?.click(),
+      }, {
         icon: runInput.value ? ICON_PAUSE : ICON_PLAY,
         title: runInput.value ? 'Pause the simulation' : 'Run the simulation',
         onClick: (content, expanded, button) => {
@@ -295,7 +304,7 @@
         figureState.dirty = true;
       },
     });
-    [playButton.element, recordButton.element] = vortexFigure.querySelectorAll('.expandable-custom-button');
+    [, playButton.element, recordButton.element] = vortexFigure.querySelectorAll('.expandable-custom-button');
     showPlayButton();
     display(vortexFigure);
     display(html`<figure id="channel-figure" style="max-width: ${figureWidth}px">
@@ -711,7 +720,7 @@
   </script>
 
   <script id="vortices-text" type="text/markdown">
-    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right run and pause the simulation, record the view as an mp4 video, and expand it to fill the window, with the controls in a floating panel. One click on the round button starts a recording, and starts the simulation if it was paused. A second click, or pausing, stops the recording, saves the file and leaves the simulation paused. While the flow is running, each frame of the video is one batch of time steps, of the size set by the steps per frame, however long the batch took to compute. The frame rate, the quality and an optional length limit are under "animation" at the foot of the controls, with a readout of how much flow time one second of video covers. Normally a frame is a fixed number of time steps, and since the size of a step follows the flow, the time a frame covers drifts. Switching on the fixed flow time per frame there makes every frame cover exactly the chosen time instead, with however many steps it takes. The video has the size of the view on screen, so expand the view first for a larger one.
+    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right start the run over from its initial state, run and pause the simulation, record the view as an mp4 video, and expand it to fill the window, with the controls in a floating panel. One click on the round button starts a recording, and starts the simulation if it was paused. A second click, or pausing, stops the recording, saves the file and leaves the simulation paused. While the flow is running, each frame of the video is one batch of time steps, of the size set by the steps per frame, however long the batch took to compute. The frame rate, the quality and an optional length limit are under "animation" at the foot of the controls, with a readout of how much flow time one second of video covers. Normally a frame is a fixed number of time steps, and since the size of a step follows the flow, the time a frame covers drifts. Switching on the fixed flow time per frame there makes every frame cover exactly the chosen time instead, with however many steps it takes. The video has the size of the view on screen, so expand the view first for a larger one.
 
     The scenario, the method, the set-up and the other controls are kept in the address of the page, so reloading it or sharing the link brings back the same configuration. The state of the flow is not kept; a reload starts the run again. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall. The slices are interpolated between the grid values.
 
