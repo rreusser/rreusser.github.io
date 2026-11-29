@@ -119,7 +119,7 @@
     const figureWidth = Math.min(width, 640);
     // Shared with the frame loop, which draws when `dirty` is set and offers
     // each frame of the 3D view to `video`.
-    const figureState = { dirty: true, video: null, note: '', fps: 30, frameLimit: Infinity, issued: 0, shift: 0, shiftTime: 0 };
+    const figureState = { dirty: true, video: null, note: '', fps: 30, frameLimit: Infinity, issued: 0, shift: 0, shiftTime: 0, shiftFlow: null };
     const note = (text) => {
       figureState.note = text;
       animationPanel.setStatus(text);
@@ -929,9 +929,14 @@
         const stats = live.stats;
         const range = colourRange(stats);
         // The distance the views have travelled downstream, kept within one
-        // length of the channel. A restart sets the time back and the
-        // distance with it.
-        if (flow.sim.time < view.shiftTime) view.shift = 0;
+        // length of the channel.
+        if (view.shiftFlow !== flow) {
+          // A new run: the view goes back to where it starts, and its
+          // travel is counted from the run's own time zero.
+          view.shiftFlow = flow;
+          view.shift = 0;
+          view.shiftTime = 0;
+        }
         view.shift = (view.shift + frameSpeed * Math.max(...stats.u) * (flow.sim.time - view.shiftTime)) % flow.Lx;
         view.shiftTime = flow.sim.time;
         // The chosen offset moves what is drawn downstream, which is the
