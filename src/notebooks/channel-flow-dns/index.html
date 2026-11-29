@@ -7,7 +7,9 @@
 
     This notebook simulates the flow of an incompressible fluid between two parallel walls and follows it from the laminar state through transition to turbulence. It is a direct numerical simulation, which means that the Navier–Stokes equations are solved as they stand, with no turbulence model and no numerical smoothing. Every eddy in the flow has to be carried by the grid, and the only dissipation is that of the fluid's own viscosity.
 
-    The simulation runs on the GPU through WebGPU. The method is of the kind used by research codes for this problem. Fourier series represent the flow in the two periodic directions, fourth-order differences on a staggered grid represent it across the channel, a Runge–Kutta scheme advances it in time, with the viscous term treated implicitly, and the pressure equation is solved directly after every stage. What follows first is the simulation itself. The sections after it describe the flow, the ways it becomes turbulent, the numerical method and its implementation, and the tests the code has to pass.
+    The simulation runs on the GPU through WebGPU. The method is of the kind used by research codes for this problem. Fourier series represent the flow in the two periodic directions, fourth-order differences on a staggered grid represent it across the channel, a Runge–Kutta scheme advances it in time, with the viscous term treated implicitly, and the pressure equation is solved directly after every stage.
+
+    The simulation comes first. The sections after it describe the flow and the ways it becomes turbulent, how the structures in the figure are drawn, the numerical method, its implementation on the GPU, and the tests the code has to pass.
   </script>
 
   <script id="imports" type="module">
@@ -769,25 +771,21 @@
   </script>
 
   <script id="scenario-text" type="text/markdown">
-    Three starting points are offered. Each is described in more detail in the section on transition below.
+    Three starting points are offered. The section on transition below describes the physics of each.
 
-    **Localized disturbance** starts from laminar flow with one pair of counter-rotating vortices next to the lower wall. The pair lifts slow fluid into a streak, and a train of hairpin vortices forms along it within about ten time units.
+    **Localized disturbance** starts from laminar flow with one pair of counter-rotating vortices next to the lower wall. The pair lifts slow fluid into a streak, and at the default settings a train of hairpin vortices forms along it within about ten time units. It can also be run with a free-slip upper boundary.
 
     **K-type transition** starts from laminar flow carrying a plane wave of a few percent amplitude and a much weaker pair of oblique waves. Little is visible for about 150 time units while the oblique waves grow. Then Λ-shaped vortices appear, lift away from the walls, and the flow breaks down.
 
     **Turbulent channel** starts from a strongly disturbed profile that breaks down almost at once, and settles into sustained turbulence at the chosen friction Reynolds number.
-
-    The localized disturbance can also be run under a free-slip upper boundary, on which the fluid slides without friction. The upper wall is then no longer there to become turbulent itself, and the flow near the lower wall behaves more like a boundary layer under an open stream. The laminar flow in that case is half a parabola with its largest velocity, one, at the top, so at the same Reynolds number the layer is twice as deep as each half of the closed channel.
-
-    Every scenario also starts with a weak random disturbance, a ten-thousandth of the centreline velocity by default. It is a sum of waves whose lengths run from about half a half-height up to the size of the domain, so that an instability of any wavelength the flow favours has something to grow from that does not depend on the grid. Without it the starting states are exactly symmetric across the span and from one wavelength to the next, the equations keep them so, and the flow stays symmetric far longer than any real flow would.
   </script>
 
-  <script id="vortices-text" type="text/markdown">
-    The three-dimensional view shows a surface of constant ${tex`Q`}, a quantity that is positive where the fluid rotates more than it strains and which therefore marks vortex cores. It is defined in the section on seeing vortices below. The orange surface encloses low-speed streaks, where the streamwise velocity is well below the average at that height. Drag to rotate the view and scroll to zoom. The buttons at its upper right start the run over from its initial state, run and pause the simulation, record the view as an mp4 video, and expand it to fill the window, with the controls in a floating panel. One click on the round button starts a recording, and starts the simulation if it was paused. A second click, or pausing, stops the recording, saves the file and leaves the simulation paused. While the flow is running, each frame of the video is one batch of time steps, of the size set by the steps per frame, however long the batch took to compute. The frame rate, the quality and an optional length limit are under "animation" at the foot of the controls, with a readout of how much flow time one second of video covers. Normally a frame is a fixed number of time steps, and since the size of a step follows the flow, the time a frame covers drifts. Switching on the fixed flow time per frame there makes every frame cover exactly the chosen time instead, with however many steps it takes. The video has the size of the view on screen, so expand the view first for a larger one.
+  <script id="view-text" type="text/markdown">
+    The three-dimensional view marks vortex cores through a quantity ${tex`Q`} that is positive where the fluid rotates more than it strains, and in orange the low-speed streaks, where the streamwise velocity is well below the average at that height. Both are defined in the section on seeing vortices below. Drag to rotate the view and scroll to zoom. The two slices beneath it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
 
-    The scenario, the method, the set-up and the other controls are kept in the address of the page, so reloading it or sharing the link brings back the same configuration. The state of the flow is not kept; a reload starts the run again. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall. The slices are interpolated between the grid values.
+    The buttons at the upper right of the view restart the run, run and pause it, record it as an mp4 video, and expand it to fill the window. Recording starts the simulation if it was paused, and pausing ends the recording and saves the file. Each frame of the video is one batch of time steps, and its frame rate, quality and pacing are set under "animation" at the foot of the controls. All the settings are kept in the address of the page, so a link reproduces the configuration, though not the state of the flow.
 
-    By default the views are fixed to the walls and the structures travel through them, leaving at one end and returning at the other. The views can instead travel downstream at a chosen fraction of the peak velocity. This changes nothing in the flow, only the frame from which it is seen. At the speed of a structure, that structure stands still and can be watched as it develops, while the grid drawn on the lower wall slides back beneath it. Because the channel is periodic, the views can also be offset along it by any fraction of its length, which places the structure of interest wherever in the picture it is best seen.
+    By default the views are fixed to the walls and the structures travel through them, leaving at one end and returning at the other. The views can instead travel downstream at a chosen fraction of the peak velocity. This changes nothing in the flow, only the frame from which it is seen. At the speed of a structure, that structure stands still and can be watched as it develops, while the grid drawn on the lower wall slides back beneath it. Because the channel is periodic, the views can also be offset along it by any fraction of its length.
   </script>
 
   <script id="simulation-loop" type="module">
@@ -1191,7 +1189,7 @@
   </script>
 
   <script id="averaged-text" type="text/markdown">
-    In the turbulent scenario the same statistics are also averaged over time, which is what published results report. The average starts eight time units into the run, once the flow that follows transition has settled, and it starts again if the Reynolds number is changed. Twenty time units or so are enough for the curves below to stop moving visibly. At ${tex`Re_\tau = 180`} the circles are the simulation of Moser, Kim and Mansour (1999), made with the method of Kim, Moin and Moser. Their box was sixteen times the area of the default one here and their grid finer, and the default settings leave the streamwise fluctuations visibly too strong near the wall. With a box of ${tex`2\pi \times \pi`} and 128 points in each direction the curves fall on the circles to within a few percent.
+    In the turbulent scenario the same statistics are also averaged over time, which is what published results report. The average starts eight time units into the run, once the flow that follows transition has settled, and it starts again if the Reynolds number is changed. Twenty time units or so are enough for the curves below to stop moving visibly. At ${tex`Re_\tau = 180`} the circles are the simulation of Moser, Kim and Mansour (1999), made with the method of Kim, Moin and Moser. Their box had about eleven times the area of the default one here and their grid finer, and the default settings leave the streamwise fluctuations visibly too strong near the wall. With a box of ${tex`2\pi \times \pi`} and 128 points in each direction the curves fall on the circles to within a few percent.
   </script>
 
   <script id="averaged-plots" type="module">
@@ -1288,6 +1286,10 @@ ${lines.join('\n')}</div>`
       const averagedTimer = setInterval(drawAveraged, 1000);
       invalidation.then(() => clearInterval(averagedTimer));
     }
+  </script>
+
+  <script id="spectra-text" type="text/markdown">
+    With the two Fourier methods, the last pair of plots shows the energy spectrum ${tex`E(k)`} of the fluctuations over streamwise and over spanwise wavenumber, together with ${tex`k^2 E(k)`}, the share of the dissipation at each wavenumber. Each is drawn for the whole channel and for the plane that holds the most fluctuation energy. In a resolved run the dissipation spectrum has passed its peak and fallen well below it by the largest wavenumber the grid retains. The line under the plots reports how far each spectrum has fallen there.
   </script>
 
   <script id="spectra-plots" type="module">
@@ -1439,7 +1441,7 @@ ${summary.join('\n')}</div>`
   <script id="transition-heading" type="text/markdown">
     ## From laminar to turbulent
 
-    A laminar flow becomes turbulent when disturbances to it grow rather than decay. The simplest question to ask is what happens to disturbances so small that their effect on one another can be neglected.
+    A laminar flow becomes turbulent when disturbances to it grow rather than decay. The simplest question to ask is what happens to disturbances so small that their effect on one another can be neglected. Schmid and Henningson give a full account of what follows.
   </script>
 
   <script id="stability-text" type="text/markdown">
@@ -1449,7 +1451,7 @@ ${summary.join('\n')}</div>`
 
     ${tex.block`\left[(U - c)\left(D^2 - k^2\right) - U''\right]\hat v - \frac{1}{i \alpha Re}\left(D^2 - k^2\right)^2 \hat v = 0, \qquad k^2 = \alpha^2 + \beta^2,`}
 
-    where ${tex`D`} denotes differentiation in ${tex`y`} and ${tex`\hat v`} and its derivative vanish at the walls. Only certain complex values of the phase speed ${tex`c`} allow a solution, so this is an eigenvalue problem. The real part of ${tex`c`} is the speed at which the wave travels, and the wave grows if the imaginary part is positive.
+    where ${tex`D`} denotes differentiation in ${tex`y`} and ${tex`\hat v`} and its derivative vanish at the walls. Only certain complex values of the phase speed ${tex`c`} allow a solution, so this is an eigenvalue problem. The real part of ${tex`c`} is the speed at which the wave travels, and the wave grows if the imaginary part is positive. The eigenvalues below are computed by Chebyshev collocation, following Trefethen.
   </script>
 
   <script id="stability-inputs" type="module">
@@ -1544,15 +1546,21 @@ ${summary.join('\n')}</div>`
   <script id="bypass-text" type="text/markdown">
     ### Lift-up and bypass transition
 
-    The second mechanism does not involve the Tollmien–Schlichting wave at all, and is said to bypass it. A weak vortex aligned with the stream moves fluid across the mean shear. Slow fluid from near the wall is carried outwards on one side of the vortex and fast fluid inwards on the other, which produces long streaks of low and high streamwise velocity. The streaks can become far stronger than the vortices that create them, because a small wall-normal displacement taps the large velocity difference across the channel. This is the lift-up effect. It grows in proportion to time, not exponentially, and it occurs even though every individual eigenmode decays. The eigenmodes of a shear flow are far from orthogonal, and a sum of decaying modes can grow for a long while before it decays.
+    The second mechanism does not involve the Tollmien–Schlichting wave at all, and is said to bypass it. A weak vortex aligned with the stream moves fluid across the mean shear. Slow fluid from near the wall is carried outwards on one side of the vortex and fast fluid inwards on the other, which produces long streaks of low and high streamwise velocity. The streaks can become far stronger than the vortices that create them, because a small wall-normal displacement taps the large velocity difference across the channel. This is the lift-up effect, described by Ellingsen and Palm and by Landahl. It grows in proportion to time, not exponentially, and it occurs even though every individual eigenmode decays. The eigenmodes of a shear flow are far from orthogonal, and a sum of decaying modes can grow for a long while before it decays.
 
     A low-speed streak is capped by a layer of strong shear where the lifted slow fluid meets the faster stream above it. That layer is unstable in the same way as the one above a Λ vortex, and it rolls up into a train of hairpins that straddle the streak. Acarlar and Smith produced such trains in the laboratory by placing a small hemisphere on a wall. The localized-disturbance scenario does it with a pair of counter-rotating vortices, in the spirit of the initial conditions of Henningson, Lundbladh and Johansson.
+
+    The scenario can also be run under a free-slip upper boundary, on which the fluid slides without friction. The upper wall is then no longer there to become turbulent itself, and the flow near the lower wall behaves more like a boundary layer under an open stream. The laminar flow in that case is half a parabola with its largest velocity, one, at the top, so at the same Reynolds number the layer is twice as deep as each half of the closed channel.
+  </script>
+
+  <script id="background-text" type="text/markdown">
+    Every scenario also starts with a weak random disturbance, a ten-thousandth of the centreline velocity by default. It is a sum of waves whose lengths run from about half a half-height up to the size of the domain, so that an instability of any wavelength the flow favours has something to grow from that does not depend on the grid. Without it the starting states are exactly symmetric across the span and from one wavelength to the next, the equations keep them so, and the flow stays symmetric far longer than any real flow would.
   </script>
 
   <script id="turbulence-text" type="text/markdown">
     ### The turbulent state
 
-    Once the flow is turbulent the orderly sequence is gone, but the same ingredients persist near the walls. Streaks of slow fluid are created by streamwise vortices, become unstable, and regenerate the vortices. This self-sustaining cycle needs no input from the rest of the flow. Jiménez and Moin showed that turbulence survives in a periodic box only just large enough to hold one streak and one pair of vortices, and dies out in anything smaller.
+    Once the flow is turbulent the orderly sequence is gone, but the same ingredients persist near the walls. Streaks of slow fluid are created by streamwise vortices, become unstable, and regenerate the vortices. Hamilton, Kim and Waleffe traced this self-sustaining cycle, which needs no input from the rest of the flow. Jiménez and Moin showed that turbulence survives in a periodic box only just large enough to hold one streak and one pair of vortices, and dies out in anything smaller.
   </script>
 
   <script id="wall-units-text" type="text/markdown">
@@ -1565,124 +1573,78 @@ ${summary.join('\n')}</div>`
     In wall units the mean velocity near the wall follows a profile that is the same for every wall-bounded turbulent flow. Within about five wall units of the wall, viscosity dominates and ${tex`u^+ = y^+`}. Beyond about thirty, the velocity rises as the logarithm of the distance, ${tex`u^+ = \ln(y^+)/\kappa + B`} with ${tex`\kappa \approx 0.41`} and ${tex`B \approx 5.2`}. The statistics plot under the simulation compares the computed profile with both. A laminar profile lies far above the logarithmic line, and the collapse onto it is a clear sign that the flow has become turbulent.
   </script>
 
+  <script id="q-heading" type="text/markdown">
+    ## Seeing vortices
+
+    A vortex is easy to recognise and hard to define. Vorticity, the curl of the velocity, measures the local rate of rotation of the fluid, but it is large in any shear flow whether or not anything is swirling. The laminar flow next to a wall has strong vorticity and no vortices.
+
+    A more selective measure comes from the velocity gradient ${tex`\partial u_i / \partial x_j`}. Its symmetric part ${tex`\mathbf{S}`} describes the rate at which a fluid element is stretched and sheared, and its antisymmetric part ${tex`\boldsymbol{\Omega}`} the rate at which it rotates. Hunt, Wray and Moin proposed marking as a vortex the regions where rotation exceeds strain,
+
+    ${tex.block`Q = \tfrac{1}{2}\left(\lVert\boldsymbol{\Omega}\rVert^2 - \lVert\mathbf{S}\rVert^2\right) = -\tfrac{1}{2}\,\frac{\partial u_i}{\partial x_j}\frac{\partial u_j}{\partial x_i} > 0.`}
+
+    In a pure shear the two parts are equal and ${tex`Q`} vanishes, so the mean flow by itself contributes nothing. In practice one draws the surface on which ${tex`Q`} equals some positive threshold. The threshold is a free choice, and the picture depends on it. A high value shows only the strongest cores, and a low one fills the view.
+
+    No fixed value serves a flow that develops. The vortices of a growing disturbance are orders of magnitude weaker than those of the turbulence that follows, so a threshold suited to one shows nothing of the other or fills the channel. The threshold here is therefore a multiple of the root-mean-square of ${tex`Q`} over the whole channel at the current instant, and the status line reports the value in use. The surface then shows the strongest rotation present at each moment. It says nothing about how strong that is, which the wall shear and the fluctuation profiles show instead.
+  </script>
+
+  <script id="streaks-text" type="text/markdown">
+    Vortices are half of the picture near a wall. The other half is the streaks of slow fluid that they lift, which in turn give rise to new vortices. To show them, the streamwise velocity is split into its average ${tex`\bar u(y)`} over the plane at each height and the remainder ${tex`u' = u - \bar u`}. The orange surface is drawn where ${tex`u'`} equals a chosen negative value, so it encloses fluid moving slower than its surroundings by at least that amount. Like the threshold on ${tex`Q`}, and for the same reason, the deficit is a multiple of the current root-mean-square of ${tex`u'`} over the channel.
+
+    Seen together, the two surfaces show the relation described earlier. Hairpins sit astride a streak with their legs along its flanks, and in the turbulent channel the vortices near the wall lie beside the streaks, not on them.
+  </script>
+
+  <script id="volume-text" type="text/markdown">
+    By default both fields are drawn as a volume. For every pixel a ray is followed through the channel, and at each step along it the fields are read from a three-dimensional texture, which the GPU interpolates between the cells. The fluid is treated as transparent where a field is well below its threshold, as a faint haze from about a quarter of the threshold, and as nearly opaque just above it. Each step that contributes is lit as a surface would be, with the gradient of the field as its normal, and the contributions are added from front to back until the ray is blocked or leaves the channel. The result is close to the surface of the threshold, but its edge is soft and is resolved at the scale of a pixel, not of a cell, and the weaker field around a structure remains visible.
+
+    The vortices are coloured either by the streamwise velocity or by the distance from the nearer wall. With either choice, structures near the wall appear dark and those reaching into the middle of the channel appear bright. The velocity also distinguishes fast fluid from slow at the same height, and the distance shows more plainly how far a hairpin has lifted.
+
+    Two settings govern the volume. The quality is the number of samples a ray takes per cell. Below about one, a structure a cell or two thick is stepped over or caught by a single sample, and shows bands and broken edges; the cost rises in proportion. The streak opacity makes the streaks translucent. At one a streak hides what is behind it, and at lower values the streaks recede to a faint background for the vortices.
+  </script>
+
+  <script id="marching-text" type="text/markdown">
+    The same fields can be drawn instead as surfaces of triangles, extracted with marching cubes, the algorithm of Lorensen and Cline. Take the field at the centres of eight neighbouring cells as the corners of a small cube. Each corner is either above the threshold or below it, which gives 256 possible patterns. For each pattern a table lists the triangles that separate the corners above from those below, and the vertices of the triangles are placed along the edges of the cube where linear interpolation says the threshold is crossed. A surface of this kind shows a single level exactly, but a small change in the field can move it a long way, so that structures seem to appear and vanish abruptly.
+
+    On the GPU one thread examines each cube. A thread whose cube is crossed reserves space for its triangles in a shared buffer by incrementing a counter atomically, then writes them. The number of vertices goes straight into the arguments of the draw call, so neither the geometry nor its size returns to the CPU.
+  </script>
+
   <script id="method-heading" type="text/markdown">
     ## The numerical method
 
-    The methods used to animate fluids in computer graphics are built to never fail. They trace the flow backwards along its path and interpolate, and they treat everything else implicitly, so that any time step is stable. The interpolation acts as a diffusion whose strength depends on the grid and the time step, and on an affordable grid it usually exceeds the viscosity of the fluid. The result looks like a fluid, but its effective Reynolds number is unknown and much lower than intended. Upwind differencing has the same character, since its leading error is a diffusion proportional to the grid spacing.
+    The methods used to animate fluids in computer graphics, following Stam, are built to never fail. They trace the flow backwards along its path and interpolate, and they treat everything else implicitly, so that any time step is stable. The interpolation acts as a diffusion whose strength depends on the grid and the time step, and on an affordable grid it usually exceeds the viscosity of the fluid. The result looks like a fluid, but its effective Reynolds number is unknown and much lower than intended. Upwind differencing has the same character, since its leading error is a diffusion proportional to the grid spacing.
 
-    Transition and turbulence are decided by the balance between the growth of disturbances and their viscous decay, so a simulation of them cannot afford dissipation that is not physical. The method here has none. The price is that nothing smooths over an under-resolved flow. If the grid is too coarse the solution shows grid-scale oscillations, which is at least an honest signal, and stability has to come from the structure of the scheme.
+    Transition and turbulence are decided by the balance between the growth of disturbances and their viscous decay, so a simulation of them cannot afford dissipation that is not physical. The method here has none. In exchange, nothing smooths over an under-resolved flow. If the grid is too coarse the solution shows grid-scale oscillations, and stability has to come from the structure of the scheme.
   </script>
 
-  <script id="method-variants" type="text/markdown">
-    Three discretisations are offered. The default represents the flow in the periodic directions by Fourier series, which differentiate exactly, and uses fourth-order differences across the channel. The second keeps the Fourier series but uses second-order differences across the channel. The third uses second-order differences in all three directions. The description starts with the last, which is the simplest and contains the ideas the others build on, and then turns to what the Fourier series and the fourth-order differences change.
-  </script>
-
-  <script id="staggered-text" type="text/markdown">
-    ### The staggered grid
-
-    The domain is divided into cells, uniform in ${tex`x`} and ${tex`z`} and of varying height in ${tex`y`}. The unknowns are not all stored at the same place. Pressure sits at the centre of each cell, and each velocity component sits at the centre of the faces it crosses, so that ${tex`u`} lives on the faces normal to ${tex`x`}, and so on. Harlow and Welch introduced this arrangement in 1965.
-  </script>
-
-  <script id="staggered-figure" type="module">
-    const staggeredFigure = html`<figure id="staggered-diagram"></figure>`;
-    staggeredFigure.innerHTML = staggeredCellDiagram({ ink, accent: palette[0], accent2: palette[1] }) +
-      '<figcaption>One cell in the x–y plane. The third component, w, sits on the faces normal to z in the same way.</figcaption>';
-    display(staggeredFigure);
-  </script>
-
-  <script id="staggered-why" type="text/markdown">
-    The arrangement makes the two operators that involve pressure as compact as they can be. The net outflow from a cell is the difference of the velocities on opposite faces, and the pressure gradient that acts on a face velocity is the difference of the two pressures on either side of it. If everything were stored at cell centres, a centred pressure gradient would skip the centre value and connect only alternate cells, and a checkerboard pattern of pressure would go unnoticed by the velocity. On the staggered grid no such pattern exists, and the discrete divergence of the discrete gradient is the ordinary seven-point Laplacian.
-
-    The wall-normal cells are made thinner towards the walls with a hyperbolic tangent, because the gradients there are the steepest in the flow. In the turbulent scenario the first cell is about one wall unit high.
-  </script>
-
-  <script id="conservation-text" type="text/markdown">
-    ### Convection that conserves energy
-
-    The convective term is written as the divergence of a momentum flux, ${tex`\nabla \cdot (\mathbf{u}\mathbf{u})`}. Each velocity component has its own control volume, centred on the face where it lives and shaded in the figure for ${tex`u`}. The flux through each face of that volume is the product of the volume of fluid crossing the face and the value of the component it carries, each obtained by averaging the two nearest stored values.
-
-    With this choice the momentum that leaves one control volume enters its neighbour, so momentum is conserved exactly. Less obviously, kinetic energy is conserved too. In the exact equations the convective term moves energy around without creating or destroying any, which follows from integrating by parts and using ${tex`\nabla \cdot \mathbf{u} = 0`}. The discrete operator built from plain averages has the same property, because summation by parts works for it in the same way, provided the discrete velocity is free of divergence. On a stretched grid the property survives if the carried value is the unweighted mean of its two neighbours and the carrying flux is weighted by cell height, as Verstappen and Veldman showed.
-
-    This is what replaces numerical dissipation as the source of stability. The total kinetic energy cannot grow except through the forcing, whatever the grid, so the nonlinear term cannot make the solution blow up.
-  </script>
-
-  <script id="wavenumber-text" type="text/markdown">
-    ### Resolution
-
-    Central differences are second-order accurate, which means that halving the grid spacing ${tex`h`} divides the error by four. A more telling measure is what a difference does to a single wave ${tex`e^{ikx}`}. The exact derivative multiplies the wave by ${tex`ik`}. A difference multiplies it by ${tex`ik'`}, where the modified wavenumber ${tex`k'`} falls below ${tex`k`} as the wave becomes short compared with the grid.
-  </script>
-
-  <script id="wavenumber-figure" type="module">
-    const wavenumberData = d3.range(0, 1.0001, 0.01).flatMap((s) => {
-      const kh = Math.PI * s;
-      return [
-        { kh, value: kh, scheme: 'exact, and Fourier' },
-        { kh, value: 2 * Math.sin(kh / 2), scheme: 'difference across one cell (staggered)' },
-        { kh, value: Math.sin(kh), scheme: 'difference across two cells' },
-      ];
-    });
-    display(Plot.plot({
-      width: Math.min(width, 640),
-      height: 300,
-      color: { legend: true, range: [ink, palette[0], palette[1]] },
-      x: { label: 'k h', ticks: [0, Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4, Math.PI], tickFormat: (d) => ['0', 'π/4', 'π/2', '3π/4', 'π'][Math.round((4 * d) / Math.PI)] },
-      y: { label: 'k′ h' },
-      marks: [
-        Plot.line(wavenumberData, { x: 'kh', y: 'value', stroke: 'scheme', z: 'scheme' }),
-      ],
-    }));
-  </script>
-
-  <script id="wavenumber-after" type="text/markdown">
-    The shortest wave a grid can hold has two points per wavelength, ${tex`kh = \pi`}. A wave with eight points per wavelength, ${tex`kh = \pi/4`}, is differentiated with an error of 2.6 percent by a difference across one cell and 10 percent by a difference across two. The staggered grid uses the first kind for the pressure gradient and the divergence, and the convective term mixes the two. A spectral method makes no such error at any resolved wavenumber, so a second-order code needs roughly twice as many points in each direction to reach the same fidelity. That is the main cost of second-order differences, and the reason for the alternative described next.
+  <script id="method-overview" type="text/markdown">
+    The flow is held as Fourier series in the two periodic directions and as values on a stretched, staggered set of rows across the channel, where derivatives are fourth-order differences. The convective term is formed so that it conserves kinetic energy. Time advances by a three-stage Runge–Kutta scheme with the viscous term implicit, and a direct solve for the pressure after every stage removes the divergence. The sections below take these in turn. Two simpler variants built on second-order differences can be chosen under "Method" in the controls. They are described after the implementation.
   </script>
 
   <script id="fourier-text" type="text/markdown">
     ### Fourier series in the periodic directions
 
-    In a periodic direction there is a better option than differences. A periodic function on ${tex`N`} grid points is a sum of ${tex`N`} waves ${tex`e^{ikx}`}, and the fast Fourier transform converts between the grid values and the amplitudes of the waves. Differentiating a wave multiplies its amplitude by ${tex`ik`}, exactly. So if the unknowns are the amplitudes instead of the grid values, derivatives in ${tex`x`} and ${tex`z`} carry no error at all for any wave the grid can hold. In the plot above this method lies on the exact line.
-
-    The Fourier method here stores, for every row of the channel, the amplitudes of each velocity component in ${tex`x`} and ${tex`z`}. Across the channel it keeps the staggered differences, with ${tex`v`} on the faces between rows.
+    A periodic function on ${tex`N`} grid points is a sum of ${tex`N`} waves ${tex`e^{ikx}`}, and the fast Fourier transform converts between the grid values and the amplitudes of the waves. Differentiating a wave multiplies its amplitude by ${tex`ik`}, exactly. So if the unknowns are the amplitudes instead of the grid values, derivatives in ${tex`x`} and ${tex`z`} carry no error at all for any wave the grid can hold. The solver stores, for every row of the channel, the amplitudes of each velocity component in ${tex`x`} and ${tex`z`}.
   </script>
 
   <script id="fourier-products-text" type="text/markdown">
     The difficulty is the nonlinear term. A product of two fields is simple on the grid, where it is a multiplication at each point, and awkward in terms of amplitudes, where it is a sum over all pairs of waves. So the products are formed on the grid. The velocity is transformed to grid values, the products ${tex`uu`}, ${tex`uw`} and so on are taken point by point, and the results are transformed back. Only their derivatives are then evaluated on the amplitudes. This is the pseudo-spectral method of Orszag and Patterson.
 
-    It has one trap. The product of two waves with wavenumbers ${tex`k_1`} and ${tex`k_2`} is a wave with wavenumber ${tex`k_1 + k_2`}, which may be shorter than anything the grid can hold. On the grid such a wave is indistinguishable from a longer one, and its energy is silently credited to that longer wave. This is aliasing, and left alone it feeds spurious energy into the resolved scales. The standard cure is to keep only the lowest two thirds of the wavenumbers in each direction. The sum of any two retained wavenumbers then either is itself retained and correct, or aliases onto a wavenumber that is discarded anyway. The price is that a grid of ${tex`N`} points carries ${tex`2N/3`} waves.
+    Products raise a second problem. The product of two waves with wavenumbers ${tex`k_1`} and ${tex`k_2`} is a wave with wavenumber ${tex`k_1 + k_2`}, which may be shorter than anything the grid can hold. On the grid such a wave is indistinguishable from a longer one, and its energy is silently credited to that longer wave. This is aliasing, and left alone it feeds spurious energy into the resolved scales. The standard cure, due to Orszag, is to keep only the lowest two thirds of the wavenumbers in each direction. The sum of any two retained wavenumbers then either is itself retained and correct, or aliases onto a wavenumber that is discarded anyway. A grid of ${tex`N`} points therefore carries ${tex`2N/3`} waves.
   </script>
 
-  <script id="fourier-consequences-text" type="text/markdown">
-    With the products exact in this sense, the convective term conserves kinetic energy just as the difference scheme does, and for the same reason, since integration by parts now holds exactly in ${tex`x`} and ${tex`z`}. The inviscid test confirms it.
+  <script id="wall-normal-text" type="text/markdown">
+    ### Fourth-order differences across the channel
 
-    Two costs come with the gain. Each stage of a time step needs between eleven and fourteen two-dimensional transforms where the difference scheme needs two, so a step costs several times as much on the same grid. And the largest retained wavenumber, ${tex`2\pi/(3\,\Delta x)`}, is about twice the largest effective wavenumber of a second-order difference, so the convective limit on the time step is about half as large. In return, a given accuracy in ${tex`x`} and ${tex`z`} needs far fewer points.
+    There is no Fourier series across the channel, where the flow is bounded by walls. The channel is divided there into rows, made thinner towards the walls with a hyperbolic tangent because the gradients there are the steepest in the flow. In the turbulent scenario the first row is about one wall unit high.
 
-    The wall-normal direction is untouched by all this. For flows whose fine structure lies across the channel, such as the Tollmien–Schlichting wave, it is the wall-normal discretisation that sets the accuracy, whatever is used in the other two directions.
+    The unknowns are staggered across the rows. The streamwise and spanwise velocities and the pressure are held at the centre of each row, and the wall-normal velocity on the faces between rows, an arrangement that goes back to Harlow and Welch. The net outflow from a row is then the difference of ${tex`v`} on its two faces, and the pressure gradient that acts on ${tex`v`} is the difference of the two pressures on either side of its face. If everything were stored at the same heights, a centred pressure gradient would skip the value at its own row and connect only alternate rows, and a pressure that alternated from row to row would go unnoticed by the velocity. On the staggered rows no such pattern exists.
   </script>
 
   <script id="fourth-text" type="text/markdown">
-    ### Fourth-order differences across the channel
-
-    There is no Fourier series across the channel, where the flow is bounded by walls and the grid is stretched, but the differences there can be made more accurate. The wall-normal coordinate is written as a smooth function ${tex`y(\xi)`} of a coordinate ${tex`\xi`} in which the rows are evenly spaced, so that a derivative in ${tex`y`} is a derivative in ${tex`\xi`} divided by ${tex`J = dy/d\xi`}. On the even grid the staggered difference and the interpolation to the midpoint use four values instead of two,
+    The wall-normal coordinate is written as a smooth function ${tex`y(\xi)`} of a coordinate ${tex`\xi`} in which the rows are evenly spaced, so that a derivative in ${tex`y`} is a derivative in ${tex`\xi`} divided by ${tex`J = dy/d\xi`}. On the even grid the staggered difference and the interpolation to the midpoint use four values each,
 
     ${tex.block`\left.\frac{df}{d\xi}\right|_j \approx \frac{1}{\Delta\xi}\left[\tfrac{9}{8}\left(f_{j+\frac12} - f_{j-\frac12}\right) - \tfrac{1}{24}\left(f_{j+\frac32} - f_{j-\frac32}\right)\right], \qquad f_j \approx \tfrac{9}{16}\left(f_{j+\frac12} + f_{j-\frac12}\right) - \tfrac{1}{16}\left(f_{j+\frac32} + f_{j-\frac32}\right),`}
 
-    and both are fourth-order accurate. Halving the spacing divides their error by sixteen.
-
-    The convective term cannot simply use these formulas wherever the second-order scheme used a difference or an average, because the result would not conserve energy. Morinishi and his co-authors found the combination that does. It is the second-order conserving form evaluated twice, once with fluxes that span one cell and once with fluxes that span three, combined with weights ${tex`9/8`} and ${tex`-1/8`}, and with the flux that does the carrying interpolated at fourth order. Vasilyev showed how to carry it to a stretched grid through the mapping.
-  </script>
-
-  <script id="fourth-walls-text" type="text/markdown">
-    The walls need care. A four-point stencil centred on a row next to a wall reaches beyond the wall, where there is no flow, and something has to stand in for the missing values. Two choices are natural, and each fails alone.
-
-    The first is to mirror the interior values across the wall with a change of sign. This keeps the conservation of energy exact, because the sums that express it still close at the wall. But a mirrored profile has zero curvature at the wall and the true one does not, and the scheme falls back to second order.
-
-    The second is to extrapolate, with the cubic that passes through the three nearest values inside the flow and through zero on the wall itself. This restores the accuracy. But with extrapolated values in the convective fluxes the conservation of energy is lost at the wall, and without viscosity the scheme is unstable. In the inviscid test the energy grew without bound after about one time unit.
-
-    The scheme here uses each where it is needed. The convective fluxes use the mirror image, and the viscous term, the divergence and the pressure gradient use the extrapolation. The fluxes are small next to a no-slip wall, so mirroring them costs little, and the growth rate in the plot below is nearly as accurate as with extrapolation throughout. The two rules do not quite agree with one another, and that leaves a small residual drift of energy that the other two methods do not have. In the inviscid test, where the flow slips along the walls and the mismatch is at its worst, it amounts to about half a percent after eight time units.
-
-    The mapping, unlike the flow, is a known smooth function, and its Jacobian beyond the wall is simply evaluated. Mirroring it turns out to be worse than mirroring the velocity, and leaves the rows at the wall only first-order accurate.
-
-    The pressure equation changes shape as well. The divergence of the gradient now couples each row to four on either side, so the tridiagonal system for each wavenumber pair becomes a banded one. Its factors are computed once, in double precision, and the solve remains a single sweep down each column and back.
+    and both are fourth-order accurate, so that halving the spacing divides their error by sixteen. A stencil centred on a row next to a wall reaches beyond the wall. The missing values are supplied by the cubic that passes through the three nearest values inside the flow and through zero on the wall itself.
   </script>
 
   <script id="fourth-figure" type="module">
@@ -1709,37 +1671,35 @@ ${summary.join('\n')}</div>`
   </script>
 
   <script id="fourth-payoff-text" type="text/markdown">
-    The plot shows what this buys for the Tollmien–Schlichting wave of the validation section, whose growth rate is the hardest number in this notebook to get right. The values come from a one-dimensional model of each scheme in double precision, which the full solver matches at 64 and 128 rows. With 64 rows the error falls from 27 percent to 0.3 percent. To reach that with second-order differences would take several hundred rows, and the time step would shrink with them.
+    The plot shows what the fourth order buys for the Tollmien–Schlichting wave of the validation section, whose growth rate is the hardest number in this notebook to get right. The values come from a one-dimensional model of each scheme in double precision, which the full solver matches at 64 and 128 rows. With 64 rows the error falls from 27 percent with second-order differences to 0.3 percent. To reach that at second order would take several hundred rows, and the time step would shrink with them.
   </script>
 
-  <script id="underresolved-text" type="text/markdown">
-    ### When the grid is too coarse
+  <script id="conservation-text" type="text/markdown">
+    ### Convection that conserves energy
 
-    It is fair to ask what protects a simulation like this from quietly turning into one with numerical dissipation as the Reynolds number rises and the grid falls behind. The answer has two parts.
+    The convective term is written as the divergence of a momentum flux, ${tex`\nabla \cdot (\mathbf{u}\mathbf{u})`}. Each flux is the product of the volume of fluid crossing a face and the value of the velocity component it carries. In the exact equations this term moves kinetic energy around without creating or destroying any, which follows from integrating by parts and using ${tex`\nabla \cdot \mathbf{u} = 0`}. A discrete form shares the property if summation by parts works for it in the same way, and that depends on how the two factors of each flux are interpolated.
 
-    The absence of numerical dissipation does not depend on resolution. The convective operator conserves energy because of how its fluxes are formed, and the property holds on any grid, however coarse. The inviscid test below verifies it on a deliberately coarse, stretched grid. So an under-resolved run cannot dissipate energy numerically. The only sink remains the viscous term.
+    In ${tex`x`} and ${tex`z`} the Fourier series take care of it. With the products free of aliasing, integration by parts holds exactly. Across the channel, the simplest form that conserves energy takes plain two-point averages for both factors. Morinishi and his co-authors found the fourth-order combination that conserves it as well. It is the second-order form evaluated twice, once with fluxes that span one row and once with fluxes that span three, combined with weights ${tex`9/8`} and ${tex`-1/8`}, and with the flux that does the carrying interpolated at fourth order. Vasilyev showed how to carry it to a stretched grid through the mapping.
 
-    That does not make an under-resolved run correct. It fails in a different way. Turbulence passes energy from large eddies to smaller ones until the eddies are small enough for viscosity to turn their motion into heat. The size at which this happens is the Kolmogorov length ${tex`\eta = (\nu^3/\varepsilon)^{1/4}`}, where ${tex`\varepsilon`} is the rate of dissipation. In a channel at this Reynolds number it is about one and a half wall units near the wall and about four at the centre. If the grid cannot hold eddies of a few times that size, the energy arriving at the smallest resolved scale has nowhere to go. A dissipative scheme would remove it and hide the problem. This scheme leaves it there, and it accumulates as oscillations at the scale of the grid. The total energy stays bounded, so the run does not blow up, but the small scales are wrong, and through them the wall friction and everything else.
+    This is what replaces numerical dissipation as the source of stability. The total kinetic energy cannot grow except through the forcing, whatever the grid, so the nonlinear term cannot make the solution blow up.
   </script>
 
-  <script id="resolution-cost-text" type="text/markdown">
-    The practical rule for this kind of code is a streamwise spacing of about ten wall units, a spanwise spacing of about five, and a first cell of about one wall unit at the wall. Since the wall unit shrinks as the Reynolds number rises, the number of grid points needed grows roughly as ${tex`Re_\tau^{9/4}`}. Going from ${tex`Re_\tau = 180`} to ${tex`400`} in the same box takes about six times as many points, and a smaller time step as well. The friction Reynolds number slider goes further than the grids offered can follow, on purpose, so that the failure can be seen.
-
-    Two indicators under the figure show where a run stands. The first is the grid spacing in wall units, computed from the wall shear stress the flow has at that moment. The second measures the solution itself. For a single wave of wavenumber ${tex`k`}, the ratio of the mean squared second difference to the mean squared first difference is ${tex`\tan^2(kh/2)`}. Applied to the streamwise velocity, the same ratio gives a typical wavenumber of the field, weighted towards the short waves that carry the gradients, and it is reported as a fraction of the largest wavenumber the grid can hold. A value of ${tex`0.25`} means the gradients are carried by waves of eight points. Above about ${tex`0.5`}, waves of fewer than four points dominate and the run should not be trusted. The modified-wavenumber plot above shows why those are the natural thresholds.
+  <script id="fourth-walls-text" type="text/markdown">
+    The walls are the one place where conservation and accuracy pull apart. Extrapolated values beyond the wall keep the fourth-order accuracy, but in the convective fluxes they break the conservation of energy, and without viscosity the scheme is then unstable. Values mirrored across the wall with a change of sign keep the conservation exact but reduce the accuracy there to second order. The scheme uses the mirror image in the convective fluxes, which are small next to a no-slip wall, and the extrapolation in the viscous term, the divergence and the pressure gradient. The two rules do not quite agree, and that leaves a small drift of energy. In the inviscid test, where the flow slips along the walls and the mismatch is at its worst, it amounts to about half a percent after eight time units.
   </script>
 
   <script id="time-text" type="text/markdown">
     ### Advancing in time
 
-    With the spatial terms evaluated, each velocity value obeys an ordinary differential equation in time. These are advanced with a three-stage Runge–Kutta scheme due to Wray. Writing ${tex`\mathbf{R}(\mathbf{u})`} for the convective, viscous and forcing terms together, each stage is
+    With the spatial terms evaluated, each unknown obeys an ordinary differential equation in time. The convective term is advanced with the three-stage Runge–Kutta scheme of Wray, in the form given by Spalart, Moser and Rogers. The viscous term is linear, so it can be advanced implicitly, with the Crank–Nicolson rule applied within each stage as in the scheme of Le and Moin. Writing ${tex`\mathbf{N}`} for the convective and forcing terms, each stage is
 
-    ${tex.block`\mathbf{u}^{(s)} = \mathbf{u}^{(s-1)} + \Delta t\left[\gamma_s\,\mathbf{R}\big(\mathbf{u}^{(s-1)}\big) + \zeta_s\,\mathbf{R}\big(\mathbf{u}^{(s-2)}\big)\right] - \Delta t\,(\gamma_s + \zeta_s)\,\nabla p^{(s)},`}
+    ${tex.block`\mathbf{u}^{(s)} = \mathbf{u}^{(s-1)} + \Delta t\left[\gamma_s\,\mathbf{N}\big(\mathbf{u}^{(s-1)}\big) + \zeta_s\,\mathbf{N}\big(\mathbf{u}^{(s-2)}\big)\right] + \Delta t\,(\gamma_s + \zeta_s)\left[\frac{\nu}{2}\,\nabla^2\big(\mathbf{u}^{(s)} + \mathbf{u}^{(s-1)}\big) - \nabla p^{(s)}\right],`}
 
-    with ${tex`\gamma = \left(\tfrac{8}{15}, \tfrac{5}{12}, \tfrac{3}{4}\right)`} and ${tex`\zeta = \left(0, -\tfrac{17}{60}, -\tfrac{5}{12}\right)`}. Each stage needs only the current velocity and the right-hand side of the stage before, so the scheme takes two arrays of storage however many stages it has. It is third-order accurate.
+    with ${tex`\gamma = \left(\tfrac{8}{15}, \tfrac{5}{12}, \tfrac{3}{4}\right)`} and ${tex`\zeta = \left(0, -\tfrac{17}{60}, -\tfrac{5}{12}\right)`}. Each stage needs only the current velocity and the explicit terms of the stage before, so the scheme takes two arrays of storage however many stages it has. The explicit part is third-order accurate in time and the viscous part second-order, a difference the tests below do not detect at the steps the scheme allows.
   </script>
 
   <script id="time-stability-text" type="text/markdown">
-    The choice of scheme is tied to the choice of central differences. An explicit scheme is stable for a term of the equations if the product of the time step and each eigenvalue ${tex`\lambda`} of that term lies inside the scheme's stability region in the complex plane. Diffusion has negative real eigenvalues. Convection discretised without dissipation has purely imaginary ones, since it only moves things around. The forward Euler scheme and the second-order Runge–Kutta scheme have stability regions that do not contain any part of the imaginary axis, so they amplify every convected wave. The three-stage scheme covers the imaginary axis up to ${tex`\sqrt{3}`} and the real axis down to ${tex`-2.51`}.
+    The explicit scheme is chosen to suit a convective term without dissipation. An explicit scheme is stable for a term of the equations if the product of the time step and each eigenvalue ${tex`\lambda`} of that term lies inside the scheme's stability region in the complex plane. Convection discretised without dissipation has purely imaginary eigenvalues, since it only moves things around. The forward Euler scheme and the second-order Runge–Kutta scheme have stability regions that do not contain any part of the imaginary axis, so they amplify every convected wave. The three-stage scheme covers the imaginary axis up to ${tex`\sqrt{3}`}.
   </script>
 
   <script id="time-stability-figure" type="module">
@@ -1762,57 +1722,59 @@ ${summary.join('\n')}</div>`
   </script>
 
   <script id="time-step-text" type="text/markdown">
-    Each curve encloses the region where that scheme is stable. The dots mark the limit of the three-stage scheme on the imaginary axis. These two limits translate into two bounds on the time step,
+    Each curve encloses the region where that scheme is stable, and the dots mark the limit of the three-stage scheme on the imaginary axis. That limit bounds the time step,
 
-    ${tex.block`\Delta t\left(\frac{|u|}{\Delta x} + \frac{|v|}{\Delta y} + \frac{|w|}{\Delta z}\right) \le \sqrt{3}, \qquad 4\,\nu\,\Delta t\left(\frac{1}{\Delta x^2} + \frac{1}{\Delta y^2} + \frac{1}{\Delta z^2}\right) \le 2.51,`}
+    ${tex.block`\Delta t\left(k_x\,|u| + k_z\,|w| + a\,\frac{|v|}{\Delta y}\right) \le \sqrt{3},`}
 
-    the first from convection and the second from diffusion. The simulation measures the left-hand sides on the GPU as it runs. When both terms act at once, a step that satisfies each bound separately can still be unstable, so the two are combined: if a step uses a fraction ${tex`a`} of the first bound and ${tex`b`} of the second, it is chosen so that ${tex`a^2 + b^2 = 0.8^2`}, which lies inside the stable region whichever term dominates. In the turbulent scenario the second bound is the tighter of the two, because the wall cells are thin.
+    where ${tex`k_x = 2\pi/(3\,\Delta x)`} and ${tex`k_z = 2\pi/(3\,\Delta z)`} are the largest retained wavenumbers and ${tex`a`} is a constant near one set by the wall-normal stencil. The simulation measures the left-hand side on the GPU as it runs and takes steps of 0.8 of the limit. The implicit viscous term places no limit on the step. That matters most in the turbulent scenario, where the thin rows at the walls would otherwise set it.
   </script>
 
-  <script id="time-implicit-text" type="text/markdown">
-    The default method loosens both bounds. The viscous term is linear, so it can be advanced implicitly at the cost of one banded system per velocity component for each wavenumber pair. Writing ${tex`\mathbf{N}`} for the convective and forcing terms alone, each stage becomes
-
-    ${tex.block`\mathbf{u}^{(s)} = \mathbf{u}^{(s-1)} + \Delta t\left[\gamma_s\,\mathbf{N}\big(\mathbf{u}^{(s-1)}\big) + \zeta_s\,\mathbf{N}\big(\mathbf{u}^{(s-2)}\big)\right] + \Delta t\,(\gamma_s + \zeta_s)\left[\frac{\nu}{2}\,\nabla^2\big(\mathbf{u}^{(s)} + \mathbf{u}^{(s-1)}\big) - \nabla p^{(s)}\right],`}
-
-    in which the viscous term has half its weight at the old velocity and half at the new. This is the Crank–Nicolson rule applied within each stage, as in the scheme of Le and Moin. The viscous term then places no limit on the time step. It is second-order accurate in time where the explicit stages are third-order, a difference the tests below do not detect at the steps the convective bound allows.
-
-    The convective bound is loosened by letting the grid travel downstream. The channel is periodic along its length, so a grid that slides along it at a speed ${tex`c`} is as good as one at rest, and the fluid crosses it at ${tex`u - c`} in place of ${tex`u`}. The velocities are still those seen from the walls, which stay where they are. Only the time derivative changes, gaining a term ${tex`c\,\partial\mathbf{u}/\partial x`}, which for a Fourier series is a multiplication. With ${tex`c`} midway between the fastest and the slowest fluid, the streamwise part of the bound is halved. The speed is chosen again with every batch of steps from the measured velocities, and the figures are drawn in the frame of the walls.
+  <script id="time-frame-text" type="text/markdown">
+    The convective bound is loosened further by letting the grid travel downstream. The channel is periodic along its length, so a grid that slides along it at a speed ${tex`c`} is as good as one at rest, and the fluid crosses it at ${tex`u - c`} in place of ${tex`u`}. The velocities are still those seen from the walls, which stay where they are. Only the time derivative changes, gaining a term ${tex`c\,\partial\mathbf{u}/\partial x`}, which for a Fourier series is a multiplication. With ${tex`c`} midway between the fastest and the slowest fluid, the streamwise part of the bound is halved. The speed is chosen again with every batch of steps from the measured velocities. It is unrelated to the travelling view of the figures, which changes only where they look.
   </script>
 
   <script id="projection-text" type="text/markdown">
-    ### Keeping the velocity free of divergence
+    ### Pressure and the divergence constraint
 
-    The stage formula above contains the pressure at the new stage, which is not yet known. It is found by splitting the stage in two. First the velocity is advanced without the pressure term, giving a provisional field ${tex`\mathbf{u}^*`} that has some divergence. Then the gradient of a pressure is subtracted, chosen so that the divergence of the result is zero. Taking the divergence of the stage formula gives the equation the pressure must satisfy,
+    The stage formula contains the pressure at the new stage, which is not yet known. It is found by splitting the stage in two. First the velocity is advanced with the pressure of the stage before, giving a provisional field ${tex`\mathbf{u}^*`} that has some divergence. Then the gradient of a correction ${tex`\phi`} to the pressure is subtracted, chosen so that the divergence of the result is zero. Taking the divergence of the stage formula gives the equation the correction must satisfy,
 
-    ${tex.block`\nabla^2 p^{(s)} = \frac{\nabla \cdot \mathbf{u}^*}{(\gamma_s + \zeta_s)\,\Delta t},`}
+    ${tex.block`\nabla^2 \phi = \frac{\nabla \cdot \mathbf{u}^*}{(\gamma_s + \zeta_s)\,\Delta t},`}
 
-    a Poisson equation, with the condition that the pressure gradient normal to a wall is zero because the provisional velocity already vanishes there. This is the projection method of Chorin. The correction removes exactly the part of ${tex`\mathbf{u}^*`} that is a gradient and leaves the rest untouched.
-
-    Projection methods usually introduce an error of their own, because the pressure and viscous terms are advanced separately. When every term is explicit, as in the two second-order methods, they do not. Each stage starts from a field without divergence and the projection is a linear operation, so the result is identical to applying the Runge–Kutta scheme directly to the constrained equations.
-
-    With the viscous term implicit, as in the default method, the viscous solve and the projection no longer commute exactly in the rows next to a wall. The pressure is then carried from stage to stage, its gradient is included when the provisional velocity is found, and the projection supplies only the change in it. The error that remains is second-order in the time step and confined to those rows.
+    a Poisson equation, with the condition that the gradient of ${tex`\phi`} normal to a wall is zero because the provisional velocity already vanishes there. This is the projection method of Chorin. The correction removes exactly the part of ${tex`\mathbf{u}^*`} that is a gradient and leaves the rest untouched. The implicit viscous solve and the projection do not commute exactly in the rows next to a wall, which leaves an error there. Carrying the pressure from stage to stage and solving only for its change keeps that error second-order in the time step.
   </script>
 
   <script id="poisson-text" type="text/markdown">
-    ### Solving for the pressure
+    The Poisson equation couples every point to every other. Iterative methods such as multigrid solve it to a tolerance, and whatever error remains is left in the velocity as divergence. The geometry of the channel allows a direct solution. The unknowns are already Fourier amplitudes in ${tex`x`} and ${tex`z`}, so for each pair of wavenumbers ${tex`(k_x, k_z)`} the equation involves ${tex`y`} alone,
 
-    The Poisson equation couples every cell to every other and has to be solved three times per time step, so it dominates the cost. Iterative methods such as multigrid solve it to a tolerance, and whatever error remains is left in the velocity as divergence. The geometry of the channel allows something better.
+    ${tex.block`\left(D_y G_y - k_x^2 - k_z^2\right)\hat\phi = \frac{\widehat{\nabla \cdot \mathbf{u}^*}}{(\gamma_s + \zeta_s)\,\Delta t},`}
 
-    Because the grid is uniform and periodic in ${tex`x`} and ${tex`z`}, a discrete Fourier transform in those two directions turns the differences there into multiplications. For each pair of wavenumbers ${tex`(k_x, k_z)`} the transformed pressure ${tex`\hat p_j`} on row ${tex`j`} satisfies
+    where ${tex`G_y`} and ${tex`D_y`} are the fourth-order staggered gradient and divergence. Their product couples each row to four on either side, so this is a banded system with nine bands. Its factors are computed once for every wavenumber pair, and the solve is a single sweep down each column and back. The velocity that results is free of divergence to rounding error. The pair ${tex`k_x = k_z = 0`} needs one exception, since the pressure is determined only up to a constant and that system is singular. One of its equations is replaced by a condition fixing the constant.
+  </script>
 
-    ${tex.block`a_j\,\hat p_{j-1} - \left(a_j + c_j + \lambda_x + \lambda_z\right)\hat p_j + c_j\,\hat p_{j+1} = \hat f_j, \qquad \lambda_x = \frac{2 - 2\cos(2\pi k_x / N_x)}{\Delta x^2},`}
+  <script id="underresolved-text" type="text/markdown">
+    ### When the grid is too coarse
 
-    where ${tex`a_j`} and ${tex`c_j`} come from the cell heights and ${tex`\lambda_z`} is defined like ${tex`\lambda_x`}. The numbers ${tex`\lambda`} are the eigenvalues of the second difference, the discrete counterpart of ${tex`k^2`}. Using them, and not ${tex`k^2`} itself, is what makes the solution satisfy the discrete equation exactly. What remains is one tridiagonal system in ${tex`y`} for each wavenumber pair, which is solved directly by elimination. The inverse transforms then return the pressure.
+    Nothing in the method prevents the Reynolds number from being raised beyond what the grid can follow, and it matters what happens then.
 
-    In the Fourier method the velocity is already held as amplitudes, so no transform is needed for this step, and the gradient and divergence in ${tex`x`} and ${tex`z`} are exact. The numbers ${tex`\lambda`} are then simply ${tex`k_x^2`} and ${tex`k_z^2`}. With fourth-order differences across the channel the system for each wavenumber pair has nine bands instead of three.
+    The absence of numerical dissipation does not depend on resolution. The convective operator conserves energy because of how its fluxes are formed, and the property holds on any grid, however coarse. The inviscid test below verifies it on a deliberately coarse, stretched grid. So an under-resolved run cannot dissipate energy numerically. The only sink remains the viscous term.
 
-    The solution is exact up to rounding. The mode with ${tex`k_x = k_z = 0`} needs one exception, since the pressure is determined only up to a constant and that system is singular. One of its equations is replaced by a condition fixing the constant.
+    That does not make an under-resolved run correct. It fails in a different way. Turbulence passes energy from large eddies to smaller ones until the eddies are small enough for viscosity to turn their motion into heat. The size at which this happens is the Kolmogorov length ${tex`\eta = (\nu^3/\varepsilon)^{1/4}`}, where ${tex`\varepsilon`} is the rate of dissipation. In a channel at ${tex`Re_\tau = 180`} it is about one and a half wall units near the wall and about four at the centre. If the grid cannot hold eddies of a few times that size, the energy arriving at the smallest resolved scale has nowhere to go. A dissipative scheme would remove it and hide the problem. This scheme leaves it there, and it accumulates as oscillations at the scale of the grid. The total energy stays bounded, so the run does not blow up, but the small scales are wrong, and through them the wall friction and everything else.
+  </script>
+
+  <script id="resolution-cost-text" type="text/markdown">
+    The practical rule for this kind of code is a streamwise spacing of about ten wall units, a spanwise spacing of about five, and a first row of about one wall unit at the wall. Since the wall unit shrinks as the Reynolds number rises, the number of grid points needed grows roughly as ${tex`Re_\tau^{9/4}`}. Going from ${tex`Re_\tau = 180`} to ${tex`400`} in the same box takes about six times as many points, and a smaller time step as well. The friction Reynolds number slider goes further than the grids offered can follow, on purpose, so that the failure can be seen.
+
+    Two indicators under the figure show where a run stands. The first is the grid spacing in wall units, computed from the wall shear stress the flow has at that moment. The second measures the solution itself. For a single wave of wavenumber ${tex`k`} on a grid of spacing ${tex`h`}, the ratio of the mean squared second difference to the mean squared first difference is ${tex`\tan^2(kh/2)`}. Applied to the streamwise velocity, the same ratio gives a typical wavenumber of the field, weighted towards the short waves that carry the gradients, and it is reported as a fraction of the largest wavenumber the grid can hold. A value of ${tex`0.25`} means the gradients are carried by waves of eight points. Above about ${tex`0.5`}, waves of fewer than four points dominate and the run should not be trusted. The spectra under the statistics give the fuller picture.
+  </script>
+
+  <script id="implementation-heading" type="text/markdown">
+    ## Implementation
   </script>
 
   <script id="precision-text" type="text/markdown">
     ### Single precision
 
-    WebGPU offers only single-precision arithmetic, about seven significant digits, where research codes normally use sixteen. The method tolerates this well. The divergence left after a time step is around ${tex`10^{-7}`} of the velocity gradients, and the growth rates and conservation properties tested below are unaffected. Quantities that are small differences of large numbers are the weak point. The factors of the tridiagonal systems and the trigonometric tables of the transforms are therefore computed in double precision on the CPU and stored, and an arbitrary initial condition is projected twice, since a single solve leaves a residual proportional to the size of the correction. For the same reason the implicit viscous step solves for the change in the velocity over a stage and not for the velocity itself, which would lose a digit or two at every stage.
+    WebGPU offers only single-precision arithmetic, about seven significant digits, where research codes normally use sixteen. The method tolerates this well. The divergence left after a time step is around ${tex`10^{-7}`} of the velocity gradients, and the growth rates and conservation properties tested below are unaffected. Quantities that are small differences of large numbers are the weak point. The factors of the pressure systems and the trigonometric tables of the transforms are therefore computed in double precision on the CPU and stored, and an arbitrary initial condition is projected twice, since a single solve leaves a residual proportional to the size of the correction. For the same reason the implicit viscous step solves for the change in the velocity over a stage and not for the velocity itself, which would lose a digit or two at every stage.
   </script>
 
   <script id="gpu-text" type="text/markdown">
@@ -1820,62 +1782,92 @@ ${summary.join('\n')}</div>`
 
     A GPU runs the same small program on thousands of threads at once and is limited mostly by how fast it can move data to and from memory. The implementation is organised around touching memory as few times as possible, and in order.
 
-    The state is one array holding ${tex`(u, v, w, p)`} for each cell, ordered so that ${tex`x`} varies fastest and each horizontal plane is a contiguous block. With second-order differences, one Runge–Kutta stage is eight passes over this data.
+    The velocity and pressure on the grid are one array holding ${tex`(u, v, w, p)`} for each point, ordered so that ${tex`x`} varies fastest and each horizontal plane is a contiguous block. The Fourier amplitudes are held in a second set of arrays that store only the retained two thirds of the wavenumbers in each direction. One Runge–Kutta stage is six passes over this data.
 
     | Pass | Work |
     |---|---|
-    | 1 | Convective, viscous and forcing terms, and the provisional velocity |
-    | 2 | Divergence of the provisional velocity |
-    | 3 | Fourier transform in ${tex`x`}, real to complex |
-    | 4 | Fourier transform in ${tex`z`} |
-    | 5 | Tridiagonal solves in ${tex`y`} |
-    | 6 | Inverse transform in ${tex`z`} |
-    | 7 | Inverse transform in ${tex`x`}, complex to real |
-    | 8 | Subtraction of the pressure gradient |
+    | 1 | Products formed from the grid values and transformed along ${tex`x`} |
+    | 2 | Transform along ${tex`z`} |
+    | 3 | Right-hand side, implicit viscous solve and provisional velocity |
+    | 4 | Pressure solve and projection |
+    | 5 | Inverse transform along ${tex`z`} |
+    | 6 | Inverse transform along ${tex`x`}, back to grid values |
+  </script>
+
+  <script id="gpu-fourier-text" type="text/markdown">
+    Eight fields go through the forward transform together. They are products of velocity components and, for the fluxes across the channel, differences of such products between rows, taken before the transform because differencing across the channel commutes with it. All are formed from the grid values as they are loaded into the transform, so they never exist as arrays of their own. The inverse transform returns the three velocity components together, and the grid values it writes are also what the figures and the statistics read.
   </script>
 
   <script id="gpu-fft-text" type="text/markdown">
-    In the transforms, each group of threads takes one line of the grid, copies it into a small block of fast memory that the group shares, performs every stage of the fast Fourier transform there, and writes the line back once. A line that runs along ${tex`z`} is not contiguous in memory, but it is read and written with a stride, so the data are never rearranged between passes. The input is real, so only half of the spectrum is computed and stored.
+    In the transforms, each group of threads takes one line of the grid, copies it into a small block of fast memory that the group shares, performs every stage of the fast Fourier transform there, and writes the line back once. A line that runs along ${tex`z`} is not contiguous in memory, but it is read and written with a stride, so the data are never rearranged between passes. The input is real, so only half of the spectrum is computed.
 
-    The tridiagonal elimination is sequential along ${tex`y`} but independent for each wavenumber pair, so one thread handles each pair and marches from one wall to the other and back. At every step the threads together read and write exactly one plane.
+    Passes 3 and 4 are sequential along ${tex`y`} but independent for each wavenumber pair, so one thread handles each pair. In pass 3 it climbs its column, assembling the right-hand side and eliminating the viscous systems, and substitutes on the way back down. In pass 4 it eliminates the pressure system down the column and substitutes back up. At every step the threads together read and write exactly one plane.
 
     Statistics are reduced on the GPU as well. The plane averages, the largest divergence and the quantities that set the time step come back to the CPU as a few hundred numbers. The velocity field itself is never copied back.
   </script>
 
-  <script id="gpu-fourier-text" type="text/markdown">
-    The Fourier method reorganises the stage around the transforms. Eight fields are transformed forward together, in one pass over the grid. They are products of velocity components, and with fourth-order differences three of them are differences across the channel of such products, taken before the transform because differencing across the channel commutes with it. All are formed from the grid values as they are loaded into the transform, so they never exist as arrays of their own. One pass then assembles the right-hand side and finds the provisional velocity, with one thread per wavenumber pair climbing its column. With fourth-order differences that is also where the implicit viscous systems are solved, eliminating on the way up and substituting on the way down. A second pass does the whole projection with one thread per wavenumber pair, eliminating down the column and substituting back up it. One inverse transform of the three components together returns the velocity to the grid for the next stage, which is also what the figures and statistics read. Wavenumbers beyond the retained two thirds are skipped wherever a pass can skip them.
+  <script id="second-order-heading" type="text/markdown">
+    ## The second-order alternatives
+
+    Two simpler methods can be selected in place of the default. One keeps the Fourier series and replaces the fourth-order differences across the channel with second-order ones. The other uses second-order differences in all three directions and is the classical scheme of this kind. They are kept for comparison. The same scenarios and the same validation tests run with all three, and the differences between them show what each refinement is worth.
   </script>
 
-  <script id="q-heading" type="text/markdown">
-    ## Seeing vortices
-
-    A vortex is easy to recognise and hard to define. Vorticity, the curl of the velocity, measures the local rate of rotation of the fluid, but it is large in any shear flow whether or not anything is swirling. The laminar flow next to a wall has strong vorticity and no vortices.
-
-    A more selective measure comes from the velocity gradient ${tex`\partial u_i / \partial x_j`}. Its symmetric part ${tex`\mathbf{S}`} describes the rate at which a fluid element is stretched and sheared, and its antisymmetric part ${tex`\boldsymbol{\Omega}`} the rate at which it rotates. Hunt, Wray and Moin proposed marking as a vortex the regions where rotation exceeds strain,
-
-    ${tex.block`Q = \tfrac{1}{2}\left(\lVert\boldsymbol{\Omega}\rVert^2 - \lVert\mathbf{S}\rVert^2\right) = -\tfrac{1}{2}\,\frac{\partial u_i}{\partial x_j}\frac{\partial u_j}{\partial x_i} > 0.`}
-
-    In a pure shear the two parts are equal and ${tex`Q`} vanishes, so the mean flow by itself contributes nothing. In practice one draws the surface on which ${tex`Q`} equals some positive threshold. The threshold is a free choice, and the picture depends on it. A high value shows only the strongest cores, and a low one fills the view.
-
-    No fixed value serves a flow that develops. The vortices of a growing disturbance are orders of magnitude weaker than those of the turbulence that follows, so a threshold suited to one shows nothing of the other or fills the channel. The threshold here is therefore a multiple of the root-mean-square of ${tex`Q`} over the whole channel at the current instant, and the status line reports the value in use. The surface then shows the strongest rotation present at each moment. It says nothing about how strong that is, which the wall shear and the fluctuation profiles show instead.
+  <script id="staggered-text" type="text/markdown">
+    The difference method staggers the unknowns in every direction. The domain is divided into cells, with the pressure at the centre of each cell and each velocity component at the centre of the faces it crosses, so that ${tex`u`} lives on the faces normal to ${tex`x`}, and so on.
   </script>
 
-  <script id="marching-text" type="text/markdown">
-    The surface is extracted with marching cubes, the algorithm of Lorensen and Cline. Take ${tex`Q`} at the centres of eight neighbouring cells as the corners of a small cube. Each corner is either above the threshold or below it, which gives 256 possible patterns. For each pattern a table lists the triangles that separate the corners above from those below, and the vertices of the triangles are placed along the edges of the cube where linear interpolation says the threshold is crossed. Cubes that the surface misses produce nothing.
-
-    On the GPU one thread examines each cube. A thread whose cube is crossed reserves space for its triangles in a shared buffer by incrementing a counter atomically, then writes them. The number of vertices goes straight into the arguments of the draw call, so neither the geometry nor its size returns to the CPU. The surface is shaded with the gradient of ${tex`Q`} as its normal, which keeps it smooth where the triangles are coarse, and coloured either by the streamwise velocity or by the distance from the nearer wall. With either choice, structures near the wall appear dark and those reaching into the middle of the channel appear bright. The velocity also distinguishes fast fluid from slow at the same height, and the distance shows more plainly how far a hairpin has lifted.
+  <script id="staggered-figure" type="module">
+    const staggeredFigure = html`<figure id="staggered-diagram"></figure>`;
+    staggeredFigure.innerHTML = staggeredCellDiagram({ ink, accent: palette[0], accent2: palette[1] }) +
+      '<figcaption>One cell in the x–y plane. The third component, w, sits on the faces normal to z in the same way.</figcaption>';
+    display(staggeredFigure);
   </script>
 
-  <script id="streaks-text" type="text/markdown">
-    Vortices are half of the picture near a wall. The other half is the streaks of slow fluid that they lift, which in turn give rise to new vortices. To show them, split the streamwise velocity into its average ${tex`\bar u(y)`} over the plane at each height and the remainder ${tex`u' = u - \bar u`}. The second surface in the view is drawn where ${tex`u'`} equals a chosen negative value, so it encloses fluid moving slower than its surroundings by at least that amount. It is extracted in the same way as the surface of ${tex`Q`}.
-
-    Seen together, the two surfaces show the relation described earlier. Hairpins sit astride a streak with their legs along its flanks, and in the turbulent channel the vortices near the wall lie beside the streaks, not on them. Like the threshold on ${tex`Q`}, the velocity deficit is a free choice, and for the same reason it is a multiple of the current root-mean-square of ${tex`u'`} over the channel.
+  <script id="staggered-why" type="text/markdown">
+    Each velocity component has its own control volume, centred on the face where it lives and shaded in the figure for ${tex`u`}. The convective flux through each face of that volume is formed from averages of the two nearest stored values, which conserves momentum and kinetic energy as the default scheme does. On a stretched grid the property survives if the carried value is the unweighted mean of its two neighbours and the carrying flux is weighted by cell height, as Verstappen and Veldman showed.
   </script>
 
-  <script id="volume-text" type="text/markdown">
-    A surface made of triangles shows a single level of the field, and a small change in the field can move it a long way, so that structures seem to appear and vanish abruptly. The default view therefore draws the same fields as a volume. For every pixel a ray is followed through the channel, and at each step along it the fields are read from a three-dimensional texture, which the GPU interpolates between the cells. The fluid is treated as transparent where a field is well below its threshold, as a faint haze from about a quarter of the threshold, and as nearly opaque just above it. Each step that contributes is lit as a surface would be, with the gradient of the field as its normal, and the contributions are added from front to back until the ray is blocked or leaves the channel. The result is close to the surface of the threshold, but its edge is soft and is resolved at the scale of a pixel, not of a cell, and the weaker field around a structure remains visible. The triangles of marching cubes are still available as the other choice of the control.
+  <script id="wavenumber-text" type="text/markdown">
+    The cost of second-order differences shows in what a difference does to a single wave ${tex`e^{ikx}`}. The exact derivative multiplies the wave by ${tex`ik`}. A difference on a grid of spacing ${tex`h`} multiplies it by ${tex`ik'`}, where the modified wavenumber ${tex`k'`} falls below ${tex`k`} as the wave becomes short compared with the grid.
+  </script>
 
-    Two settings govern the volume. The quality is the number of samples a ray takes per cell. Below about one, a structure a cell or two thick is stepped over or caught by a single sample, and shows bands and broken edges; the cost rises in proportion. The streak opacity makes the streaks translucent. At one a streak hides what is behind it, and at lower values the streaks recede to a faint background for the vortices.
+  <script id="wavenumber-figure" type="module">
+    const wavenumberData = d3.range(0, 1.0001, 0.01).flatMap((s) => {
+      const kh = Math.PI * s;
+      return [
+        { kh, value: kh, scheme: 'exact, and Fourier' },
+        { kh, value: 2 * Math.sin(kh / 2), scheme: 'difference across one cell (staggered)' },
+        { kh, value: Math.sin(kh), scheme: 'difference across two cells' },
+      ];
+    });
+    display(Plot.plot({
+      width: Math.min(width, 640),
+      height: 300,
+      color: { legend: true, range: [ink, palette[0], palette[1]] },
+      x: { label: 'k h', ticks: [0, Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4, Math.PI], tickFormat: (d) => ['0', 'π/4', 'π/2', '3π/4', 'π'][Math.round((4 * d) / Math.PI)] },
+      y: { label: 'k′ h' },
+      marks: [
+        Plot.line(wavenumberData, { x: 'kh', y: 'value', stroke: 'scheme', z: 'scheme' }),
+      ],
+    }));
+  </script>
+
+  <script id="wavenumber-after" type="text/markdown">
+    The shortest wave a grid can hold has two points per wavelength, ${tex`kh = \pi`}. A wave with eight points per wavelength, ${tex`kh = \pi/4`}, is differentiated with an error of 2.6 percent by a difference across one cell and 10 percent by a difference across two. The staggered grid uses the first kind for the pressure gradient and the divergence, and the convective term mixes the two. Fourier series make no such error at any retained wavenumber, so a second-order code needs roughly twice as many points in each direction to reach the same fidelity. Against that, a stage of the difference method needs two two-dimensional transforms where the Fourier methods need eleven, and its largest effective wavenumber is about half as large, which doubles the convective limit on the time step.
+  </script>
+
+  <script id="second-order-time-text" type="text/markdown">
+    Both methods advance every term explicitly with the same Runge–Kutta scheme. The viscous term then limits the time step too, through the reach of the stability region along the negative real axis, which is ${tex`2.51`}. A step that satisfies the convective and the viscous limit separately can still be unstable when both terms act at once, so the two are combined. If a step uses a fraction ${tex`a`} of the first limit and ${tex`b`} of the second, it is chosen so that ${tex`a^2 + b^2 = 0.8^2`}, which lies inside the stable region whichever term dominates. In the turbulent scenario the viscous limit is the tighter of the two.
+
+    With every term explicit, the projection introduces no error of its own. Each stage starts from a field without divergence and the projection is a linear operation, so the result is identical to applying the Runge–Kutta scheme directly to the constrained equations.
+  </script>
+
+  <script id="second-order-poisson-text" type="text/markdown">
+    In the difference method the pressure equation is solved by transforming the divergence in ${tex`x`} and ${tex`z`}. For each pair of wavenumbers the transformed pressure ${tex`\hat p_j`} on row ${tex`j`} satisfies
+
+    ${tex.block`a_j\,\hat p_{j-1} - \left(a_j + c_j + \lambda_x + \lambda_z\right)\hat p_j + c_j\,\hat p_{j+1} = \hat f_j, \qquad \lambda_x = \frac{2 - 2\cos(2\pi k_x / N_x)}{\Delta x^2},`}
+
+    where ${tex`a_j`} and ${tex`c_j`} come from the cell heights and ${tex`\lambda_z`} is defined like ${tex`\lambda_x`}. The numbers ${tex`\lambda`} are the eigenvalues of the second difference, the discrete counterpart of ${tex`k^2`}. Using them, and not ${tex`k^2`} itself, is what makes the solution satisfy the discrete equation exactly. What remains is one tridiagonal system in ${tex`y`} for each wavenumber pair, solved by elimination with one thread per pair. A stage is then eight passes over the grid: the explicit terms and the provisional velocity, its divergence, two forward transforms, the tridiagonal solves, two inverse transforms, and the subtraction of the pressure gradient.
   </script>
 
   <script id="validation-heading" type="text/markdown">
@@ -1887,14 +1879,14 @@ ${summary.join('\n')}</div>`
   <script id="flow-validation-text" type="text/markdown">
     ### The flow solver
 
-    Each group of tests isolates one part of the method.
+    Each group of tests isolates one part of the method. They run with the method selected in the controls.
 
     | Test | What it establishes |
     |---|---|
     | Projection | The velocity is free of divergence to rounding error, initially and after stepping |
-    | Taylor–Green vortex | An exact decaying solution in the periodic directions is reproduced, with error falling as the square of the grid spacing |
-    | Inviscid energy | Without viscosity the kinetic energy is conserved on a stretched grid between walls. With second-order differences across the channel the remaining drift comes from the time scheme and falls as the cube of the time step. With fourth-order differences there is a small additional drift from the rows next to the walls |
-    | Poiseuille flow | The forced laminar profile is steady. With fourth-order differences the test checks that the parabola barely moves |
+    | Taylor–Green vortex | An exact decaying solution in the periodic directions is reproduced, to rounding error with Fourier series and with an error that falls as the square of the grid spacing with differences |
+    | Inviscid energy | Without viscosity the kinetic energy is conserved on a stretched grid between walls, up to the error of the time scheme and, with fourth-order differences, the small drift from the rows next to the walls |
+    | Poiseuille flow | The forced laminar profile is steady |
     | Start-up from rest | The approach to that profile under a constant force follows the exact series solution |
     | Orr–Sommerfeld eigenvalue | The stability solver agrees with the value published by Orszag in 1971 |
     | Tollmien–Schlichting wave | A small wave grows in the flow solver at the rate linear theory predicts |
@@ -1931,9 +1923,9 @@ ${summary.join('\n')}</div>`
   </script>
 
   <script id="validation-text" type="text/markdown">
-    ### The pressure solver
+    ### The pressure solver of the difference method
 
-    These tests exercise the transforms and the tridiagonal solve alone. The transforms are compared with a direct evaluation of the Fourier sum. The solver is then given right-hand sides whose exact discrete solution is known, on uniform and stretched grids, and finally a smooth continuous problem, for which the error must fall as the square of the grid spacing.
+    These tests exercise the transforms and the tridiagonal solve of the difference method alone. The transforms are compared with a direct evaluation of the Fourier sum. The solver is then given right-hand sides whose exact discrete solution is known, on uniform and stretched grids, and finally a smooth continuous problem, for which the error must fall as the square of the grid spacing.
   </script>
 
   <script id="validation-run" type="module">
@@ -1960,7 +1952,7 @@ ${summary.join('\n')}</div>`
   <script id="benchmark-text" type="text/markdown">
     ### Timing
 
-    The time each pass of the pressure solve takes on the GPU, averaged over repeated solves. Per-pass times need the `timestamp-query` feature of WebGPU. Without it only the total is reported.
+    This measures the time each pass of that pressure solve takes on the GPU, averaged over repeated solves. Per-pass times need the `timestamp-query` feature of WebGPU. Without it only the total is reported.
   </script>
 
   <script id="benchmark-inputs" type="module">
@@ -2006,13 +1998,15 @@ ${summary.join('\n')}</div>`
   <script id="limitations-text" type="text/markdown">
     ## Limitations
 
-    The simulation is honest about what it resolves, but several things separate it from a research calculation.
+    Several things separate the simulation from a research calculation.
 
-    Even the default method is only as good as its grid, and the second-order alternatives need considerably finer ones. With fourth-order differences across the channel, conservation of energy is not quite exact in the rows next to the walls. The default grids are chosen to run interactively and are coarser than a careful study would use, particularly for the late stages of transition, where thin shear layers form. Grid-scale oscillations in the slices are the sign that a run has outgrown its grid.
+    The default grids are chosen to run interactively and are coarser than a careful study would use, particularly for the late stages of transition, where thin shear layers form. Grid-scale oscillations in the slices are the sign that a run has outgrown its grid. The hairpin train of the localized disturbance depends on the amplitude of the disturbance and on the grid, and has not been checked for convergence as the grid is refined.
+
+    With fourth-order differences across the channel, conservation of energy is not quite exact in the rows next to the walls.
 
     The periodic box replaces development along the channel with development in time. The two are related but not identical, and a box one wavelength long cannot represent anything longer than itself. The smallest boxes offered for the turbulent scenario are close to the minimal size that sustains turbulence, and the statistics of such boxes differ from those of a large channel away from the walls.
 
-    The statistics shown are instantaneous averages over planes. Comparison with published profiles requires averaging over a long time as well, which the notebook does not yet do.
+    The time-averaged statistics match the reference data only in a larger box and on a finer grid than the defaults, and the averaging times that are practical here are short beside those of published work.
 
     Arithmetic is single precision. Nothing tested here is limited by it, but very small disturbances, below about ${tex`10^{-5}`} of the mean flow, cannot be followed accurately.
   </script>
@@ -2022,14 +2016,15 @@ ${summary.join('\n')}</div>`
 
     **The flow and its transition**
 
-    - Orszag, S. A. (1971). Accurate solution of the Orr–Sommerfeld stability equation. *Journal of Fluid Mechanics* 50, 689–703.
     - Klebanoff, P. S., Tidstrom, K. D. & Sargent, L. M. (1962). The three-dimensional nature of boundary-layer instability. *Journal of Fluid Mechanics* 12, 1–34.
+    - Orszag, S. A. (1971a). Accurate solution of the Orr–Sommerfeld stability equation. *Journal of Fluid Mechanics* 50, 689–703.
+    - Ellingsen, T. & Palm, E. (1975). Stability of linear flow. *Physics of Fluids* 18, 487–488.
+    - Landahl, M. T. (1980). A note on an algebraic instability of inviscid parallel shear flows. *Journal of Fluid Mechanics* 98, 243–251.
     - Orszag, S. A. & Patera, A. T. (1983). Secondary instability of wall-bounded shear flows. *Journal of Fluid Mechanics* 128, 347–385.
+    - Acarlar, M. S. & Smith, C. R. (1987). A study of hairpin vortices in a laminar boundary layer. *Journal of Fluid Mechanics* 175, 1–41 and 43–83.
     - Herbert, T. (1988). Secondary instability of boundary layers. *Annual Review of Fluid Mechanics* 20, 487–526.
     - Gilbert, N. & Kleiser, L. (1990). Near-wall phenomena in transition to turbulence. In *Near-Wall Turbulence* (ed. S. J. Kline & N. H. Afgan), 7–27. Hemisphere.
-    - Landahl, M. T. (1980). A note on an algebraic instability of inviscid parallel shear flows. *Journal of Fluid Mechanics* 98, 243–251.
     - Henningson, D. S., Lundbladh, A. & Johansson, A. V. (1993). A mechanism for bypass transition from localized disturbances in wall-bounded shear flows. *Journal of Fluid Mechanics* 250, 169–207.
-    - Acarlar, M. S. & Smith, C. R. (1987). A study of hairpin vortices in a laminar boundary layer. *Journal of Fluid Mechanics* 175, 1–41 and 43–83.
     - Schmid, P. J. & Henningson, D. S. (2001). *Stability and Transition in Shear Flows*. Springer.
 
     **Wall turbulence**
@@ -2037,25 +2032,26 @@ ${summary.join('\n')}</div>`
     - Kim, J., Moin, P. & Moser, R. (1987). Turbulence statistics in fully developed channel flow at low Reynolds number. *Journal of Fluid Mechanics* 177, 133–166.
     - Jiménez, J. & Moin, P. (1991). The minimal flow unit in near-wall turbulence. *Journal of Fluid Mechanics* 225, 213–240.
     - Hamilton, J. M., Kim, J. & Waleffe, F. (1995). Regeneration mechanisms of near-wall turbulence structures. *Journal of Fluid Mechanics* 287, 317–348.
+    - Moser, R. D., Kim, J. & Mansour, N. N. (1999). Direct numerical simulation of turbulent channel flow up to Re_τ = 590. *Physics of Fluids* 11, 943–945.
 
     **Numerical method**
 
     - Harlow, F. H. & Welch, J. E. (1965). Numerical calculation of time-dependent viscous incompressible flow of fluid with free surface. *Physics of Fluids* 8, 2182–2189.
     - Chorin, A. J. (1968). Numerical solution of the Navier–Stokes equations. *Mathematics of Computation* 22, 745–762.
-    - Morinishi, Y., Lund, T. S., Vasilyev, O. V. & Moin, P. (1998). Fully conservative higher order finite difference schemes for incompressible flow. *Journal of Computational Physics* 143, 90–124.
-    - Vasilyev, O. V. (2000). High order finite difference schemes on non-uniform meshes with good conservation properties. *Journal of Computational Physics* 157, 746–761.
-    - Verstappen, R. W. C. P. & Veldman, A. E. P. (2003). Symmetry-preserving discretization of turbulent flow. *Journal of Computational Physics* 187, 343–368.
-    - Moser, R. D., Kim, J. & Mansour, N. N. (1999). Direct numerical simulation of turbulent channel flow up to Re_τ = 590. *Physics of Fluids* 11, 943–945.
+    - Orszag, S. A. (1971b). On the elimination of aliasing in finite-difference schemes by filtering high-wavenumber components. *Journal of the Atmospheric Sciences* 28, 1074.
+    - Orszag, S. A. & Patterson, G. S. (1972). Numerical simulation of three-dimensional homogeneous isotropic turbulence. *Physical Review Letters* 28, 76–79.
     - Le, H. & Moin, P. (1991). An improvement of fractional step methods for the incompressible Navier–Stokes equations. *Journal of Computational Physics* 92, 369–379.
     - Spalart, P. R., Moser, R. D. & Rogers, M. M. (1991). Spectral methods for the Navier–Stokes equations with one infinite and two periodic directions. *Journal of Computational Physics* 96, 297–324.
-    - Trefethen, L. N. (2000). *Spectral Methods in MATLAB*. SIAM.
-    - Orszag, S. A. & Patterson, G. S. (1972). Numerical simulation of three-dimensional homogeneous isotropic turbulence. *Physical Review Letters* 28, 76–79.
+    - Morinishi, Y., Lund, T. S., Vasilyev, O. V. & Moin, P. (1998). Fully conservative higher order finite difference schemes for incompressible flow. *Journal of Computational Physics* 143, 90–124.
     - Stam, J. (1999). Stable fluids. *Proceedings of SIGGRAPH 99*, 121–128.
+    - Trefethen, L. N. (2000). *Spectral Methods in MATLAB*. SIAM.
+    - Vasilyev, O. V. (2000). High order finite difference schemes on non-uniform meshes with good conservation properties. *Journal of Computational Physics* 157, 746–761.
+    - Verstappen, R. W. C. P. & Veldman, A. E. P. (2003). Symmetry-preserving discretization of turbulent flow. *Journal of Computational Physics* 187, 343–368.
 
-    **Visualization**
+    **Visualisation**
 
-    - Hunt, J. C. R., Wray, A. A. & Moin, P. (1988). Eddies, streams, and convergence zones in turbulent flows. *Center for Turbulence Research, Proceedings of the Summer Program*, 193–208.
     - Lorensen, W. E. & Cline, H. E. (1987). Marching cubes: a high resolution 3D surface construction algorithm. *Computer Graphics* 21, 163–169.
+    - Hunt, J. C. R., Wray, A. A. & Moin, P. (1988). Eddies, streams, and convergence zones in turbulent flows. *Center for Turbulence Research, Proceedings of the Summer Program*, 193–208.
   </script>
 
 </notebook>
