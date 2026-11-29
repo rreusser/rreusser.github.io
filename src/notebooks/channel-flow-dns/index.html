@@ -1055,7 +1055,7 @@
     const shown = new Map();
     const drawPlots = () => {
       const stats = live.stats;
-      const targets = [plotHolder, miniStatistics].filter((el) => onScreen(el) && shown.get(el) !== stats.time);
+      const targets = [plotHolder, miniStatistics].filter((el) => inView(el) && shown.get(el) !== stats.time);
       if (targets.length === 0) return;
       for (const el of targets) shown.set(el, stats.time);
       // Between two walls the two halves are averaged. Under a free-slip
@@ -1110,7 +1110,7 @@
       }
     };
     // Laid out and within the window; a plot in a closed section is neither.
-    function onScreen(element) {
+    function inView(element) {
       const box = element.getBoundingClientRect();
       return box.width > 0 && box.bottom >= 0 && box.top <= window.innerHeight;
     }
