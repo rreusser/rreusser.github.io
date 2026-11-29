@@ -10,7 +10,13 @@
  *   0 sum u      1 sum u^2    2 sum v^2 (on the face below)    3 sum w^2
  *   4 sum u v (both at the cell centre)
  *   5 max of the convective rate that limits the time step
- *   6 max |div u| (finite-difference solver only)     7 sum w
+ *   6 max |div u| (finite-difference solver)          7 sum w
+ *
+ * For the Fourier solver, which may run in a frame of reference moving
+ * along x, slots 5 and 6 instead hold the largest of A u + B and of
+ * -A u + B, where A |u| is the streamwise part of the convective rate and B
+ * the rest. In a frame moving at speed c the rate is the larger of
+ * (slot 5) - A c and (slot 6) + A c, so one reduction serves every c.
  *   8, 9   sums of the squared second and first differences of u in x
  *   10, 11 the same in z
  */
@@ -67,8 +73,12 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     let vc = 0.5 * (c.y + yp.y);
     s += vec4f(c.x, c.x * c.x, c.y * c.y, c.z * c.z);
     let div = ${collocated ? '0.0' : '(xp.x - c.x) * IDX + (zp.z - c.z) * IDZ + (yp.y - c.y) * ih'};
-    let cfl = ${cflX} * abs(c.x) * IDX + ${cflZ} * abs(c.z) * IDZ + ${cflY} * abs(c.y) * ih;
-    t = vec4f(t.x + uc * vc, max(t.y, cfl), max(t.z, abs(div)), t.w + c.z);
+    ${collocated
+      ? `let along = ${cflX} * c.x * IDX;
+    let rest = ${cflZ} * abs(c.z) * IDZ + ${cflY} * abs(c.y) * ih;
+    t = vec4f(t.x + uc * vc, max(t.y, rest + along), max(t.z, rest - along), t.w + c.z);`
+      : `let cfl = ${cflX} * abs(c.x) * IDX + ${cflZ} * abs(c.z) * IDZ + ${cflY} * abs(c.y) * ih;
+    t = vec4f(t.x + uc * vc, max(t.y, cfl), max(t.z, abs(div)), t.w + c.z);`}
   }
   cols[gid.x + NX * gid.y] = Stats(s, t, r);
 }
@@ -188,8 +198,21 @@ export function createFlowStatistics(device, { cfg, state, ymesh, sim, grid, div
           profileZ: Float64Array.from({ length: Ny }, (_, j) => fraction(at(j, 10), at(j, 11), at(j, 1))),
         };
         const height = yFaces[Ny] - yFaces[0];
+        if (cfg.collocated) {
+          // The convective rate in a frame moving at speed c along x is
+          // max(cflForward - cflStreamwise c, cflBackward + cflStreamwise c).
+          out.cflForward = 0;
+          out.cflBackward = 0;
+          out.cflStreamwise = (cfg.cflX ?? 1) / cfg.dx;
+        }
         for (let j = 0; j < Ny; j++) {
-          out.maxCfl = Math.max(out.maxCfl, at(j, 5));
+          if (cfg.collocated) {
+            out.cflForward = Math.max(out.cflForward, at(j, 5));
+            out.cflBackward = Math.max(out.cflBackward, at(j, 6));
+            out.maxCfl = Math.max(out.cflForward, out.cflBackward);
+          } else {
+            out.maxCfl = Math.max(out.maxCfl, at(j, 5));
+          }
           out.maxDivergence = Math.max(
             out.maxDivergence,
             divergence ? raw[STAT_FLOATS * Ny + j] : at(j, 6)

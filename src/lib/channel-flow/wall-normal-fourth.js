@@ -267,6 +267,7 @@ fn sample(i: u32, k: u32, row: u32) -> array<f32, ${FOURTH_ORDER_PRODUCTS}> {
 function predictorShader(cfg, header) {
   const F = FOURTH_ORDER_PRODUCTS;
   const ghosts = wallRules(cfg);
+  const implicit = !!cfg.implicitViscosity;
   return /* wgsl */ `
 ${header}
 @group(0) @binding(0) var<storage, read> spec: array<vec2f>;
@@ -275,7 +276,39 @@ ${header}
 @group(0) @binding(3) var<storage, read_write> star: array<vec2f>;
 ${metricWGSL(4, ghosts)}
 @group(0) @binding(5) var<uniform> params: Params;
-
+${implicit ? `// The wall-normal part of the viscous operator, row by row: seven entries
+// for a centre field (u, w), then seven for the face field v.
+@group(0) @binding(6) var<storage, read> bands: array<f32>;
+// Per site, what back substitution needs: three entries of the eliminated
+// row for the centre fields and three for v.
+@group(0) @binding(7) var<storage, read_write> factors: array<f32>;
+// The pressure on any row, mirrored through the walls like phi.
+fn pp(col: u32, j: i32) -> vec2f { return spec[4u * (col + PLANE * rc(j)) + 3u]; }
+// One row of a banded system with three entries either side of the
+// diagonal, reduced with the three rows before it. Those are already
+// reduced and scaled to a unit diagonal, so that row r - q reads
+// x[r - q] + c.x x[r - q + 1] + c.y x[r - q + 2] + c.z x[r - q + 3] = y.
+struct Row { lower: vec3f, d: f32, upper: vec3f }
+fn bandRow(o: u32, shift: f32) -> Row {
+  let t = params.theta;
+  return Row(
+    -t * vec3f(bands[o], bands[o + 1u], bands[o + 2u]),
+    shift - t * bands[o + 3u],
+    -t * vec3f(bands[o + 4u], bands[o + 5u], bands[o + 6u]));
+}
+// Multipliers of rows r - 3, r - 2, r - 1 and the reduced row's reciprocal
+// pivot and scaled upper entries.
+struct Reduced { m: vec3f, inv: f32, c: vec3f }
+fn reduce(row: Row, c3: vec3f, c2: vec3f, c1: vec3f) -> Reduced {
+  let m3 = row.lower.x;
+  let m2 = row.lower.y - m3 * c3.x;
+  let m1 = row.lower.z - m3 * c3.y - m2 * c2.x;
+  let d = row.d - m3 * c3.z - m2 * c2.y - m1 * c1.x;
+  let u = vec3f(row.upper.x - m2 * c2.z - m1 * c1.y, row.upper.y - m1 * c1.z, row.upper.z);
+  let inv = 1.0 / d;
+  return Reduced(vec3f(m3, m2, m1), inv, u * inv);
+}
+` : ''}
 ${centreAccessor('sc', 'c: u32, col: u32, ', 'vec2f', (r) => `spec[4u * (col + PLANE * (${r})) + c]`)}
 ${faceAccessor('sv', 'col: u32, ', 'vec2f', 'vec2f(0.0)', (r) => `spec[4u * (col + PLANE * (${r})) + 1u]`)}
 // d/dy of a centre field at face f, and of the face field v at centre c.
@@ -308,7 +341,21 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   var gw1 = slope(2u, col, -1); var gw2 = slope(2u, col, 0); var gw3 = slope(2u, col, 1);
   // The slope two rows below the wall is never used.
   var gv1 = vec2f(0.0); var gv2 = slopeV(col, -1); var gv3 = slopeV(col, 0);
-
+${implicit ? `
+  // With the viscous term implicit, the change x in each component solves
+  //   (1 - theta (L - k^2)) x = right-hand side
+  // up its column, L being the wall-normal part of the operator. The
+  // matrix depends on the wavenumber and on the time step, so it is
+  // reduced here as the thread climbs, keeping the last three reduced rows
+  // and right-hand sides at hand, and solved on the way back down.
+  let aDt = 1.0 / params.invAlphaDt;
+  let diagonal = 1.0 + params.theta * (kx * kx + kz * kz);
+  var cc1 = vec3f(0.0); var cc2 = vec3f(0.0); var cc3 = vec3f(0.0);
+  var cf1 = vec3f(0.0); var cf2 = vec3f(0.0); var cf3 = vec3f(0.0);
+  var yu1 = vec2f(0.0); var yu2 = vec2f(0.0); var yu3 = vec2f(0.0);
+  var yw1 = vec2f(0.0); var yw2 = vec2f(0.0); var yw3 = vec2f(0.0);
+  var yv1 = vec2f(0.0); var yv2 = vec2f(0.0); var yv3 = vec2f(0.0);
+` : ''}
   for (var r = 0u; r < NY; r++) {
     let j = i32(r);
     let s = col + PLANE * r;
@@ -324,19 +371,81 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     let uw = prod[${F}u * s + 1u];
     let convU = mulI(kx, prod[${F}u * s]) + mulI(kz, uw) + prod[${F}u * s + 3u];
     let viscU = -(kx * kx + kz * kz) * u0 + iJc(j) * ${D('gu2', 'gu1', 'gu3', 'gu0')};
-    var ru = -convU + params.nu * viscU;
+    var ru = -convU${implicit ? '' : ' + params.nu * viscU'};
     let convW = mulI(kx, uw) + mulI(kz, prod[${F}u * s + 2u]) + prod[${F}u * s + 4u];
     let viscW = -(kx * kx + kz * kz) * w0 + iJc(j) * ${D('gw2', 'gw1', 'gw3', 'gw0')};
-    let rw = -convW + params.nu * viscW;
+    var rw = -convW${implicit ? '' : ' + params.nu * viscW'};
+    // In a frame moving along x at speed c, d/dt gains c d/dx.
+    ru += mulI(kx * params.frame, u0);
+    rw += mulI(kx * params.frame, w0);
     if (m == 0u && n == 0u) { ru.x += params.fx * ${(cfg.Nx * cfg.Nz).toFixed(1)}; }
 
     var rv = vec2f(0.0);
+    var viscV = vec2f(0.0);
     if (j > 0) {
       let conv = mulI(kx, prod[${F}u * s + 5u]) + mulI(kz, prod[${F}u * s + 6u]) + prod[${F}u * s + 7u];
-      let visc = -(kx * kx + kz * kz) * v0 + iJf(j) * ${D('gv2', 'gv1', 'gv3', 'gv0')};
-      rv = -conv + params.nu * visc;
+      viscV = -(kx * kx + kz * kz) * v0 + iJf(j) * ${D('gv2', 'gv1', 'gv3', 'gv0')};
+      rv = -conv${implicit ? '' : ' + params.nu * viscV'} + mulI(kx * params.frame, v0);
     }
+${implicit ? `
+    // Right-hand sides, for the change in each component over the stage:
+    // the explicit terms, the viscous term of the present velocity, both
+    // halves of it, and the gradient of the pressure as it stands. The
+    // projection then only has to find the change in the pressure. Solving
+    // for the change keeps the rounding of the solve in proportion to it;
+    // solving for the velocity itself loses a digit or two in single
+    // precision, every stage.
+    let p0 = spec[4u * s + 3u];
+    var yu = params.a * ru + params.b * rprev[4u * s] + 2.0 * params.theta * viscU - aDt * mulI(kx, p0);
+    var yw = params.a * rw + params.b * rprev[4u * s + 2u] + 2.0 * params.theta * viscW - aDt * mulI(kz, p0);
+    var yv = vec2f(0.0);
+    if (j > 0) {
+      let gradP = iJf(j) * ${D('pp(col, j)', 'pp(col, j - 1)', 'pp(col, j + 1)', 'pp(col, j - 2)')};
+      yv = params.a * rv + params.b * rprev[4u * s + 1u] + 2.0 * params.theta * viscV - aDt * gradP;
+    }
+    rprev[4u * s] = ru;
+    rprev[4u * s + 1u] = rv;
+    rprev[4u * s + 2u] = rw;
 
+    let centre = reduce(bandRow(14u * r, diagonal), cc3, cc2, cc1);
+    yu = (yu - centre.m.x * yu3 - centre.m.y * yu2 - centre.m.z * yu1) * centre.inv;
+    yw = (yw - centre.m.x * yw3 - centre.m.y * yw2 - centre.m.z * yw1) * centre.inv;
+    cc3 = cc2; cc2 = cc1; cc1 = centre.c;
+    yu3 = yu2; yu2 = yu1; yu1 = yu;
+    yw3 = yw2; yw2 = yw1; yw1 = yw;
+    let face = reduce(bandRow(14u * r + 7u, diagonal), cf3, cf2, cf1);
+    yv = (yv - face.m.x * yv3 - face.m.y * yv2 - face.m.z * yv1) * face.inv;
+    cf3 = cf2; cf2 = cf1; cf1 = face.c;
+    yv3 = yv2; yv2 = yv1; yv1 = yv;
+
+    star[4u * s] = yu;
+    star[4u * s + 1u] = yv;
+    star[4u * s + 2u] = yw;
+    factors[6u * s] = centre.c.x; factors[6u * s + 1u] = centre.c.y; factors[6u * s + 2u] = centre.c.z;
+    factors[6u * s + 3u] = face.c.x; factors[6u * s + 4u] = face.c.y; factors[6u * s + 5u] = face.c.z;
+  }
+
+  // Back substitution, keeping the three rows above at hand.
+  var xu1 = vec2f(0.0); var xu2 = vec2f(0.0); var xu3 = vec2f(0.0);
+  var xw1 = vec2f(0.0); var xw2 = vec2f(0.0); var xw3 = vec2f(0.0);
+  var xv1 = vec2f(0.0); var xv2 = vec2f(0.0); var xv3 = vec2f(0.0);
+  for (var r = NY; r > 0u; ) {
+    r--;
+    let s = col + PLANE * r;
+    let c = vec3f(factors[6u * s], factors[6u * s + 1u], factors[6u * s + 2u]);
+    let f = vec3f(factors[6u * s + 3u], factors[6u * s + 4u], factors[6u * s + 5u]);
+    let xu = star[4u * s] - c.x * xu1 - c.y * xu2 - c.z * xu3;
+    let xw = star[4u * s + 2u] - c.x * xw1 - c.y * xw2 - c.z * xw3;
+    let xv = star[4u * s + 1u] - f.x * xv1 - f.y * xv2 - f.z * xv3;
+    xu3 = xu2; xu2 = xu1; xu1 = xu;
+    xw3 = xw2; xw2 = xw1; xw1 = xw;
+    xv3 = xv2; xv2 = xv1; xv1 = xv;
+    star[4u * s] = spec[4u * s] + xu;
+    star[4u * s + 1u] = spec[4u * s + 1u] + xv;
+    star[4u * s + 2u] = spec[4u * s + 2u] + xw;
+  }
+}
+` : `
     star[4u * s] = u0 + params.a * ru + params.b * rprev[4u * s];
     star[4u * s + 1u] = spec[4u * s + 1u] + params.a * rv + params.b * rprev[4u * s + 1u];
     star[4u * s + 2u] = w0 + params.a * rw + params.b * rprev[4u * s + 2u];
@@ -345,7 +454,7 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     rprev[4u * s + 2u] = rw;
   }
 }
-`;
+`}`;
 }
 
 const divergenceOf = (field) =>
@@ -411,7 +520,9 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     let p = phi[s];
     spec[4u * s] = star[4u * s] - mulI(kx, p);
     spec[4u * s + 2u] = star[4u * s + 2u] - mulI(kz, p);
-    spec[4u * s + 3u] = p * params.invAlphaDt;
+    // phi is the whole pressure when every term is explicit, and the
+    // change in it when the pressure is carried from stage to stage.
+    spec[4u * s + 3u] = params.carry * spec[4u * s + 3u] + p * params.invAlphaDt;
     var v = vec2f(0.0);
     if (r > 0u) {
       v = star[4u * s + 1u]
@@ -556,6 +667,35 @@ export function fourthOrderWallNormal(cfg, mapping, waveX, waveZ) {
   }
   if (!(worstPivot > 1e-10)) throw new Error('Pressure factorisation met a vanishing pivot');
 
+  // The wall-normal part of the viscous operator as banded rows, for the
+  // implicit solve: found, like the pressure operator, by applying the
+  // shader's own stencils and ghost rules to unit vectors. Row j holds the
+  // entries for columns j - 3 .. j + 3 of the operator on a centre field,
+  // then those of the operator on v. On the wall itself v is zero and its
+  // row is empty.
+  const VISCOUS_BAND = 3;
+  const bands = new Float32Array(14 * Ny);
+  const centreGhost = (get) => (j) => {
+    if (j >= 0 && j < Ny) return get(j);
+    if (j < 0) return ghosts.lo.centre[-1 - j].reduce((s, w, k) => s + w * get(k), 0);
+    return ghosts.hi.centre[j - Ny].reduce((s, w, k) => s + w * get(Ny - 1 - k), 0);
+  };
+  const store = (offset, row, column, value) => {
+    if (value === 0) return;
+    if (Math.abs(column - row) > VISCOUS_BAND) throw new Error('Viscous operator is wider than its band');
+    bands[14 * row + offset + (column - row + VISCOUS_BAND)] = value;
+  };
+  for (let k = 0; k < Ny; k++) {
+    const lo = Math.max(0, k - 2 * VISCOUS_BAND), hi = Math.min(Ny - 1, k + 2 * VISCOUS_BAND);
+    const e = centreGhost((j) => (j === k ? 1 : 0));
+    const slope = (f) => iJf(f) * d4(e(f), e(f - 1), e(f + 1), e(f - 2));
+    for (let c = lo; c <= hi; c++) store(0, c, k, iJc(c) * d4(slope(c + 1), slope(c), slope(c + 2), slope(c - 1)));
+    if (k === 0) continue;
+    const g = faceGhost((j) => (j === k ? 1 : 0));
+    const slopeV = (c) => iJc(c) * d4(g(c + 1), g(c), g(c + 2), g(c - 1));
+    for (let f = Math.max(1, lo); f <= hi; f++) store(7, f, k, iJf(f) * d4(slopeV(f), slopeV(f - 1), slopeV(f + 1), slopeV(f - 2)));
+  }
+
   // Row data in the layout the statistics and Q-criterion shaders expect.
   const statsMesh = new Float32Array(4 * Ny);
   for (let j = 0; j < Ny; j++) {
@@ -586,7 +726,7 @@ export function fourthOrderWallNormal(cfg, mapping, waveX, waveZ) {
     projectionShader,
     divergenceShader,
     yFaces, yCenters, heights, faceSpacings,
-    tables: { metric, lu, statsMesh },
+    tables: { metric, lu, statsMesh, bands },
     wallSlopes,
     // The widest effective wavenumbers of the differences, relative to the
     // second-order ones, for the time-step limits.

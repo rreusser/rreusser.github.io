@@ -23,9 +23,9 @@ struct Params {
   nu: f32,
   fx: f32,
   invAlphaDt: f32, // 1 / (dt * (gamma + zeta))
-  pad0: f32,
-  pad1: f32,
-  pad2: f32,
+  frame: f32,      // speed of the frame of reference along x (Fourier solver)
+  theta: f32,      // dt * (gamma + zeta) * nu / 2 with implicit viscosity, else 0
+  carry: f32,      // 1 if the pressure accumulates from stage to stage, else 0
 }
 
 // Per-row mesh data: (1 / h_j, 1 / (yc_j - yc_{j-1}), 1 / (yc_{j+1} - yc_j),

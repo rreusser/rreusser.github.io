@@ -46,6 +46,15 @@
  * transform. The inverse unpacks in the same two steps. Both go through the
  * scratch buffer a few rows at a time, so it stays small.
  *
+ * The flow may be solved in a frame of reference that moves along x at a
+ * speed c, set in `sim.frameSpeed`. The velocities stay those seen from the
+ * walls, which stay at rest; only the grid moves, so the one change to the
+ * equations is that d/dt gains c d/dx, a multiplication by i kx c, and the
+ * discretisation in space is otherwise untouched. The time step is then
+ * limited by the speed of the fluid relative to the grid, which with c
+ * midway between the fastest and slowest fluid is half what it is past a
+ * grid at rest. `sim.frameOffset` is how far the grid has travelled.
+ *
  * The physical velocity is therefore always current, and is what `state`
  * exposes: vec4f(u, v, w, p) per grid point at index i + Nx * (k + Nz * j),
  * with u, w and p at the cell centre in y and v on the face below. Unlike
@@ -199,8 +208,11 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
 
   var ru = -(mulI(kx, uu) + mulI(kz, uw) + (fluxUP - prod[8u * s + 4u]) * ih)
          + params.nu * (-k2 * u + ih * ((uP - u) * ihp - (u - uM) * ihm));
-  let rw = -(mulI(kx, uw) + mulI(kz, ww) + (fluxWP - prod[8u * s + 5u]) * ih)
+  var rw = -(mulI(kx, uw) + mulI(kz, ww) + (fluxWP - prod[8u * s + 5u]) * ih)
          + params.nu * (-k2 * w + ih * ((wP - w) * ihp - (w - wM) * ihm));
+  // In a frame moving along x at speed c, d/dt gains c d/dx.
+  ru += mulI(kx * params.frame, u);
+  rw += mulI(kx * params.frame, w);
   // The uniform body force acts on the mean mode, whose coefficient is the
   // sum over the plane.
   if (m == 0u && n == 0u) { ru.x += params.fx * ${(cfg.Nx * cfg.Nz).toFixed(1)}; }
@@ -213,7 +225,8 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     if (up) { vP = spec[4u * sp + 1u]; }
     let vM = spec[4u * sm + 1u];
     rv = -(mulI(kx, prod[8u * s + 6u]) + mulI(kz, prod[8u * s + 7u]) + (vv - prod[8u * sm + 3u]) * ihm)
-       + params.nu * (-k2 * v + ihm * ((vP - v) * ih - (v - vM) * ymesh[j - 1u].x));
+       + params.nu * (-k2 * v + ihm * ((vP - v) * ih - (v - vM) * ymesh[j - 1u].x))
+       + mulI(kx * params.frame, v);
   }
 
   star[4u * s] = u + params.a * ru + params.b * rprev[4u * s];
@@ -423,6 +436,7 @@ export function createSpectralChannelFlow(device, opts) {
     wallSign: opts.wall === 'free-slip' ? 1 : -1,
     wallSignTop: (opts.upperWall ?? opts.wall) === 'free-slip' ? 1 : -1,
     collocated: true,
+    implicitViscosity: !!opts.implicitViscosity,
     cflX: kxMax * dx,
     cflZ: kzMax * dz,
   };
@@ -431,6 +445,7 @@ export function createSpectralChannelFlow(device, opts) {
   const waveZ = (n) => ((2 * Math.PI) / Lz) * (n <= Nz / 2 ? n : n - Nz);
   const order = opts.wallNormalOrder ?? (opts.mapping ? 4 : 2);
   if (order === 4 && !opts.mapping) throw new Error('Fourth-order wall-normal differences need opts.mapping');
+  if (cfg.implicitViscosity && order !== 4) throw new Error('Implicit viscosity needs fourth-order wall-normal differences');
   const scheme = order === 4
     ? fourthOrderWallNormal(cfg, opts.mapping, waveX, waveZ)
     : secondOrderWallNormal(cfg, opts.yFaces, waveX, waveZ);
@@ -614,22 +629,43 @@ export function createSpectralChannelFlow(device, opts) {
   const grid = scheme.predictorByColumn
     ? columns
     : [Math.ceil(keptX / cfg.wg[0]), Math.ceil(NzC / cfg.wg[1]), Math.ceil(Ny / cfg.wg[2])];
+  // With implicit viscosity: the banded viscous operator, and room for
+  // what the solve in each column leaves for its back substitution.
+  const implicitBuffers = cfg.implicitViscosity
+    ? [[6, table('flow viscous bands', scheme.tables.bands)], [7, makeBuffer('flow viscous factors', sites * 24, S)]]
+    : [];
   const predictor = params.map((p) =>
     step('predictor', scheme.predictorShader(cfg, header),
-      [[0, spec], [1, rprev], [2, prod], [3, star], [4, mesh], [5, p]], grid)
+      [[0, spec], [1, rprev], [2, prod], [3, star], [4, mesh], [5, p], ...implicitBuffers], grid)
   );
   const projection = params.map((p) =>
     step('projection', scheme.projectionShader(cfg, header),
       [[0, star], [1, spec], [2, phi], ...solveTables, [5, mesh], [6, p]],
       columns)
   );
+  // Where the pressure is carried from stage to stage it must start from
+  // something: loading a state projects it with parameters that are all
+  // zero, which leaves the pressure zero.
+  const projectionOnLoad = cfg.implicitViscosity
+    ? step('projection', scheme.projectionShader(cfg, header),
+        [[0, star], [1, spec], [2, phi], ...solveTables, [5, mesh],
+          [6, makeBuffer('flow params for loading', PARAM_FLOATS * 4, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST)]],
+        columns)
+    : null;
   const divergenceStep = step('divergence', scheme.divergenceShader(cfg, header),
     [[0, spec], [1, mesh], [2, divergence]], [Ny]);
 
-  const sim = { nu: opts.nu, forcing: opts.forcing ?? 0, dt: NaN, time: 0, steps: 0 };
+  // `frameSpeed` is the speed along x of the frame of reference the flow is
+  // solved in, and `frameOffset` how far that frame has travelled: grid
+  // point i is at x = (i + 1/2) dx + frameOffset in the frame of the walls.
+  // The speed may be changed between calls to `advance`.
+  const sim = { nu: opts.nu, forcing: opts.forcing ?? 0, dt: NaN, time: 0, steps: 0, frameSpeed: 0, frameOffset: 0 };
+  const travel = (distance) => {
+    sim.frameOffset = (((sim.frameOffset + distance) % Lx) + Lx) % Lx;
+  };
   let written = {};
   const writeParams = (dt) => {
-    if (written.dt === dt && written.nu === sim.nu && written.fx === sim.forcing) return;
+    if (written.dt === dt && written.nu === sim.nu && written.fx === sim.forcing && written.frame === sim.frameSpeed) return;
     for (let s = 0; s < 3; s++) {
       const data = new Float32Array(PARAM_FLOATS);
       data[0] = dt * GAMMA[s];
@@ -637,9 +673,14 @@ export function createSpectralChannelFlow(device, opts) {
       data[2] = sim.nu;
       data[3] = sim.forcing;
       data[4] = 1 / (dt * (GAMMA[s] + ZETA[s]));
+      data[5] = sim.frameSpeed;
+      if (cfg.implicitViscosity) {
+        data[6] = 0.5 * dt * (GAMMA[s] + ZETA[s]) * sim.nu;
+        data[7] = 1;
+      }
       device.queue.writeBuffer(params[s], 0, data);
     }
-    written = { dt, nu: sim.nu, fx: sim.forcing };
+    written = { dt, nu: sim.nu, fx: sim.forcing, frame: sim.frameSpeed };
   };
 
   const statistics = createFlowStatistics(device, {
@@ -658,6 +699,7 @@ export function createSpectralChannelFlow(device, opts) {
     sim,
     method: 'fourier',
     wallNormalOrder: order,
+    implicitViscosity: cfg.implicitViscosity,
     /** Where u sits within a cell in x, and w in z: the centre. */
     xOffsetU: 0.5,
     zOffsetW: 0.5,
@@ -685,6 +727,7 @@ export function createSpectralChannelFlow(device, opts) {
       device.queue.submit([encoder.finish()]);
       sim.dt = dt;
       sim.time += n * dt;
+      travel(n * dt * sim.frameSpeed);
       sim.steps += n;
     },
 
@@ -715,6 +758,7 @@ export function createSpectralChannelFlow(device, opts) {
       device.queue.submit([encoder.finish()]);
       sim.dt = dt;
       sim.time += dt;
+      travel(dt * sim.frameSpeed);
       sim.steps += 1;
       await staging.mapAsync(GPUMapMode.READ);
       const times = new BigInt64Array(staging.getMappedRange().slice(0));
@@ -745,7 +789,7 @@ export function createSpectralChannelFlow(device, opts) {
       const encoder = device.createCommandEncoder();
       const pass = encoder.beginComputePass({ label: 'flow load' });
       for (const s of loadSteps) run(pass, s);
-      run(pass, projection[0]);
+      run(pass, projectionOnLoad ?? projection[0]);
       for (const t of toVelocityAndPressure) run(pass, t);
       pass.end();
       device.queue.submit([encoder.finish()]);
@@ -779,8 +823,26 @@ export function createSpectralChannelFlow(device, opts) {
     stableTimeStep(stats, safety = 0.5) {
       let hmin = Infinity;
       for (let j = 0; j < Ny; j++) hmin = Math.min(hmin, h[j]);
-      const viscous = sim.nu * (kxMax * kxMax + kzMax * kzMax + scheme.viscousY / (hmin * hmin));
-      return rk3TimeStep(stats.maxCfl, viscous, safety);
+      // An implicit viscous term places no limit on the step.
+      const viscous = cfg.implicitViscosity
+        ? 0
+        : sim.nu * (kxMax * kxMax + kzMax * kzMax + scheme.viscousY / (hmin * hmin));
+      // The convective rate in the frame the flow is being solved in.
+      const c = sim.frameSpeed;
+      const convective = Math.max(
+        stats.cflForward - stats.cflStreamwise * c,
+        stats.cflBackward + stats.cflStreamwise * c
+      );
+      return rk3TimeStep(convective, viscous, safety);
+    },
+
+    /**
+     * The speed of the frame of reference in which the convective limit on
+     * the time step is least severe: about midway between the fastest and
+     * the slowest fluid. Assign it to `sim.frameSpeed`.
+     */
+    bestFrameSpeed(stats) {
+      return (stats.cflForward - stats.cflBackward) / (2 * stats.cflStreamwise);
     },
 
     destroy() {

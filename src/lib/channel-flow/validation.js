@@ -65,11 +65,13 @@ const TAU = 2 * Math.PI;
  * smooth mapping they come from; each solver takes the one it uses.
  *
  *   fourier            Fourier in x and z, fourth order across the channel
+ *   fourier-implicit   the same, with the viscous term implicit
  *   fourier-second     Fourier in x and z, second order across the channel
  *   finite-difference  second order in all three directions
  */
 const FACTORIES = {
   fourier: (device, opts) => createSpectralChannelFlow(device, { ...opts, wallNormalOrder: 4 }),
+  'fourier-implicit': (device, opts) => createSpectralChannelFlow(device, { ...opts, wallNormalOrder: 4, implicitViscosity: true }),
   'fourier-second': (device, opts) => createSpectralChannelFlow(device, { ...opts, wallNormalOrder: 2 }),
   'finite-difference': createChannelFlow,
 };
@@ -434,6 +436,46 @@ async function testTollmienSchlichting(device, results, create) {
 }
 
 /**
+ * The Fourier solvers can work in a frame of reference that moves along the
+ * channel. A run in which the grid travels a whole number of cells must
+ * reproduce the run on a grid at rest, moved by that many cells. Nothing in
+ * the discretisation in space differs between the two, so they agree to
+ * rounding and to the small difference in how the time integrator treats
+ * the extra term.
+ */
+async function testMovingFrame(device, results, create) {
+  const Nx = 32, Ny = 24, Nz = 16, steps = 40, dt = 0.01, cells = 3;
+  const run = async (travel) => {
+    const flow = create(device, {
+      Nx, Ny, Nz, Lx: TAU, Lz: TAU, ...tanhGrid(Ny, 1.5), nu: 0.01,
+    });
+    if (!flow.bestFrameSpeed) { flow.destroy(); return null; }
+    // A mean flow along the channel, for the frame to keep up with.
+    flow.setState(fillState(flow, { ...smoothField, u: (x, y, z) => smoothField.u(x, y, z) + 1.5 * (1 - y * y) }));
+    flow.sim.frameSpeed = (travel * flow.dx) / (steps * dt);
+    flow.advance(dt, steps);
+    const state = await flow.readState();
+    const offset = flow.sim.frameOffset;
+    flow.destroy();
+    return { state, offset };
+  };
+  const rest = await run(0);
+  if (!rest) return;
+  const moving = await run(cells);
+  let difference = 0;
+  for (let j = 0; j < Ny; j++)
+    for (let k = 0; k < Nz; k++)
+      for (let i = 0; i < Nx; i++) {
+        const here = 4 * (i + Nx * (k + Nz * j));
+        const there = 4 * (((i + cells) % Nx) + Nx * (k + Nz * j));
+        for (let c = 0; c < 3; c++) difference = Math.max(difference, Math.abs(moving.state[here + c] - rest.state[there + c]));
+      }
+  const grid = `${Nx}x${Ny}x${Nz} tanh`;
+  results.push({ test: 'moving frame: difference from the frame at rest / max speed', grid, value: difference / maxSpeed(rest.state), limit: 1e-5 });
+  results.push({ test: 'moving frame: error in the distance travelled, in cells', grid, value: Math.abs(moving.offset / (TAU / Nx) - cells), limit: 1e-9 });
+}
+
+/**
  * Run the whole suite. Returns rows of { test, grid, value, limit, pass }.
  *
  * @param {'fourier'|'fourier-second'|'finite-difference'} [method] - which
@@ -442,7 +484,8 @@ async function testTollmienSchlichting(device, results, create) {
  * @param {string[]} [opts.only] - names of the tests to run; all by default
  */
 export async function validateChannelFlow(device, method = 'fourier', { only = null } = {}) {
-  const create = FACTORIES[method];
+  // A factory may be passed in place of a name, to test a variant.
+  const create = typeof method === 'function' ? method : FACTORIES[method];
   const results = [];
   const tests = {
     divergence: testDivergence,
@@ -452,6 +495,7 @@ export async function validateChannelFlow(device, method = 'fourier', { only = n
     openChannel: testOpenChannel,
     startup: testStartup,
     tollmienSchlichting: testTollmienSchlichting,
+    movingFrame: testMovingFrame,
   };
   // `only` restricts the run to the named tests, for a quick check of one.
   for (const [name, test] of Object.entries(tests)) {

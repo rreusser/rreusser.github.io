@@ -7,7 +7,7 @@
 
     This notebook simulates the flow of an incompressible fluid between two parallel walls and follows it from the laminar state through transition to turbulence. It is a direct numerical simulation, which means that the Navier–Stokes equations are solved as they stand, with no turbulence model and no numerical smoothing. Every eddy in the flow has to be carried by the grid, and the only dissipation is that of the fluid's own viscosity.
 
-    The simulation runs on the GPU through WebGPU. The method is of the kind used by research codes for this problem. Fourier series represent the flow in the two periodic directions, fourth-order differences on a staggered grid represent it across the channel, an explicit Runge–Kutta scheme advances it in time, and the pressure equation is solved directly after every stage. What follows first is the simulation itself. The sections after it describe the flow, the ways it becomes turbulent, the numerical method and its implementation, and the tests the code has to pass.
+    The simulation runs on the GPU through WebGPU. The method is of the kind used by research codes for this problem. Fourier series represent the flow in the two periodic directions, fourth-order differences on a staggered grid represent it across the channel, a Runge–Kutta scheme advances it in time, with the viscous term treated implicitly, and the pressure equation is solved directly after every stage. What follows first is the simulation itself. The sections after it describe the flow, the ways it becomes turbulent, the numerical method and its implementation, and the tests the code has to pass.
   </script>
 
   <script id="imports" type="module">
@@ -555,7 +555,11 @@
     // they come from; each method uses the one it needs.
     const createFlow = method === 'finite-difference'
       ? createChannelFlow
-      : (gpu, options) => createSpectralChannelFlow(gpu, { ...options, wallNormalOrder: method === 'fourier' ? 4 : 2 });
+      // The default method treats the viscous term implicitly, which lifts
+      // the limit that thin wall cells place on the time step.
+      : (gpu, options) => createSpectralChannelFlow(gpu, {
+          ...options, wallNormalOrder: method === 'fourier' ? 4 : 2, implicitViscosity: method === 'fourier',
+        });
     // Catch the GPU running out of memory while the run is set up, so that
     // it can be reported as that and not as whatever fails next.
     device.pushErrorScope('out-of-memory');
@@ -861,6 +865,9 @@
     // size, or, when the animation panel asks for a fixed flow time per
     // frame, as many equal steps of at most that size as add up to it.
     const sendBatch = () => {
+      // The Fourier solvers can follow the flow downstream, which halves
+      // the speed of the fluid past the grid and so lengthens the step.
+      if (flow.bestFrameSpeed) flow.sim.frameSpeed = flow.bestFrameSpeed(live.stats);
       const stable = flow.stableTimeStep(live.stats, STEP_SAFETY);
       const { timePerFrame } = animationPanel.settings();
       let steps = stepsPerFrame;
@@ -919,18 +926,22 @@
         view.shift = (view.shift + frameSpeed * Math.max(...stats.u) * (flow.sim.time - view.shiftTime)) % flow.Lx;
         view.shiftTime = flow.sim.time;
         const shift = frameSpeed > 0 ? view.shift : 0;
+        // The solver's own grid may be moving downstream too. The fields
+        // are placed by where the view is relative to that grid; the wall
+        // is placed by where the view is relative to the wall.
+        const fieldShift = (((shift - (flow.sim.frameOffset ?? 0)) % flow.Lx) + flow.Lx) % flow.Lx;
         const encoder = device.createCommandEncoder();
         let drawn = false;
         let captured = null;
         if (onScreen.get(sideView.canvas)) {
           sliceView.draw(encoder, sideView.context.getCurrentTexture().createView(), {
-            plane: 'xy', index: flow.Nz >> 1, component: sliceComponent, shift: shift / flow.Lx, ...range,
+            plane: 'xy', index: flow.Nz >> 1, component: sliceComponent, shift: fieldShift / flow.Lx, ...range,
           });
           drawn = true;
         }
         if (onScreen.get(planView.canvas)) {
           sliceView.draw(encoder, planView.context.getCurrentTexture().createView(), {
-            plane: 'xz', index: planRow, component: sliceComponent, shift: shift / flow.Lx, ...range,
+            plane: 'xz', index: planRow, component: sliceComponent, shift: fieldShift / flow.Lx, ...range,
           });
           drawn = true;
         }
@@ -953,7 +964,7 @@
             floors: { q: 1e-6 * centre * centre, streak: 1e-4 * centre },
             // The volume reads the fields themselves and needs no triangles.
             march: !volume,
-            shift,
+            shift: fieldShift,
           });
           const target = texture.createView();
           // In volume mode this draws only the lower wall. The volume is
@@ -968,7 +979,7 @@
             volumeView.update(encoder, { hi });
             volumeView.draw(encoder, target, {
               quality: volumeQuality, density: volumeDensity, streakDensity,
-              outline: outlineOpacity, outlineColour: theme.foreground, shift,
+              outline: outlineOpacity, outlineColour: theme.foreground, shift: fieldShift,
               depth: vortexView.drawBoxDepth(encoder, canvas.width, canvas.height),
               projView, eye, colourBy: vortexColour, vortices: showVortices, streaks: showStreaks,
             });
@@ -1440,7 +1451,17 @@
 
     ${tex.block`\Delta t\left(\frac{|u|}{\Delta x} + \frac{|v|}{\Delta y} + \frac{|w|}{\Delta z}\right) \le \sqrt{3}, \qquad 4\,\nu\,\Delta t\left(\frac{1}{\Delta x^2} + \frac{1}{\Delta y^2} + \frac{1}{\Delta z^2}\right) \le 2.51,`}
 
-    the first from convection and the second from diffusion. The simulation measures the left-hand sides on the GPU as it runs. When both terms act at once, a step that satisfies each bound separately can still be unstable, so the two are combined: if a step uses a fraction ${tex`a`} of the first bound and ${tex`b`} of the second, it is chosen so that ${tex`a^2 + b^2 = 0.8^2`}, which lies inside the stable region whichever term dominates. In the turbulent scenario the two bounds are comparable, because the wall cells are thin. That is why the viscous term is treated explicitly here, where larger simulations treat it implicitly.
+    the first from convection and the second from diffusion. The simulation measures the left-hand sides on the GPU as it runs. When both terms act at once, a step that satisfies each bound separately can still be unstable, so the two are combined: if a step uses a fraction ${tex`a`} of the first bound and ${tex`b`} of the second, it is chosen so that ${tex`a^2 + b^2 = 0.8^2`}, which lies inside the stable region whichever term dominates. In the turbulent scenario the second bound is the tighter of the two, because the wall cells are thin.
+  </script>
+
+  <script id="time-implicit-text" type="text/markdown">
+    The default method loosens both bounds. The viscous term is linear, so it can be advanced implicitly at the cost of one banded system per velocity component for each wavenumber pair. Writing ${tex`\mathbf{N}`} for the convective and forcing terms alone, each stage becomes
+
+    ${tex.block`\mathbf{u}^{(s)} = \mathbf{u}^{(s-1)} + \Delta t\left[\gamma_s\,\mathbf{N}\big(\mathbf{u}^{(s-1)}\big) + \zeta_s\,\mathbf{N}\big(\mathbf{u}^{(s-2)}\big)\right] + \Delta t\,(\gamma_s + \zeta_s)\left[\frac{\nu}{2}\,\nabla^2\big(\mathbf{u}^{(s)} + \mathbf{u}^{(s-1)}\big) - \nabla p^{(s)}\right],`}
+
+    in which the viscous term has half its weight at the old velocity and half at the new. This is the Crank–Nicolson rule applied within each stage, as in the scheme of Le and Moin. The viscous term then places no limit on the time step. It is second-order accurate in time where the explicit stages are third-order, a difference the tests below do not detect at the steps the convective bound allows.
+
+    The convective bound is loosened by letting the grid travel downstream. The channel is periodic along its length, so a grid that slides along it at a speed ${tex`c`} is as good as one at rest, and the fluid crosses it at ${tex`u - c`} in place of ${tex`u`}. The velocities are still those seen from the walls, which stay where they are. Only the time derivative changes, gaining a term ${tex`c\,\partial\mathbf{u}/\partial x`}, which for a Fourier series is a multiplication. With ${tex`c`} midway between the fastest and the slowest fluid, the streamwise part of the bound is halved. The speed is chosen again with every batch of steps from the measured velocities, and the figures are drawn in the frame of the walls.
   </script>
 
   <script id="projection-text" type="text/markdown">
@@ -1452,7 +1473,9 @@
 
     a Poisson equation, with the condition that the pressure gradient normal to a wall is zero because the provisional velocity already vanishes there. This is the projection method of Chorin. The correction removes exactly the part of ${tex`\mathbf{u}^*`} that is a gradient and leaves the rest untouched.
 
-    Projection methods usually introduce an error of their own, because the pressure and viscous terms are advanced separately. Here they do not. Every term is explicit, each stage starts from a field without divergence, and the projection is a linear operation, so the result is identical to applying the Runge–Kutta scheme directly to the constrained equations.
+    Projection methods usually introduce an error of their own, because the pressure and viscous terms are advanced separately. When every term is explicit, as in the two second-order methods, they do not. Each stage starts from a field without divergence and the projection is a linear operation, so the result is identical to applying the Runge–Kutta scheme directly to the constrained equations.
+
+    With the viscous term implicit, as in the default method, the viscous solve and the projection no longer commute exactly in the rows next to a wall. The pressure is then carried from stage to stage, its gradient is included when the provisional velocity is found, and the projection supplies only the change in it. The error that remains is second-order in the time step and confined to those rows.
   </script>
 
   <script id="poisson-text" type="text/markdown">
@@ -1474,7 +1497,7 @@
   <script id="precision-text" type="text/markdown">
     ### Single precision
 
-    WebGPU offers only single-precision arithmetic, about seven significant digits, where research codes normally use sixteen. The method tolerates this well. The divergence left after a time step is around ${tex`10^{-7}`} of the velocity gradients, and the growth rates and conservation properties tested below are unaffected. Quantities that are small differences of large numbers are the weak point. The factors of the tridiagonal systems and the trigonometric tables of the transforms are therefore computed in double precision on the CPU and stored, and an arbitrary initial condition is projected twice, since a single solve leaves a residual proportional to the size of the correction.
+    WebGPU offers only single-precision arithmetic, about seven significant digits, where research codes normally use sixteen. The method tolerates this well. The divergence left after a time step is around ${tex`10^{-7}`} of the velocity gradients, and the growth rates and conservation properties tested below are unaffected. Quantities that are small differences of large numbers are the weak point. The factors of the tridiagonal systems and the trigonometric tables of the transforms are therefore computed in double precision on the CPU and stored, and an arbitrary initial condition is projected twice, since a single solve leaves a residual proportional to the size of the correction. For the same reason the implicit viscous step solves for the change in the velocity over a stage and not for the velocity itself, which would lose a digit or two at every stage.
   </script>
 
   <script id="gpu-text" type="text/markdown">
@@ -1505,7 +1528,7 @@
   </script>
 
   <script id="gpu-fourier-text" type="text/markdown">
-    The Fourier method reorganises the stage around the transforms. Eight fields are transformed forward together, in one pass over the grid. They are products of velocity components, and with fourth-order differences three of them are differences across the channel of such products, taken before the transform because differencing across the channel commutes with it. All are formed from the grid values as they are loaded into the transform, so they never exist as arrays of their own. One pass then assembles the right-hand side and the provisional velocity for every wavenumber and row. A second pass does the whole projection with one thread per wavenumber pair, eliminating down the column and substituting back up it. One inverse transform of the three components together returns the velocity to the grid for the next stage, which is also what the figures and statistics read. Wavenumbers beyond the retained two thirds are skipped wherever a pass can skip them.
+    The Fourier method reorganises the stage around the transforms. Eight fields are transformed forward together, in one pass over the grid. They are products of velocity components, and with fourth-order differences three of them are differences across the channel of such products, taken before the transform because differencing across the channel commutes with it. All are formed from the grid values as they are loaded into the transform, so they never exist as arrays of their own. One pass then assembles the right-hand side and finds the provisional velocity, with one thread per wavenumber pair climbing its column. With fourth-order differences that is also where the implicit viscous systems are solved, eliminating on the way up and substituting on the way down. A second pass does the whole projection with one thread per wavenumber pair, eliminating down the column and substituting back up it. One inverse transform of the three components together returns the velocity to the grid for the next stage, which is also what the figures and statistics read. Wavenumbers beyond the retained two thirds are skipped wherever a pass can skip them.
   </script>
 
   <script id="q-heading" type="text/markdown">
@@ -1574,7 +1597,10 @@
 
   <script id="flow-validation" type="module">
     if (flowValidationRun > 0) {
-      const flowRows = [...(await validateChannelFlow(device, method)), ...(await validateQCriterion(device, method))];
+      // The default method runs with its viscous term implicit, so that is
+      // the variant tested.
+      const tested = method === 'fourier' ? 'fourier-implicit' : method;
+      const flowRows = [...(await validateChannelFlow(device, tested)), ...(await validateQCriterion(device, method))];
       display(Inputs.table(flowRows, {
         columns: ['pass', 'test', 'grid', 'value', 'limit'],
         format: {
@@ -1704,6 +1730,7 @@
     - Morinishi, Y., Lund, T. S., Vasilyev, O. V. & Moin, P. (1998). Fully conservative higher order finite difference schemes for incompressible flow. *Journal of Computational Physics* 143, 90–124.
     - Vasilyev, O. V. (2000). High order finite difference schemes on non-uniform meshes with good conservation properties. *Journal of Computational Physics* 157, 746–761.
     - Verstappen, R. W. C. P. & Veldman, A. E. P. (2003). Symmetry-preserving discretization of turbulent flow. *Journal of Computational Physics* 187, 343–368.
+    - Le, H. & Moin, P. (1991). An improvement of fractional step methods for the incompressible Navier–Stokes equations. *Journal of Computational Physics* 92, 369–379.
     - Spalart, P. R., Moser, R. D. & Rogers, M. M. (1991). Spectral methods for the Navier–Stokes equations with one infinite and two periodic directions. *Journal of Computational Physics* 96, 297–324.
     - Trefethen, L. N. (2000). *Spectral Methods in MATLAB*. SIAM.
     - Orszag, S. A. & Patterson, G. S. (1972). Numerical simulation of three-dimensional homogeneous isotropic turbulence. *Physical Review Letters* 28, 76–79.

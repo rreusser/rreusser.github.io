@@ -232,13 +232,14 @@ The earlier rule, the smaller of the two limits, is not: with both rates at
 already includes the factors for spectral derivatives (`cfg.cflX`, `cflZ`)
 and the fourth-order scheme (`cflY = 1.25`, `viscousY = 5.5`). The notebook
 calls it with safety 0.8 (`STEP_SAFETY`) and refreshes the statistics with
-every batch.
+every batch. For the Fourier solvers the convective rate is the one in the
+moving frame of section 9.5.
 
 ## 4. Validation
 
 `validateChannelFlow(device, method, { only })` in `validation.js`. Test
 names for `only`: `divergence`, `taylorGreen`, `energy`, `poiseuille`,
-`openChannel`, `startup`, `tollmienSchlichting`. Also `validateQCriterion`
+`openChannel`, `startup`, `tollmienSchlichting`, `movingFrame`. Also `validateQCriterion`
 and, for the pressure solver, `validateChannelPoisson`. The notebook has
 "Run flow validation" and "Run pressure solver validation" buttons.
 
@@ -546,18 +547,104 @@ digits, as expected of a reordering of sums: Tollmien–Schlichting growth
 rate error 0.33% and 0.013% with order 4.7, inviscid energy drift 2.16e-5
 and 6.87e-6, start-up order 3.9.
 
-### 9.5 What is left
+### 9.5 Moving frame of reference
 
-- **The convective limit is set by the mean flow.** In every scenario the
-  step is bound by the centreline velocity times the largest streamwise
-  wavenumber. Solving in a frame moving at about half the centreline speed
-  (walls moving backwards) would nearly halve that rate, exactly, since x
-  is periodic. It touches the wall rules and everything that reads the
-  state, so it has not been attempted.
-- **Implicit wall-normal viscosity** would help only where the viscous rate
-  is comparable to the convective one. It was not in the cases measured:
-  at the defaults the viscous limit is about six times the convective
-  one. The turbulent scenario has not been checked for this.
+The Fourier solvers can be solved on a grid that slides downstream at a
+speed c (`sim.frameSpeed`). The velocities remain those seen from the
+walls and the walls stay at rest; only the grid's position moves. So the
+one change to the equations is that d/dt gains c d/dx, which is `i kx c`
+times each component, added in the predictor. The wall rules, the products
+and everything else in space are untouched, and with c = 0 nothing changes.
+`sim.frameOffset` is how far the grid has travelled, modulo the length;
+grid point i is at `(i + 1/2) dx + frameOffset` in the frame of the walls.
+c may be changed between calls to `advance`.
+
+The convective rate then depends on u - c. The statistics pass returns the
+largest of `A u + B` and of `-A u + B` (`cflForward`, `cflBackward`, with
+`A = cflStreamwise` and B the spanwise and wall-normal parts), from which
+the rate in any frame is `max(cflForward - A c, cflBackward + A c)`.
+`flow.bestFrameSpeed(stats)` is the c that minimises it, about half the
+centreline speed, and halves the streamwise part. The notebook sets it
+before every batch, and passes the views the travelling view's shift minus
+`frameOffset` for the fields and the shift itself for the wall grid.
+
+Checks: a run in which the grid travels three cells reproduces the run on
+a grid at rest, moved three cells, to 1e-6 of the largest speed (the
+`movingFrame` validation test, both Fourier methods; 3e-7 on the localized
+disturbance at 128 × 64 × 64). In the plan view the low-speed spots appear
+where the state places them in the frame of the walls.
+
+What it buys depends on how much of the limit is streamwise convection.
+Rates over their limits, grid at rest and moving, and the viscous rate:
+
+| Case | Convective, at rest | Convective, moving | Viscous | Step gain |
+|---|---|---|---|---|
+| Localized, 256 × 64 × 128, Re 3000 | 26.6 | 13.3 | 8.8 | 1.76 |
+| Localized, 512 × 96 × 256, Re 3000 | 27.1 | 13.5 | 18.9 | 1.42 |
+| Turbulent, 64 × 96 × 64, Re_τ 180 | 748 | 382 | 1223 | 1.12 |
+
+In the notebook at its defaults the step went from about 0.028 to about
+0.05, and flow time per second from 1.16 to 2.35 (0.263 originally),
+measured over t = 8 to 20 at 47 steps per second. The turbulent scenario
+ran 1600 steps stably with the moving frame at safety 0.8, with a mean step
+11% longer than on the grid at rest.
+
+### 9.6 Implicit viscosity
+
+`opts.implicitViscosity` (fourth-order Fourier solver only; the notebook
+turns it on for the default method, and `fourier-implicit` names it in the
+validation suite). The whole viscous term, wall-normal and in-plane, is
+advanced by Crank–Nicolson within each Runge–Kutta stage, with weights
+(γ + ζ) / 2 on the old and new values (Le & Moin 1991); the convective term
+is explicit as before. So the viscous term is second order in time and
+places no limit on the step.
+
+How it is put together:
+
+- The predictor already marches up each column. It now also solves, for
+  the change x in each component over the stage,
+  `(1 - θ (L - k²)) x = right-hand side`, with θ = (γ + ζ) dt ν / 2 and L
+  the wall-normal operator as a matrix with three entries either side of
+  the diagonal. That matrix depends on the wavenumber and on the step, which
+  changes every batch, so it is reduced in the shader as the thread climbs
+  and solved on the way back down. Only the banded rows of L are tabulated
+  (`tables.bands`, 14 floats per row, built on the CPU by applying the
+  shader's stencils and ghost rules to unit vectors).
+- **Solve for the change, not the velocity.** Solving for the new velocity
+  itself lost a digit or two to rounding at every stage: Taylor–Green went
+  from 8e-7 to 2.5e-5 and the error grew with the number of steps. In the
+  increment form it is 3e-7.
+- **The pressure is carried from stage to stage** (field 3 of `spec`). Its
+  gradient goes into the predictor, and the projection finds only the
+  change (`params.carry`). Without that, the projection after an implicit
+  step is first-order accurate at the walls. Loading a state sets the
+  pressure to zero.
+- `rprev` holds the explicit terms only.
+
+Validation: all 21 tests pass with the values of the explicit scheme
+(Tollmien–Schlichting growth rate error 0.33% and 0.014%, order 4.5;
+Taylor–Green 3e-7; start-up order 3.5). On the localized disturbance at
+128 × 64 × 64 to t = 2, the implicit scheme at dt = 0.08 and the explicit
+one at dt = 0.04 both differ from a reference at dt = 0.0025 by 1.1e-5 of
+a velocity scale of one, which is the rounding floor of the comparison.
+
+Cost and gain:
+
+- 22.6 ms per step against 20.4 at 256 × 64 × 128 (predictor 6.9 ms
+  against 4.8), and 10 MB more.
+- Turbulent, 64 × 96 × 64, Re_τ = 180, moving frame, safety 0.8: mean step
+  1.68e-3 against 5.66e-4, a factor of 3.0, stable over 1600 steps. In
+  the notebook it ran 4760 steps to t = 10 with wall shear near the
+  driving force.
+- Default scenario in the notebook: step about 0.061 against 0.05, flow
+  time per second 2.47 against 2.35.
+
+### 9.7 What is left
+
+- **The time step is now set by convection alone**, at about half the
+  centreline speed in x plus the spanwise and wall-normal parts. In the
+  turbulent scenario the wall-normal part, v over the height of the thin
+  wall cells, is likely the next thing to look at.
 - **Predictor and projection** are now 8 of the 21 ms. Both are bound by
   the buffers they sweep. Merging them into one column pass would save one
   sweep of `star`; writing the provisional velocity over `spec` in place
