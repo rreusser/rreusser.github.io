@@ -179,6 +179,26 @@ fn fs(in: VSOut) -> @location(0) vec4f {
   // Start each ray at a different offset, which trades banding in the haze
   // for grain.
   var t = enter + ds * noise(in.pos.xy);
+  // A structure that is cut by the boundary of the channel shows its cross
+  // section there. A ray that enters through that face starts inside the
+  // structure, so there is no surface for it to find: left alone, its first
+  // samples would fall at depths set by the random offset and be lit with
+  // the gradient of the field inside, which has nothing to do with the
+  // face, and the cut would show a pattern of both. Such a ray starts on
+  // the face itself, and its first samples are lit as the flat face.
+  var faceNormal = vec3f(0.0);
+  var faceEnd = -1.0;
+  if (enter > 0.0 && leave > enter) {
+    let start = enter + 0.01 * ds;
+    let f0 = field(scene.eye + start * dir);
+    if (max(f0.x * scene.showVortices, f0.y * scene.showStreaks) >= EDGE) {
+      if (lo.x >= lo.y && lo.x >= lo.z) { faceNormal = vec3f(-sign(dir.x), 0.0, 0.0); }
+      else if (lo.y >= lo.z) { faceNormal = vec3f(0.0, -sign(dir.y), 0.0); }
+      else { faceNormal = vec3f(0.0, 0.0, -sign(dir.z)); }
+      t = start;
+      faceEnd = start + 2.0 * h;
+    }
+  }
   var previous = 0.0;
   var previousT = t;
   var refinements = 0;
@@ -226,6 +246,7 @@ fn fs(in: VSOut) -> @location(0) vec4f {
       var normal = -select(vec3f(gx.y, gy.y, gz.y), vec3f(gx.x, gy.x, gz.x), vortex);
       let len = length(normal);
       normal = select(-dir, normal / max(len, 1e-20), len > 0.0);
+      if (t < faceEnd) { normal = faceNormal; }
       if (dot(normal, dir) > 0.0) { normal = -normal; }
 
       let size = scene.boxMax - scene.boxMin;
