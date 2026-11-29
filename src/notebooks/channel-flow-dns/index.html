@@ -507,6 +507,10 @@
     // structures pass by; at the speed of a structure it stands still and
     // the walls slide back.
     const frameSpeed = kept(simulation, 'frame', num(0, 1, 0.01), 0, Inputs.range([0, 1], { label: 'View travels at (fraction of the peak velocity)', step: 0.01, value: 0 }));
+    // Where along the channel the views begin, as a fraction of its length.
+    // The channel is periodic, so this only chooses which part is in the
+    // middle of the picture. Raising it moves everything downstream.
+    const viewOffset = kept(simulation, 'offset', num(0, 1, 0.01), 0, Inputs.range([0, 1], { label: 'View offset along the channel (fraction of its length)', step: 0.01, value: 0 }));
     const stepsPerFrame = kept(simulation, 'steps', num(1, 20, 1), 4, Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
 
     const structures = section('vortices and streaks');
@@ -728,7 +732,7 @@
 
     The scenario, the method, the set-up and the other controls are kept in the address of the page, so reloading it or sharing the link brings back the same configuration. The state of the flow is not kept; a reload starts the run again. The two slices below it show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall. The slices are interpolated between the grid values.
 
-    By default the views are fixed to the walls and the structures travel through them, leaving at one end and returning at the other. The views can instead travel downstream at a chosen fraction of the peak velocity. This changes nothing in the flow, only the frame from which it is seen. At the speed of a structure, that structure stands still and can be watched as it develops, while the grid drawn on the lower wall slides back beneath it.
+    By default the views are fixed to the walls and the structures travel through them, leaving at one end and returning at the other. The views can instead travel downstream at a chosen fraction of the peak velocity. This changes nothing in the flow, only the frame from which it is seen. At the speed of a structure, that structure stands still and can be watched as it develops, while the grid drawn on the lower wall slides back beneath it. Because the channel is periodic, the views can also be offset along it by any fraction of its length, which places the structure of interest wherever in the picture it is best seen.
   </script>
 
   <script id="simulation-loop" type="module">
@@ -925,7 +929,10 @@
         if (flow.sim.time < view.shiftTime) view.shift = 0;
         view.shift = (view.shift + frameSpeed * Math.max(...stats.u) * (flow.sim.time - view.shiftTime)) % flow.Lx;
         view.shiftTime = flow.sim.time;
-        const shift = frameSpeed > 0 ? view.shift : 0;
+        // The chosen offset moves what is drawn downstream, which is the
+        // view moving upstream.
+        const travelled = frameSpeed > 0 ? view.shift : 0;
+        const shift = (((travelled - viewOffset * flow.Lx) % flow.Lx) + flow.Lx) % flow.Lx;
         // The solver's own grid may be moving downstream too. The fields
         // are placed by where the view is relative to that grid; the wall
         // is placed by where the view is relative to the wall.
