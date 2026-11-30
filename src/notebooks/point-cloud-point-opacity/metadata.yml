@@ -8,4 +8,4 @@ tags:
 seeAlso:
   - adaptive-contouring-in-fragment-shaders
   - bicubic-texture-interpolation-using-linear-filtering
-  - transparency-for-3d-surfaces
+  - webgpu-lines

@@ -1892,6 +1892,7 @@
   <script id="70" type="module">
     import { createTileViewer, isLocationHash } from "./tile-viewer.js";
     import { expandable } from "./lib/expandable.js";
+    import { createControlSection } from "./lib/control-section.js";
     import SunCalc from "npm:suncalc@1.9.0";
     import { createSunCalendar } from "./lib/sun-calendar.js";
     import { solarTimeQuantities, sunVector } from "./solar-time.js";
@@ -2151,20 +2152,10 @@
     // Open/closed is per-section and deliberately NOT in the hash: it is
     // a view preference, not part of the picture a shared link
     // reproduces.
-    const controlSection = (label, children, { open = false, divider = true } = {}) => {
-      // The rule separates one section from the one above it, so the
-      // first section does not get one.
-      const details = html`<details
-        style="${divider
-          ? "margin-top:6px; border-top:1px solid rgba(128,128,128,0.3); padding-top:6px;"
-          : "margin-top:0; padding-top:0;"}"
-      ><summary style="cursor:pointer; user-select:none;">${label}</summary></details>`;
-      const body = html`<div style="padding-top:4px;"></div>`;
-      for (const child of children) if (child) body.appendChild(child);
-      details.appendChild(body);
-      details.open = open;
-      return details;
-    };
+    // The look of a section, and the rule that the first one takes no
+    // divider, live in the shared helper and the site stylesheet.
+    const controlSection = (label, children, { open = false } = {}) =>
+      createControlSection(label, { open, children }).details;
 
     // The sun handle and the ramp editor are controls too, but they are
     // also overlays that want reading against the terrain, so they live
@@ -2184,7 +2175,7 @@
       // The editor is a block widget, so it sits below the sliders
       // rather than splitting them in two.
       rampSlotEl,
-    ], { divider: false }));
+    ]));
 
     // Where the light comes from and what it does when it arrives.
     // `relief strength` sits here despite being the one deliberately

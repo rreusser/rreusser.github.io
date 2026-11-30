@@ -5,6 +5,6 @@ tags:
   - physics
   - aerodynamics
 seeAlso:
-  - perfectly-matched-layers-for-the-wave-equation
-  - fast-generalized-winding-numbers-in-2d
-  - mobius-strip
+  - kerr-geodesics
+  - knocking-down-the-gates-with-jacobi
+  - particle-mesh-gravity

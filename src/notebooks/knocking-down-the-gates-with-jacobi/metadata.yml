@@ -7,6 +7,6 @@ tags:
   - math
   - physics
 seeAlso:
-  - double-pendulum-map
-  - malkus-waterwheel
-  - shanks-transformation
+  - kerr-geodesics
+  - cubic-basis-vs-hermite-interpolation
+  - aligning-3d-scans

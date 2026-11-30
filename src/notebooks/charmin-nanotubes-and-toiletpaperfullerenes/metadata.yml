@@ -5,6 +5,6 @@ observableUrl: https://observablehq.com/@rreusser/toiletpaperfullerenes-and-char
 tags:
   - math
 seeAlso:
-  - aperiodic-monotile
-  - boys-surface
   - aligning-3d-scans
+  - cubic-basis-vs-hermite-interpolation
+  - aperiodic-monotile

@@ -1311,6 +1311,24 @@ form[class^="inputs-"][class$="-table"] tbody tr:first-child td {
   margin: 4px 0;
 }
 
+/* Collapsible groups of controls (src/lib/control-section.js), in the
+   page or in the popped-out controls panel, which is outside <main>. A
+   hairline rule separates each group from the one above it, so the first
+   group has none: the first in its container, unless an earlier container
+   already holds groups. */
+details.control-section {
+  margin: 0;
+}
+details.control-section > summary {
+  user-select: none;
+}
+details.control-section:not(:first-child),
+:has(.control-section) ~ * details.control-section {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+}
+
 /* SDSS controls styling */
 .sdss-controls {
   max-width: 100%;

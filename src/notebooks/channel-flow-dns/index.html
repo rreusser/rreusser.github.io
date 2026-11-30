@@ -1,0 +1,2246 @@
+<!doctype html>
+<notebook theme="air">
+  <title>Channel Flow</title>
+
+  <script id="intro" type="text/markdown">
+    # Channel Flow
+
+    Push a fluid slowly between two flat plates and it slides along in smooth layers. Push it faster and the layers break up into the tangle of eddies called turbulence, and the force needed to keep the fluid moving jumps. The same change happens in the thin layer of air against a wing, of water against a hull, and of anything pumped through a pipe, and the friction of those turbulent layers is a large part of the energy spent moving things through fluids. The channel is the simplest place to study it. The geometry is two planes, a single number governs the flow, and everything that makes turbulence near a wall difficult is still present.
+
+    This notebook solves that flow in the browser, on the GPU, and follows it from the laminar state through transition to turbulence. It is a direct numerical simulation, which means that the Navier–Stokes equations are solved as they stand, with no turbulence model and no numerical smoothing. Every eddy has to be carried by the grid, and the only dissipation is that of the fluid's own viscosity. When Kim, Moin and Moser published the first such simulation of a turbulent channel in 1987, it took about four million grid points and a supercomputer. The default grids here hold between a tenth and a half of that, and the set-up allows several times more. Moin and Mahesh review what simulations of this kind have taught since.
+
+    The problem dictates the method. Whether a disturbance grows into turbulence or dies away is decided by a fine balance between instability and viscosity, and a numerical scheme that adds even a little damping of its own tips that balance. The scheme used here adds none. It represents the flow by Fourier series along the two directions in which the channel repeats, which differentiate without error, and by fourth-order differences between the walls.
+
+    The simulation comes first. After it come the flow and the routes by which it becomes turbulent, how the picture is drawn, and then the numerical method, with most attention on what the Fourier series are for. The tests the code has to pass are at the end.
+  </script>
+
+  <script id="imports" type="module">
+    import { createWebGPUContext } from './lib/webgpu-canvas.js';
+    import { createFrameLoop } from './lib/frame-loop.js';
+    import { observeTheme } from './lib/theme.js';
+    import { createUnifiedCamera } from './lib/unified-camera.js';
+    import { expandable } from './lib/expandable.js';
+    import { createMp4Stream, downloadMp4, formatDuration } from './lib/mp4-recorder.js';
+    import { createVideoCapture } from './lib/webgpu-video-capture.js';
+    import { createAnimationPanel } from './animation-panel.js';
+    import { createUrlSettings, num, sci, oneOf, flag, hexColour } from './lib/url-params.js';
+    import { createControlSection } from './lib/control-section.js';
+    import { tanhFaces } from './lib/webgpu-poisson/channel-poisson.js';
+    import { validateChannelPoisson, benchmarkChannelPoisson } from './lib/webgpu-poisson/validation.js';
+    import { createChannelFlow } from './lib/channel-flow/channel-flow.js';
+    import { createSpectralChannelFlow } from './lib/channel-flow/spectral-channel-flow.js';
+    import {
+      channelOptions, laminarOptions, kTypeOptions,
+      perturbedChannelTerms, localizedDisturbanceTerms, kTypeDisturbanceTerms, fluxForcing,
+      backgroundDisturbanceTerms,
+    } from './lib/channel-flow/channel-setup.js';
+    import { fillTerms } from './lib/channel-flow/initial-field.js';
+    import { orrSommerfeldSpectrum, orrSommerfeldMode } from './lib/channel-flow/orr-sommerfeld.js';
+    import { channelDiagram, staggeredCellDiagram, rungeKuttaStabilityBoundary } from './figures.js';
+    import { createQCriterion } from './lib/channel-flow/q-criterion.js';
+    import { createIsosurfaceView } from './lib/channel-flow/isosurface-view.js';
+    import { createVolumeView } from './lib/channel-flow/volume-view.js';
+    import { colourStops } from './lib/channel-flow/colour-scale.js';
+    import { validateChannelFlow, validateQCriterion } from './lib/channel-flow/validation.js';
+    import { createTimeAverage } from './lib/channel-flow/time-average.js';
+    import { CHANNEL_180 } from './lib/channel-flow/reference-channel-180.js';
+    import { compareWithReference, VALIDATION_RUN } from './lib/channel-flow/turbulence-validation.js';
+  </script>
+
+  <script id="context" type="module">
+    const { device, canvasFormat } = await createWebGPUContext({
+      optionalFeatures: ['timestamp-query'],
+      maxBufferSizes: true,
+    });
+    invalidation.then(() => device.destroy());
+  </script>
+
+  <script id="theme" type="module">
+    // Colours that follow the page theme. Every figure below reads these, so
+    // they redraw when the theme changes.
+    const theme = Generators.observe(observeTheme);
+  </script>
+
+  <script id="theme-colours" type="module">
+    const cssColour = (c) => `rgb(${c.map((x) => Math.round(255 * x)).join(', ')})`;
+    const ink = cssColour(theme.foreground);
+    const palette = theme.isDark
+      ? ['#7db4e8', '#ff8f73', '#8fd08a']
+      : ['#2f6fad', '#d4472b', '#3b8a45'];
+  </script>
+
+  <script id="simulation-heading" type="text/markdown">
+    ## Simulation
+  </script>
+
+  <script id="url-settings" type="module">
+    // The configuration is kept in the query string, so a reload or a shared
+    // link comes back as it was. Each control is registered where it is
+    // created; values that match the defaults are not written.
+    const urlSettings = createUrlSettings();
+    invalidation.then(() => urlSettings.destroy());
+  </script>
+
+  <script id="figure-state" type="module">
+    // Survives restarts of the simulation, so an expanded view stays expanded.
+    // `camera` holds the view between re-creations of the figure, `domain`
+    // the channel size the view was last centred on, and `setup` the set-up
+    // values last used for each scenario.
+    const figureUi = { expanded: false, camera: null, domain: null, setup: {}, sections: {} };
+    // A collapsible group of controls. Whether it is open is remembered,
+    // since some groups are rebuilt when the scenario changes.
+    const controlSection = (title, { open = true } = {}) => {
+      const { details, body } = createControlSection(title, { open: figureUi.sections[title] ?? open });
+      details.addEventListener('toggle', () => { figureUi.sections[title] = details.open; });
+      return { details, body };
+    };
+    // Whether the flow is advancing. The button for it is on the 3D view,
+    // next to the one that records; this input only holds the value, so
+    // that it can be kept in the URL and other cells can react to it.
+    const runInput = urlSettings.persist('run', flag, true, Inputs.toggle({ value: true }));
+    const setRunning = (value) => {
+      if (runInput.value === value) return;
+      runInput.value = value;
+      runInput.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    // Small copies of the two statistics plots, shown among the controls so
+    // that they can be watched beside the flow. The statistics cell fills it.
+    const miniStatistics = html`<div id="channel-mini-statistics"></div>`;
+    // Small copies of the energy spectra, which the spectra cell fills.
+    const miniSpectra = html`<div id="channel-mini-spectra"></div>`;
+    // And of the comparison of the time average with the reference data.
+    const miniAveraged = html`<div id="channel-mini-averaged"></div>`;
+    // Counts presses of the start-over button on the figure. The cell that
+    // builds the run reads the count, and so runs again at each press.
+    const startOver = Object.assign(html`<span></span>`, { value: 0 });
+    const startOverCount = Generators.input(startOver);
+    // The video settings also outlive the recorder, which a restart replaces.
+    const animationPanel = createAnimationPanel({ Inputs, html });
+    {
+      const { fps, qp, limit, fixed, time } = animationPanel.inputs;
+      urlSettings.persist('fps', oneOf({ 24: 24, 30: 30, 60: 60 }), 30, fps);
+      urlSettings.persist('qp', num(10, 34, 1), 22, qp);
+      urlSettings.persist('limit', num(0, 120, 1), 0, limit);
+      urlSettings.persist('fixedtime', flag, false, fixed);
+      urlSettings.persist('frametime', num(0.0005, 1, 0.0001), 0.05, time);
+      animationPanel.sync();
+    }
+  </script>
+
+  <script id="simulation-figure" type="module">
+    const figureWidth = Math.min(width, 640);
+    // Shared with the frame loop, which draws when `dirty` is set and offers
+    // each frame of the 3D view to `video`.
+    const figureState = { dirty: true, video: null, note: '', fps: 30, frameLimit: Infinity, issued: 0, shift: 0, shiftTime: 0, shiftFlow: null };
+    const note = (text) => {
+      figureState.note = text;
+      animationPanel.setStatus(text);
+      figureState.dirty = true;
+    };
+    const makeCanvas = (id, aspect) => {
+      const canvas = html`<canvas id="${id}" style="width: 100%; display: block; image-rendering: pixelated"></canvas>`;
+      canvas.width = Math.round(figureWidth * devicePixelRatio);
+      canvas.height = Math.max(1, Math.round(canvas.width * aspect));
+      const context = canvas.getContext('webgpu');
+      // COPY_SRC lets frames be read back for video capture.
+      context.configure({
+        device, format: canvasFormat, alphaMode: 'opaque',
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+      });
+      return { canvas, context };
+    };
+    const vortexCanvas = makeCanvas('channel-vortices', 0.62);
+    // Drag to orbit, scroll to zoom. The outer container, not the canvas,
+    // carries touch-action so that a touch drag does not scroll the page.
+    // This cell does not depend on the flow, so a restart leaves the view
+    // where it is. The view is centred on the channel in the cell below,
+    // and only when the size of the channel changes.
+    const camera = createUnifiedCamera(vortexCanvas.canvas, {
+      mode: 'orbit',
+      center: [3, -0.1, 1.5],
+      distance: 8,
+      phi: 2.25,
+      theta: 0.43,
+      ...(figureUi.camera ?? {}),
+      fov: Math.PI / 5,
+      near: 0.05,
+      far: 200,
+      renderContinuously: false,
+      // The figure sizes the canvas; the camera must not.
+      observeResize: false,
+    });
+    invalidation.then(() => {
+      const { phi, theta, distance, center } = camera.state;
+      figureUi.camera = { phi, theta, distance, center: [...center] };
+      camera.destroy();
+    });
+
+    // Video capture: one click on the button starts it, and the flow with
+    // it; the next stops both and saves the file. Each batch of time steps
+    // becomes one frame of video.
+    const ICON_RECORD = '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5" fill="currentColor"/></svg>';
+    const ICON_STOP = '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1" fill="#d33"/></svg>';
+    const video = createVideoCapture(device, {
+      format: canvasFormat,
+      // The settings of the animation panel are read when a recording starts.
+      createStream: () => {
+        const { fps, quantizationParameter, limit } = animationPanel.settings();
+        figureState.fps = fps;
+        figureState.frameLimit = limit > 0 ? Math.round(limit * fps) : Infinity;
+        figureState.issued = 0;
+        return createMp4Stream({ fps, quantizationParameter, filename: 'channel-flow.mp4' });
+      },
+      onFrame: (count) => {
+        note(`recording: ${count} frames, ${formatDuration((1000 * count) / figureState.fps)} of video`);
+        if (count >= figureState.frameLimit) finishRecording();
+      },
+      // Expanding or collapsing the figure changes the frame size, which a
+      // video cannot do, so the recording ends there.
+      onSizeChange: () => finishRecording(),
+    });
+    figureState.video = video;
+    const recordButton = { element: null, busy: false };
+    const showRecordButton = (recording) => {
+      animationPanel.setRecording(recording);
+      const button = recordButton.element;
+      if (!button) return;
+      button.innerHTML = recording ? ICON_STOP : ICON_RECORD;
+      button.title = recording ? 'Stop recording and save the video' : 'Record video (mp4)';
+    };
+    // Ending a recording also pauses the flow, so that what was recorded is
+    // what is left on screen.
+    const finishRecording = async ({ pause = true } = {}) => {
+      if (recordButton.busy) return;
+      recordButton.busy = true;
+      if (pause) setRunning(false);
+      note('encoding the last frames');
+      try {
+        const file = await video.stop();
+        if (file) {
+          downloadMp4(file.bytes, 'channel-flow.mp4');
+          note(`saved ${file.frameCount} frames, ${file.width} × ${file.height}`);
+        } else {
+          note('nothing recorded: no frame was drawn');
+        }
+      } catch (error) {
+        note(`recording failed: ${error.message}`);
+      } finally {
+        recordButton.busy = false;
+        showRecordButton(false);
+        figureState.dirty = true;
+      }
+    };
+    const toggleRecording = async () => {
+      if (recordButton.busy) return;
+      if (video.recording) return finishRecording();
+      recordButton.busy = true;
+      note('loading the video encoder');
+      figureState.dirty = true;
+      try {
+        await video.start();
+        note('recording');
+        showRecordButton(true);
+        // A recording is of the flow advancing, so it starts the flow.
+        setRunning(true);
+      } catch (error) {
+        note(`could not start recording: ${error.message}`);
+      } finally {
+        recordButton.busy = false;
+        figureState.dirty = true;
+      }
+    };
+    // If this cell is replaced, save what has been recorded so far.
+    animationPanel.onToggle = toggleRecording;
+
+    // Play and pause, beside the record button. Pausing ends a recording.
+    const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M5 3.5 L12.5 8 L5 12.5 Z" fill="currentColor"/></svg>';
+    const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="4" y="3.5" width="3" height="9" fill="currentColor"/><rect x="9" y="3.5" width="3" height="9" fill="currentColor"/></svg>';
+    const ICON_REWIND = '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="3" y="3.5" width="2" height="9" fill="currentColor"/><path d="M13 3.5 L6 8 L13 12.5 Z" fill="currentColor"/></svg>';
+    const playButton = { element: null };
+    const showPlayButton = () => {
+      const button = playButton.element;
+      if (!button) return;
+      button.innerHTML = runInput.value ? ICON_PAUSE : ICON_PLAY;
+      button.title = runInput.value ? 'Pause the simulation' : 'Run the simulation';
+    };
+    const onRunChange = () => {
+      showPlayButton();
+      if (!runInput.value && video.recording) finishRecording();
+    };
+    runInput.addEventListener('input', onRunChange);
+    invalidation.then(() => runInput.removeEventListener('input', onRunChange));
+
+    invalidation.then(async () => {
+      animationPanel.onToggle = null;
+      if (video.recording) await finishRecording({ pause: false });
+      video.destroy();
+    });
+    // The few numbers worth watching with the flow sit in a corner of the
+    // view itself, where they stay in sight when the view is expanded.
+    // The pointer passes through them to the camera.
+    const statusOverlay = html`<div id="channel-status" style="position: absolute; left: 8px; bottom: 6px; font: 11px/1.4 var(--monospace, monospace); white-space: pre; opacity: 0.75; pointer-events: none; user-select: none"></div>`;
+    // The rest of the diagnostics go among the controls.
+    const diagnosticsLine = html`<div id="channel-diagnostics" style="font-size: 12px"></div>`;
+    const vortexContainer = html`<div id="channel-vortices-container" style="touch-action: none; position: relative">${vortexCanvas.canvas}${statusOverlay}</div>`;
+    display(html`<div style="font-size: 0.8em; max-width: ${figureWidth}px">Vortices: regions of high Q, coloured from dark to bright. Low-speed streaks in orange.</div>`);
+    const vortexFigure = expandable(vortexContainer, {
+      width: figureWidth,
+      height: Math.round(0.62 * figureWidth),
+      id: 'channel-vortices-figure',
+      wide: true,
+      state: figureUi,
+      controls: ['#channel-scenario', '#channel-setup', '#channel-controls'],
+      buttons: [{
+        // Starts the run again from its initial state.
+        icon: ICON_REWIND,
+        title: 'Start over',
+        onClick: () => {
+          startOver.value += 1;
+          startOver.dispatchEvent(new Event('input'));
+        },
+      }, {
+        icon: runInput.value ? ICON_PAUSE : ICON_PLAY,
+        title: runInput.value ? 'Pause the simulation' : 'Run the simulation',
+        onClick: (content, expanded, button) => {
+          playButton.element = button;
+          setRunning(!runInput.value);
+        },
+      }, {
+        icon: ICON_RECORD,
+        title: 'Record video (mp4)',
+        onClick: (content, expanded, button) => {
+          recordButton.element = button;
+          toggleRecording();
+        },
+      }],
+      onResize(el, w, h) {
+        const { canvas } = vortexCanvas;
+        canvas.width = Math.max(2, Math.round(w * devicePixelRatio));
+        canvas.height = Math.max(2, Math.round(h * devicePixelRatio));
+        canvas.style.width = `${w}px`;
+        canvas.style.height = `${h}px`;
+        figureState.dirty = true;
+      },
+    });
+    [, playButton.element, recordButton.element] = vortexFigure.querySelectorAll('.expandable-custom-button');
+    showPlayButton();
+    display(vortexFigure);
+  </script>
+
+  <script id="scenario-input" type="module">
+    // What is simulated and how, at the top of the controls. In a container,
+    // like the two groups of controls below, so that all of them float
+    // beside the 3D view when it is expanded.
+    const scenarioSection = controlSection('simulation');
+    const scenarioContainer = html`<div id="channel-scenario">${scenarioSection.details}</div>`;
+    const scenarioControl = (input) => {
+      scenarioSection.body.appendChild(input);
+      return Generators.input(input);
+    };
+    const scenarioCodec = oneOf({ ktype: 'ktype', localized: 'localized', turbulent: 'turbulent' });
+    const scenario = scenarioControl(urlSettings.persist('scenario', scenarioCodec, 'localized', Inputs.radio(
+      new Map([
+        ['Localized disturbance in laminar flow', 'localized'],
+        ['K-type transition', 'ktype'],
+        ['Turbulent channel', 'turbulent'],
+      ]),
+      { label: 'Scenario', value: 'localized' }
+    )));
+    const methodCodec = oneOf({ fourier: 'fourier', second: 'fourier-second', fd: 'finite-difference' });
+    const method = scenarioControl(urlSettings.persist('method', methodCodec, 'fourier', Inputs.radio(
+      new Map([
+        ['Fourier, fourth-order across the channel', 'fourier'],
+        ['Fourier, second-order across the channel', 'fourier-second'],
+        ['Second-order differences throughout', 'finite-difference'],
+      ]),
+      { label: 'Method', value: 'fourier' }
+    )));
+    // The box and the grid, which depend on the scenario; the cell that
+    // builds the rest of the set-up fills this.
+    const gridSlot = scenarioSection.body.appendChild(html`<div id="channel-grid"></div>`);
+    display(scenarioContainer);
+  </script>
+
+  <script id="simulation-inputs" type="module">
+    // Per scenario: the size of the box in multiples of π (the K-type box
+    // is one wavelength each way, set by the wavenumbers), the grid, how
+    // strongly the rows are thinned towards the walls, and for every other
+    // setting its key in the URL, its name in the form, range, step,
+    // default and label.
+    const setupSpec = scenario === 'turbulent'
+      ? {
+          box: { x: 1, z: 0.5 },
+          points: { Nx: 64, Ny: 96, Nz: 64 },
+          stretch: 2,
+          fields: [
+            ['re', 'reynolds', [60, 400], 10, 180, 'Friction Reynolds number'],
+            ['amp', 'amplitude', [0, 0.5], 0.01, 0.2, 'Disturbance amplitude'],
+          ],
+        }
+      : scenario === 'ktype'
+      ? {
+          box: null,
+          points: { Nx: 128, Ny: 96, Nz: 128 },
+          stretch: 1.5,
+          fields: [
+            ['re', 'reynolds', [3000, 10000], 100, 5000, 'Reynolds number'],
+            ['alpha', 'alpha', [0.8, 1.4], 0.01, 1.12, 'Streamwise wavenumber α'],
+            ['beta', 'beta', [1, 3], 0.05, 2.1, 'Spanwise wavenumber β'],
+            ['a2d', 'amplitude2d', [0.005, 0.06], 0.001, 0.03, 'Plane wave amplitude'],
+            ['a3d', 'amplitude3d', [0.0001, 0.01], 0.0001, 0.001, 'Oblique pair amplitude'],
+          ],
+        }
+      : {
+          box: { x: 4, z: 1 },
+          points: { Nx: 256, Ny: 64, Nz: 128 },
+          stretch: 1.5,
+          fields: [
+            ['re', 'reynolds', [1000, 8000], 100, 3000, 'Reynolds number'],
+            ['amp', 'amplitude', [0, 0.4], 0.01, 0.15, 'Peak wall-normal velocity'],
+            ['lx', 'lx', [0.2, 2], 0.05, 0.8, 'Streamwise extent'],
+            ['lz', 'lz', [0.1, 1], 0.05, 0.35, 'Spanwise extent'],
+            ['height', 'height', [0.2, 0.8], 0.01, 0.57, 'Height of the vortex pair above the wall'],
+          ],
+          // Key in the URL, name in the form, default and label.
+          toggles: [['open', 'open', false, 'Free-slip upper boundary']],
+        };
+    // The URL's set-up values belong to the scenario the URL names. Just
+    // after the scenario has been changed it still names the previous one,
+    // and its values are then ignored in favour of the defaults.
+    const restore = (urlSettings.saved('scenario', scenarioCodec) ?? 'localized') === scenario;
+    const setupInputs = [];
+    const setupFields = {};
+    const setupNames = [];
+    // The box and the grid are edited in a table with a row for each
+    // direction. A length is a number box holding a multiple of π, the
+    // conventional unit for a periodic box. Its value is the last valid
+    // number typed, held to the range.
+    const lengthCell = (value, [min, max], step) => {
+      const box = html`<input type="number" min=${min} max=${max} step=${step} style="width: 3.8em; font: inherit">`;
+      const cell = html`<span style="white-space: nowrap">${box} π</span>`;
+      let current = value;
+      box.value = value;
+      Object.defineProperty(cell, 'value', {
+        get() {
+          const typed = box.valueAsNumber;
+          if (Number.isFinite(typed)) current = Math.min(max, Math.max(min, typed));
+          return current;
+        },
+        set(next) { current = next; box.value = next; },
+      });
+      // Leaving the box shows the value that was taken.
+      box.addEventListener('change', () => { box.value = cell.value; });
+      return cell;
+    };
+    // The transforms along x and z need a power of two. Across the channel
+    // any count will do, and a few are offered.
+    const countCell = (value, options) => {
+      const select = html`<select style="font: inherit">${options.map((n) => html`<option value=${n}>${n}</option>`)}</select>`;
+      const cell = html`<span>${select}</span>`;
+      select.value = value;
+      Object.defineProperty(cell, 'value', {
+        get: () => Number(select.value),
+        set: (next) => { select.value = next; },
+      });
+      return cell;
+    };
+    const tableField = (key, name, codec, value, input) => {
+      setupFields[name] = urlSettings.persist(key, codec, value, input, { restore });
+      setupInputs.push(input);
+      setupNames.push(name);
+      return input;
+    };
+    const PERIODIC_COUNTS = [32, 64, 128, 256, 512, 1024];
+    const WALL_NORMAL_COUNTS = [32, 48, 64, 96, 128, 160, 192];
+    const BOX_RANGE = { x: [0.5, 16], z: [0.25, 8] };
+    const sizeCells = setupSpec.box && {
+      x: tableField('sx', 'boxX', num(...BOX_RANGE.x, 0.001), setupSpec.box.x, lengthCell(setupSpec.box.x, BOX_RANGE.x, 0.5)),
+      z: tableField('sz', 'boxZ', num(...BOX_RANGE.z, 0.001), setupSpec.box.z, lengthCell(setupSpec.box.z, BOX_RANGE.z, 0.25)),
+    };
+    const countCells = {
+      x: tableField('nx', 'Nx', oneOf(Object.fromEntries(PERIODIC_COUNTS.map((n) => [n, n]))), setupSpec.points.Nx, countCell(setupSpec.points.Nx, PERIODIC_COUNTS)),
+      z: tableField('nz', 'Nz', oneOf(Object.fromEntries(PERIODIC_COUNTS.map((n) => [n, n]))), setupSpec.points.Nz, countCell(setupSpec.points.Nz, PERIODIC_COUNTS)),
+      y: tableField('ny', 'Ny', oneOf(Object.fromEntries(WALL_NORMAL_COUNTS.map((n) => [n, n]))), setupSpec.points.Ny, countCell(setupSpec.points.Ny, WALL_NORMAL_COUNTS)),
+    };
+    const sliderInputs = [];
+    // Every scenario also takes a weak random disturbance, which breaks the
+    // exact symmetries of the starting states. Its slider is logarithmic.
+    setupSpec.fields.push(['noise', 'noise', [1e-6, 1e-2], 'log', 1e-4, 'Background disturbance (fraction of the centreline velocity)']);
+    for (const [key, name, range, step, value, label] of setupSpec.fields) {
+      const log = step === 'log';
+      const input = Inputs.range(range, log ? { label, value, transform: Math.log } : { label, step, value });
+      const codec = log ? sci(range[0], range[1]) : num(range[0], range[1], step);
+      setupFields[name] = urlSettings.persist(key, codec, value, input, { restore });
+      setupInputs.push(input);
+      setupNames.push(name);
+      sliderInputs.push(input);
+    }
+    for (const [key, name, value, label] of setupSpec.toggles ?? []) {
+      const input = Inputs.toggle({ label, value });
+      setupFields[name] = urlSettings.persist(key, flag, value, input, { restore });
+      setupInputs.push(input);
+      setupNames.push(name);
+      sliderInputs.push(input);
+    }
+    // Coming back to a scenario brings back the values it last had.
+    const remembered = figureUi.setup[scenario];
+    if (remembered) {
+      for (const name of setupNames) setupFields[name].value = remembered[name];
+    }
+    invalidation.then(() => {
+      figureUi.setup[scenario] = Object.fromEntries(setupNames.map((name) => [name, setupFields[name].value]));
+      urlSettings.release(setupInputs);
+    });
+    // The table has a column for each direction, so that it fits the width
+    // of the controls: the two entries, the size and the number of points,
+    // and under them what follows from them, updated as they change and
+    // before the run is rebuilt: the spacing in half-heights, the same
+    // relative to the thickest row across the channel, and in wall units.
+    // Across the channel the rows are thinnest at the walls and thickest
+    // at the centre, and both ends are given.
+    const readout = () => html`<td style="text-align: right; padding: 2px 0 2px 0.8em; white-space: nowrap"></td>`;
+    const entry = (input) => html`<td style="text-align: right; padding: 2px 0 2px 0.8em; white-space: nowrap">${input ?? ''}</td>`;
+    const axes = ['x', 'z', 'y'];
+    const rows = axes.map((axis) => ({ axis, size: readout(), spacing: readout(), relative: readout(), plus: readout() }));
+    const axisNames = { x: 'streamwise', z: 'spanwise', y: 'wall-normal' };
+    const line = (label, title, cells) => html`<tr>
+      <td style="white-space: nowrap; padding: 2px 0; opacity: 0.75" title=${title}>${label}</td>${cells}
+    </tr>`;
+    const sizingTable = html`<div style="overflow-x: auto"><table style="font: 12px var(--monospace, monospace); border-collapse: collapse; margin: 4px 0; width: auto">
+      <thead><tr>
+        <th></th>
+        ${axes.map((axis) => html`<th style="text-align: right; padding-left: 0.8em; font-weight: normal; white-space: nowrap">${axis}<div style="font-size: 10px; opacity: 0.6">${axisNames[axis]}</div></th>`)}
+      </tr></thead>
+      <tbody>
+        ${sizeCells ? line('Size', 'The length of the box, as a multiple of π', [entry(sizeCells.x), entry(sizeCells.z), entry()]) : ''}
+        ${line(sizeCells ? '' : 'Size', 'In half-heights of the channel', rows.map((row) => row.size))}
+        ${line('Points', '', axes.map((axis) => entry(countCells[axis])))}
+        ${line('Spacing', 'In half-heights', rows.map((row) => row.spacing))}
+        ${line('Relative', 'Spacing relative to the thickest row across the channel', rows.map((row) => row.relative))}
+        ${line('Wall units', 'Spacing in wall units at the nominal friction Reynolds number', rows.map((row) => row.plus))}
+      </tbody>
+    </table></div>`;
+    // The table sits with the scenario and the method; the sliders stay in
+    // the set-up section. Both count as the form.
+    const setupForm = html`<div>${sliderInputs}</div>`;
+    gridSlot.replaceChildren(sizingTable);
+    const setupParts = [sizingTable, setupForm];
+    Object.defineProperty(setupForm, 'value', {
+      get: () => Object.fromEntries(Object.entries(setupFields).map(([name, input]) => [name, input.value])),
+    });
+    const refreshTable = () => {
+      const value = setupForm.value;
+      const length = {
+        x: sizeCells ? Math.PI * value.boxX : (2 * Math.PI) / value.alpha,
+        z: sizeCells ? Math.PI * value.boxZ : (2 * Math.PI) / value.beta,
+      };
+      const faces = tanhFaces(value.Ny, setupSpec.stretch);
+      // The rows are symmetric about the centre, where they are thickest.
+      const wall = faces[1] - faces[0];
+      const centre = faces[(value.Ny >> 1) + 1] - faces[value.Ny >> 1];
+      // The friction Reynolds number is set directly in the turbulent
+      // scenario. In the others it is that of the laminar flow, whose wall
+      // shear balances a driving force of 2 / Re, or 1 / Re under a
+      // free-slip upper boundary.
+      const reTau = scenario === 'turbulent'
+        ? value.reynolds
+        : Math.sqrt((value.open ? 1 : 2) * value.reynolds);
+      const digits = (x) => x.toPrecision(3);
+      const plus = (x) => (x * reTau >= 10 ? (x * reTau).toFixed(0) : (x * reTau).toPrecision(2));
+      for (const row of rows) {
+        if (row.axis === 'y') {
+          row.size.textContent = '2';
+          row.spacing.textContent = `${wall.toPrecision(2)}–${centre.toPrecision(2)}`;
+          row.relative.textContent = `${(wall / centre).toFixed(2)}–1`;
+          row.plus.textContent = `${plus(wall)}–${plus(centre)}`;
+        } else {
+          const h = length[row.axis] / value[row.axis === 'x' ? 'Nx' : 'Nz'];
+          row.size.textContent = (sizeCells ? '= ' : '') + digits(length[row.axis]);
+          row.spacing.textContent = digits(h);
+          row.relative.textContent = (h / centre).toFixed(2);
+          row.plus.textContent = plus(h);
+        }
+      }
+    };
+    refreshTable();
+    for (const part of setupParts) part.addEventListener('input', refreshTable);
+    invalidation.then(() => {
+      for (const part of setupParts) part.removeEventListener('input', refreshTable);
+      gridSlot.replaceChildren();
+    });
+    const setupSection = controlSection('set-up');
+    setupSection.body.append(setupForm);
+    display(html`<div id="channel-setup">${setupSection.details}</div>`);
+    // The Reynolds number is only the viscosity, which the running flow
+    // reads at every step, so it is applied live in the cell below.
+    const reynolds = Generators.input(setupFields.reynolds);
+    // Every other setting defines the run, and changing one starts the run
+    // again with it. The new value is taken once the control has been still
+    // for a moment: rebuilding at every position a slider passes through
+    // would allocate GPU buffers many times a second, faster than the old
+    // ones are released. The Reynolds number is left out, so that it alone
+    // never restarts anything.
+    const setup = Generators.observe((notify) => {
+      const read = () => {
+        const { reynolds: ignored, ...rest } = setupForm.value;
+        return rest;
+      };
+      let current = JSON.stringify(read());
+      let timer = 0;
+      notify(read());
+      const onInput = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          const next = read();
+          const key = JSON.stringify(next);
+          if (key === current) return;
+          current = key;
+          notify(next);
+        }, 300);
+      };
+      for (const part of setupParts) part.addEventListener('input', onInput);
+      return () => {
+        clearTimeout(timer);
+        for (const part of setupParts) part.removeEventListener('input', onInput);
+      };
+    });
+  </script>
+
+  <script id="simulation-controls" type="module">
+    const controlsContainer = html`<div id="channel-controls"></div>`;
+    // Registered with the URL as well; see the url-settings cell.
+    const kept = (parent, key, codec, value, input) => {
+      parent.appendChild(urlSettings.persist(key, codec, value, input));
+      return Generators.input(input);
+    };
+    const section = (title, open) => {
+      const { details, body } = controlSection(title, { open });
+      controlsContainer.appendChild(details);
+      return body;
+    };
+
+    const running = Generators.input(runInput);
+
+    const structures = section('rendering');
+    // The section reads from what is shown, to how, to the settings of each
+    // structure in a group of its own, to those of the picture as a whole.
+    // Where each group's controls begin among the section's children.
+    const groupStart = {};
+    const group = (title) => {
+      structures.appendChild(
+        html`<div style="font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.6; margin: 10px 0 2px">${title}</div>`
+      );
+      groupStart[title] = structures.children.length;
+    };
+    // One control for which structures are drawn. Each keeps its own key
+    // in the URL.
+    const shownInput = Inputs.checkbox(
+      new Map([['Vortices', 'vortices'], ['Low-speed streaks', 'streaks']]),
+      { label: 'Show', value: ['vortices', 'streaks'] }
+    );
+    for (const name of ['vortices', 'streaks']) {
+      urlSettings.persist(name, flag, true, {
+        get: () => shownInput.value.includes(name),
+        set: (on) => { shownInput.value = ['vortices', 'streaks'].filter((n) => (n === name ? on : shownInput.value.includes(n))); },
+      });
+    }
+    structures.appendChild(shownInput);
+    const shownStructures = Generators.input(shownInput);
+    // Triangles from marching cubes, or a ray-marched volume with soft edges.
+    const renderMode = kept(structures, 'render', oneOf({ surfaces: 'surfaces', volume: 'volume' }), 'volume', Inputs.radio(
+      new Map([['Volume', 'volume'], ['Surfaces', 'surfaces']]),
+      { label: 'Draw as', value: 'volume' }
+    ));
+
+    group('vortices');
+    // Both thresholds are multiples of the current root-mean-square of
+    // their quantity over the channel, so the surfaces follow the flow from
+    // a weak disturbance to turbulence without adjustment.
+    const qLevel = kept(structures, 'q', sci(0.25, 20), 2, Inputs.range([0.25, 20], { label: 'Q threshold (× rms)', value: 2, transform: Math.log }));
+    const vortexColour = kept(structures, 'colour', oneOf({ velocity: 'velocity', wall: 'wall' }), 'velocity', Inputs.radio(
+      new Map([['Streamwise velocity', 'velocity'], ['Distance from the wall', 'wall']]),
+      { label: 'Colour by', value: 'velocity' }
+    ));
+    // Name in the menu, token in the URL and the d3 scale.
+    const COLOUR_SCALE_LIST = [
+      ['Viridis', d3.interpolateViridis], ['Inferno', d3.interpolateInferno], ['Magma', d3.interpolateMagma],
+      ['Plasma', d3.interpolatePlasma], ['Cividis', d3.interpolateCividis], ['Turbo', d3.interpolateTurbo],
+      ['Warm', d3.interpolateWarm], ['Cool', d3.interpolateCool], ['Cubehelix', d3.interpolateCubehelixDefault],
+      ['Rainbow', d3.interpolateRainbow], ['Sinebow', d3.interpolateSinebow],
+      ['Spectral', d3.interpolateSpectral], ['RdYlBu', d3.interpolateRdYlBu], ['RdBu', d3.interpolateRdBu],
+      ['PuOr', d3.interpolatePuOr], ['BrBG', d3.interpolateBrBG],
+      ['YlGnBu', d3.interpolateYlGnBu], ['YlOrRd', d3.interpolateYlOrRd], ['PuBuGn', d3.interpolatePuBuGn],
+      ['Blues', d3.interpolateBlues], ['Oranges', d3.interpolateOranges], ['Greys', d3.interpolateGreys],
+    ];
+    const COLOUR_SCALES = Object.fromEntries(COLOUR_SCALE_LIST.map(([name, scale]) => [name.toLowerCase(), scale]));
+    const colourScaleName = kept(structures, 'scale', oneOf(Object.fromEntries(Object.keys(COLOUR_SCALES).map((n) => [n, n]))), 'viridis', Inputs.select(
+      new Map(COLOUR_SCALE_LIST.map(([name]) => [name, name.toLowerCase()])),
+      { label: 'Colour scale', value: 'viridis' }
+    ));
+    const colourInvert = kept(structures, 'invert', flag, false, Inputs.toggle({ label: 'Invert the scale', value: false }));
+    // The value the vortices are coloured by is raised to this power
+    // before it is looked up in the scale. Most vortices sit in fluid that
+    // moves at nearly the centreline speed, so a power above one, which
+    // spreads the colours of the upper values apart, shows more of them.
+    const colourContrast = kept(structures, 'power', sci(0.25, 8), 2, Inputs.range([0.25, 8], { label: 'Colour scale power', value: 2, transform: Math.log }));
+
+    group('streaks');
+    const streakLevel = kept(structures, 'deficit', num(0.25, 6, 0.25), 2, Inputs.range([0.25, 6], { label: 'Deficit (× rms u′)', step: 0.25, value: 2 }));
+    // How opaque the streaks are in the volume, so that they can be reduced
+    // to a faint background for the vortices.
+    const streakColour = kept(structures, 'scolour', hexColour, '#db804d', Inputs.color({ label: 'Colour', value: '#db804d' }));
+    const streakDensity = kept(structures, 'sdensity', sci(0.02, 1), 0.1, Inputs.range([0.02, 1], { label: 'Opacity (volume)', value: 0.1, transform: Math.log }));
+
+    group('view');
+    // The settings of a structure that is not shown do nothing, so they
+    // are greyed out and cannot be changed until it is shown again.
+    {
+      const controls = (from, to) => Array.from(structures.children).slice(groupStart[from], groupStart[to] - 1);
+      const groups = { vortices: controls('vortices', 'streaks'), streaks: controls('streaks', 'view') };
+      const syncShown = () => {
+        for (const [name, elements] of Object.entries(groups)) {
+          const shown = shownInput.value.includes(name);
+          for (const element of elements) {
+            element.style.opacity = shown ? '' : 0.4;
+            for (const field of element.querySelectorAll('input, select, button')) field.disabled = !shown;
+          }
+        }
+      };
+      syncShown();
+      shownInput.addEventListener('input', syncShown);
+      invalidation.then(() => shownInput.removeEventListener('input', syncShown));
+    }
+    // Samples per cell along each ray of the volume. Too few and thin
+    // structures show bands and broken edges; more costs time in proportion.
+    const volumeQuality = kept(structures, 'quality', num(0.25, 4, 0.25), 1, Inputs.range([0.25, 4], { label: 'Volume quality', step: 0.25, value: 1 }));
+    const outlineOpacity = kept(structures, 'outline', num(0, 1, 0.05), 0.35, Inputs.range([0, 1], { label: 'Outline opacity', step: 0.05, value: 0.35 }));
+    // The channel is periodic along its length, so it can be drawn with a
+    // copy of itself at each end. Only the picture changes.
+    const repeatView = kept(structures, 'repeat', flag, false, Inputs.toggle({ label: 'Repeat along x', value: false }));
+    // The speed at which the views travel downstream, as a fraction of the
+    // largest mean velocity. At zero the walls stand still and the
+    // structures pass by; at the speed of a structure it stands still and
+    // the walls slide back.
+    const frameSpeed = kept(structures, 'frame', num(0, 1, 0.01), 0, Inputs.range([0, 1], { label: 'View translation', step: 0.01, value: 0 }));
+    // Where along the channel the views begin, as a fraction of its length.
+    // The channel is periodic, so this only chooses which part is in the
+    // middle of the picture. Raising it moves everything downstream.
+    const viewOffset = kept(structures, 'offset', num(0, 1, 0.01), 0, Inputs.range([0, 1], { label: 'View offset', step: 0.01, value: 0 }));
+    // How many time steps are taken between one picture and the next.
+    const stepsPerFrame = kept(structures, 'steps', num(1, 20, 1), 4, Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
+
+    controlsContainer.appendChild(animationPanel.element);
+    section('statistics').append(miniStatistics, miniAveraged, miniSpectra);
+    section('diagnostics', false).appendChild(diagnosticsLine);
+    display(controlsContainer);
+  </script>
+
+  <script id="structure-visibility" type="module">
+    const showVortices = shownStructures.includes('vortices');
+    const showStreaks = shownStructures.includes('streaks');
+  </script>
+
+  <script id="simulation-state" type="module">
+    // Everything created here is released when the cell is invalidated,
+    // including when that happens while it is still waiting below.
+    const owned = [];
+    invalidation.then(() => {
+      for (const resource of owned.reverse()) resource.destroy();
+    });
+    // The set-up helpers supply both the cell faces and the smooth mapping
+    // they come from; each method uses the one it needs.
+    const createFlow = method === 'finite-difference'
+      ? createChannelFlow
+      // The default method treats the viscous term implicitly, which lifts
+      // the limit that thin wall cells place on the time step.
+      : (gpu, options) => createSpectralChannelFlow(gpu, {
+          ...options, wallNormalOrder: method === 'fourier' ? 4 : 2, implicitViscosity: method === 'fourier',
+        });
+    // Reading the count makes this cell run again when the button is pressed.
+    void startOverCount;
+    // The Reynolds number the run starts with. It is read here, not taken
+    // from `setup`, so that changing it later does not start the run again.
+    const initialReynolds = setupFields.reynolds.value;
+    // Catch the GPU running out of memory while the run is set up, so that
+    // it can be reported as that and not as whatever fails next.
+    device.pushErrorScope('out-of-memory');
+    const grid = { Nx: setup.Nx, Ny: setup.Ny, Nz: setup.Nz };
+    // The table holds the lengths as multiples of π.
+    const box = { Lx: Math.PI * setup.boxX, Lz: Math.PI * setup.boxZ };
+    const flow = createFlow(device,
+      scenario === 'turbulent' ? channelOptions({ reTau: initialReynolds, ...box, ...grid })
+      : scenario === 'ktype' ? kTypeOptions({ re: initialReynolds, alpha: setup.alpha, beta: setup.beta, ...grid })
+      : laminarOptions({ re: initialReynolds, openChannel: !!setup.open, ...box, ...grid }));
+    // The eigenmodes that seed the K-type run, for the stability section below.
+    const waves = scenario === 'ktype'
+      ? kTypeDisturbanceTerms(flow, {
+          re: initialReynolds, alpha: setup.alpha, beta: setup.beta,
+          amplitude2d: setup.amplitude2d, amplitude3d: setup.amplitude3d,
+        })
+      : null;
+    // The starting state is a sum of terms, each a profile across the
+    // channel times a function of x times a function of z. The GPU sums
+    // them into the state, so the field is never held on the CPU.
+    const startingTerms =
+      scenario === 'turbulent' ? perturbedChannelTerms(flow, { amplitude: setup.amplitude })
+      : scenario === 'ktype' ? waves.terms
+      // The pair's profile across the channel is (1 + y)^p (1 - y)^q, which
+      // peaks 2p / (p + q) above the lower wall. A lower peak also keeps
+      // the disturbance away from the upper wall.
+      : localizedDisturbanceTerms(flow, {
+          amplitude: setup.amplitude, lx: setup.lx, lz: setup.lz,
+          p: 2, q: 2 * (2 / setup.height - 1),
+          openChannel: !!setup.open,
+        });
+    // The centreline velocity is one in the laminar scenarios and that of
+    // the starting parabola in the turbulent one.
+    const centreline = scenario === 'turbulent' ? 1.5 * 15.6 : 1;
+    fillTerms(device, flow, [
+      ...startingTerms,
+      ...backgroundDisturbanceTerms(flow, { amplitude: setup.noise * centreline }),
+    ]);
+    flow.stateWritten();
+    owned.push(flow);
+    flow.project();
+    const vortices = createQCriterion(device, flow);
+    const vortexView = createIsosurfaceView(device, flow, vortices, canvasFormat);
+    const volumeView = createVolumeView(device, flow, vortices, canvasFormat);
+    owned.push(vortices, vortexView, volumeView);
+    const outOfMemory = await device.popErrorScope();
+    if (outOfMemory) {
+      throw new Error(
+        `The GPU could not allocate the ${(flow.bytes / 2 ** 30).toFixed(2)} GB this grid needs with this method ` +
+        `(${outOfMemory.message}). Choose a smaller grid, or second-order differences throughout, which need about half as much.`
+      );
+    }
+    // Mutated by the frame loop; read by the plots.
+    const firstStats = await flow.statistics();
+    // Null means this run was replaced by a newer one while it waited. The
+    // newer one owns the page now, so this one simply never finishes.
+    if (!firstStats) await new Promise(() => {});
+    const live = {
+      stats: firstStats, history: [], failed: false, triangles: 0, streakTriangles: 0, levels: { q: 0, streak: 0 },
+      // The average over time of the turbulent scenario's statistics, and
+      // the time from which it is taken.
+      average: createTimeAverage(flow.Ny),
+      averageFrom: Infinity,
+    };
+    // Scales that differ between the scenarios. The nominal friction Reynolds
+    // number is the one at which the wall shear balances the initial driving
+    // force. The laminar case runs at fixed mass flux, the turbulent one at
+    // fixed pressure gradient.
+    const scales = {
+      drive: flow.sim.forcing,
+      reTau: Math.sqrt(flow.sim.forcing) / flow.sim.nu,
+      fluxTarget: scenario === 'turbulent' ? null : live.stats.bulkVelocity,
+    };
+  </script>
+
+  <script id="apply-reynolds" type="module">
+    // Changing the Reynolds number changes the viscosity of the running
+    // flow. The laminar scenarios hold the mass flux, so their driving force
+    // follows through the flux control; the force that would balance laminar
+    // friction, against which the wall shear is reported, is updated here.
+    // The turbulent scenario keeps its unit driving force.
+    flow.sim.nu = 1 / reynolds;
+    // Under a free-slip upper boundary the lower wall alone balances the
+    // force over the whole height, and laminar friction there is 1 / Re.
+    const openChannel = flow.config.wallSignTop === 1 && flow.config.wallSign !== 1;
+    if (scenario !== 'turbulent') scales.drive = (openChannel ? 1 : 2) / reynolds;
+    scales.reTau = Math.sqrt(scales.drive) / flow.sim.nu;
+    const nominalReTau = scales.reTau;
+    // An average over time means something only once the flow has settled,
+    // so it starts some time after the run does, and again after the
+    // Reynolds number changes. Time is in half-heights per friction velocity.
+    const AVERAGE_DELAY = 8;
+    live.average.reset();
+    live.averageFrom = scenario === 'turbulent' ? flow.time + AVERAGE_DELAY : Infinity;
+    figureState.dirty = true;
+  </script>
+
+  <script id="figure-fit" type="module">
+    // Fit the figure to the channel of the current run.
+    {
+      const domain = `${flow.Lx} ${flow.Lz}`;
+      if (figureUi.domain !== domain) {
+        figureUi.domain = domain;
+        camera.setState({
+          center: [0.5 * flow.Lx, -0.1, 0.5 * flow.Lz],
+          distance: 1.1 * Math.hypot(flow.Lx, 2, flow.Lz) + 0.5,
+        });
+      }
+      figureState.dirty = true;
+    }
+  </script>
+
+  <script id="simulation-resolution" type="module">
+    // The memory held on the GPU. It is a sum of
+    // the sizes of everything the page allocates, not a measurement: the
+    // solver's buffers, the fields and triangles of the structures and the
+    // volume texture, the render targets of the 3D view, the readback
+    // buffers of a recording, and one frame for each canvas. It is read
+    // again every second, since the views allocate what they need when
+    // they are first used and the render targets follow the size of the
+    // picture.
+    {
+      const MB = 2 ** 20;
+      const showMemory = () => {
+        const canvases = [vortexCanvas].reduce((sum, { canvas }) => sum + 4 * canvas.width * canvas.height, 0);
+        const parts = {
+          solver: flow.bytes,
+          structures: vortices.bytes + volumeView.bytes,
+          views: vortexView.bytes + canvases + (figureState.video?.bytes ?? 0),
+        };
+        const total = parts.solver + parts.structures + parts.views;
+        // Shown in the corner of the view and with the diagnostics.
+        live.memory = total;
+        live.memoryParts = Object.entries(parts).map(([name, bytes]) => `${name} ${(bytes / MB).toFixed(0)} MB`).join(', ');
+      };
+      showMemory();
+      const memoryTimer = setInterval(showMemory, 1000);
+      invalidation.then(() => clearInterval(memoryTimer));
+    }
+  </script>
+
+  <script id="scenario-text" type="text/markdown">
+    Three starting points are offered. The section on transition below describes the physics of each.
+
+    **Localized disturbance** starts from laminar flow with one pair of counter-rotating vortices next to the lower wall. The pair lifts slow fluid into a streak, and at the default settings a train of hairpin vortices forms along it within about ten time units. It can also be run with a free-slip upper boundary.
+
+    **K-type transition** starts from laminar flow carrying a plane wave of a few percent amplitude and a much weaker pair of oblique waves. Little is visible for about 150 time units while the oblique waves grow. Then Λ-shaped vortices appear, lift away from the walls, and the flow breaks down.
+
+    **Turbulent channel** starts from a strongly disturbed profile that breaks down almost at once, and settles into sustained turbulence at the chosen friction Reynolds number.
+  </script>
+
+  <script id="view-text" type="text/markdown">
+    The three-dimensional view shows two things. The first is vortex cores, marked by a quantity ${tex`Q`} that is positive where the fluid rotates more than it strains. The second, in orange, is the low-speed streaks, where the fluid moves well below the average speed at its height. The section on seeing vortices below defines both. The two slices beneath the view show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
+
+    Drag to rotate the view and scroll to zoom. The buttons at its upper right restart the run, pause it, record it as a video and expand it to fill the window. The Reynolds number can be changed while the flow runs. The other settings of the set-up define the grid, the boundaries and the starting state, so changing one starts the run again. The settings are kept in the address of the page, so a link reproduces a configuration, though not the state of the flow.
+
+    The structures travel downstream, leaving the view at one end and returning at the other. To follow one as it develops, let the view travel with it at a chosen fraction of the peak velocity. Nothing in the flow changes, only the frame from which it is seen, and the grid drawn on the lower wall slides back beneath it. Because the channel is periodic, the view can also be drawn with a copy of the channel at each end, which shows a structure that straddles the boundary in one piece. The copies are only drawn. The simulation still holds one period.
+  </script>
+
+  <script id="simulation-loop" type="module">
+    // The diagnostics among the controls: a table built once, whose values
+    // are rewritten as the run advances.
+    const diagnostics = (() => {
+      const cells = {};
+      const rows = {};
+      const group = (title, entries) => html`<tbody>
+        <tr><th colspan="2" style="text-align: left; font-weight: normal; opacity: 0.6; padding: 6px 0 2px; text-transform: uppercase; font-size: 10px; letter-spacing: 0.06em">${title}</th></tr>
+        ${entries.map(([key, label]) => {
+          cells[key] = html`<td style="text-align: right; padding: 1px 0 1px 1.5em; font-family: var(--monospace, monospace); white-space: nowrap"></td>`;
+          return (rows[key] = html`<tr><td style="padding: 1px 0">${label}</td>${cells[key]}</tr>`);
+        })}
+      </tbody>`;
+      const message = html`<div style="margin: 4px 0"></div>`;
+      const table = html`<table style="font-size: 12px; border-collapse: collapse; width: auto; margin: 0">
+        ${group('Grid', [
+          ['cells', 'Cells'],
+          ['box', 'Box, in half-heights'],
+          ['boxPlus', 'Box, in wall units'],
+          ['memory', 'GPU memory'],
+        ])}
+        ${group('Run', [['time', 'Time'], ['step', 'Steps taken'], ['dt', 'Time step'], ['rate', 'Steps per second']])}
+        ${group('Flow', [
+          ['bulk', 'Bulk velocity'],
+          ['shearLower', 'Shear on the lower wall / driving force'],
+          ['shearUpper', 'Shear on the upper wall / driving force'],
+          ['divergence', 'Largest divergence'],
+        ])}
+        ${group('Resolution', [
+          ['dx', 'Δx⁺'], ['dz', 'Δz⁺'], ['dy', 'Δy⁺ at the wall'],
+          ['gridScale', 'Grid-scale content along x and z'],
+        ])}
+        ${group('Rendering', [['vortices', 'Vortices drawn at Q ='], ['streaks', 'Streaks drawn at u′ =']])}
+      </table>`;
+      diagnosticsLine.replaceChildren(message, table);
+      return { cells, rows, message, table };
+    })();
+    // Gigabytes from a thousand megabytes up.
+    const memoryText = () => {
+      const mb = (live.memory ?? 0) / 2 ** 20;
+      return mb >= 1000 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(0)} MB`;
+    };
+    const updateDiagnostics = (stats, failure) => {
+      const { cells, rows, message, table } = diagnostics;
+      table.hidden = !!failure;
+      message.textContent = failure ?? view.note ?? '';
+      if (failure) return;
+      // Wall units from the larger of the two walls' shear, which also
+      // covers a free-slip upper boundary.
+      const plus = Math.sqrt(Math.max(stats.wallShear[0], stats.wallShear[1], 0)) / flow.sim.nu;
+      const g = stats.gridScale;
+      const triangles = (count, capacity, raise) => (renderMode === 'volume' ? '' :
+        `, ${Math.round(count).toLocaleString()} triangles` + (3 * count > capacity ? ` (truncated: raise the ${raise})` : ''));
+      const count = flow.Nx * flow.Ny * flow.Nz;
+      const digits = (x) => x.toPrecision(3);
+      cells.cells.textContent = `${flow.Nx} × ${flow.Ny} × ${flow.Nz} = ${(count / 1e6).toPrecision(count < 1e6 ? 2 : 3)} M`;
+      cells.box.textContent = `${digits(flow.Lx)} × 2 × ${digits(flow.Lz)}`;
+      // At the nominal friction Reynolds number, not the current wall shear.
+      const re = scales.reTau;
+      cells.boxPlus.textContent = `${(flow.Lx * re).toFixed(0)} × ${(2 * re).toFixed(0)} × ${(flow.Lz * re).toFixed(0)} at Reτ ${re.toFixed(0)}`;
+      cells.memory.textContent = memoryText();
+      cells.memory.title = live.memoryParts ?? '';
+      cells.time.textContent = stats.time.toFixed(3);
+      cells.step.textContent = flow.steps.toLocaleString();
+      cells.dt.textContent = (flow.sim.dt || 0).toExponential(2);
+      cells.rate.textContent = pace.stepsPerSecond.toFixed(0);
+      cells.bulk.textContent = stats.bulkVelocity.toFixed(3);
+      cells.shearLower.textContent = (stats.wallShear[0] / scales.drive).toFixed(3);
+      cells.shearUpper.textContent = (stats.wallShear[1] / scales.drive).toFixed(3);
+      cells.divergence.textContent = stats.maxDivergence.toExponential(1);
+      cells.dx.textContent = (flow.dx * plus).toFixed(1);
+      cells.dz.textContent = (flow.dz * plus).toFixed(1);
+      cells.dy.textContent = (Math.min(...flow.heights) * plus).toFixed(2);
+      // Above a half, the streamwise velocity varies at the scale of the
+      // grid (see the text).
+      const coarse = Math.max(g.x, g.z) > 0.5;
+      cells.gridScale.textContent = `${g.x.toFixed(2)}, ${g.z.toFixed(2)}` + (coarse ? ' (under-resolved)' : '');
+      cells.gridScale.style.color = coarse ? palette[1] : '';
+      rows.vortices.hidden = !showVortices;
+      rows.streaks.hidden = !showStreaks;
+      cells.vortices.textContent = live.levels.q.toPrecision(3) + triangles(live.triangles, vortices.capacity, 'threshold');
+      cells.streaks.textContent = `−${live.levels.streak.toPrecision(3)}` + triangles(live.streakTriangles, vortices.streaks.capacity, 'deficit');
+    };
+
+    // The colours of the structures, as the two views take them.
+    const structureColours = (() => {
+      const rgb = (css) => { const c = d3.rgb(css); return [c.r / 255, c.g / 255, c.b / 255]; };
+      return {
+        colourScale: colourStops((t) => rgb(COLOUR_SCALES[colourScaleName](colourInvert ? 1 - t : t))),
+        contrast: colourContrast,
+        streakColour: rgb(streakColour),
+      };
+    })();
+
+    // Nothing is drawn unless something changed: the flow advanced, the
+    // camera moved, a canvas scrolled into view, or this cell re-ran because
+    // a control or the theme changed. Canvases that are off screen are
+    // skipped, though the flow itself keeps advancing while it is running.
+    const view = figureState;
+    const markDirty = () => { view.dirty = true; };
+    markDirty();
+    camera.on('render', markDirty);
+    const onScreen = new Map([vortexCanvas].map((c) => [c.canvas, true]));
+    const visibility = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        onScreen.set(entry.target, entry.isIntersecting);
+        if (entry.isIntersecting) markDirty();
+      }
+    });
+    for (const canvas of onScreen.keys()) visibility.observe(canvas);
+
+    const updateStatus = () => {
+      const stats = live.stats;
+      // What a recording made now would hold.
+      const { fps, timePerFrame } = animationPanel.settings();
+      const fixedTime = timePerFrame > 0 && !pace.limited;
+      const perFrame = fixedTime ? timePerFrame : pace.steps * (flow.sim.dt || 0);
+      animationPanel.setReadout(
+        (pace.limited ? `needs more than ${MAX_BATCH} steps per frame: time per frame not met · ` : '') +
+        `${pace.steps} steps/frame · Δt ${fixedTime ? '=' : '≈'} ${perFrame.toPrecision(3)} per frame · ` +
+        `${(fps * perFrame).toPrecision(3)} time units per second of video · ` +
+        `${vortexCanvas.canvas.width & ~1} × ${vortexCanvas.canvas.height & ~1}`
+      );
+      const failure = 'The solution became non-finite. Choose a finer grid or a smaller disturbance.';
+      const shear = `lower ${(stats.wallShear[0] / scales.drive).toFixed(3)}, upper ${(stats.wallShear[1] / scales.drive).toFixed(3)}`;
+      statusOverlay.style.opacity = live.failed ? 1 : 0.75;
+      statusOverlay.style.color = live.failed ? palette[1] : '';
+      statusOverlay.textContent = live.failed
+        ? failure
+        : `t = ${stats.time.toFixed(2)}   ${pace.stepsPerSecond.toFixed(0)} steps/s   ${flow.Nx} × ${flow.Ny} × ${flow.Nz}   ${memoryText()}\n` +
+          `bulk velocity ${stats.bulkVelocity.toFixed(2)}   wall shear: ${shear}`;
+      updateDiagnostics(stats, live.failed ? failure : null);
+    };
+
+    // The GPU runs behind the commands sent to it. If a batch of time steps
+    // were sent every frame regardless, a GPU that cannot finish a batch in
+    // one frame would fall further and further behind: statistics would
+    // never come back and a paused view could not be redrawn until the
+    // backlog cleared. So a new batch is sent only once the previous one has
+    // finished, and the achieved rate is whatever the GPU can sustain.
+    const pace = { busy: false, sent: performance.now(), stepsPerSecond: 0, steps: stepsPerFrame, limited: false, frames: 0, advanced: false };
+    const MAX_BATCH = 400;
+    // The share of the largest stable step that is taken. The bound on the
+    // step is itself cautious, and the measured rates it is computed from
+    // are refreshed with every batch, so little margin is needed.
+    const STEP_SAFETY = 0.8;
+    let stopped = false;
+
+    let frame = 0;
+    let pending = false;
+    const canAdvance = () => running && !live.failed && !stopped;
+
+    // Statistics lag the state by a batch or two; the time step has enough
+    // margin to absorb that.
+    const refreshStatistics = () => {
+      if (pending) return;
+      pending = true;
+      flow.statistics().then((next) => {
+        pending = false;
+        if (!next) return;
+        if (!Number.isFinite(next.maxCfl) || !Number.isFinite(next.kineticEnergy)) {
+          live.failed = true;
+          updateStatus();
+          return;
+        }
+        live.stats = next;
+        if (next.time >= live.averageFrom) live.average.add(next);
+        if (scales.fluxTarget !== null) flow.sim.forcing = fluxForcing(next, scales.fluxTarget, 1);
+        const last = live.history[live.history.length - 1];
+        if (!last || next.time > last.time) {
+          live.history.push({
+            time: next.time,
+            lower: next.wallShear[0] / scales.drive,
+            upper: next.wallShear[1] / scales.drive,
+            bulk: next.bulkVelocity,
+          });
+          if (live.history.length > 4000) live.history.splice(0, 2000);
+        }
+        // The colour ranges follow the statistics.
+        markDirty();
+      });
+    };
+
+    // A batch is either a fixed number of steps at the largest stable
+    // size, or, when the animation panel asks for a fixed flow time per
+    // frame, as many equal steps of at most that size as add up to it.
+    const sendBatch = () => {
+      // The Fourier solvers can follow the flow downstream, which halves
+      // the speed of the fluid past the grid and so lengthens the step.
+      if (flow.bestFrameSpeed) flow.sim.frameSpeed = flow.bestFrameSpeed(live.stats);
+      const stable = flow.stableTimeStep(live.stats, STEP_SAFETY);
+      const { timePerFrame } = animationPanel.settings();
+      let steps = stepsPerFrame;
+      let dt = stable;
+      pace.limited = false;
+      if (timePerFrame > 0 && stable > 0) {
+        steps = Math.ceil(timePerFrame / stable);
+        // Beyond this the page would stall; the time per frame is then
+        // not met, and the readout says so.
+        pace.limited = steps > MAX_BATCH;
+        if (pace.limited) steps = MAX_BATCH;
+        else dt = timePerFrame / steps;
+      }
+      pace.steps = steps;
+      flow.advance(dt, steps);
+      pace.busy = true;
+      pace.frames = 0;
+      pace.advanced = true;
+      refreshStatistics();
+      device.queue.onSubmittedWorkDone().then(() => {
+        const now = performance.now();
+        const rate = (1000 * steps) / Math.max(now - pace.sent, 1);
+        pace.stepsPerSecond = pace.stepsPerSecond ? 0.9 * pace.stepsPerSecond + 0.1 * rate : rate;
+        pace.sent = now;
+        pace.busy = false;
+        // A batch that outlasted a frame means the GPU sets the pace, and
+        // waiting for the next frame to send another would leave it idle.
+        // A recording stays in step with the frames: one batch to each.
+        if (pace.frames > 0 && canAdvance() && !view.video.recording) sendBatch();
+      });
+      markDirty();
+    };
+
+    const loop = createFrameLoop(() => {
+      const advancing = canAdvance();
+      // Encoding video is slower than drawing. While frames are waiting to
+      // be encoded the flow holds still, so that none is skipped.
+      const encoding = view.video.pending >= 2;
+      if (pace.busy) pace.frames++;
+      if (advancing && !pace.busy && !encoding) sendBatch();
+      // Whether the flow has moved on since the last frame.
+      const advanced = pace.advanced;
+      pace.advanced = false;
+      // While paused the statistics are fetched once, when this cell starts,
+      // so that they describe the state being shown.
+      if (frame === 0) refreshStatistics();
+
+      if (view.dirty) {
+        view.dirty = false;
+        const stats = live.stats;
+        // The distance the views have travelled downstream, kept within one
+        // length of the channel.
+        if (view.shiftFlow !== flow) {
+          // A new run: the view goes back to where it starts, and its
+          // travel is counted from the run's own time zero.
+          view.shiftFlow = flow;
+          view.shift = 0;
+          view.shiftTime = 0;
+        }
+        view.shift = (view.shift + frameSpeed * Math.max(...stats.u) * (flow.sim.time - view.shiftTime)) % flow.Lx;
+        view.shiftTime = flow.sim.time;
+        // The chosen offset moves what is drawn downstream, which is the
+        // view moving upstream.
+        const travelled = frameSpeed > 0 ? view.shift : 0;
+        const shift = (((travelled - viewOffset * flow.Lx) % flow.Lx) + flow.Lx) % flow.Lx;
+        // The solver's own grid may be moving downstream too. The fields
+        // are placed by where the view is relative to that grid; the wall
+        // is placed by where the view is relative to the wall.
+        const fieldShift = (((shift - (flow.sim.frameOffset ?? 0)) % flow.Lx) + flow.Lx) % flow.Lx;
+        const encoder = device.createCommandEncoder();
+        let drawn = false;
+        let captured = null;
+        // A recording keeps the view drawing even when it is off screen.
+        const drawVortices = (showVortices || showStreaks) &&
+          (onScreen.get(vortexCanvas.canvas) || view.video.recording);
+        if (drawVortices) {
+          const { canvas, context } = vortexCanvas;
+          const { projView, eye } = camera.update(canvas.width / canvas.height);
+          const texture = context.getCurrentTexture();
+          // The floors keep rounding noise out of view in a flow with no
+          // disturbance at all.
+          const centre = Math.abs(stats.u[flow.Ny >> 1]);
+          const volume = renderMode === 'volume';
+          const hi = 1.1 * stats.u[flow.Ny >> 1];
+          vortices.extract(encoder, qLevel, {
+            vortices: showVortices,
+            streaks: showStreaks ? streakLevel : null,
+            relative: true,
+            floors: { q: 1e-6 * centre * centre, streak: 1e-4 * centre },
+            // The volume reads the fields themselves and needs no triangles.
+            march: !volume,
+            shift: fieldShift,
+          });
+          const target = texture.createView();
+          // In volume mode this draws only the lower wall. The volume is
+          // blended over it and draws the channel's edges itself.
+          vortexView.draw(encoder, target, canvas.width, canvas.height, {
+            projView, eye, lo: 0, hi,
+            colourBy: vortexColour, vortices: showVortices && !volume, streaks: showStreaks && !volume,
+            ...structureColours,
+            outline: outlineOpacity, outlineInPass: !volume, shift, repeat: repeatView ? 1 : 0,
+            background: theme.background, foreground: theme.foreground,
+          });
+          if (volume) {
+            volumeView.update(encoder, { hi });
+            volumeView.draw(encoder, target, {
+              quality: volumeQuality, density: 1, streakDensity,
+              outline: outlineOpacity, outlineColour: theme.foreground, shift: fieldShift, repeat: repeatView ? 1 : 0,
+              depth: vortexView.drawBoxDepth(encoder, canvas.width, canvas.height),
+              projView, eye, colourBy: vortexColour, vortices: showVortices, streaks: showStreaks,
+              ...structureColours,
+            });
+          }
+          // While the flow is running, a frame of video is exactly one
+          // batch of time steps: redraws between batches, for the camera or
+          // for new statistics, are not recorded. While it is paused, every
+          // redraw is recorded unless the encoder is behind.
+          if ((advancing ? advanced : !encoding) && view.issued < view.frameLimit) {
+            captured = view.video.capture(encoder, texture);
+            if (captured) view.issued++;
+          }
+          drawn = true;
+        }
+        if (drawn) device.queue.submit([encoder.finish()]);
+        if (captured) captured();
+        if (drawVortices && (!advancing || frame % 30 === 0)) {
+          vortices.levels().then((levels) => {
+            if (!levels) return;
+            live.levels = levels;
+            if (!advancing) updateStatus();
+          });
+          if (showVortices && renderMode !== 'volume') vortices.vertexCount().then((n) => {
+            if (n === null) return;
+            live.triangles = n / 3;
+            if (!advancing) updateStatus();
+          });
+          if (showStreaks && renderMode !== 'volume') vortices.streaks.vertexCount().then((n) => {
+            if (n === null) return;
+            live.streakTriangles = n / 3;
+            if (!advancing) updateStatus();
+          });
+        }
+        if (!advancing || frame % 10 === 0 || view.video.recording) updateStatus();
+      }
+      frame++;
+    });
+    invalidation.then(() => {
+      stopped = true;
+      loop.cancel();
+      visibility.disconnect();
+      camera.off('render', markDirty);
+    });
+  </script>
+
+  <script id="statistics-heading" type="text/markdown">
+    ### Statistics
+
+    The mean velocity profile is an average over the two homogeneous directions and both halves of the channel at the current instant, not over time, so it fluctuates. The dashed lines are the viscous sublayer ${tex`u^+ = y^+`} and the logarithmic law ${tex`u^+ = \ln(y^+)/0.41 + 5.2`}. The wall shear stress is shown relative to the force that drove the flow at the start, so it is one for a flow in balance with that force; it rises above one when a laminar flow held at fixed mass flux starts to break down.
+  </script>
+
+  <script id="statistics-plots" type="module">
+    const plotHolder = display(html`<div id="channel-statistics"></div>`);
+    // Each target is redrawn when it is on screen and the statistics are
+    // newer than the ones it shows.
+    const shown = new Map();
+    const drawPlots = () => {
+      const stats = live.stats;
+      const targets = [plotHolder, miniStatistics].filter((el) => inView(el) && shown.get(el) !== stats.time);
+      if (targets.length === 0) return;
+      for (const el of targets) shown.set(el, stats.time);
+      // Between two walls the two halves are averaged. Under a free-slip
+      // upper boundary there is one wall, and the profile runs to the top.
+      const open = flow.config.wallSignTop === 1 && flow.config.wallSign !== 1;
+      const half = open ? flow.Ny : flow.Ny >> 1;
+      const shear = open ? stats.wallShear[0] : 0.5 * (stats.wallShear[0] + stats.wallShear[1]);
+      const uTau = Math.sqrt(Math.max(shear, 1e-12));
+      const profile = Array.from({ length: half }, (_, j) => ({
+        yPlus: ((flow.yCenters[j] - flow.yFaces[0]) * uTau) / flow.sim.nu,
+        uPlus: (open ? stats.u[j] : 0.5 * (stats.u[j] + stats.u[flow.Ny - 1 - j])) / uTau,
+      }));
+      const sublayer = d3.range(0.5, 12, 0.5).map((y) => ({ yPlus: y, uPlus: y }));
+      const reNow = uTau / flow.sim.nu;
+      const logLaw = d3.range(10, Math.max(reNow, 15), 5).map((y) => ({ yPlus: y, uPlus: Math.log(y) / 0.41 + 5.2 }));
+      // The same two plots at full size under the simulation and, small,
+      // among the controls.
+      const plots = (plotWidth, heights, compact) => [
+        Plot.plot({
+          width: plotWidth,
+          height: heights[0],
+          ...(compact ? { marginLeft: 34, marginBottom: 28, marginTop: 16, style: { fontSize: '9px' } } : {}),
+          x: { type: 'log', label: 'y⁺', domain: [0.5, Math.max(reNow, 15)], ...(compact ? { ticks: 4 } : {}) },
+          y: { label: 'u⁺', domain: [0, Math.max(25, 1.05 * d3.max(profile, (d) => d.uPlus))], ...(compact ? { ticks: 4 } : {}) },
+          marks: [
+            Plot.line(sublayer, { x: 'yPlus', y: 'uPlus', strokeDasharray: '4 3', stroke: ink, strokeOpacity: 0.5 }),
+            Plot.line(logLaw, { x: 'yPlus', y: 'uPlus', strokeDasharray: '4 3', stroke: ink, strokeOpacity: 0.5 }),
+            Plot.line(profile, { x: 'yPlus', y: 'uPlus', stroke: palette[0], strokeWidth: compact ? 1.5 : 2 }),
+          ],
+        }),
+        Plot.plot({
+          width: plotWidth,
+          height: heights[1],
+          ...(compact ? { marginLeft: 34, marginBottom: 28, marginTop: 16, style: { fontSize: '9px' } } : {}),
+          x: { label: 'time', ...(compact ? { ticks: 4 } : {}) },
+          // The small plot keeps zero and the laminar value in view, so that
+          // a rise to several times that value reads at a glance.
+          y: {
+            label: compact ? 'wall shear / initial' : 'wall shear stress / initial driving force',
+            ...(compact ? { ticks: 4, domain: [0, Math.max(1.5, 1.1 * d3.max(live.history, (d) => Math.max(d.lower, d.upper)) || 0)] } : {}),
+          },
+          marks: [
+            Plot.ruleY([1], { strokeOpacity: 0.4 }),
+            Plot.line(live.history, { x: 'time', y: 'lower', stroke: palette[0] }),
+            Plot.line(live.history, { x: 'time', y: 'upper', stroke: palette[1] }),
+          ],
+        }),
+      ];
+      if (targets.includes(plotHolder)) plotHolder.replaceChildren(...plots(Math.min(width, 640), [280, 200], false));
+      if (targets.includes(miniStatistics)) {
+        miniStatistics.replaceChildren(...plots(Math.max(200, Math.min(miniStatistics.clientWidth || 300, 360)), [130, 110], true));
+      }
+    };
+    // Laid out and within the window; a plot in a closed section is neither.
+    function inView(element) {
+      const box = element.getBoundingClientRect();
+      return box.width > 0 && box.bottom >= 0 && box.top <= window.innerHeight;
+    }
+    drawPlots();
+    // Checked once a second.
+    const plotTimer = setInterval(drawPlots, 1000);
+    invalidation.then(() => {
+      clearInterval(plotTimer);
+      miniStatistics.replaceChildren();
+    });
+  </script>
+
+  <script id="averaged-text" type="text/markdown">
+    In the turbulent scenario the same statistics are also averaged over time, which is what published results report. The average starts eight time units into the run, once the flow that follows transition has settled, and it starts again if the Reynolds number is changed. Twenty time units or so are enough for the curves below to stop moving visibly. At ${tex`Re_\tau = 180`} the circles are the simulation of Moser, Kim and Mansour (1999), made with the method of Kim, Moin and Moser. Their box had about eleven times the area of the default one here and their grid finer, and the default settings leave the streamwise fluctuations visibly too strong near the wall. With a box of ${tex`2\pi \times \pi`} and 128 points in each direction the curves fall on the circles to within a few percent.
+  </script>
+
+  <script id="averaged-figure" type="module">
+    // The reference profiles as rows for plotting.
+    const channel180Rows = CHANNEL_180.yPlus.map((yPlus, i) => ({
+      yPlus,
+      u: CHANNEL_180.u[i],
+      uRms: Math.sqrt(CHANNEL_180.uu[i]),
+      vRms: Math.sqrt(CHANNEL_180.vv[i]),
+      wRms: Math.sqrt(CHANNEL_180.ww[i]),
+      uv: -CHANNEL_180.uv[i],
+    }));
+    // Two plots and a legend for profiles averaged over time, as
+    // `createTimeAverage().profiles` returns them: the mean velocity, and
+    // the rms velocities with the Reynolds shear stress. `referenceRows`
+    // are drawn as circles. The compact form goes among the controls.
+    const averagedFigure = (result, referenceRows, plotWidth, compact = false) => {
+      const colour = { u: palette[0], v: palette[1], w: palette[2], uv: ink };
+      const reNow = Math.max(result.reTau, 15);
+      const centres = result.centres.map((d) => ({
+        yPlus: d.yPlus, u: d.u, uRms: Math.sqrt(Math.max(d.uu, 0)), wRms: Math.sqrt(Math.max(d.ww, 0)), uv: -d.uv,
+      }));
+      const faces = result.faces.map((d) => ({ yPlus: d.yPlus, vRms: Math.sqrt(Math.max(d.vv, 0)) }));
+      // Every third reference point is enough for the small plots.
+      const marked = referenceRows.filter((d, i) => d.yPlus >= 0.5 && (!compact || i % 3 === 0));
+      const dots = (y, stroke) => Plot.dot(marked, { x: 'yPlus', y, r: compact ? 1.5 : 2, stroke, strokeOpacity: 0.7 });
+      const frame = compact ? { marginLeft: 34, marginBottom: 28, marginTop: 16, style: { fontSize: '9px' } } : {};
+      const ticks = compact ? { ticks: 4 } : {};
+      const strokeWidth = compact ? 1.5 : 2;
+      const line = (rows, y, stroke) => Plot.line(rows, { x: 'yPlus', y, stroke, strokeWidth });
+      return [
+        Plot.plot({
+          width: plotWidth,
+          height: compact ? 130 : 280,
+          ...frame,
+          x: { type: 'log', label: 'y⁺', domain: [0.5, reNow], ...ticks },
+          y: { label: compact ? 'mean u⁺, time average' : 'mean u⁺', domain: [0, Math.max(20, 1.05 * d3.max(centres, (d) => d.u))], ...ticks },
+          marks: [dots('u', ink), line(centres, 'u', colour.u)],
+        }),
+        Plot.plot({
+          width: plotWidth,
+          height: compact ? 130 : 280,
+          ...frame,
+          x: { label: 'y⁺', domain: [0, reNow], ...ticks },
+          y: { label: compact ? 'fluctuations' : 'fluctuations, in wall units', domain: [0, Math.max(3, 1.05 * d3.max(centres, (d) => d.uRms))], ...ticks },
+          marks: [
+            dots('uRms', colour.u), dots('vRms', colour.v), dots('wRms', colour.w), dots('uv', colour.uv),
+            line(centres, 'uRms', colour.u), line(faces, 'vRms', colour.v), line(centres, 'wRms', colour.w), line(centres, 'uv', colour.uv),
+          ],
+        }),
+        html`<div style="font: ${compact ? 10 : 12}px var(--monospace, monospace); margin: 4px 0 0"><span style=${{ color: colour.u }}>━ u rms</span>  <span style=${{ color: colour.v }}>━ v rms</span>  <span style=${{ color: colour.w }}>━ w rms</span>  <span style=${{ color: colour.uv }}>━ −⟨u v⟩</span>${referenceRows.length ? '  ○ reference' : ''}</div>`,
+      ];
+    };
+  </script>
+
+  <script id="averaged-plots" type="module">
+    const averagedHolder = display(html`<div id="channel-averaged"></div>`);
+    if (scenario !== 'turbulent') {
+      averagedHolder.replaceChildren(html`<div style="font-size: 0.85em; opacity: 0.7">Averages over time are taken in the turbulent scenario.</div>`);
+      miniAveraged.replaceChildren();
+    } else {
+      // The reference is for one Reynolds number.
+      const reference = Math.abs(nominalReTau - 180) <= 5 ? CHANNEL_180 : null;
+      const referenceRows = reference ? channel180Rows : [];
+      // Whether the run is at least as large and as fine as the one the
+      // limits of the comparison were chosen for.
+      const { box, points, duration: needed } = VALIDATION_RUN;
+      const sufficient =
+        flow.Lx >= 0.999 * box.x * Math.PI && flow.Lz >= 0.999 * box.z * Math.PI &&
+        flow.Nx / flow.Lx >= 0.999 * points.Nx / (box.x * Math.PI) &&
+        flow.Nz / flow.Lz >= 0.999 * points.Nz / (box.z * Math.PI) &&
+        flow.Ny >= points.Ny;
+      const restart = Inputs.button('Start the average again from now', {
+        reduce: () => {
+          live.average.reset();
+          live.averageFrom = flow.time;
+          shown.clear();
+          drawAveraged();
+        },
+      });
+      const body = html`<div></div>`;
+      averagedHolder.replaceChildren(body, restart);
+      const mono = (px) => `font: ${px}px var(--monospace, monospace); white-space: pre-wrap; margin: 4px 0 8px`;
+      // The checks against the reference. They are marked as passed or
+      // failed only once the average is long enough to judge by.
+      const checks = (result, compact) => {
+        const rows = compareWithReference(result);
+        const judged = result.end - result.start >= needed;
+        const mark = (row) => (judged ? (row.pass ? '✓' : '✗') : '·');
+        const percent = (value, digits) => `${(100 * value).toFixed(digits)}%`;
+        const passed = rows.filter((row) => row.pass).length;
+        const verdict = judged
+          ? `${passed} of ${rows.length} checks within their limits`
+          : `${passed} of ${rows.length} checks within their limits so far; judged after ${needed} time units, ${(result.end - result.start).toFixed(1)} done`;
+        const caveat = sufficient ? '' : `\nThis box or grid is smaller than the validation run's, so differences are to be expected.`;
+        if (compact) return html`<div style=${mono(10)}>${verdict}${caveat}</div>`;
+        return html`<div>
+          <table style="font-size: 0.85em; margin: 8px 0 4px">
+            <thead><tr><th></th><th style="text-align: left">compared with the reference</th><th>here</th><th>reference</th><th>difference</th><th>limit</th></tr></thead>
+            <tbody>${rows.map((row) => html`<tr>
+              <td>${mark(row)}</td>
+              <td style="text-align: left">${row.test}</td>
+              <td style="text-align: right">${row.computed.toFixed(3)}</td>
+              <td style="text-align: right">${row.reference.toFixed(3)}</td>
+              <td style="text-align: right">${percent(row.value, 1)}</td>
+              <td style="text-align: right">${percent(row.limit, 0)}</td>
+            </tr>`)}</tbody>
+          </table>
+          <div style=${mono(12)}>${verdict}${caveat}</div>
+        </div>`;
+      };
+      const shown = new Map();
+      const drawAveraged = () => {
+        const result = live.average.profiles(flow, flow.sim.nu);
+        const stamp = result ? result.end : `waiting ${live.stats.time}`;
+        const targets = [averagedHolder, miniAveraged].filter((el) => inView(el) && shown.get(el) !== stamp);
+        for (const el of targets) shown.set(el, stamp);
+        const waiting = `The average over time starts at t = ${live.averageFrom.toFixed(2)}. The run is at t = ${live.stats.time.toFixed(2)}.`;
+        if (targets.includes(miniAveraged)) {
+          const miniWidth = Math.max(200, Math.min(miniAveraged.clientWidth || 300, 360));
+          miniAveraged.replaceChildren(...(result
+            ? [...averagedFigure(result, referenceRows, miniWidth, true), ...(reference ? [checks(result, true)] : [])]
+            : [html`<div style=${mono(10)}>${waiting}</div>`]));
+        }
+        if (!targets.includes(averagedHolder)) return;
+        if (!result) {
+          body.replaceChildren(html`<div style=${mono(12)}>${waiting}</div>`);
+          return;
+        }
+        // How far the total shear stress is from the straight line that a
+        // settled flow must have; this falls as the average lengthens.
+        const balance = d3.max(result.total, (d) => Math.abs(d.stress + d.y));
+        const lines = [
+          `averaged over t = ${result.start.toFixed(2)} to ${result.end.toFixed(2)}, ${result.samples} samples`,
+          `wall shear / driving force   ${(result.wallShear[0] / scales.drive).toFixed(4)} below, ${(result.wallShear[1] / scales.drive).toFixed(4)} above`,
+          `bulk velocity ${result.bulkVelocity.toFixed(2)}   centreline velocity ${result.centreline.toFixed(2)}   total shear stress within ${balance.toFixed(4)} of a straight line`,
+        ];
+        if (reference) lines.push(`○ Moser, Kim & Mansour (1999), Re_τ = ${reference.reTau}`);
+        body.replaceChildren(
+          ...averagedFigure(result, referenceRows, Math.min(width, 640)),
+          html`<div style=${mono(12)}>${lines.join('\n')}</div>`,
+          ...(reference ? [checks(result, false)] : [])
+        );
+      };
+      drawAveraged();
+      const averagedTimer = setInterval(drawAveraged, 1000);
+      invalidation.then(() => {
+        clearInterval(averagedTimer);
+        miniAveraged.replaceChildren();
+      });
+    }
+  </script>
+
+  <script id="spectra-text" type="text/markdown">
+    With the two Fourier methods, the last pair of plots shows the energy spectrum ${tex`E(k)`} of the fluctuations over streamwise and over spanwise wavenumber, together with ${tex`k^2 E(k)`}, the share of the dissipation at each wavenumber. Each is drawn for the whole channel and for the plane that holds the most fluctuation energy. In a resolved run the dissipation spectrum has passed its peak and fallen well below it by the largest wavenumber the grid retains. The line under the plots reports how far each spectrum has fallen there.
+  </script>
+
+  <script id="spectra-plots" type="module">
+    // Energy spectra of the fluctuations along and across the stream, with
+    // the corresponding part of the dissipation, k^2 E(k). Whether a run is
+    // resolved shows in how far both have fallen by the largest wavenumber
+    // the grid holds.
+    const spectraHolder = display(html`<div id="channel-spectra"></div>`);
+    // Rounding noise in single precision sits about fourteen decades below
+    // the largest coefficient squared.
+    const SPECTRUM_FLOOR = 1e-14;
+    const spectrumOf = (values, count, weights) => {
+      // Sum over the rows with the given weights, leaving out k = 0.
+      const out = new Float64Array(count);
+      for (let j = 0; j < flow.Ny; j++) {
+        if (!weights[j]) continue;
+        for (let m = 0; m < count; m++) out[m] += weights[j] * values[j * count + m];
+      }
+      return out;
+    };
+    const curves = (k, energy, where) => {
+      const peakE = d3.max(energy.subarray(1)) || 1;
+      const dissipation = energy.map((e, m) => k[m] * k[m] * e);
+      const peakD = d3.max(dissipation.subarray(1)) || 1;
+      const rows = [];
+      for (let m = 1; m < k.length; m++) {
+        rows.push({ k: k[m], value: Math.max(energy[m] / peakE, SPECTRUM_FLOOR), kind: 'energy', where });
+        rows.push({ k: k[m], value: Math.max(dissipation[m] / peakD, SPECTRUM_FLOOR), kind: 'dissipation', where });
+      }
+      const last = k.length - 1;
+      return { rows, energyAtCutoff: energy[last] / peakE, dissipationAtCutoff: dissipation[last] / peakD };
+    };
+    const decades = (x) => (x > 0 ? `10${String(Math.round(Math.log10(x))).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}` : '0');
+    // Laid out and within the window; a plot in a closed section is neither.
+    const visible = (element) => {
+      const box = element.getBoundingClientRect();
+      return box.width > 0 && box.bottom >= 0 && box.top <= window.innerHeight;
+    };
+    const drawSpectra = (spectra) => {
+      if (!spectra) return;
+      const height = flow.yFaces[flow.Ny] - flow.yFaces[0];
+      const channel = Array.from(flow.heights, (h) => h / height);
+      // The plane holding the most fluctuation energy, where the smallest
+      // scales usually are.
+      const nx = spectra.kx.length, nz = spectra.kz.length;
+      let busiest = 0, most = -1;
+      for (let j = 0; j < flow.Ny; j++) {
+        let total = 0;
+        for (let m = 0; m < nx; m++) total += spectra.streamwise[j * nx + m];
+        if (total > most) { most = total; busiest = j; }
+      }
+      const plane = Array.from({ length: flow.Ny }, (_, j) => (j === busiest ? 1 : 0));
+      const panels = [
+        ['streamwise wavenumber kx', spectra.kx, spectra.streamwise, nx],
+        ['spanwise wavenumber kz', spectra.kz, spectra.spanwise, nz],
+      ].map(([label, k, values, count]) => {
+        const whole = curves(k, spectrumOf(values, count, channel), 'channel');
+        const one = curves(k, spectrumOf(values, count, plane), 'plane');
+        return { label, k, whole, one };
+      });
+      const plotWidth = Math.min(width, 640);
+      const colour = { energy: palette[0], dissipation: palette[1] };
+      // The vertical range follows the data: from the decade below the
+      // smallest value drawn, but never fewer than two decades nor more than
+      // twelve, and the same in both panels so that they can be compared.
+      let smallest = 1;
+      for (const { whole, one } of panels)
+        for (const { value } of [...whole.rows, ...one.rows])
+          if (value > 0 && value < smallest) smallest = value;
+      const floor = Math.min(1e-2, Math.max(1e-12, 10 ** Math.floor(Math.log10(smallest))));
+      const spanned = Math.round(-Math.log10(floor));
+      // The same two plots at full size here and, small, among the controls.
+      const plotsAt = (panelWidth, panelHeight, compact) => panels.map(({ label, k, whole, one }) =>
+        Plot.plot({
+          width: panelWidth,
+          height: panelHeight,
+          marginLeft: compact ? 34 : 48,
+          ...(compact ? { marginBottom: 28, marginTop: 16, style: { fontSize: '9px' } } : {}),
+          x: { type: 'log', label: compact ? label.replace(' wavenumber', '') : label, domain: [k[1], k[k.length - 1]], ...(compact ? { ticks: 4 } : {}) },
+          y: {
+            type: 'log', label: compact ? 'E, k²E / peak' : 'relative to peak', domain: [floor, 2],
+            ticks: Math.min(compact ? 4 : 7, spanned + 1), tickFormat: (d) => decades(d),
+          },
+          marks: [
+            Plot.line(one.rows, { x: 'k', y: 'value', z: 'kind', stroke: (d) => colour[d.kind], strokeDasharray: '4 3', strokeOpacity: 0.8, clip: true }),
+            Plot.line(whole.rows, { x: 'k', y: 'value', z: 'kind', stroke: (d) => colour[d.kind], strokeWidth: compact ? 1.5 : 2, clip: true }),
+          ],
+        })
+      );
+      if (visible(miniSpectra)) {
+        const miniWidth = Math.max(200, Math.min(miniSpectra.clientWidth || 300, 360));
+        miniSpectra.replaceChildren(
+          html`<div style="display: flex">${plotsAt(miniWidth / 2, 120, true)}</div>`,
+          html`<div style="font: 10px var(--monospace, monospace); opacity: 0.85"><span style=${{ color: colour.energy }}>━ E(k)</span>  <span style=${{ color: colour.dissipation }}>━ k² E(k)</span>  dashed: busiest plane</div>`
+        );
+      }
+      const plots = plotsAt(plotWidth / 2, 260, false);
+      const summary = panels.map(({ label, whole, one }) =>
+        `${label.split(' ')[0]}: energy ${decades(whole.energyAtCutoff)}, dissipation ${decades(whole.dissipationAtCutoff)} ` +
+        `(busiest plane ${decades(one.energyAtCutoff)}, ${decades(one.dissipationAtCutoff)})`
+      );
+      const where = `solid: whole channel   dashed: plane at y = ${flow.yCenters[busiest].toFixed(2)}`;
+      const note = `left at the largest wavenumber the grid holds, as a fraction of the peak, at t = ${spectra.time.toFixed(2)}`;
+      spectraHolder.replaceChildren(
+        html`<div style="display: flex; flex-wrap: wrap">${plots}</div>`,
+        html`<div style="font: 12px var(--monospace, monospace); white-space: pre-wrap; margin: 4px 0 0"><span style=${{ color: colour.energy }}>━ energy E(k)</span>   <span style=${{ color: colour.dissipation }}>━ dissipation k² E(k)</span>   ${where}
+${note}
+${summary.join('\n')}</div>`
+      );
+    };
+    if (!flow.spectra) {
+      miniSpectra.replaceChildren();
+      spectraHolder.replaceChildren(html`<div style="font-size: 0.85em; opacity: 0.7">Spectra are available with the two Fourier methods.</div>`);
+    } else {
+      let shown = -1;
+      let waiting = false;
+      const refresh = () => {
+        if (waiting || live.stats.time === shown) return;
+        if (shown >= 0 && !visible(spectraHolder) && !visible(miniSpectra)) return;
+        waiting = true;
+        flow.spectra().then((spectra) => {
+          waiting = false;
+          if (!spectra) return;
+          shown = live.stats.time;
+          drawSpectra(spectra);
+        });
+      };
+      refresh();
+      const spectraTimer = setInterval(refresh, 1000);
+      invalidation.then(() => {
+        clearInterval(spectraTimer);
+        miniSpectra.replaceChildren();
+      });
+    }
+  </script>
+
+  <script id="flow-heading" type="text/markdown">
+    ## The flow
+
+    The fluid fills the gap between two flat walls at ${tex`y = \pm 1`}. Lengths are measured in units of the half-height of the channel. The mean flow is along ${tex`x`}, the streamwise direction, and ${tex`z`} runs across the span. The velocity components in the three directions are ${tex`u`}, ${tex`v`} and ${tex`w`}.
+  </script>
+
+  <script id="flow-figure" type="module">
+    const channelFigure = html`<figure id="channel-diagram"></figure>`;
+    channelFigure.innerHTML = channelDiagram({ ink, accent: palette[0] }) +
+      '<figcaption>The channel seen from the side, with the laminar velocity profile.</figcaption>';
+    display(channelFigure);
+  </script>
+
+  <script id="flow-equations" type="text/markdown">
+    The motion obeys the incompressible Navier–Stokes equations,
+
+    ${tex.block`\frac{\partial \mathbf{u}}{\partial t} + \nabla \cdot (\mathbf{u}\mathbf{u}) = -\nabla p + \frac{1}{Re}\nabla^2 \mathbf{u} + f\,\mathbf{e}_x, \qquad \nabla \cdot \mathbf{u} = 0,`}
+
+    with ${tex`\mathbf{u} = 0`} on both walls. The first equation is Newton's second law for a fluid particle. The second says that the fluid neither piles up nor thins out anywhere. Pressure has no equation of its own. It takes whatever value is needed at each instant to keep the velocity field free of divergence, and most of the difficulty of solving these equations comes from that constraint.
+  </script>
+
+  <script id="flow-periodic" type="text/markdown">
+    The domain is periodic in ${tex`x`} and ${tex`z`}, so fluid that leaves through one end re-enters through the other. A real channel has an inlet and an outlet, and a disturbance in it develops as it travels downstream. In the periodic box the same disturbance develops in time instead, while the box travels with it. This is called a temporal simulation. It gives up a faithful picture of the streamwise development in exchange for a domain a few wavelengths long instead of hundreds of channel heights, and it is the setting of most of the classical channel simulations.
+
+    Because the pressure is periodic too, it cannot carry the pressure drop that pushes the fluid along a real channel. The uniform body force ${tex`f`} stands in for that pressure gradient.
+  </script>
+
+  <script id="flow-laminar" type="text/markdown">
+    The equations have a steady solution in which the fluid moves in parallel layers, ${tex`u = U(y) = 1 - y^2`}, driven by ${tex`f = 2/Re`}. This is plane Poiseuille flow. Its centreline velocity is the unit of velocity for the two laminar starting points, and the Reynolds number ${tex`Re = U_c\,\delta/\nu`} is built from that velocity, the half-height ${tex`\delta`} and the kinematic viscosity ${tex`\nu`}. The Reynolds number measures how weak viscosity is compared with inertia, and it is the only parameter of the problem.
+
+    Poiseuille flow exists at every Reynolds number. Whether it is what one observes depends on what happens to disturbances.
+  </script>
+
+  <script id="transition-heading" type="text/markdown">
+    ## From laminar to turbulent
+
+    A laminar flow becomes turbulent when disturbances to it grow rather than decay. The simplest question to ask is what happens to disturbances so small that their effect on one another can be neglected. Schmid and Henningson give a full account of what follows.
+  </script>
+
+  <script id="stability-text" type="text/markdown">
+    ### Linear stability
+
+    A small disturbance to Poiseuille flow can be written as a sum of waves, each proportional to ${tex`e^{i(\alpha x + \beta z - \alpha c t)}`}, with wavenumbers ${tex`\alpha`} and ${tex`\beta`} along and across the stream. Substituting one such wave into the equations and discarding products of small quantities leaves a single equation for the shape ${tex`\hat v(y)`} of its wall-normal velocity, the Orr–Sommerfeld equation,
+
+    ${tex.block`\left[(U - c)\left(D^2 - k^2\right) - U''\right]\hat v - \frac{1}{i \alpha Re}\left(D^2 - k^2\right)^2 \hat v = 0, \qquad k^2 = \alpha^2 + \beta^2,`}
+
+    where ${tex`D`} denotes differentiation in ${tex`y`} and ${tex`\hat v`} and its derivative vanish at the walls. Only certain complex values of the phase speed ${tex`c`} allow a solution, so this is an eigenvalue problem. The real part of ${tex`c`} is the speed at which the wave travels, and the wave grows if the imaginary part is positive. The eigenvalues below are computed by Chebyshev collocation, following Trefethen.
+  </script>
+
+  <script id="stability-inputs" type="module">
+    const stabilityRe = view(Inputs.range([1000, 20000], { label: 'Reynolds number', step: 100, value: 5000 }));
+    const stabilityAlpha = view(Inputs.range([0.5, 1.5], { label: 'Streamwise wavenumber α', step: 0.01, value: 1.12 }));
+  </script>
+
+  <script id="stability-plot" type="module">
+    const spectrum = orrSommerfeldSpectrum({ re: stabilityRe, alpha: stabilityAlpha });
+    const leading = spectrum.find((c) => c.re < 0.6);
+    display(html`<p style="font-size: 0.9em">
+      Tollmien–Schlichting wave: c = ${leading.re.toFixed(6)} ${leading.im < 0 ? '−' : '+'} ${Math.abs(leading.im).toFixed(6)} i,
+      amplitude growth rate ${(stabilityAlpha * leading.im).toExponential(3)} per time unit
+      (${leading.im > 0 ? 'unstable' : 'stable'}).
+    </p>`);
+    display(Plot.plot({
+      width: Math.min(width, 640),
+      height: 320,
+      x: { label: 'Re c', domain: [0, 1] },
+      y: { label: 'Im c', domain: [-1, 0.1] },
+      marks: [
+        Plot.ruleY([0], { strokeOpacity: 0.4 }),
+        Plot.dot(spectrum, { x: 're', y: 'im', r: 2.5, fill: palette[0] }),
+        Plot.dot([leading], { x: 're', y: 'im', r: 5, stroke: palette[1], strokeWidth: 2 }),
+      ],
+    }));
+  </script>
+
+  <script id="stability-spectrum-text" type="text/markdown">
+    The plot shows the eigenvalues for a plane wave, ${tex`\beta = 0`}. They fall on three branches that meet in a Y. The modes on the left branch are concentrated near the walls and travel slowly. Those on the right branch live near the centreline and travel at nearly the centreline speed. The vertical branch is heavily damped. One eigenvalue at the top of the left branch stands apart from the rest. This is the Tollmien–Schlichting wave, and it is the only mode that ever becomes unstable. It does so at ${tex`Re = 5772`} for ${tex`\alpha = 1.02`}, the critical Reynolds number of the flow.
+  </script>
+
+  <script id="stability-eigenfunction" type="module">
+    const waveShape = orrSommerfeldMode({ re: stabilityRe, alpha: stabilityAlpha });
+    const shapeData = Array.from(waveShape.y, (y, j) => [
+      { y, value: Math.hypot(waveShape.u[0][j], waveShape.u[1][j]), component: 'streamwise velocity' },
+      { y, value: Math.hypot(waveShape.v[0][j], waveShape.v[1][j]), component: 'wall-normal velocity' },
+    ]).flat();
+    // Heights where the wave travels with the fluid, U(y) = Re c.
+    const criticalHeight = Math.sqrt(Math.max(1 - waveShape.c.re, 0));
+    display(Plot.plot({
+      width: Math.min(width, 640),
+      height: 320,
+      color: { legend: true, range: palette },
+      x: { label: 'amplitude of the Tollmien–Schlichting wave' },
+      y: { label: 'y', domain: [-1, 1] },
+      marks: [
+        Plot.ruleY([-criticalHeight, criticalHeight], { stroke: ink, strokeDasharray: '4 3', strokeOpacity: 0.6 }),
+        Plot.line(shapeData, { x: 'value', y: 'y', stroke: 'component', z: 'component' }),
+      ],
+    }));
+  </script>
+
+  <script id="stability-eigenfunction-text" type="text/markdown">
+    The shape of the wave explains why it is so delicate. Its streamwise velocity peaks close to each wall, at about the height where the wave travels at the local speed of the fluid, shown by the dashed lines. Energy is fed to the wave in a thin layer around that height and removed by viscosity at the wall, and the growth rate is the small difference between the two. Viscosity is what makes the instability possible, since an inviscid parabolic profile is stable, and the wave needs hundreds of time units to grow by a factor of ${tex`e`}.
+  </script>
+
+  <script id="stability-waves" type="module">
+    if (waves) {
+      const describe = (m) => `c = ${m.c.re.toFixed(5)} ${m.c.im < 0 ? '−' : '+'} ${Math.abs(m.c.im).toFixed(5)} i`;
+      display(html`<p style="font-size: 0.9em">
+        Waves seeding the current run: plane wave ${describe(waves.plane)}; oblique pair ${describe(waves.oblique)}.
+        Both are damped on their own at this Reynolds number; the oblique pair grows only because of the plane wave.
+      </p>`);
+    }
+  </script>
+
+  <script id="stability-squire" type="text/markdown">
+    Oblique waves need no separate treatment at this level. Squire's theorem states that an oblique wave behaves like a plane wave at a lower Reynolds number, so the first wave to become unstable as the Reynolds number rises is always a plane one. The oblique waves matter for what comes next.
+  </script>
+
+  <script id="subcritical-text" type="text/markdown">
+    ### Why the linear theory is not enough
+
+    In experiments, channel flow becomes turbulent at Reynolds numbers between one and two thousand, far below the critical value, and far too quickly for a Tollmien–Schlichting wave to be responsible. The linear theory describes what happens to infinitesimal disturbances. Real ones have finite size, and two mechanisms let them grow where the linear theory predicts decay.
+  </script>
+
+  <script id="secondary-text" type="text/markdown">
+    ### Secondary instability and K-type transition
+
+    The first mechanism starts from a plane wave that has reached an amplitude of about one percent of the centreline velocity. Seen from a frame moving with the wave, the flow is then steady and periodic in ${tex`x`}, a row of weak spanwise rollers. This modulated flow is unstable to three-dimensional disturbances, and the instability is fast. It grows on the time scale of the flow itself, not on the slow viscous scale of the plane wave, and it operates well below the critical Reynolds number. Orszag and Patera identified it in 1983 and Herbert developed the theory.
+
+    The form the instability takes depends on the oblique waves present. If they have the same streamwise wavelength as the plane wave, the three lock together and the spanwise vortex lines of the wave bend downstream at fixed positions across the span. The result is a row of Λ-shaped vortices, one behind another, each with its tip pointing downstream and lifted away from the wall. This is K-type transition, after Klebanoff, whose hot-wire measurements in 1962 revealed the alternating spanwise positions of strong and weak disturbance that the vortices produce. If the oblique waves have twice the wavelength of the plane wave, the vortices form a staggered pattern instead, known as H-type.
+  </script>
+
+  <script id="secondary-breakdown-text" type="text/markdown">
+    What follows is rapid. The two legs of each Λ vortex are stretched by the shear and intensify. Between them, slow fluid is pumped away from the wall, and a thin layer of intense shear forms above the lifted fluid. That layer rolls up into a succession of small vortices that connect across the tip, which gives the hairpin or horseshoe shape. Each roll-up appears to a fixed probe as a sharp spike in the velocity signal. Within a few periods of the original wave the structures have multiplied, the wall shear has risen sharply, and the flow is turbulent.
+
+    The K-type scenario here follows this route with the parameters of the simulations of Gilbert and Kleiser, a plane wave of three percent and an oblique pair of a tenth of a percent at ${tex`Re = 5000`}, ${tex`\alpha = 1.12`} and ${tex`\beta = 2.1`}. The box holds exactly one wavelength in each direction.
+  </script>
+
+  <script id="bypass-text" type="text/markdown">
+    ### Lift-up and bypass transition
+
+    The second mechanism does not involve the Tollmien–Schlichting wave at all, and is said to bypass it. A weak vortex aligned with the stream moves fluid across the mean shear. Slow fluid from near the wall is carried outwards on one side of the vortex and fast fluid inwards on the other, which produces long streaks of low and high streamwise velocity. The streaks can become far stronger than the vortices that create them, because a small wall-normal displacement taps the large velocity difference across the channel. This is the lift-up effect, described by Ellingsen and Palm and by Landahl. It grows in proportion to time, not exponentially, and it occurs even though every individual eigenmode decays. The eigenmodes of a shear flow are far from orthogonal, and a sum of decaying modes can grow for a long while before it decays.
+
+    A low-speed streak is capped by a layer of strong shear where the lifted slow fluid meets the faster stream above it. That layer is unstable in the same way as the one above a Λ vortex, and it rolls up into a train of hairpins that straddle the streak. Acarlar and Smith produced such trains in the laboratory by placing a small hemisphere on a wall. The localized-disturbance scenario does it with a pair of counter-rotating vortices, in the spirit of the initial conditions of Henningson, Lundbladh and Johansson.
+
+    The scenario can also be run under a free-slip upper boundary, on which the fluid slides without friction. The upper wall is then no longer there to become turbulent itself, and the flow near the lower wall behaves more like a boundary layer under an open stream. The laminar flow in that case is half a parabola with its largest velocity, one, at the top, so at the same Reynolds number the layer is twice as deep as each half of the closed channel.
+  </script>
+
+  <script id="background-text" type="text/markdown">
+    Every scenario also starts with a weak random disturbance, a ten-thousandth of the centreline velocity by default, spread over wavelengths from half a half-height up to the size of the domain. Without it the starting states are exactly symmetric across the span, the equations keep them so, and the flow stays symmetric far longer than any real flow would.
+  </script>
+
+  <script id="turbulence-text" type="text/markdown">
+    ### The turbulent state
+
+    Once the flow is turbulent the orderly sequence is gone, but the same ingredients persist near the walls. Streaks of slow fluid are created by streamwise vortices, become unstable, and regenerate the vortices. Hamilton, Kim and Waleffe traced this self-sustaining cycle, which needs no input from the rest of the flow. Jiménez and Moin showed that turbulence survives in a periodic box only just large enough to hold one streak and one pair of vortices, and dies out in anything smaller.
+  </script>
+
+  <script id="wall-units-text" type="text/markdown">
+    The size of these structures is set by the wall, not by the channel. The natural velocity scale is the friction velocity ${tex`u_\tau = \sqrt{\tau_w / \rho}`}, built from the shear stress ${tex`\tau_w`} that the fluid exerts on the wall, and the natural length is ${tex`\nu / u_\tau`}. Quantities measured in these wall units carry a superscript plus. The streaks are about ${tex`100`} wall units apart, and the smallest box that sustains turbulence is about that wide and three times as long.
+
+    The ratio of the half-height to the viscous length is the friction Reynolds number ${tex`Re_\tau = u_\tau \delta / \nu`}. In a steady state the force on the fluid balances the friction on the two walls, which gives ${tex`\tau_w = f\,\delta`}. The turbulent scenario uses wall units throughout, so that ${tex`f = 1`}, ${tex`\nu = 1/Re_\tau`}, and the wall shear stress settles to one. Its default, ${tex`Re_\tau = 180`}, is the case computed by Kim, Moin and Moser in 1987, which has served as the reference for wall turbulence since.
+  </script>
+
+  <script id="law-of-the-wall-text" type="text/markdown">
+    In wall units the mean velocity near the wall follows a profile that is the same for every wall-bounded turbulent flow. Within about five wall units of the wall, viscosity dominates and ${tex`u^+ = y^+`}. Beyond about thirty, the velocity rises as the logarithm of the distance, ${tex`u^+ = \ln(y^+)/\kappa + B`} with ${tex`\kappa \approx 0.41`} and ${tex`B \approx 5.2`}. The statistics plot under the simulation compares the computed profile with both. A laminar profile lies far above the logarithmic line, and the collapse onto it is a clear sign that the flow has become turbulent.
+  </script>
+
+  <script id="q-heading" type="text/markdown">
+    ## Seeing vortices
+
+    A vortex is easy to recognise and hard to define. Vorticity, the curl of the velocity, measures the local rate of rotation of the fluid, but it is large in any shear flow whether or not anything is swirling. The laminar flow next to a wall has strong vorticity and no vortices.
+
+    A more selective measure comes from the velocity gradient ${tex`\partial u_i / \partial x_j`}. Its symmetric part ${tex`\mathbf{S}`} describes the rate at which a fluid element is stretched and sheared, and its antisymmetric part ${tex`\boldsymbol{\Omega}`} the rate at which it rotates. Hunt, Wray and Moin proposed marking as a vortex the regions where rotation exceeds strain,
+
+    ${tex.block`Q = \tfrac{1}{2}\left(\lVert\boldsymbol{\Omega}\rVert^2 - \lVert\mathbf{S}\rVert^2\right) = -\tfrac{1}{2}\,\frac{\partial u_i}{\partial x_j}\frac{\partial u_j}{\partial x_i} > 0.`}
+
+    In a pure shear the two parts are equal and ${tex`Q`} vanishes, so the mean flow by itself contributes nothing. In practice one draws the surface on which ${tex`Q`} equals some positive threshold. The threshold is a free choice, and the picture depends on it. A high value shows only the strongest cores, and a low one fills the view.
+
+    No fixed value serves a flow that develops. The vortices of a growing disturbance are orders of magnitude weaker than those of the turbulence that follows, so a threshold suited to one shows nothing of the other or fills the channel. The threshold here is therefore a multiple of the root-mean-square of ${tex`Q`} over the whole channel at the current instant, and the status line reports the value in use. The surface then shows the strongest rotation present at each moment. It says nothing about how strong that is, which the wall shear and the fluctuation profiles show instead.
+  </script>
+
+  <script id="streaks-text" type="text/markdown">
+    Vortices are half of the picture near a wall. The other half is the streaks of slow fluid that they lift, which in turn give rise to new vortices. To show them, the streamwise velocity is split into its average ${tex`\bar u(y)`} over the plane at each height and the remainder ${tex`u' = u - \bar u`}. The orange surface is drawn where ${tex`u'`} equals a chosen negative value, so it encloses fluid moving slower than its surroundings by at least that amount. Like the threshold on ${tex`Q`}, and for the same reason, the deficit is a multiple of the current root-mean-square of ${tex`u'`} over the channel.
+
+    Seen together, the two surfaces show the relation described earlier. Hairpins sit astride a streak with their legs along its flanks, and in the turbulent channel the vortices near the wall lie beside the streaks, not on them.
+  </script>
+
+  <script id="volume-text" type="text/markdown">
+    Both fields are drawn by default as a volume. A ray is followed through the channel for every pixel, and the fluid along it is treated as transparent where a field is well below its threshold and as nearly opaque just above it, lit as a surface would be with the gradient of the field as its normal. The result is close to the surface on which the field equals its threshold, with a soft edge and a faint haze where the field is weaker. The controls also offer that surface itself, extracted as triangles on the GPU with the marching cubes algorithm of Lorensen and Cline. Vortices are coloured by the streamwise velocity or by the distance from the nearer wall, so that structures near a wall appear dark and those reaching into the middle of the channel bright.
+  </script>
+
+  <script id="method-heading" type="text/markdown">
+    ## The numerical method
+
+    Anyone who has used a fluid solver from computer graphics has met a method built never to fail. Following Stam, such solvers trace the flow backwards along its path and interpolate, and any time step is stable. The interpolation acts as a diffusion whose strength depends on the grid and the time step, and on an affordable grid it usually exceeds the viscosity of the fluid. The result looks like a fluid, but its effective Reynolds number is unknown and much lower than intended.
+
+    That will not do here. The Tollmien–Schlichting wave grows because production exceeds viscous loss by a small margin, and turbulence sustains itself at a level set by the true viscosity. A simulation of either has three things to get right. It must add no dissipation of its own. It must keep the velocity free of divergence at every step, exactly and not to a tolerance. And it must resolve the thin layers next to the walls with a number of grid points that a GPU can hold. The parts of the method below each answer one of these, and the Fourier series serve all three.
+  </script>
+
+  <script id="fourier-text" type="text/markdown">
+    ### What the Fourier series are for
+
+    The channel repeats along the stream and across the span, and any field that repeats can be written as a sum of sine waves. On ${tex`N`} grid points there are ${tex`N`} such waves, ${tex`e^{ikx}`} with ${tex`N`} different wavenumbers ${tex`k`}, and the fast Fourier transform converts between the values at the grid points and the amplitudes of the waves at a cost barely more than proportional to ${tex`N`}. The two descriptions hold the same information. What differs is which operations are easy.
+
+    Differentiation is the first. The derivative of ${tex`e^{ikx}`} is ${tex`ik\,e^{ikx}`}, so in terms of amplitudes a derivative is a multiplication, and it is exact for every wave the grid can hold. A finite difference does the same job from neighbouring grid values and gets it right only for waves that are long compared with the grid spacing ${tex`h`}. Applied to a single wave, a difference multiplies it by ${tex`ik'`} in place of ${tex`ik`}, where the modified wavenumber ${tex`k'`} depends on the stencil.
+  </script>
+
+  <script id="wavenumber-figure" type="module">
+    const wavenumberData = d3.range(0, 1.0001, 0.01).flatMap((s) => {
+      const kh = Math.PI * s;
+      return [
+        { kh, value: kh, scheme: 'exact, and Fourier' },
+        { kh, value: 2 * Math.sin(kh / 2), scheme: 'difference across one cell (staggered)' },
+        { kh, value: Math.sin(kh), scheme: 'difference across two cells' },
+      ];
+    });
+    display(Plot.plot({
+      width: Math.min(width, 640),
+      height: 300,
+      color: { legend: true, range: [ink, palette[0], palette[1]] },
+      x: { label: 'k h', ticks: [0, Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4, Math.PI], tickFormat: (d) => ['0', 'π/4', 'π/2', '3π/4', 'π'][Math.round((4 * d) / Math.PI)] },
+      y: { label: 'k′ h' },
+      marks: [
+        Plot.line(wavenumberData, { x: 'kh', y: 'value', stroke: 'scheme', z: 'scheme' }),
+      ],
+    }));
+  </script>
+
+  <script id="wavenumber-after" type="text/markdown">
+    The shortest wave a grid can hold has two points per wavelength, ${tex`kh = \pi`}, and there the centred difference across two cells returns zero. To differentiate a wave to within one percent, that difference needs about 25 points per wavelength. The Fourier series needs just over two. An eddy is not a single wave, but the comparison carries over. For the same fidelity a second-order code needs a few times as many points in each direction, and the channel has two such directions and a time step that shrinks with the spacing.
+
+    The error of a difference is also of a particular kind. A wave with ${tex`k' < k`} is carried along at less than its true speed, so the short waves in a disturbance lag behind the long ones, and a compact structure spreads into a train of ripples. With Fourier series every wave that is kept travels at the right speed.
+  </script>
+
+  <script id="fourier-solve-text" type="text/markdown">
+    The second thing made easy is solving equations. The viscous term and the pressure equation both contain the Laplacian, which couples every grid point to its neighbours and, through them, to every other point. Acting on a wave, the derivatives in ${tex`x`} and ${tex`z`} become multiplications by ${tex`-k_x^2`} and ${tex`-k_z^2`}, and waves of different wavenumber do not interact. A three-dimensional problem falls apart into a separate one-dimensional problem across the channel for each pair of wavenumbers, and each of those is solved directly in one sweep. That is why the pressure can be found exactly at every stage and the viscous term treated implicitly. On a general grid both would need an iterative solver.
+  </script>
+
+  <script id="fourier-products-text" type="text/markdown">
+    What becomes hard is multiplication. The convective term is a product of velocities, and the product of two sums of waves is a sum over all pairs. So the products are formed on the grid, where a product is one multiplication per point. The amplitudes are transformed to grid values, multiplied, and transformed back, and only the derivatives are taken on the amplitudes. This is the pseudo-spectral method of Orszag and Patterson. Its price is eleven two-dimensional transforms for every stage of a time step.
+
+    Products also create waves the grid cannot hold. Two waves with wavenumbers ${tex`k_1`} and ${tex`k_2`} multiply to one with ${tex`k_1 + k_2`}, and if that is shorter than the shortest wave of the grid it is indistinguishable there from a longer one, to which its energy is silently credited. This is aliasing, and left alone it feeds spurious energy into the flow. The standard cure, due to Orszag, is to keep only the lowest two thirds of the wavenumbers in each direction, so that every alias lands on a wavenumber that is discarded anyway. A grid of ${tex`N`} points therefore carries ${tex`2N/3`} waves. Canuto and his co-authors treat all of this at length.
+  </script>
+
+  <script id="wall-normal-text" type="text/markdown">
+    ### Across the channel
+
+    Between the walls nothing repeats, and the flow needs far finer resolution at the walls than at the centre. Research codes in the tradition of Kim, Moin and Moser use Chebyshev polynomials there, which keep the accuracy of a spectral method. This one uses finite differences on rows that are thinned towards the walls with a hyperbolic tangent, so that in the turbulent scenario the first row is about one wall unit high. Differences keep each one-dimensional problem banded, which suits a GPU thread sweeping along a column.
+
+    Two refinements make the differences good enough. The unknowns are staggered, as in the scheme of Harlow and Welch, with the wall-normal velocity held on the faces between rows and everything else at their centres. The divergence and the pressure gradient are then differences of immediate neighbours, and the pressure cannot develop the row-to-row oscillation that troubles grids on which everything is stored together. And the differences are fourth-order. They use four values where the simplest stencil uses two, so that halving the spacing divides the error by sixteen where the simplest stencil would divide it by four.
+  </script>
+
+  <script id="fourth-figure" type="module">
+    // Error in the growth rate of the Tollmien-Schlichting wave at Re = 7500,
+    // alpha = 1, from a one-dimensional double-precision model of each scheme.
+    // The GPU solver gives the same values at 64 and 128 rows.
+    const orderData = [
+      [32, 111.6, 1.81], [48, 48.5, 0.79], [64, 27.1, 0.33], [96, 12.0, 0.08], [128, 6.73, 0.03],
+    ].flatMap(([rows, second, fourth]) => [
+      { rows, error: second, scheme: 'second order' },
+      { rows, error: fourth, scheme: 'fourth order' },
+    ]);
+    display(Plot.plot({
+      width: Math.min(width, 640),
+      height: 300,
+      color: { legend: true, range: [palette[1], palette[0]] },
+      x: { type: 'log', label: 'rows across the channel', ticks: [32, 48, 64, 96, 128], tickFormat: (d) => String(d) },
+      y: { type: 'log', label: 'error in the growth rate (%)' },
+      marks: [
+        Plot.line(orderData, { x: 'rows', y: 'error', stroke: 'scheme', z: 'scheme' }),
+        Plot.dot(orderData, { x: 'rows', y: 'error', fill: 'scheme', r: 3 }),
+      ],
+    }));
+  </script>
+
+  <script id="fourth-payoff-text" type="text/markdown">
+    The plot shows what the fourth order buys for the growth rate of the Tollmien–Schlichting wave, the hardest number in this notebook to get right. All of that wave's fine structure lies across the channel, so the Fourier series do nothing for it. With 64 rows the error falls from 27 percent at second order to 0.3 percent. To reach that at second order would take several hundred rows, and the time step would shrink with them.
+  </script>
+
+  <script id="conservation-text" type="text/markdown">
+    ### Stability without dissipation
+
+    A scheme with no dissipation needs some other reason not to blow up. Here it is the conservation of energy. In the exact equations the convective term moves kinetic energy from place to place and from scale to scale without creating or destroying any. A discrete convective term can be built to share that property exactly, by writing it as the divergence of a momentum flux and choosing with care how the two factors of each flux are interpolated. The total kinetic energy can then rise only through the forcing and fall only through viscosity, on any grid, however coarse, and the nonlinear term cannot run away.
+
+    In the periodic directions the Fourier series provide this without further effort once the products are free of aliasing. Across the channel it takes the fourth-order form found by Morinishi and his co-authors and carried to stretched grids by Vasilyev. The one compromise is at the walls, where the stencils reach outside the flow. The way of filling in the missing values that keeps fourth-order accuracy breaks conservation in the convective fluxes, and the way that keeps conservation costs accuracy, so each is used where it matters most. That leaves a small drift of energy, about half a percent over eight time units in the inviscid test below, which is its worst case.
+  </script>
+
+  <script id="time-text" type="text/markdown">
+    ### Advancing in time
+
+    With the spatial terms settled, each unknown obeys an ordinary differential equation in time. Convection without dissipation constrains the choice of scheme once more. An explicit scheme is stable for a term of the equations if the time step times each eigenvalue ${tex`\lambda`} of that term lies inside the scheme's stability region in the complex plane. Diffusion has negative real eigenvalues. Convection that only moves things around has purely imaginary ones.
+  </script>
+
+  <script id="time-stability-figure" type="module">
+    const stabilityNames = ['', 'forward Euler', 'Runge–Kutta 2', 'Runge–Kutta 3'];
+    const stabilityData = [1, 2, 3].flatMap((s) =>
+      rungeKuttaStabilityBoundary(s).map((point) => ({ ...point, method: stabilityNames[s] })));
+    display(Plot.plot({
+      width: Math.min(width, 480),
+      aspectRatio: 1,
+      color: { legend: true, domain: stabilityNames.slice(1), range: [palette[2], palette[1], palette[0]] },
+      x: { label: 'Re(λ Δt)', domain: [-3, 0.8] },
+      y: { label: 'Im(λ Δt)', domain: [-2.7, 2.7] },
+      marks: [
+        Plot.ruleX([0], { stroke: ink, strokeOpacity: 0.4 }),
+        Plot.ruleY([0], { stroke: ink, strokeOpacity: 0.4 }),
+        Plot.line(stabilityData, { x: 're', y: 'im', stroke: 'method', z: 'method' }),
+        Plot.dot([{ re: 0, im: Math.sqrt(3) }, { re: 0, im: -Math.sqrt(3) }], { x: 're', y: 'im', r: 3, fill: ink }),
+      ],
+    }));
+  </script>
+
+  <script id="time-step-text" type="text/markdown">
+    Each curve encloses the region where a scheme is stable. Forward Euler and the second-order Runge–Kutta scheme contain no part of the imaginary axis, so they amplify every convected wave, which is tolerable only in a method with damping to spare. The three-stage scheme covers the axis up to ${tex`\sqrt{3}`}, marked by the dots. The convective term is advanced with a three-stage scheme due to Wray, in the form given by Spalart, Moser and Rogers, which needs only two arrays of storage.
+
+    The limit on the imaginary axis is the familiar condition that the fluid may cross about one grid cell per step. The viscous term would impose a second limit, and with rows as thin as those at the walls a much tighter one, so it is advanced implicitly, with the Crank–Nicolson rule inside each stage as in the scheme of Le and Moin. Because the Fourier series have reduced it to banded systems, that costs little.
+
+    One further device loosens the convective limit. The channel is periodic along its length, so the equations can equally be solved on a grid that slides downstream at a speed ${tex`c`}, which the fluid crosses at ${tex`u - c`} in place of ${tex`u`}. With ${tex`c`} midway between the fastest and the slowest fluid, the streamwise part of the limit is halved. In terms of Fourier amplitudes the change is one more multiplication.
+  </script>
+
+  <script id="projection-text" type="text/markdown">
+    ### Pressure
+
+    Pressure has no evolution equation. Its task is to keep the velocity free of divergence, and that is how it is computed. Each stage first advances the velocity without regard to the constraint, which gives a provisional field ${tex`\mathbf{u}^*`} with some divergence, and then subtracts the gradient of a pressure correction ${tex`\phi`} chosen to remove it. That requirement is a Poisson equation,
+
+    ${tex.block`\nabla^2 \phi = \frac{\nabla \cdot \mathbf{u}^*}{\Delta t},`}
+
+    where ${tex`\Delta t`} is the length of the stage. This is the projection method of Chorin. In most solvers this equation is the expensive part. It is solved iteratively to some tolerance, and whatever error remains stays in the velocity as divergence. Here each pair of wavenumbers gives a banded system across the channel whose factors are computed once, and the solve is a single sweep down each column and back. The velocity that results is free of divergence to rounding error.
+  </script>
+
+  <script id="underresolved-text" type="text/markdown">
+    ### When the grid is too coarse
+
+    Nothing in the method prevents the Reynolds number from being raised beyond what the grid can follow, and it matters what happens then.
+
+    The absence of numerical dissipation does not depend on resolution, because the convective term conserves energy on any grid. So an under-resolved run cannot dissipate energy numerically. It fails in a different way. Turbulence passes energy from large eddies to smaller ones until the eddies are small enough for viscosity to turn their motion into heat. The size at which this happens is the Kolmogorov length ${tex`\eta = (\nu^3/\varepsilon)^{1/4}`}, where ${tex`\varepsilon`} is the rate of dissipation. In a channel at ${tex`Re_\tau = 180`} it is about one and a half wall units near the wall and about four at the centre. If the grid cannot hold eddies of a few times that size, the energy arriving at the smallest resolved scale has nowhere to go. A dissipative scheme would remove it and hide the problem. This scheme leaves it there, and it accumulates as oscillations at the scale of the grid. The total energy stays bounded, so the run does not blow up, but the small scales are wrong, and through them the wall friction and everything else.
+  </script>
+
+  <script id="resolution-cost-text" type="text/markdown">
+    The practical rule for a code of this kind is a streamwise spacing of about ten wall units, a spanwise spacing of about five, and a first row of about one. Since the wall unit shrinks as the Reynolds number rises, the number of grid points needed grows roughly as ${tex`Re_\tau^{9/4}`}. The friction Reynolds number slider goes further than the default grids can follow, on purpose, so that the failure can be seen.
+
+    Two readouts under the figure show where a run stands. One is the grid spacing in wall units, computed from the wall shear stress the flow has at that moment. The other measures the solution itself. For a single wave of wavenumber ${tex`k`}, the ratio of the mean squared second difference to the mean squared first difference is ${tex`\tan^2(kh/2)`}. Applied to the streamwise velocity, the same ratio gives a typical wavenumber of the field, weighted towards the short waves that carry the gradients, as a fraction of the largest the grid can hold. Above about one half, waves of fewer than four points dominate and the run should not be trusted. The spectra under the statistics give the fuller picture.
+  </script>
+
+  <script id="implementation-heading" type="text/markdown">
+    ## On the GPU
+
+    A GPU runs the same small program on thousands of threads at once and is limited mostly by how fast it can move data to and from memory. The implementation is organised around touching memory as few times as possible, and in order. One stage of a time step is six passes over the data.
+  </script>
+
+  <script id="gpu-text" type="text/markdown">
+    | Pass | Work |
+    |---|---|
+    | 1 | Products formed from the grid values and transformed along ${tex`x`} |
+    | 2 | Transform along ${tex`z`} |
+    | 3 | Right-hand side, implicit viscous solve and provisional velocity |
+    | 4 | Pressure solve and projection |
+    | 5 | Inverse transform along ${tex`z`} |
+    | 6 | Inverse transform along ${tex`x`}, back to grid values |
+  </script>
+
+  <script id="gpu-fft-text" type="text/markdown">
+    In the transforms, each group of threads takes one line of the grid, copies it into a small block of fast memory that the group shares, performs the whole fast Fourier transform there, and writes the line back once. The products the convective term needs are formed as the grid values are loaded, so they never exist as arrays of their own. In passes 3 and 4 one thread takes each pair of wavenumbers and sweeps its column from one wall to the other and back. The statistics and the quantities that set the time step are reduced on the GPU too, and the velocity field is never copied back to the CPU.
+  </script>
+
+  <script id="precision-text" type="text/markdown">
+    WebGPU offers only single-precision arithmetic, about seven significant digits, where research codes normally use sixteen. The method tolerates this well. The divergence left after a time step is around ${tex`10^{-7}`} of the velocity gradients, and none of the tests below is limited by it. The care it needs is confined to quantities that are small differences of large numbers. The factors of the banded systems and the tables of the transforms are computed in double precision on the CPU, and the implicit viscous step solves for the change in the velocity over a stage and not for the velocity itself.
+  </script>
+
+  <script id="second-order-heading" type="text/markdown">
+    ## Two simpler methods
+
+    The controls offer two alternatives to the default, kept for comparison. One retains the Fourier series and drops to second-order differences across the channel. The other uses second-order differences in all three directions on the fully staggered grid of Harlow and Welch, with the pressure at the centre of each cell and each velocity component on the faces it crosses.
+  </script>
+
+  <script id="staggered-figure" type="module">
+    const staggeredFigure = html`<figure id="staggered-diagram"></figure>`;
+    staggeredFigure.innerHTML = staggeredCellDiagram({ ink, accent: palette[0], accent2: palette[1] }) +
+      '<figcaption>One cell in the x–y plane. The third component, w, sits on the faces normal to z in the same way.</figcaption>';
+    display(staggeredFigure);
+  </script>
+
+  <script id="staggered-why" type="text/markdown">
+    This is the classical scheme of its kind, and with its averages weighted as Verstappen and Veldman describe it conserves energy as the default does. It is cheaper per step, since it needs transforms only for the pressure, and its convective limit on the time step is about twice as long. What it gives up shows in the modified-wavenumber plot above and in the validation tests below. Running one scenario with each method on the same grid is the most direct way to see what the Fourier series and the fourth order are worth.
+  </script>
+
+  <script id="validation-heading" type="text/markdown">
+    ## Validation
+
+    A simulation that is meant to be accurate has to be tested against things that are known. The tests below can be run here, on your own GPU. Each compares the single-precision result with an exact solution or with a reference computed in double precision.
+  </script>
+
+  <script id="flow-validation-text" type="text/markdown">
+    ### The flow solver
+
+    Each group of tests isolates one part of the method. They run with the method selected in the controls.
+
+    | Test | What it establishes |
+    |---|---|
+    | Projection | The velocity is free of divergence to rounding error, initially and after stepping |
+    | Taylor–Green vortex | An exact decaying solution in the periodic directions is reproduced, to rounding error with Fourier series and with an error that falls as the square of the grid spacing with differences |
+    | Inviscid energy | Without viscosity the kinetic energy is conserved on a stretched grid between walls, up to the error of the time scheme and, with fourth-order differences, the small drift from the rows next to the walls |
+    | Poiseuille flow | The forced laminar profile is steady |
+    | Start-up from rest | The approach to that profile under a constant force follows the exact series solution |
+    | Orr–Sommerfeld eigenvalue | The stability solver agrees with the value published by Orszag in 1971 |
+    | Tollmien–Schlichting wave | A small wave grows in the flow solver at the rate linear theory predicts |
+    | Starting fields | The starting state of each scenario, which the GPU builds as a sum of products of one-dimensional tables, equals its formula to rounding error |
+    | Q of an analytic field | The vortex measure is computed to second order |
+    | Marching cubes on a sphere | The extracted surface is closed, has the right area, and has outward normals |
+
+    The Tollmien–Schlichting test is the most demanding. The growth of the wave is a small difference between production and viscous loss, and any numerical dissipation turns it into decay, which is why it has long been used to judge Navier–Stokes codes. With second-order differences across the channel, the two grids in the test give errors of 27 and 7 percent in the growth rate, whether or not Fourier series are used in the other directions, because the wave is a smooth sinusoid along the stream and all of its fine structure lies across the channel. With fourth-order differences they are a few tenths of a percent and a few hundredths.
+
+    The Taylor–Green test shows the other side. With differences its error falls from half a percent on 16 points to three hundredths of a percent on 64. With Fourier series it is at the level of rounding error on every grid.
+  </script>
+
+  <script id="flow-validation-run" type="module">
+    const flowValidationRun = view(Inputs.button('Run flow validation'));
+  </script>
+
+  <script id="flow-validation" type="module">
+    if (flowValidationRun > 0) {
+      // The default method runs with its viscous term implicit, so that is
+      // the variant tested.
+      const tested = method === 'fourier' ? 'fourier-implicit' : method;
+      const flowRows = [...(await validateChannelFlow(device, tested)), ...(await validateQCriterion(device, method))];
+      display(Inputs.table(flowRows, {
+        columns: ['pass', 'test', 'grid', 'value', 'limit'],
+        format: {
+          pass: (d) => (d ? '✓' : '✗'),
+          value: (d) => d.toExponential(2),
+          limit: (d) => d.toExponential(0),
+        },
+        width: { pass: 40, value: 80, limit: 60 },
+        rows: 30,
+        select: false,
+      }));
+    }
+  </script>
+
+  <script id="turbulence-validation-text" type="text/markdown">
+    ### Turbulence
+
+    The tests above have exact answers. Turbulence does not, but its averages do, to within the error of averaging a chaotic flow over a finite time. The run below is the turbulent scenario at ${tex`Re_\tau = 180`} in a box of ${tex`2\pi \times 2 \times \pi`} with 128 points in each direction. It is the simulation at the top of the page, not a separate calculation, so the flow can be watched while its statistics are gathered. After eight time units for the flow to settle, the average over time is compared with the simulation of Moser, Kim and Mansour, and each line of the table is marked once twelve time units have been averaged. The comparison appears under Statistics and, in small, among the controls beside the flow.
+
+    | Compared | Limit |
+    |---|---|
+    | Wall shear stress against the driving force, bulk velocity, centreline velocity | 2% |
+    | Mean velocity profile, largest difference as a fraction of the centreline velocity | 3% |
+    | Peak rms of the streamwise velocity | 6% |
+    | Peak rms of the wall-normal and spanwise velocities | 5% |
+    | Peak Reynolds shear stress | 4% |
+    | Departure of the total shear stress from a straight line | 4% |
+
+    The limits are wider than those of the other tests because two simulations of the same turbulence agree only as far as their averages have converged, and the reference used a box four times larger.
+  </script>
+
+  <script id="turbulence-validation-run" type="module">
+    {
+      // The set-up is kept in the query string, so the validation run is a
+      // link to this page with that set-up.
+      const { box, points } = VALIDATION_RUN;
+      const query = new URLSearchParams({
+        scenario: 'turbulent', sx: box.x, sz: box.z, nx: points.Nx, ny: points.Ny, nz: points.Nz,
+      });
+      display(html`<form><button type="button" onclick=${() => {
+        window.location.assign(`${window.location.pathname}?${query}#channel-vortices-figure`);
+      }}>Set up and run the turbulence validation</button></form>`);
+    }
+  </script>
+
+  <script id="validation-text" type="text/markdown">
+    ### The pressure solver of the difference method
+
+    These tests exercise the transforms and the tridiagonal solve of the difference method alone. The transforms are compared with a direct evaluation of the Fourier sum. The solver is then given right-hand sides whose exact discrete solution is known, on uniform and stretched grids, and finally a smooth continuous problem, for which the error must fall as the square of the grid spacing.
+  </script>
+
+  <script id="validation-run" type="module">
+    const validationRun = view(Inputs.button('Run pressure solver validation'));
+  </script>
+
+  <script id="validation" type="module">
+    if (validationRun > 0) {
+    const validationRows = await validateChannelPoisson(device);
+    display(Inputs.table(validationRows, {
+      columns: ['pass', 'test', 'grid', 'value', 'limit'],
+      format: {
+        pass: (d) => (d ? '✓' : '✗'),
+        value: (d) => d.toExponential(2),
+        limit: (d) => d.toExponential(0),
+      },
+      width: { pass: 40, value: 80, limit: 60 },
+      rows: 30,
+      select: false,
+    }));
+    }
+  </script>
+
+  <script id="benchmark-text" type="text/markdown">
+    ### Timing
+
+    This measures the time each pass of that pressure solve takes on the GPU, averaged over repeated solves. Per-pass times need the `timestamp-query` feature of WebGPU. Without it only the total is reported.
+  </script>
+
+  <script id="benchmark-inputs" type="module">
+    const benchNx = view(Inputs.select([64, 128, 256, 512], { label: 'Nx', value: 256 }));
+    const benchNy = view(Inputs.select([64, 96, 128, 160, 192, 256], { label: 'Ny', value: 128 }));
+    const benchNz = view(Inputs.select([32, 64, 128, 256], { label: 'Nz', value: 128 }));
+    const benchInvocations = view(Inputs.select([32, 64, 128, 256], {
+      label: 'Max FFT workgroup size',
+      value: 256,
+    }));
+    const benchRun = view(Inputs.button('Run benchmark'));
+  </script>
+
+  <script id="benchmark" type="module">
+    if (benchRun > 0) {
+    const benchResult = await benchmarkChannelPoisson(device, {
+      Nx: benchNx,
+      Ny: benchNy,
+      Nz: benchNz,
+      Lx: 4 * Math.PI,
+      Lz: 2 * Math.PI,
+      yFaces: tanhFaces(benchNy, 2),
+      maxInvocations: benchInvocations,
+    });
+    const mcells = benchResult.cells / 1e6;
+    display(html`<p>
+      ${mcells.toFixed(2)} million cells,
+      ${(benchResult.bytes / 2 ** 20).toFixed(0)} MB of solver buffers,
+      ${benchResult.totalMs.toFixed(2)} ms per solve
+      (${(benchResult.totalMs / mcells).toFixed(2)} ms per million cells, ${benchResult.method}).
+    </p>`);
+    if (benchResult.stages.length) {
+      display(Inputs.table(benchResult.stages, {
+        columns: ['label', 'ms'],
+        header: { label: 'pass', ms: 'ms' },
+        format: { ms: (d) => d.toFixed(3) },
+        select: false,
+      }));
+    }
+    }
+  </script>
+
+  <script id="limitations-text" type="text/markdown">
+    ## Limitations
+
+    Several things separate the simulation from a research calculation.
+
+    The default grids are chosen to run interactively and are coarser than a careful study would use, particularly for the late stages of transition, where thin shear layers form. Energy piling up at the largest wavenumbers of the spectra is the sign that a run has outgrown its grid. The hairpin train of the localized disturbance depends on the amplitude of the disturbance and on the grid, and has not been checked for convergence as the grid is refined.
+
+    With fourth-order differences across the channel, conservation of energy is not quite exact in the rows next to the walls.
+
+    The periodic box replaces development along the channel with development in time. The two are related but not identical, and a box one wavelength long cannot represent anything longer than itself. The smallest boxes offered for the turbulent scenario are close to the minimal size that sustains turbulence, and the statistics of such boxes differ from those of a large channel away from the walls.
+
+    The time-averaged statistics match the reference data only in a larger box and on a finer grid than the defaults, and the averaging times that are practical here are short beside those of published work.
+
+    Arithmetic is single precision. Nothing tested here is limited by it, but very small disturbances, below about ${tex`10^{-5}`} of the mean flow, cannot be followed accurately.
+  </script>
+
+  <script id="references" type="text/markdown">
+    ## References
+
+    **The flow and its transition**
+
+    - Klebanoff, P. S., Tidstrom, K. D. & Sargent, L. M. (1962). The three-dimensional nature of boundary-layer instability. *Journal of Fluid Mechanics* 12, 1–34.
+    - Orszag, S. A. (1971a). Accurate solution of the Orr–Sommerfeld stability equation. *Journal of Fluid Mechanics* 50, 689–703.
+    - Ellingsen, T. & Palm, E. (1975). Stability of linear flow. *Physics of Fluids* 18, 487–488.
+    - Landahl, M. T. (1980). A note on an algebraic instability of inviscid parallel shear flows. *Journal of Fluid Mechanics* 98, 243–251.
+    - Orszag, S. A. & Patera, A. T. (1983). Secondary instability of wall-bounded shear flows. *Journal of Fluid Mechanics* 128, 347–385.
+    - Acarlar, M. S. & Smith, C. R. (1987). A study of hairpin vortices in a laminar boundary layer. *Journal of Fluid Mechanics* 175, 1–41 and 43–83.
+    - Herbert, T. (1988). Secondary instability of boundary layers. *Annual Review of Fluid Mechanics* 20, 487–526.
+    - Gilbert, N. & Kleiser, L. (1990). Near-wall phenomena in transition to turbulence. In *Near-Wall Turbulence* (ed. S. J. Kline & N. H. Afgan), 7–27. Hemisphere.
+    - Henningson, D. S., Lundbladh, A. & Johansson, A. V. (1993). A mechanism for bypass transition from localized disturbances in wall-bounded shear flows. *Journal of Fluid Mechanics* 250, 169–207.
+    - Schmid, P. J. & Henningson, D. S. (2001). *Stability and Transition in Shear Flows*. Springer.
+
+    **Wall turbulence**
+
+    - Kim, J., Moin, P. & Moser, R. (1987). Turbulence statistics in fully developed channel flow at low Reynolds number. *Journal of Fluid Mechanics* 177, 133–166.
+    - Jiménez, J. & Moin, P. (1991). The minimal flow unit in near-wall turbulence. *Journal of Fluid Mechanics* 225, 213–240.
+    - Hamilton, J. M., Kim, J. & Waleffe, F. (1995). Regeneration mechanisms of near-wall turbulence structures. *Journal of Fluid Mechanics* 287, 317–348.
+    - Moin, P. & Mahesh, K. (1998). Direct numerical simulation: a tool in turbulence research. *Annual Review of Fluid Mechanics* 30, 539–578.
+    - Moser, R. D., Kim, J. & Mansour, N. N. (1999). Direct numerical simulation of turbulent channel flow up to Re_τ = 590. *Physics of Fluids* 11, 943–945.
+
+    **Numerical method**
+
+    - Harlow, F. H. & Welch, J. E. (1965). Numerical calculation of time-dependent viscous incompressible flow of fluid with free surface. *Physics of Fluids* 8, 2182–2189.
+    - Chorin, A. J. (1968). Numerical solution of the Navier–Stokes equations. *Mathematics of Computation* 22, 745–762.
+    - Orszag, S. A. (1971b). On the elimination of aliasing in finite-difference schemes by filtering high-wavenumber components. *Journal of the Atmospheric Sciences* 28, 1074.
+    - Orszag, S. A. & Patterson, G. S. (1972). Numerical simulation of three-dimensional homogeneous isotropic turbulence. *Physical Review Letters* 28, 76–79.
+    - Canuto, C., Hussaini, M. Y., Quarteroni, A. & Zang, T. A. (1988). *Spectral Methods in Fluid Dynamics*. Springer.
+    - Le, H. & Moin, P. (1991). An improvement of fractional step methods for the incompressible Navier–Stokes equations. *Journal of Computational Physics* 92, 369–379.
+    - Spalart, P. R., Moser, R. D. & Rogers, M. M. (1991). Spectral methods for the Navier–Stokes equations with one infinite and two periodic directions. *Journal of Computational Physics* 96, 297–324.
+    - Morinishi, Y., Lund, T. S., Vasilyev, O. V. & Moin, P. (1998). Fully conservative higher order finite difference schemes for incompressible flow. *Journal of Computational Physics* 143, 90–124.
+    - Stam, J. (1999). Stable fluids. *Proceedings of SIGGRAPH 99*, 121–128.
+    - Trefethen, L. N. (2000). *Spectral Methods in MATLAB*. SIAM.
+    - Vasilyev, O. V. (2000). High order finite difference schemes on non-uniform meshes with good conservation properties. *Journal of Computational Physics* 157, 746–761.
+    - Verstappen, R. W. C. P. & Veldman, A. E. P. (2003). Symmetry-preserving discretization of turbulent flow. *Journal of Computational Physics* 187, 343–368.
+
+    **Visualisation**
+
+    - Lorensen, W. E. & Cline, H. E. (1987). Marching cubes: a high resolution 3D surface construction algorithm. *Computer Graphics* 21, 163–169.
+    - Hunt, J. C. R., Wray, A. A. & Moin, P. (1988). Eddies, streams, and convergence zones in turbulent flows. *Center for Turbulence Research, Proceedings of the Summer Program*, 193–208.
+  </script>
+
+</notebook>

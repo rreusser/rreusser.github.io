@@ -5,6 +5,6 @@ tags:
   - webgpu
   - math
 seeAlso:
-  - lawsons-klein-bottle
   - costa-surface
-  - sphere-eversion
+  - lawsons-klein-bottle
+  - aperiodic-monotile
