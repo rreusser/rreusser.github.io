@@ -110,6 +110,9 @@
     const miniSpectra = html`<div id="channel-mini-spectra"></div>`;
     // And of the comparison of the time average with the reference data.
     const miniAveraged = html`<div id="channel-mini-averaged"></div>`;
+    // A second copy of the start-over, play and record buttons of the 3D
+    // view, at the top of the simulation controls. The figure cell fills it.
+    const transportSlot = html`<div id="channel-transport" style="margin: 2px 0 6px"></div>`;
     // Counts presses of the start-over button on the figure. The cell that
     // builds the run reads the count, and so runs again at each press.
     const startOver = Object.assign(html`<span></span>`, { value: 0 });
@@ -199,13 +202,15 @@
       onSizeChange: () => finishRecording(),
     });
     figureState.video = video;
-    const recordButton = { element: null, busy: false };
+    // The buttons exist twice, on the view and among the controls, and
+    // each list holds both copies.
+    const recordButton = { elements: [], busy: false };
     const showRecordButton = (recording) => {
       animationPanel.setRecording(recording);
-      const button = recordButton.element;
-      if (!button) return;
-      button.innerHTML = recording ? ICON_STOP : ICON_RECORD;
-      button.title = recording ? 'Stop recording and save the video' : 'Record video (mp4)';
+      for (const button of recordButton.elements) {
+        button.innerHTML = recording ? ICON_STOP : ICON_RECORD;
+        button.title = recording ? 'Stop recording and save the video' : 'Record video (mp4)';
+      }
     };
     // Ending a recording also pauses the flow, so that what was recorded is
     // what is left on screen.
@@ -256,12 +261,12 @@
     const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M5 3.5 L12.5 8 L5 12.5 Z" fill="currentColor"/></svg>';
     const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="4" y="3.5" width="3" height="9" fill="currentColor"/><rect x="9" y="3.5" width="3" height="9" fill="currentColor"/></svg>';
     const ICON_REWIND = '<svg width="16" height="16" viewBox="0 0 16 16"><rect x="3" y="3.5" width="2" height="9" fill="currentColor"/><path d="M13 3.5 L6 8 L13 12.5 Z" fill="currentColor"/></svg>';
-    const playButton = { element: null };
+    const playButton = { elements: [] };
     const showPlayButton = () => {
-      const button = playButton.element;
-      if (!button) return;
-      button.innerHTML = runInput.value ? ICON_PAUSE : ICON_PLAY;
-      button.title = runInput.value ? 'Pause the simulation' : 'Run the simulation';
+      for (const button of playButton.elements) {
+        button.innerHTML = runInput.value ? ICON_PAUSE : ICON_PLAY;
+        button.title = runInput.value ? 'Pause the simulation' : 'Run the simulation';
+      }
     };
     const onRunChange = () => {
       showPlayButton();
@@ -281,8 +286,25 @@
     const statusOverlay = html`<div id="channel-status" style="position: absolute; left: 8px; bottom: 6px; font: 11px/1.4 var(--monospace, monospace); white-space: pre; opacity: 0.75; pointer-events: none; user-select: none"></div>`;
     // The rest of the diagnostics go among the controls.
     const diagnosticsLine = html`<div id="channel-diagnostics" style="font-size: 12px"></div>`;
+    const transportButtons = [{
+      // Starts the run again from its initial state.
+      icon: ICON_REWIND,
+      title: 'Start over',
+      onClick: () => {
+        startOver.value += 1;
+        startOver.dispatchEvent(new Event('input'));
+      },
+    }, {
+      icon: ICON_PLAY,
+      title: 'Run the simulation',
+      onClick: () => setRunning(!runInput.value),
+    }, {
+      icon: ICON_RECORD,
+      title: 'Record video (mp4)',
+      onClick: () => toggleRecording(),
+    }];
     const vortexContainer = html`<div id="channel-vortices-container" style="touch-action: none; position: relative">${vortexCanvas.canvas}${statusOverlay}</div>`;
-    display(html`<div style="font-size: 0.8em; max-width: ${figureWidth}px">Vortices: regions of high Q, coloured from dark to bright. Low-speed streaks in orange.</div>`);
+    display(html`<div style="font-size: 0.8em; max-width: ${figureWidth}px">Vortices: regions of high Q, coloured from dark to bright. Low-speed streaks in grey.</div>`);
     const vortexFigure = expandable(vortexContainer, {
       width: figureWidth,
       height: Math.round(0.62 * figureWidth),
@@ -290,29 +312,7 @@
       wide: true,
       state: figureUi,
       controls: ['#channel-scenario', '#channel-setup', '#channel-controls'],
-      buttons: [{
-        // Starts the run again from its initial state.
-        icon: ICON_REWIND,
-        title: 'Start over',
-        onClick: () => {
-          startOver.value += 1;
-          startOver.dispatchEvent(new Event('input'));
-        },
-      }, {
-        icon: runInput.value ? ICON_PAUSE : ICON_PLAY,
-        title: runInput.value ? 'Pause the simulation' : 'Run the simulation',
-        onClick: (content, expanded, button) => {
-          playButton.element = button;
-          setRunning(!runInput.value);
-        },
-      }, {
-        icon: ICON_RECORD,
-        title: 'Record video (mp4)',
-        onClick: (content, expanded, button) => {
-          recordButton.element = button;
-          toggleRecording();
-        },
-      }],
+      buttons: transportButtons,
       onResize(el, w, h) {
         const { canvas } = vortexCanvas;
         canvas.width = Math.max(2, Math.round(w * devicePixelRatio));
@@ -322,7 +322,19 @@
         figureState.dirty = true;
       },
     });
-    [, playButton.element, recordButton.element] = vortexFigure.querySelectorAll('.expandable-custom-button');
+    // The copy among the controls, styled as the bar on the view.
+    const controlButtons = transportButtons.map(({ icon, title, onClick }) => {
+      const button = html`<button type="button" class="expandable-toggle">`;
+      button.innerHTML = icon;
+      button.title = title;
+      button.addEventListener('click', onClick);
+      return button;
+    });
+    transportSlot.replaceChildren(html`<div class="expandable-button-bar" style="position: static; display: inline-flex">${controlButtons}</div>`);
+    invalidation.then(() => transportSlot.replaceChildren());
+    const [, figurePlay, figureRecord] = vortexFigure.querySelectorAll('.expandable-custom-button');
+    playButton.elements = [figurePlay, controlButtons[1]];
+    recordButton.elements = [figureRecord, controlButtons[2]];
     showPlayButton();
     display(vortexFigure);
   </script>
@@ -332,6 +344,7 @@
     // like the two groups of controls below, so that all of them float
     // beside the 3D view when it is expanded.
     const scenarioSection = controlSection('simulation');
+    scenarioSection.body.appendChild(transportSlot);
     const scenarioContainer = html`<div id="channel-scenario">${scenarioSection.details}</div>`;
     const scenarioControl = (input) => {
       scenarioSection.body.appendChild(input);
@@ -688,7 +701,7 @@
     const streakLevel = kept(structures, 'deficit', num(0.25, 6, 0.25), 2, Inputs.range([0.25, 6], { label: 'Deficit (× rms u′)', step: 0.25, value: 2 }));
     // How opaque the streaks are in the volume, so that they can be reduced
     // to a faint background for the vortices.
-    const streakColour = kept(structures, 'scolour', hexColour, '#db804d', Inputs.color({ label: 'Colour', value: '#db804d' }));
+    const streakColour = kept(structures, 'scolour', hexColour, '#808080', Inputs.color({ label: 'Colour', value: '#808080' }));
     const streakDensity = kept(structures, 'sdensity', sci(0.02, 1), 0.1, Inputs.range([0.02, 1], { label: 'Opacity (volume)', value: 0.1, transform: Math.log }));
 
     group('view');
@@ -913,9 +926,9 @@
   </script>
 
   <script id="view-text" type="text/markdown">
-    The three-dimensional view shows two things. The first is vortex cores, marked by a quantity ${tex`Q`} that is positive where the fluid rotates more than it strains. The second, in orange, is the low-speed streaks, where the fluid moves well below the average speed at its height. The section on seeing vortices below defines both. The two slices beneath the view show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
+    The three-dimensional view shows two things. The first is vortex cores, marked by a quantity ${tex`Q`} that is positive where the fluid rotates more than it strains. The second, in grey by default, is the low-speed streaks, where the fluid moves well below the average speed at its height. The section on seeing vortices below defines both. The two slices beneath the view show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
 
-    Drag to rotate the view and scroll to zoom. The buttons at its upper right restart the run, pause it, record it as a video and expand it to fill the window. The Reynolds number can be changed while the flow runs. The other settings of the set-up define the grid, the boundaries and the starting state, so changing one starts the run again. The settings are kept in the address of the page, so a link reproduces a configuration, though not the state of the flow.
+    Drag to rotate the view and scroll to zoom. The buttons at its upper right restart the run, pause it, record it as a video and expand it to fill the window. The first three are repeated at the top of the simulation controls. The Reynolds number can be changed while the flow runs. The other settings of the set-up define the grid, the boundaries and the starting state, so changing one starts the run again. The settings are kept in the address of the page, so a link reproduces a configuration, though not the state of the flow.
 
     The structures travel downstream, leaving the view at one end and returning at the other. To follow one as it develops, let the view travel with it at a chosen fraction of the peak velocity. Nothing in the flow changes, only the frame from which it is seen, and the grid drawn on the lower wall slides back beneath it. Because the channel is periodic, the view can also be drawn with a copy of the channel at each end, which shows a structure that straddles the boundary in one piece. The copies are only drawn. The simulation still holds one period.
   </script>
@@ -1821,7 +1834,7 @@ ${summary.join('\n')}</div>`
   </script>
 
   <script id="streaks-text" type="text/markdown">
-    Vortices are half of the picture near a wall. The other half is the streaks of slow fluid that they lift, which in turn give rise to new vortices. To show them, the streamwise velocity is split into its average ${tex`\bar u(y)`} over the plane at each height and the remainder ${tex`u' = u - \bar u`}. The orange surface is drawn where ${tex`u'`} equals a chosen negative value, so it encloses fluid moving slower than its surroundings by at least that amount. Like the threshold on ${tex`Q`}, and for the same reason, the deficit is a multiple of the current root-mean-square of ${tex`u'`} over the channel.
+    Vortices are half of the picture near a wall. The other half is the streaks of slow fluid that they lift, which in turn give rise to new vortices. To show them, the streamwise velocity is split into its average ${tex`\bar u(y)`} over the plane at each height and the remainder ${tex`u' = u - \bar u`}. The grey surface is drawn where ${tex`u'`} equals a chosen negative value, so it encloses fluid moving slower than its surroundings by at least that amount. Like the threshold on ${tex`Q`}, and for the same reason, the deficit is a multiple of the current root-mean-square of ${tex`u'`} over the channel.
 
     Seen together, the two surfaces show the relation described earlier. Hairpins sit astride a streak with their legs along its flanks, and in the turbulent channel the vortices near the wall lie beside the streaks, not on them.
   </script>
