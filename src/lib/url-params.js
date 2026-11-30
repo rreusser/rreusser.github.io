@@ -71,6 +71,13 @@ export function oneOf(tokens) {
   };
 }
 
+/** A colour, held as #rrggbb and written as its six hexadecimal digits. */
+export const hexColour = {
+  format: (v) => String(v).replace(/^#/, '').toLowerCase(),
+  parse: (s) => (/^[0-9a-f]{6}$/i.test(s) ? `#${s.toLowerCase()}` : undefined),
+  equal: (a, b) => String(a).toLowerCase() === String(b).toLowerCase(),
+};
+
 /** A checkbox, written as 1 or 0. */
 export const flag = {
   format: (v) => (v ? '1' : '0'),

@@ -10,6 +10,10 @@
  */
 
 import { VERTEX_BYTES } from './q-criterion.js';
+import { COLOUR_STOPS, VIRIDIS_STOPS, colourScaleWGSL } from './colour-scale.js';
+
+// Floats in the scene uniform: 44 before the colour scale.
+const SCENE_FLOATS = 44 + 4 * COLOUR_STOPS;
 
 const SAMPLES = 4;
 const DEPTH_FORMAT = 'depth24plus';
@@ -28,8 +32,10 @@ struct Scene {
   // (lower wall, upper wall, 1 to colour by wall distance, distance the
   // view has travelled along the channel)
   walls: vec4f,
-  // (length of the channel, copies drawn on each side of it)
+  // (length of the channel, copies drawn on each side of it, the power
+  // applied to the scalar the vortices are coloured by)
   period: vec4f,
+  ramp: array<vec4f, ${COLOUR_STOPS}>,
 }
 // The channel is periodic along x, so it can be drawn with copies of
 // itself upstream and downstream. Each copy is one instance.
@@ -54,16 +60,7 @@ fn vs(@builtin(instance_index) instance: u32, @location(0) position: vec4f, @loc
   return VSOut(scene.projView * vec4f(world, 1.0), world, gradient.xyz, position.w);
 }
 
-fn viridis(t: f32) -> vec3f {
-  let c0 = vec3f(0.2777273272234177, 0.005407344544966578, 0.3340998053353061);
-  let c1 = vec3f(0.1050930431085774, 1.404613529898575, 1.384590162594685);
-  let c2 = vec3f(-0.3308618287255563, 0.214847559468213, 0.09509516302823659);
-  let c3 = vec3f(-4.634230498983486, -5.799100973351585, -19.33244095627987);
-  let c4 = vec3f(6.228269936347081, 14.17993336680509, 56.69055260068105);
-  let c5 = vec3f(4.776384997670288, -13.74514537774601, -65.35303263337234);
-  let c6 = vec3f(-5.435455855934631, 4.645852612178535, 26.3124352495832);
-  return c0 + t * (c1 + t * (c2 + t * (c3 + t * (c4 + t * (c5 + t * c6)))));
-}
+${colourScaleWGSL('scene.ramp', 'scene.period.z')}
 
 fn shade(in: VSOut, base: vec3f) -> vec4f {
   let toEye = normalize(scene.eye - in.world);
@@ -91,7 +88,7 @@ fn fs(in: VSOut) -> @location(0) vec4f {
   let wallDistance = 2.0 * min(y - scene.walls.x, scene.walls.y - y) / (scene.walls.y - scene.walls.x);
   let value = (in.scalar - scene.lo) / (scene.hi - scene.lo);
   let t = clamp(select(value, wallDistance, scene.walls.z > 0.5), 0.0, 1.0);
-  return shade(in, clamp(viridis(t), vec3f(0.0), vec3f(1.0)));
+  return shade(in, colourScale(t));
 }
 
 // Streaks: one colour.
@@ -134,7 +131,7 @@ fn fs(in: VSOut) -> @location(0) vec4f {
 export function createIsosurfaceView(device, flow, surface, format) {
   const scene = device.createBuffer({
     label: 'isosurface scene',
-    size: 176,
+    size: 4 * SCENE_FLOATS,
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
   });
 
@@ -313,13 +310,15 @@ export function createIsosurfaceView(device, flow, surface, format) {
     draw(encoder, target, width, height, {
       projView, eye, lo, hi,
       colourBy = 'velocity', vortices = true, streaks = false, streakColour = [0.86, 0.5, 0.3],
+      colourScale = VIRIDIS_STOPS, contrast = 1,
       outline = 1, outlineInPass = true, shift = 0, repeat = 0,
       background = [0.07, 0.08, 0.1], foreground = [0.75, 0.78, 0.82],
     }) {
       const copies = Math.max(0, Math.round(repeat));
       instances = 2 * copies + 1;
-      const data = new Float32Array(44);
-      data.set([flow.Lx, copies, 0, 0], 40);
+      const data = new Float32Array(SCENE_FLOATS);
+      data.set([flow.Lx, copies, contrast, 0], 40);
+      data.set(colourScale, 44);
       data.set([...streakColour.slice(0, 3), 1], 32);
       data.set([y0, y1, colourBy === 'wall' ? 1 : 0, shift], 36);
       const wall = background.map((b, n) => b + 0.1 * (foreground[n] - b));

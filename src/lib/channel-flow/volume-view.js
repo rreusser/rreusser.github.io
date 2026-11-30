@@ -26,6 +26,10 @@
  */
 
 import { gridHeaderWGSL } from './wgsl-common.js';
+import { COLOUR_STOPS, VIRIDIS_STOPS, colourScaleWGSL } from './colour-scale.js';
+
+// Floats in the scene uniform: 48 before the colour scale.
+const SCENE_FLOATS = 48 + 4 * COLOUR_STOPS;
 
 const FORMAT = 'rgba16float';
 const MAP_SIZE = 256;
@@ -70,6 +74,8 @@ struct Scene {
   shift: f32,            // distance the view has travelled along the channel
   period: f32,           // length of the channel, which the box may hold several times over
   outline: vec4f,        // colour and opacity of the channel's edges
+  contrast: vec4f,       // x: the power applied to the scalar the vortices are coloured by
+  ramp: array<vec4f, ${COLOUR_STOPS}>,
 }
 @group(0) @binding(0) var<uniform> scene: Scene;
 @group(0) @binding(1) var volume: texture_3d<f32>;
@@ -89,16 +95,7 @@ fn vs(@builtin(vertex_index) i: u32) -> VSOut {
   return VSOut(vec4f(p, 0.0, 1.0), p);
 }
 
-fn viridis(t: f32) -> vec3f {
-  let c0 = vec3f(0.2777273272234177, 0.005407344544966578, 0.3340998053353061);
-  let c1 = vec3f(0.1050930431085774, 1.404613529898575, 1.384590162594685);
-  let c2 = vec3f(-0.3308618287255563, 0.214847559468213, 0.09509516302823659);
-  let c3 = vec3f(-4.634230498983486, -5.799100973351585, -19.33244095627987);
-  let c4 = vec3f(6.228269936347081, 14.17993336680509, 56.69055260068105);
-  let c5 = vec3f(4.776384997670288, -13.74514537774601, -65.35303263337234);
-  let c6 = vec3f(-5.435455855934631, 4.645852612178535, 26.3124352495832);
-  return c0 + t * (c1 + t * (c2 + t * (c3 + t * (c4 + t * (c5 + t * c6)))));
-}
+${colourScaleWGSL('scene.ramp', 'scene.contrast.x')}
 
 // (Q / level, deficit / level, u / top of scale) at a point in the channel.
 fn field(p: vec3f) -> vec3f {
@@ -253,7 +250,7 @@ fn fs(in: VSOut) -> @location(0) vec4f {
       let size = scene.boxMax - scene.boxMin;
       let wall = 2.0 * min(p.y - scene.boxMin.y, scene.boxMax.y - p.y) / size.y;
       let scalar = clamp(select(f.z, wall, scene.wallColour > 0.5), 0.0, 1.0);
-      let vortexColour = clamp(viridis(scalar), vec3f(0.0), vec3f(1.0));
+      let vortexColour = colourScale(scalar);
       let base = (dv * vortexColour + dk * scene.tint) / total;
       let diffuse = max(dot(normal, l), 0.0);
       let ambient = 0.5 + 0.5 * normal.y;
@@ -367,7 +364,7 @@ export function createVolumeView(device, flow, surface, format) {
   const heightMap = device.createBuffer({ label: 'volume height map', size: map.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
   device.queue.writeBuffer(heightMap, 0, map);
   const fillUniform = device.createBuffer({ label: 'volume fill', size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-  const scene = device.createBuffer({ label: 'volume scene', size: 176, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const scene = device.createBuffer({ label: 'volume scene', size: 4 * SCENE_FLOATS, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
 
   const fillModule = device.createShaderModule({ label: 'volume fill', code: fillShader(cfg) });
   const fillPipeline = device.createComputePipeline({
@@ -463,6 +460,10 @@ export function createVolumeView(device, flow, surface, format) {
      * @param {'velocity' | 'wall'} [view.colourBy]
      * @param {boolean} [view.vortices], [view.streaks] - which fields to draw
      * @param {number[]} [view.streakColour] - RGB in [0, 1]
+     * @param {Float32Array} [view.colourScale] - the vortices' colour scale, from
+     *   `colourStops`; viridis by default
+     * @param {number} [view.contrast] - power applied to the scalar the
+     *   vortices are coloured by before it is looked up in the scale
      * @param {number} [view.quality] - samples per cell along a ray. Below
      *   about one, a structure a cell or two thick is stepped over or caught
      *   by a single sample, which shows as bands and broken edges
@@ -477,13 +478,16 @@ export function createVolumeView(device, flow, surface, format) {
     draw(encoder, target, {
       depth, projView, eye,
       colourBy = 'velocity', vortices = true, streaks = false, streakColour = [0.86, 0.5, 0.3],
+      colourScale = VIRIDIS_STOPS, contrast = 1,
       quality = 1, steps = null, density = 1, streakDensity = density,
       outline = 0, outlineColour = [0.75, 0.78, 0.82], shift = 0, repeat = 0,
     }) {
       const copies = Math.max(0, Math.round(repeat));
       const diagonal = Math.hypot((2 * copies + 1) * flow.Lx, y1 - y0, flow.Lz);
       const count = Math.max(32, Math.min(4096, Math.round(steps ?? (quality * diagonal) / spacing)));
-      const data = new Float32Array(44);
+      const data = new Float32Array(SCENE_FLOATS);
+      data[44] = contrast;
+      data.set(colourScale, 48);
       data[36] = density;
       data[37] = streakDensity;
       data[38] = shift;

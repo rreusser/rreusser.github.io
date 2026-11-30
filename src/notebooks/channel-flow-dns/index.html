@@ -23,7 +23,7 @@
     import { createMp4Stream, downloadMp4, formatDuration } from './lib/mp4-recorder.js';
     import { createVideoCapture } from './lib/webgpu-video-capture.js';
     import { createAnimationPanel } from './animation-panel.js';
-    import { createUrlSettings, num, sci, oneOf, flag } from './lib/url-params.js';
+    import { createUrlSettings, num, sci, oneOf, flag, hexColour } from './lib/url-params.js';
     import { createControlSection } from './lib/control-section.js';
     import { tanhFaces } from './lib/webgpu-poisson/channel-poisson.js';
     import { validateChannelPoisson, benchmarkChannelPoisson } from './lib/webgpu-poisson/validation.js';
@@ -40,6 +40,7 @@
     import { createQCriterion } from './lib/channel-flow/q-criterion.js';
     import { createIsosurfaceView } from './lib/channel-flow/isosurface-view.js';
     import { createVolumeView } from './lib/channel-flow/volume-view.js';
+    import { colourStops } from './lib/channel-flow/colour-scale.js';
     import { validateChannelFlow, validateQCriterion } from './lib/channel-flow/validation.js';
     import { createTimeAverage } from './lib/channel-flow/time-average.js';
     import { CHANNEL_180 } from './lib/channel-flow/reference-channel-180.js';
@@ -490,35 +491,34 @@
       figureUi.setup[scenario] = Object.fromEntries(setupNames.map((name) => [name, setupFields[name].value]));
       urlSettings.release(setupInputs);
     });
-    // The rest of each row is worked out from the two entries and follows
-    // them as they change, before the run is rebuilt: the spacing in
-    // half-heights, the same relative to the thickest row across the
-    // channel, and in wall units. Across the channel the rows are thinnest
-    // at the walls and thickest at the centre, and both ends are given.
-    const readout = () => html`<td style="text-align: right; padding-left: 0.8em; white-space: nowrap"></td>`;
-    // Beside a box for the length, its value in half-heights is a span.
-    const rows = ['x', 'z', 'y'].map((axis) => ({
-      axis,
-      size: axis !== 'y' && sizeCells ? html`<span style="display: inline-block; min-width: 2.4em"></span>` : readout(),
-      spacing: readout(), relative: readout(), plus: readout(),
-    }));
-    const rowLabels = { x: 'Streamwise x', z: 'Spanwise z', y: 'Wall-normal y' };
-    const heading = (text, title) => html`<th style="text-align: right; padding-left: 0.8em; font-weight: normal; opacity: 0.75; white-space: nowrap" title=${title}>${text}</th>`;
+    // The table has a column for each direction, so that it fits the width
+    // of the controls: the two entries, the size and the number of points,
+    // and under them what follows from them, updated as they change and
+    // before the run is rebuilt: the spacing in half-heights, the same
+    // relative to the thickest row across the channel, and in wall units.
+    // Across the channel the rows are thinnest at the walls and thickest
+    // at the centre, and both ends are given.
+    const readout = () => html`<td style="text-align: right; padding: 2px 0 2px 0.8em; white-space: nowrap"></td>`;
+    const entry = (input) => html`<td style="text-align: right; padding: 2px 0 2px 0.8em; white-space: nowrap">${input ?? ''}</td>`;
+    const axes = ['x', 'z', 'y'];
+    const rows = axes.map((axis) => ({ axis, size: readout(), spacing: readout(), relative: readout(), plus: readout() }));
+    const axisNames = { x: 'streamwise', z: 'spanwise', y: 'wall-normal' };
+    const line = (label, title, cells) => html`<tr>
+      <td style="white-space: nowrap; padding: 2px 0; opacity: 0.75" title=${title}>${label}</td>${cells}
+    </tr>`;
     const sizingTable = html`<div style="overflow-x: auto"><table style="font: 12px var(--monospace, monospace); border-collapse: collapse; margin: 4px 0; width: auto">
       <thead><tr>
         <th></th>
-        ${heading('Size', 'In half-heights of the channel')}
-        ${heading('Points', '')}
-        ${heading('Spacing', 'In half-heights')}
-        ${heading('Relative', 'Spacing relative to the thickest row across the channel')}
-        ${heading('Wall units', 'Spacing in wall units at the nominal friction Reynolds number')}
+        ${axes.map((axis) => html`<th style="text-align: right; padding-left: 0.8em; font-weight: normal; white-space: nowrap">${axis}<div style="font-size: 10px; opacity: 0.6">${axisNames[axis]}</div></th>`)}
       </tr></thead>
-      <tbody>${rows.map((row) => html`<tr>
-        <td style="white-space: nowrap; padding: 2px 0">${rowLabels[row.axis]}</td>
-        ${row.axis !== 'y' && sizeCells ? html`<td style="text-align: right; padding-left: 0.8em; white-space: nowrap">${sizeCells[row.axis]} = ${row.size}</td>` : row.size}
-        <td style="text-align: right; padding-left: 0.8em">${countCells[row.axis]}</td>
-        ${row.spacing}${row.relative}${row.plus}
-      </tr>`)}</tbody>
+      <tbody>
+        ${sizeCells ? line('Size', 'The length of the box, as a multiple of π', [entry(sizeCells.x), entry(sizeCells.z), entry()]) : ''}
+        ${line(sizeCells ? '' : 'Size', 'In half-heights of the channel', rows.map((row) => row.size))}
+        ${line('Points', '', axes.map((axis) => entry(countCells[axis])))}
+        ${line('Spacing', 'In half-heights', rows.map((row) => row.spacing))}
+        ${line('Relative', 'Spacing relative to the thickest row across the channel', rows.map((row) => row.relative))}
+        ${line('Wall units', 'Spacing in wall units at the nominal friction Reynolds number', rows.map((row) => row.plus))}
+      </tbody>
     </table></div>`;
     // The table sits with the scenario and the method; the sliders stay in
     // the set-up section. Both count as the form.
@@ -550,12 +550,12 @@
       for (const row of rows) {
         if (row.axis === 'y') {
           row.size.textContent = '2';
-          row.spacing.textContent = `${digits(wall)}–${digits(centre)}`;
+          row.spacing.textContent = `${wall.toPrecision(2)}–${centre.toPrecision(2)}`;
           row.relative.textContent = `${(wall / centre).toFixed(2)}–1`;
           row.plus.textContent = `${plus(wall)}–${plus(centre)}`;
         } else {
           const h = length[row.axis] / value[row.axis === 'x' ? 'Nx' : 'Nz'];
-          row.size.textContent = digits(length[row.axis]);
+          row.size.textContent = (sizeCells ? '= ' : '') + digits(length[row.axis]);
           row.spacing.textContent = digits(h);
           row.relative.textContent = (h / centre).toFixed(2);
           row.plus.textContent = plus(h);
@@ -656,16 +656,39 @@
     // Both thresholds are multiples of the current root-mean-square of
     // their quantity over the channel, so the surfaces follow the flow from
     // a weak disturbance to turbulence without adjustment.
-    const qLevel = kept(structures, 'q', num(0.25, 20, 0.25), 2, Inputs.range([0.25, 20], { label: 'Q threshold (× rms)', step: 0.25, value: 2 }));
+    const qLevel = kept(structures, 'q', sci(0.25, 20), 2, Inputs.range([0.25, 20], { label: 'Q threshold (× rms)', value: 2, transform: Math.log }));
     const vortexColour = kept(structures, 'colour', oneOf({ velocity: 'velocity', wall: 'wall' }), 'velocity', Inputs.radio(
       new Map([['Streamwise velocity', 'velocity'], ['Distance from the wall', 'wall']]),
       { label: 'Colour by', value: 'velocity' }
     ));
+    // Name in the menu, token in the URL and the d3 scale.
+    const COLOUR_SCALE_LIST = [
+      ['Viridis', d3.interpolateViridis], ['Inferno', d3.interpolateInferno], ['Magma', d3.interpolateMagma],
+      ['Plasma', d3.interpolatePlasma], ['Cividis', d3.interpolateCividis], ['Turbo', d3.interpolateTurbo],
+      ['Warm', d3.interpolateWarm], ['Cool', d3.interpolateCool], ['Cubehelix', d3.interpolateCubehelixDefault],
+      ['Rainbow', d3.interpolateRainbow], ['Sinebow', d3.interpolateSinebow],
+      ['Spectral', d3.interpolateSpectral], ['RdYlBu', d3.interpolateRdYlBu], ['RdBu', d3.interpolateRdBu],
+      ['PuOr', d3.interpolatePuOr], ['BrBG', d3.interpolateBrBG],
+      ['YlGnBu', d3.interpolateYlGnBu], ['YlOrRd', d3.interpolateYlOrRd], ['PuBuGn', d3.interpolatePuBuGn],
+      ['Blues', d3.interpolateBlues], ['Oranges', d3.interpolateOranges], ['Greys', d3.interpolateGreys],
+    ];
+    const COLOUR_SCALES = Object.fromEntries(COLOUR_SCALE_LIST.map(([name, scale]) => [name.toLowerCase(), scale]));
+    const colourScaleName = kept(structures, 'scale', oneOf(Object.fromEntries(Object.keys(COLOUR_SCALES).map((n) => [n, n]))), 'viridis', Inputs.select(
+      new Map(COLOUR_SCALE_LIST.map(([name]) => [name, name.toLowerCase()])),
+      { label: 'Colour scale', value: 'viridis' }
+    ));
+    const colourInvert = kept(structures, 'invert', flag, false, Inputs.toggle({ label: 'Invert the scale', value: false }));
+    // The value the vortices are coloured by is raised to this power
+    // before it is looked up in the scale. Most vortices sit in fluid that
+    // moves at nearly the centreline speed, so a power above one, which
+    // spreads the colours of the upper values apart, shows more of them.
+    const colourContrast = kept(structures, 'power', sci(0.25, 8), 2, Inputs.range([0.25, 8], { label: 'Colour scale power', value: 2, transform: Math.log }));
 
     group('streaks');
     const streakLevel = kept(structures, 'deficit', num(0.25, 6, 0.25), 2, Inputs.range([0.25, 6], { label: 'Deficit (× rms u′)', step: 0.25, value: 2 }));
     // How opaque the streaks are in the volume, so that they can be reduced
     // to a faint background for the vortices.
+    const streakColour = kept(structures, 'scolour', hexColour, '#db804d', Inputs.color({ label: 'Colour', value: '#db804d' }));
     const streakDensity = kept(structures, 'sdensity', sci(0.02, 1), 0.1, Inputs.range([0.02, 1], { label: 'Opacity (volume)', value: 0.1, transform: Math.log }));
 
     group('view');
@@ -981,6 +1004,16 @@
       cells.streaks.textContent = `−${live.levels.streak.toPrecision(3)}` + triangles(live.streakTriangles, vortices.streaks.capacity, 'deficit');
     };
 
+    // The colours of the structures, as the two views take them.
+    const structureColours = (() => {
+      const rgb = (css) => { const c = d3.rgb(css); return [c.r / 255, c.g / 255, c.b / 255]; };
+      return {
+        colourScale: colourStops((t) => rgb(COLOUR_SCALES[colourScaleName](colourInvert ? 1 - t : t))),
+        contrast: colourContrast,
+        streakColour: rgb(streakColour),
+      };
+    })();
+
     // Nothing is drawn unless something changed: the flow advanced, the
     // camera moved, a canvas scrolled into view, or this cell re-ran because
     // a control or the theme changed. Canvases that are off screen are
@@ -1176,6 +1209,7 @@
           vortexView.draw(encoder, target, canvas.width, canvas.height, {
             projView, eye, lo: 0, hi,
             colourBy: vortexColour, vortices: showVortices && !volume, streaks: showStreaks && !volume,
+            ...structureColours,
             outline: outlineOpacity, outlineInPass: !volume, shift, repeat: repeatView ? 1 : 0,
             background: theme.background, foreground: theme.foreground,
           });
@@ -1186,6 +1220,7 @@
               outline: outlineOpacity, outlineColour: theme.foreground, shift: fieldShift, repeat: repeatView ? 1 : 0,
               depth: vortexView.drawBoxDepth(encoder, canvas.width, canvas.height),
               projView, eye, colourBy: vortexColour, vortices: showVortices, streaks: showStreaks,
+              ...structureColours,
             });
           }
           // While the flow is running, a frame of video is exactly one
