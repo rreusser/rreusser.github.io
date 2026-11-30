@@ -45,7 +45,7 @@ Solver and views, in `src/lib/channel-flow/`:
 | `marching-cubes-table.js` | The triangle table. |
 | `isosurface-view.js` | Renders the marching-cubes surfaces, the channel outline and the lower wall. |
 | `volume-view.js` | Ray-marched volume rendering of the same fields. |
-| `slice-view.js` | The side and plan views. |
+| `slice-view.js` | The side and plan views. Not used by the notebook at present; see 6.4. |
 | `validation.js` | The validation suites. |
 
 Shared pieces elsewhere in `src/lib/`:
@@ -325,9 +325,20 @@ pressure gradient.
 
 ### 6.1 Cell structure
 
-Order on the page: intro, the 3D figure, the two slices and the status line,
+Order on the page: intro, the 3D figure (with two lines of status in its
+lower left corner: time, steps per second, grid, bulk velocity and wall
+shear; the rest is in a closed `diagnostics` section of the controls),
 then the controls, then the resolution table, then explanatory text, then
 statistics plots, then the long explanatory sections.
+
+The control sections, in order: `simulation` (scenario, method, and the
+box and grid table, which the set-up cell places there through
+`gridSlot`), `set-up` (the scenario's sliders), `rendering` (what is
+drawn and how, the view's translation and offset, steps per frame; a
+structure's settings are disabled while it is not shown), `animation`,
+`statistics` (small copies of the plots), and `diagnostics` (closed by
+default: a table of grid, run, flow, resolution and rendering values that
+the loop rewrites in place).
 
 Cells that matter for the simulation, and what they depend on:
 
@@ -341,7 +352,7 @@ Cells that matter for the simulation, and what they depend on:
 | `simulation-controls` | Run-time controls in collapsible sections. Does not depend on the scenario. |
 | `simulation-state` | Creates the flow and the views; `live`, `scales`. Re-runs when `setup`, the scenario or the method changes, or the start-over button is pressed (`startOverCount`). |
 | `apply-reynolds` | Sets `flow.sim.nu` from the live Reynolds slider. |
-| `figure-fit` | Sizes the slice canvases and re-centres the camera when the domain size changes. |
+| `figure-fit` | Re-centres the camera when the domain size changes. |
 | `simulation-loop` | The frame loop. Re-runs when any control changes. |
 
 Conventions from `CLAUDE.md` that shaped this: shared mutable state lives in
@@ -395,7 +406,11 @@ figure reruns the same set-up.
   composited inside the ray march at its own depth.
 - **Surfaces.** GPU marching cubes with an atomic counter and indirect
   draw; outline blended last without depth writes.
-- **Slices.** Cubic interpolation along x and z, linear in y.
+- **Slices.** Removed from the notebook: between the 3D view and its
+  controls they pushed the controls away from the view, and they have no
+  other home yet. `slice-view.js` is kept (cubic interpolation along x and
+  z, linear in y, optional grid overlay); the notebook's canvases, its
+  `slices` controls and the `show`, `plan` and `cells` URL keys are gone.
 - **Travelling view.** `frame` moves all views downstream at a fraction of
   the peak mean velocity, wrapping around. A grid on the lower wall shows
   the wall sliding back.
@@ -437,6 +452,31 @@ Checked live at the default 64 × 96 × 64 in π × π/2 over 5 time units:
 bulk 15.79, centreline 18.29, peak u'u' 8.4 against the reference 7.08.
 That excess is the small box and coarse grid, not the averaging: the same
 solver at 128³ in 2π × π gives 7.35 (section 9.7).
+
+### 6.4c The turbulence validation
+
+The comparison is part of the interactive view, not a separate run. A
+button in the Validation section reloads the page with the query string
+of `VALIDATION_RUN` (`lib/channel-flow/turbulence-validation.js`):
+turbulent scenario, Re_τ = 180, box 2π × 2 × π, 128³, and jumps to the 3D
+view. `compareWithReference` in the same file turns the averaged profiles
+into nine checks with limits (`TURBULENCE_LIMITS`). The `averaged-plots`
+cell shows them as a table under Statistics and, with small copies of the
+two plots, in the statistics section of the controls beside the flow
+(`miniAveraged`). Rows are marked ✓ or ✗ only once 12 time units have been
+averaged; before that they show the running values. Any turbulent run
+near Re_τ = 180 gets the comparison, with a caveat if its box or grid is
+smaller than the validation run's.
+
+Run once through the notebook on this machine: t = 20 reached in about
+290 s (45 steps per second, 12,900 steps). Differences from the reference
+after 12.3 time units of averaging, with the limit in brackets: wall shear
+0.07% (2), bulk 0.09% (2), centreline 0.8% (2), mean profile 0.8% (3),
+peak rms of u 2.2% (6), v 0.0% (5), w 1.5% (5), peak Reynolds shear stress
+0.2% (4), total stress off a straight line 2.0% (4). The last is the only
+one that was outside its limit early on: 6.3% after 2 time units, 3.8%
+after 6, 2.5% after 8. Its limit was 3% during that run and was widened to
+4% afterwards for margin. One run, one seed, one machine.
 
 ### 6.5 Recording
 

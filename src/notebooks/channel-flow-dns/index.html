@@ -37,13 +37,13 @@
     import { fillTerms } from './lib/channel-flow/initial-field.js';
     import { orrSommerfeldSpectrum, orrSommerfeldMode } from './lib/channel-flow/orr-sommerfeld.js';
     import { channelDiagram, staggeredCellDiagram, rungeKuttaStabilityBoundary } from './figures.js';
-    import { createSliceView } from './lib/channel-flow/slice-view.js';
     import { createQCriterion } from './lib/channel-flow/q-criterion.js';
     import { createIsosurfaceView } from './lib/channel-flow/isosurface-view.js';
     import { createVolumeView } from './lib/channel-flow/volume-view.js';
     import { validateChannelFlow, validateQCriterion } from './lib/channel-flow/validation.js';
     import { createTimeAverage } from './lib/channel-flow/time-average.js';
     import { CHANNEL_180 } from './lib/channel-flow/reference-channel-180.js';
+    import { compareWithReference, VALIDATION_RUN } from './lib/channel-flow/turbulence-validation.js';
   </script>
 
   <script id="context" type="module">
@@ -105,18 +105,14 @@
     // Small copies of the two statistics plots, shown among the controls so
     // that they can be watched beside the flow. The statistics cell fills it.
     const miniStatistics = html`<div id="channel-mini-statistics"></div>`;
-    // The GPU memory of the current run, shown with the set-up. The cell
-    // that follows the run fills it.
-    const memoryNote = html`<div id="channel-memory" style="font: 12px var(--monospace, monospace); opacity: 0.75; margin: 0 0 8px"></div>`;
-    // The same for the energy spectra, which the spectra cell fills.
+    // Small copies of the energy spectra, which the spectra cell fills.
     const miniSpectra = html`<div id="channel-mini-spectra"></div>`;
+    // And of the comparison of the time average with the reference data.
+    const miniAveraged = html`<div id="channel-mini-averaged"></div>`;
     // Counts presses of the start-over button on the figure. The cell that
     // builds the run reads the count, and so runs again at each press.
     const startOver = Object.assign(html`<span></span>`, { value: 0 });
     const startOverCount = Generators.input(startOver);
-    // Whether the slices show the grid. The checkbox sits with the slices.
-    const gridInput = urlSettings.persist('cells', flag, false, Inputs.toggle({ label: 'Show the grid on the slices', value: false }));
-    const showGrid = Generators.input(gridInput);
     // The video settings also outlive the recorder, which a restart replaces.
     const animationPanel = createAnimationPanel({ Inputs, html });
     {
@@ -278,11 +274,13 @@
       if (video.recording) await finishRecording({ pause: false });
       video.destroy();
     });
-    // Given their proportions in the cell below, once the channel is known.
-    const sideView = makeCanvas('channel-side-view', 0.3);
-    const planView = makeCanvas('channel-plan-view', 0.5);
-    const statusLine = html`<div id="channel-status" style="font: 12px var(--monospace, monospace); white-space: pre-wrap"></div>`;
-    const vortexContainer = html`<div id="channel-vortices-container" style="touch-action: none">${vortexCanvas.canvas}</div>`;
+    // The few numbers worth watching with the flow sit in a corner of the
+    // view itself, where they stay in sight when the view is expanded.
+    // The pointer passes through them to the camera.
+    const statusOverlay = html`<div id="channel-status" style="position: absolute; left: 8px; bottom: 6px; font: 11px/1.4 var(--monospace, monospace); white-space: pre; opacity: 0.75; pointer-events: none; user-select: none"></div>`;
+    // The rest of the diagnostics go among the controls.
+    const diagnosticsLine = html`<div id="channel-diagnostics" style="font-size: 12px"></div>`;
+    const vortexContainer = html`<div id="channel-vortices-container" style="touch-action: none; position: relative">${vortexCanvas.canvas}${statusOverlay}</div>`;
     display(html`<div style="font-size: 0.8em; max-width: ${figureWidth}px">Vortices: regions of high Q, coloured from dark to bright. Low-speed streaks in orange.</div>`);
     const vortexFigure = expandable(vortexContainer, {
       width: figureWidth,
@@ -326,23 +324,13 @@
     [, playButton.element, recordButton.element] = vortexFigure.querySelectorAll('.expandable-custom-button');
     showPlayButton();
     display(vortexFigure);
-    // Says how many cells apart the grid lines are, when they are shown.
-    const gridNote = html`<span style="font-size: 0.8em; opacity: 0.75"></span>`;
-    figureState.gridNote = gridNote;
-    display(html`<figure id="channel-figure" style="max-width: ${figureWidth}px">
-      <div style="margin-top: 6px; display: flex; align-items: baseline; gap: 1em; flex-wrap: wrap">${gridInput}${gridNote}</div>
-      <div style="font-size: 0.8em; margin-top: 6px">Side view (x–y) at mid-span</div>
-      ${sideView.canvas}
-      <div style="font-size: 0.8em; margin-top: 6px">Plan view (x–z)</div>
-      ${planView.canvas}
-      ${statusLine}
-    </figure>`);
   </script>
 
   <script id="scenario-input" type="module">
-    // In a container, like the two groups of controls below, so that all of
-    // them float beside the 3D view when it is expanded.
-    const scenarioSection = controlSection('scenario');
+    // What is simulated and how, at the top of the controls. In a container,
+    // like the two groups of controls below, so that all of them float
+    // beside the 3D view when it is expanded.
+    const scenarioSection = controlSection('simulation');
     const scenarioContainer = html`<div id="channel-scenario">${scenarioSection.details}</div>`;
     const scenarioControl = (input) => {
       scenarioSection.body.appendChild(input);
@@ -366,6 +354,9 @@
       ]),
       { label: 'Method', value: 'fourier' }
     )));
+    // The box and the grid, which depend on the scenario; the cell that
+    // builds the rest of the set-up fills this.
+    const gridSlot = scenarioSection.body.appendChild(html`<div id="channel-grid"></div>`);
     display(scenarioContainer);
   </script>
 
@@ -511,7 +502,6 @@
       size: axis !== 'y' && sizeCells ? html`<span style="display: inline-block; min-width: 2.4em"></span>` : readout(),
       spacing: readout(), relative: readout(), plus: readout(),
     }));
-    const tableNote = html`<div style="font: 12px var(--monospace, monospace); white-space: pre-wrap; opacity: 0.75; margin: 4px 0 0"></div>`;
     const rowLabels = { x: 'Streamwise x', z: 'Spanwise z', y: 'Wall-normal y' };
     const heading = (text, title) => html`<th style="text-align: right; padding-left: 0.8em; font-weight: normal; opacity: 0.75; white-space: nowrap" title=${title}>${text}</th>`;
     const sizingTable = html`<div style="overflow-x: auto"><table style="font: 12px var(--monospace, monospace); border-collapse: collapse; margin: 4px 0; width: auto">
@@ -530,7 +520,11 @@
         ${row.spacing}${row.relative}${row.plus}
       </tr>`)}</tbody>
     </table></div>`;
-    const setupForm = html`<div>${sizingTable}${tableNote}${memoryNote}${sliderInputs}</div>`;
+    // The table sits with the scenario and the method; the sliders stay in
+    // the set-up section. Both count as the form.
+    const setupForm = html`<div>${sliderInputs}</div>`;
+    gridSlot.replaceChildren(sizingTable);
+    const setupParts = [sizingTable, setupForm];
     Object.defineProperty(setupForm, 'value', {
       get: () => Object.fromEntries(Object.entries(setupFields).map(([name, input]) => [name, input.value])),
     });
@@ -567,15 +561,13 @@
           row.plus.textContent = plus(h);
         }
       }
-      const cells = value.Nx * value.Ny * value.Nz;
-      tableNote.textContent =
-        `${(cells / 1e6).toPrecision(cells < 1e6 ? 2 : 3)} M cells\n` +
-        `box ${digits(length.x)} × 2 × ${digits(length.z)}\n` +
-        `    ${(length.x * reTau).toFixed(0)} × ${(2 * reTau).toFixed(0)} × ${(length.z * reTau).toFixed(0)} wall units, Reτ ${reTau.toFixed(0)}`;
     };
     refreshTable();
-    setupForm.addEventListener('input', refreshTable);
-    invalidation.then(() => setupForm.removeEventListener('input', refreshTable));
+    for (const part of setupParts) part.addEventListener('input', refreshTable);
+    invalidation.then(() => {
+      for (const part of setupParts) part.removeEventListener('input', refreshTable);
+      gridSlot.replaceChildren();
+    });
     const setupSection = controlSection('set-up');
     setupSection.body.append(setupForm);
     display(html`<div id="channel-setup">${setupSection.details}</div>`);
@@ -606,10 +598,10 @@
           notify(next);
         }, 300);
       };
-      setupForm.addEventListener('input', onInput);
+      for (const part of setupParts) part.addEventListener('input', onInput);
       return () => {
         clearTimeout(timer);
-        setupForm.removeEventListener('input', onInput);
+        for (const part of setupParts) part.removeEventListener('input', onInput);
       };
     });
   </script>
@@ -627,27 +619,19 @@
       return body;
     };
 
-    const simulation = section('simulation');
     const running = Generators.input(runInput);
-    // The speed at which the views travel downstream, as a fraction of the
-    // largest mean velocity. At zero the walls stand still and the
-    // structures pass by; at the speed of a structure it stands still and
-    // the walls slide back.
-    const frameSpeed = kept(simulation, 'frame', num(0, 1, 0.01), 0, Inputs.range([0, 1], { label: 'View travels at (fraction of the peak velocity)', step: 0.01, value: 0 }));
-    // Where along the channel the views begin, as a fraction of its length.
-    // The channel is periodic, so this only chooses which part is in the
-    // middle of the picture. Raising it moves everything downstream.
-    const viewOffset = kept(simulation, 'offset', num(0, 1, 0.01), 0, Inputs.range([0, 1], { label: 'View offset along the channel (fraction of its length)', step: 0.01, value: 0 }));
-    const stepsPerFrame = kept(simulation, 'steps', num(1, 20, 1), 4, Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
 
-    section('statistics').append(miniStatistics, miniSpectra);
-
-    const structures = section('vortices and streaks');
+    const structures = section('rendering');
     // The section reads from what is shown, to how, to the settings of each
     // structure in a group of its own, to those of the picture as a whole.
-    const group = (title) => structures.appendChild(
-      html`<div style="font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.6; margin: 10px 0 2px">${title}</div>`
-    );
+    // Where each group's controls begin among the section's children.
+    const groupStart = {};
+    const group = (title) => {
+      structures.appendChild(
+        html`<div style="font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.6; margin: 10px 0 2px">${title}</div>`
+      );
+      groupStart[title] = structures.children.length;
+    };
     // One control for which structures are drawn. Each keeps its own key
     // in the URL.
     const shownInput = Inputs.checkbox(
@@ -685,6 +669,24 @@
     const streakDensity = kept(structures, 'sdensity', sci(0.02, 1), 0.1, Inputs.range([0.02, 1], { label: 'Opacity (volume)', value: 0.1, transform: Math.log }));
 
     group('view');
+    // The settings of a structure that is not shown do nothing, so they
+    // are greyed out and cannot be changed until it is shown again.
+    {
+      const controls = (from, to) => Array.from(structures.children).slice(groupStart[from], groupStart[to] - 1);
+      const groups = { vortices: controls('vortices', 'streaks'), streaks: controls('streaks', 'view') };
+      const syncShown = () => {
+        for (const [name, elements] of Object.entries(groups)) {
+          const shown = shownInput.value.includes(name);
+          for (const element of elements) {
+            element.style.opacity = shown ? '' : 0.4;
+            for (const field of element.querySelectorAll('input, select, button')) field.disabled = !shown;
+          }
+        }
+      };
+      syncShown();
+      shownInput.addEventListener('input', syncShown);
+      invalidation.then(() => shownInput.removeEventListener('input', syncShown));
+    }
     // Samples per cell along each ray of the volume. Too few and thin
     // structures show bands and broken edges; more costs time in proportion.
     const volumeQuality = kept(structures, 'quality', num(0.25, 4, 0.25), 1, Inputs.range([0.25, 4], { label: 'Volume quality', step: 0.25, value: 1 }));
@@ -692,12 +694,21 @@
     // The channel is periodic along its length, so it can be drawn with a
     // copy of itself at each end. Only the picture changes.
     const repeatView = kept(structures, 'repeat', flag, false, Inputs.toggle({ label: 'Repeat along x', value: false }));
-
-    const slices = section('slices', false);
-    const sliceComponent = kept(slices, 'show', oneOf({ u: 'u', v: 'v', w: 'w', p: 'p' }), 'u', Inputs.radio(['u', 'v', 'w', 'p'], { label: 'Show', value: 'u' }));
-    const planHeight = kept(slices, 'plan', num(0.01, 1, 0.01), 0.15, Inputs.range([0.01, 1], { label: 'Plan view height above the wall', step: 0.01, value: 0.15 }));
+    // The speed at which the views travel downstream, as a fraction of the
+    // largest mean velocity. At zero the walls stand still and the
+    // structures pass by; at the speed of a structure it stands still and
+    // the walls slide back.
+    const frameSpeed = kept(structures, 'frame', num(0, 1, 0.01), 0, Inputs.range([0, 1], { label: 'View translation', step: 0.01, value: 0 }));
+    // Where along the channel the views begin, as a fraction of its length.
+    // The channel is periodic, so this only chooses which part is in the
+    // middle of the picture. Raising it moves everything downstream.
+    const viewOffset = kept(structures, 'offset', num(0, 1, 0.01), 0, Inputs.range([0, 1], { label: 'View offset', step: 0.01, value: 0 }));
+    // How many time steps are taken between one picture and the next.
+    const stepsPerFrame = kept(structures, 'steps', num(1, 20, 1), 4, Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
 
     controlsContainer.appendChild(animationPanel.element);
+    section('statistics').append(miniStatistics, miniAveraged, miniSpectra);
+    section('diagnostics', false).appendChild(diagnosticsLine);
     display(controlsContainer);
   </script>
 
@@ -768,11 +779,10 @@
     flow.stateWritten();
     owned.push(flow);
     flow.project();
-    const sliceView = createSliceView(device, flow, canvasFormat);
     const vortices = createQCriterion(device, flow);
     const vortexView = createIsosurfaceView(device, flow, vortices, canvasFormat);
     const volumeView = createVolumeView(device, flow, vortices, canvasFormat);
-    owned.push(sliceView, vortices, vortexView, volumeView);
+    owned.push(vortices, vortexView, volumeView);
     const outOfMemory = await device.popErrorScope();
     if (outOfMemory) {
       throw new Error(
@@ -828,11 +838,6 @@
   <script id="figure-fit" type="module">
     // Fit the figure to the channel of the current run.
     {
-      const fit = ({ canvas }, aspect) => {
-        canvas.height = Math.max(1, Math.round(canvas.width * aspect));
-      };
-      fit(sideView, 2 / flow.Lx);
-      fit(planView, flow.Lz / flow.Lx);
       const domain = `${flow.Lx} ${flow.Lz}`;
       if (figureUi.domain !== domain) {
         figureUi.domain = domain;
@@ -846,7 +851,7 @@
   </script>
 
   <script id="simulation-resolution" type="module">
-    // The memory held on the GPU, shown with the set-up. It is a sum of
+    // The memory held on the GPU. It is a sum of
     // the sizes of everything the page allocates, not a measurement: the
     // solver's buffers, the fields and triangles of the structures and the
     // volume texture, the render targets of the 3D view, the readback
@@ -857,15 +862,16 @@
     {
       const MB = 2 ** 20;
       const showMemory = () => {
-        const canvases = [vortexCanvas, sideView, planView].reduce((sum, { canvas }) => sum + 4 * canvas.width * canvas.height, 0);
+        const canvases = [vortexCanvas].reduce((sum, { canvas }) => sum + 4 * canvas.width * canvas.height, 0);
         const parts = {
           solver: flow.bytes,
           structures: vortices.bytes + volumeView.bytes,
           views: vortexView.bytes + canvases + (figureState.video?.bytes ?? 0),
         };
         const total = parts.solver + parts.structures + parts.views;
-        memoryNote.textContent = `memory ${(total / MB).toFixed(0)} MB`;
-        memoryNote.title = Object.entries(parts).map(([name, bytes]) => `${name} ${(bytes / MB).toFixed(0)} MB`).join(', ');
+        // Shown in the corner of the view and with the diagnostics.
+        live.memory = total;
+        live.memoryParts = Object.entries(parts).map(([name, bytes]) => `${name} ${(bytes / MB).toFixed(0)} MB`).join(', ');
       };
       showMemory();
       const memoryTimer = setInterval(showMemory, 1000);
@@ -892,35 +898,87 @@
   </script>
 
   <script id="simulation-loop" type="module">
-    // Row nearest the requested distance from the lower wall, in half-heights.
-    const planRow = (() => {
-      const distance = (j) => Math.abs(flow.yCenters[j] - flow.yFaces[0] - planHeight);
-      let best = 0;
-      for (let j = 0; j < flow.Ny / 2; j++) if (distance(j) < distance(best)) best = j;
-      return best;
+    // The diagnostics among the controls: a table built once, whose values
+    // are rewritten as the run advances.
+    const diagnostics = (() => {
+      const cells = {};
+      const rows = {};
+      const group = (title, entries) => html`<tbody>
+        <tr><th colspan="2" style="text-align: left; font-weight: normal; opacity: 0.6; padding: 6px 0 2px; text-transform: uppercase; font-size: 10px; letter-spacing: 0.06em">${title}</th></tr>
+        ${entries.map(([key, label]) => {
+          cells[key] = html`<td style="text-align: right; padding: 1px 0 1px 1.5em; font-family: var(--monospace, monospace); white-space: nowrap"></td>`;
+          return (rows[key] = html`<tr><td style="padding: 1px 0">${label}</td>${cells[key]}</tr>`);
+        })}
+      </tbody>`;
+      const message = html`<div style="margin: 4px 0"></div>`;
+      const table = html`<table style="font-size: 12px; border-collapse: collapse; width: auto; margin: 0">
+        ${group('Grid', [
+          ['cells', 'Cells'],
+          ['box', 'Box, in half-heights'],
+          ['boxPlus', 'Box, in wall units'],
+          ['memory', 'GPU memory'],
+        ])}
+        ${group('Run', [['time', 'Time'], ['step', 'Steps taken'], ['dt', 'Time step'], ['rate', 'Steps per second']])}
+        ${group('Flow', [
+          ['bulk', 'Bulk velocity'],
+          ['shearLower', 'Shear on the lower wall / driving force'],
+          ['shearUpper', 'Shear on the upper wall / driving force'],
+          ['divergence', 'Largest divergence'],
+        ])}
+        ${group('Resolution', [
+          ['dx', 'Δx⁺'], ['dz', 'Δz⁺'], ['dy', 'Δy⁺ at the wall'],
+          ['gridScale', 'Grid-scale content along x and z'],
+        ])}
+        ${group('Rendering', [['vortices', 'Vortices drawn at Q ='], ['streaks', 'Streaks drawn at u′ =']])}
+      </table>`;
+      diagnosticsLine.replaceChildren(message, table);
+      return { cells, rows, message, table };
     })();
-
-    const colourRange = (stats) => {
-      const centre = stats.u[flow.Ny >> 1];
-      const rms = (a) => Math.sqrt(Math.max(...a));
-      if (sliceComponent === 'u') return { lo: 0, hi: 1.15 * centre, diverging: false };
-      if (sliceComponent === 'v') return { lo: -3 * rms(stats.vv) - 1e-3, hi: 3 * rms(stats.vv) + 1e-3, diverging: true };
-      if (sliceComponent === 'w') return { lo: -3 * rms(stats.ww) - 1e-3, hi: 3 * rms(stats.ww) + 1e-3, diverging: true };
-      return { lo: -0.03 * centre * centre, hi: 0.03 * centre * centre, diverging: true };
+    // Gigabytes from a thousand megabytes up.
+    const memoryText = () => {
+      const mb = (live.memory ?? 0) / 2 ** 20;
+      return mb >= 1000 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(0)} MB`;
     };
-
-    // Grid spacing in wall units from the current wall shear, and how close
-    // the streamwise velocity is to the grid scale (see the text).
-    const resolutionLine = (stats) => {
-      // The larger of the two walls' shear, which also covers a free-slip upper boundary.
-      const uTau = Math.sqrt(Math.max(stats.wallShear[0], stats.wallShear[1], 0));
-      const plus = uTau / flow.sim.nu;
+    const updateDiagnostics = (stats, failure) => {
+      const { cells, rows, message, table } = diagnostics;
+      table.hidden = !!failure;
+      message.textContent = failure ?? view.note ?? '';
+      if (failure) return;
+      // Wall units from the larger of the two walls' shear, which also
+      // covers a free-slip upper boundary.
+      const plus = Math.sqrt(Math.max(stats.wallShear[0], stats.wallShear[1], 0)) / flow.sim.nu;
       const g = stats.gridScale;
+      const triangles = (count, capacity, raise) => (renderMode === 'volume' ? '' :
+        `, ${Math.round(count).toLocaleString()} triangles` + (3 * count > capacity ? ` (truncated: raise the ${raise})` : ''));
+      const count = flow.Nx * flow.Ny * flow.Nz;
+      const digits = (x) => x.toPrecision(3);
+      cells.cells.textContent = `${flow.Nx} × ${flow.Ny} × ${flow.Nz} = ${(count / 1e6).toPrecision(count < 1e6 ? 2 : 3)} M`;
+      cells.box.textContent = `${digits(flow.Lx)} × 2 × ${digits(flow.Lz)}`;
+      // At the nominal friction Reynolds number, not the current wall shear.
+      const re = scales.reTau;
+      cells.boxPlus.textContent = `${(flow.Lx * re).toFixed(0)} × ${(2 * re).toFixed(0)} × ${(flow.Lz * re).toFixed(0)} at Reτ ${re.toFixed(0)}`;
+      cells.memory.textContent = memoryText();
+      cells.memory.title = live.memoryParts ?? '';
+      cells.time.textContent = stats.time.toFixed(3);
+      cells.step.textContent = flow.steps.toLocaleString();
+      cells.dt.textContent = (flow.sim.dt || 0).toExponential(2);
+      cells.rate.textContent = pace.stepsPerSecond.toFixed(0);
+      cells.bulk.textContent = stats.bulkVelocity.toFixed(3);
+      cells.shearLower.textContent = (stats.wallShear[0] / scales.drive).toFixed(3);
+      cells.shearUpper.textContent = (stats.wallShear[1] / scales.drive).toFixed(3);
+      cells.divergence.textContent = stats.maxDivergence.toExponential(1);
+      cells.dx.textContent = (flow.dx * plus).toFixed(1);
+      cells.dz.textContent = (flow.dz * plus).toFixed(1);
+      cells.dy.textContent = (Math.min(...flow.heights) * plus).toFixed(2);
+      // Above a half, the streamwise velocity varies at the scale of the
+      // grid (see the text).
       const coarse = Math.max(g.x, g.z) > 0.5;
-      return `Δx⁺ ${(flow.dx * plus).toFixed(1)}   Δz⁺ ${(flow.dz * plus).toFixed(1)}   ` +
-        `Δy⁺ ${(Math.min(...flow.heights) * plus).toFixed(2)} at the wall\n` +
-        `grid-scale content: x ${g.x.toFixed(2)}, z ${g.z.toFixed(2)}` +
-        (coarse ? '   (under-resolved: above 0.5)' : '');
+      cells.gridScale.textContent = `${g.x.toFixed(2)}, ${g.z.toFixed(2)}` + (coarse ? ' (under-resolved)' : '');
+      cells.gridScale.style.color = coarse ? palette[1] : '';
+      rows.vortices.hidden = !showVortices;
+      rows.streaks.hidden = !showStreaks;
+      cells.vortices.textContent = live.levels.q.toPrecision(3) + triangles(live.triangles, vortices.capacity, 'threshold');
+      cells.streaks.textContent = `−${live.levels.streak.toPrecision(3)}` + triangles(live.streakTriangles, vortices.streaks.capacity, 'deficit');
     };
 
     // Nothing is drawn unless something changed: the flow advanced, the
@@ -931,7 +989,7 @@
     const markDirty = () => { view.dirty = true; };
     markDirty();
     camera.on('render', markDirty);
-    const onScreen = new Map([vortexCanvas, sideView, planView].map((c) => [c.canvas, true]));
+    const onScreen = new Map([vortexCanvas].map((c) => [c.canvas, true]));
     const visibility = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         onScreen.set(entry.target, entry.isIntersecting);
@@ -952,25 +1010,15 @@
         `${(fps * perFrame).toPrecision(3)} time units per second of video · ` +
         `${vortexCanvas.canvas.width & ~1} × ${vortexCanvas.canvas.height & ~1}`
       );
-      statusLine.textContent = live.failed
-        ? 'The solution became non-finite. Choose a finer grid or a smaller disturbance.'
-        : `t = ${stats.time.toFixed(3)}   step ${flow.steps}   dt = ${(flow.sim.dt || 0).toExponential(2)}   ` +
-          `${pace.stepsPerSecond.toFixed(0)} steps/s\n` +
-          `bulk velocity ${stats.bulkVelocity.toFixed(3)}   wall shear / initial drive ` +
-          `${(stats.wallShear[0] / scales.drive).toFixed(3)}, ${(stats.wallShear[1] / scales.drive).toFixed(3)}   ` +
-          `max |div| ${stats.maxDivergence.toExponential(1)}\n` +
-          resolutionLine(stats) +
-          (showVortices
-            ? `\nvortices: Q = ${live.levels.q.toPrecision(3)}` + (renderMode === 'volume' ? '' :
-              `   ${Math.round(live.triangles).toLocaleString()} triangles` +
-              (3 * live.triangles > vortices.capacity ? ' (truncated: raise the threshold)' : ''))
-            : '') +
-          (showStreaks
-            ? `\nstreaks: u′ = −${live.levels.streak.toPrecision(3)}` + (renderMode === 'volume' ? '' :
-              `   ${Math.round(live.streakTriangles).toLocaleString()} triangles` +
-              (3 * live.streakTriangles > vortices.streaks.capacity ? ' (truncated: raise the deficit)' : ''))
-            : '') +
-          (view.note ? `\n${view.note}` : '');
+      const failure = 'The solution became non-finite. Choose a finer grid or a smaller disturbance.';
+      const shear = `lower ${(stats.wallShear[0] / scales.drive).toFixed(3)}, upper ${(stats.wallShear[1] / scales.drive).toFixed(3)}`;
+      statusOverlay.style.opacity = live.failed ? 1 : 0.75;
+      statusOverlay.style.color = live.failed ? palette[1] : '';
+      statusOverlay.textContent = live.failed
+        ? failure
+        : `t = ${stats.time.toFixed(2)}   ${pace.stepsPerSecond.toFixed(0)} steps/s   ${flow.Nx} × ${flow.Ny} × ${flow.Nz}   ${memoryText()}\n` +
+          `bulk velocity ${stats.bulkVelocity.toFixed(2)}   wall shear: ${shear}`;
+      updateDiagnostics(stats, live.failed ? failure : null);
     };
 
     // The GPU runs behind the commands sent to it. If a batch of time steps
@@ -1079,7 +1127,6 @@
       if (view.dirty) {
         view.dirty = false;
         const stats = live.stats;
-        const range = colourRange(stats);
         // The distance the views have travelled downstream, kept within one
         // length of the channel.
         if (view.shiftFlow !== flow) {
@@ -1102,34 +1149,6 @@
         const encoder = device.createCommandEncoder();
         let drawn = false;
         let captured = null;
-        // The cells are mostly smaller than a few pixels, so the grid is
-        // drawn on every n-th cell edge, with the same n along both
-        // directions of a slice so that the boxes keep the cells' shape.
-        const gridEvery = (canvas, across, up) => {
-          if (!showGrid) return 0;
-          const pixels = Math.min(canvas.width / across, canvas.height / up);
-          let every = 1;
-          while (every * pixels < 6) every *= 2;
-          return every;
-        };
-        const sideGrid = gridEvery(sideView.canvas, flow.Nx, flow.Ny);
-        const planGrid = gridEvery(planView.canvas, flow.Nx, flow.Nz);
-        const cells = (n) => (n === 1 ? 'every cell' : `every ${n} cells`);
-        view.gridNote.textContent = showGrid
-          ? `lines on ${cells(sideGrid)} in the side view and ${cells(planGrid)} in the plan view`
-          : '';
-        if (onScreen.get(sideView.canvas)) {
-          sliceView.draw(encoder, sideView.context.getCurrentTexture().createView(), {
-            plane: 'xy', index: flow.Nz >> 1, component: sliceComponent, shift: fieldShift / flow.Lx, grid: sideGrid, ...range,
-          });
-          drawn = true;
-        }
-        if (onScreen.get(planView.canvas)) {
-          sliceView.draw(encoder, planView.context.getCurrentTexture().createView(), {
-            plane: 'xz', index: planRow, component: sliceComponent, shift: fieldShift / flow.Lx, grid: planGrid, ...range,
-          });
-          drawn = true;
-        }
         // A recording keeps the view drawing even when it is off screen.
         const drawVortices = (showVortices || showStreaks) &&
           (onScreen.get(vortexCanvas.canvas) || view.video.recording);
@@ -1295,99 +1314,154 @@
     In the turbulent scenario the same statistics are also averaged over time, which is what published results report. The average starts eight time units into the run, once the flow that follows transition has settled, and it starts again if the Reynolds number is changed. Twenty time units or so are enough for the curves below to stop moving visibly. At ${tex`Re_\tau = 180`} the circles are the simulation of Moser, Kim and Mansour (1999), made with the method of Kim, Moin and Moser. Their box had about eleven times the area of the default one here and their grid finer, and the default settings leave the streamwise fluctuations visibly too strong near the wall. With a box of ${tex`2\pi \times \pi`} and 128 points in each direction the curves fall on the circles to within a few percent.
   </script>
 
+  <script id="averaged-figure" type="module">
+    // The reference profiles as rows for plotting.
+    const channel180Rows = CHANNEL_180.yPlus.map((yPlus, i) => ({
+      yPlus,
+      u: CHANNEL_180.u[i],
+      uRms: Math.sqrt(CHANNEL_180.uu[i]),
+      vRms: Math.sqrt(CHANNEL_180.vv[i]),
+      wRms: Math.sqrt(CHANNEL_180.ww[i]),
+      uv: -CHANNEL_180.uv[i],
+    }));
+    // Two plots and a legend for profiles averaged over time, as
+    // `createTimeAverage().profiles` returns them: the mean velocity, and
+    // the rms velocities with the Reynolds shear stress. `referenceRows`
+    // are drawn as circles. The compact form goes among the controls.
+    const averagedFigure = (result, referenceRows, plotWidth, compact = false) => {
+      const colour = { u: palette[0], v: palette[1], w: palette[2], uv: ink };
+      const reNow = Math.max(result.reTau, 15);
+      const centres = result.centres.map((d) => ({
+        yPlus: d.yPlus, u: d.u, uRms: Math.sqrt(Math.max(d.uu, 0)), wRms: Math.sqrt(Math.max(d.ww, 0)), uv: -d.uv,
+      }));
+      const faces = result.faces.map((d) => ({ yPlus: d.yPlus, vRms: Math.sqrt(Math.max(d.vv, 0)) }));
+      // Every third reference point is enough for the small plots.
+      const marked = referenceRows.filter((d, i) => d.yPlus >= 0.5 && (!compact || i % 3 === 0));
+      const dots = (y, stroke) => Plot.dot(marked, { x: 'yPlus', y, r: compact ? 1.5 : 2, stroke, strokeOpacity: 0.7 });
+      const frame = compact ? { marginLeft: 34, marginBottom: 28, marginTop: 16, style: { fontSize: '9px' } } : {};
+      const ticks = compact ? { ticks: 4 } : {};
+      const strokeWidth = compact ? 1.5 : 2;
+      const line = (rows, y, stroke) => Plot.line(rows, { x: 'yPlus', y, stroke, strokeWidth });
+      return [
+        Plot.plot({
+          width: plotWidth,
+          height: compact ? 130 : 280,
+          ...frame,
+          x: { type: 'log', label: 'y⁺', domain: [0.5, reNow], ...ticks },
+          y: { label: compact ? 'mean u⁺, time average' : 'mean u⁺', domain: [0, Math.max(20, 1.05 * d3.max(centres, (d) => d.u))], ...ticks },
+          marks: [dots('u', ink), line(centres, 'u', colour.u)],
+        }),
+        Plot.plot({
+          width: plotWidth,
+          height: compact ? 130 : 280,
+          ...frame,
+          x: { label: 'y⁺', domain: [0, reNow], ...ticks },
+          y: { label: compact ? 'fluctuations' : 'fluctuations, in wall units', domain: [0, Math.max(3, 1.05 * d3.max(centres, (d) => d.uRms))], ...ticks },
+          marks: [
+            dots('uRms', colour.u), dots('vRms', colour.v), dots('wRms', colour.w), dots('uv', colour.uv),
+            line(centres, 'uRms', colour.u), line(faces, 'vRms', colour.v), line(centres, 'wRms', colour.w), line(centres, 'uv', colour.uv),
+          ],
+        }),
+        html`<div style="font: ${compact ? 10 : 12}px var(--monospace, monospace); margin: 4px 0 0"><span style=${{ color: colour.u }}>━ u rms</span>  <span style=${{ color: colour.v }}>━ v rms</span>  <span style=${{ color: colour.w }}>━ w rms</span>  <span style=${{ color: colour.uv }}>━ −⟨u v⟩</span>${referenceRows.length ? '  ○ reference' : ''}</div>`,
+      ];
+    };
+  </script>
+
   <script id="averaged-plots" type="module">
     const averagedHolder = display(html`<div id="channel-averaged"></div>`);
     if (scenario !== 'turbulent') {
       averagedHolder.replaceChildren(html`<div style="font-size: 0.85em; opacity: 0.7">Averages over time are taken in the turbulent scenario.</div>`);
+      miniAveraged.replaceChildren();
     } else {
       // The reference is for one Reynolds number.
       const reference = Math.abs(nominalReTau - 180) <= 5 ? CHANNEL_180 : null;
-      const referenceRows = reference
-        ? reference.yPlus.map((yPlus, i) => ({
-            yPlus,
-            u: reference.u[i],
-            uRms: Math.sqrt(reference.uu[i]),
-            vRms: Math.sqrt(reference.vv[i]),
-            wRms: Math.sqrt(reference.ww[i]),
-            uv: -reference.uv[i],
-          }))
-        : [];
-      const colour = { u: palette[0], v: palette[1], w: palette[2], uv: ink };
+      const referenceRows = reference ? channel180Rows : [];
+      // Whether the run is at least as large and as fine as the one the
+      // limits of the comparison were chosen for.
+      const { box, points, duration: needed } = VALIDATION_RUN;
+      const sufficient =
+        flow.Lx >= 0.999 * box.x * Math.PI && flow.Lz >= 0.999 * box.z * Math.PI &&
+        flow.Nx / flow.Lx >= 0.999 * points.Nx / (box.x * Math.PI) &&
+        flow.Nz / flow.Lz >= 0.999 * points.Nz / (box.z * Math.PI) &&
+        flow.Ny >= points.Ny;
       const restart = Inputs.button('Start the average again from now', {
         reduce: () => {
           live.average.reset();
           live.averageFrom = flow.time;
-          shownAt = null;
+          shown.clear();
           drawAveraged();
         },
       });
       const body = html`<div></div>`;
       averagedHolder.replaceChildren(body, restart);
-      let shownAt = null;
+      const mono = (px) => `font: ${px}px var(--monospace, monospace); white-space: pre-wrap; margin: 4px 0 8px`;
+      // The checks against the reference. They are marked as passed or
+      // failed only once the average is long enough to judge by.
+      const checks = (result, compact) => {
+        const rows = compareWithReference(result);
+        const judged = result.end - result.start >= needed;
+        const mark = (row) => (judged ? (row.pass ? '✓' : '✗') : '·');
+        const percent = (value, digits) => `${(100 * value).toFixed(digits)}%`;
+        const passed = rows.filter((row) => row.pass).length;
+        const verdict = judged
+          ? `${passed} of ${rows.length} checks within their limits`
+          : `${passed} of ${rows.length} checks within their limits so far; judged after ${needed} time units, ${(result.end - result.start).toFixed(1)} done`;
+        const caveat = sufficient ? '' : `\nThis box or grid is smaller than the validation run's, so differences are to be expected.`;
+        if (compact) return html`<div style=${mono(10)}>${verdict}${caveat}</div>`;
+        return html`<div>
+          <table style="font-size: 0.85em; margin: 8px 0 4px">
+            <thead><tr><th></th><th style="text-align: left">compared with the reference</th><th>here</th><th>reference</th><th>difference</th><th>limit</th></tr></thead>
+            <tbody>${rows.map((row) => html`<tr>
+              <td>${mark(row)}</td>
+              <td style="text-align: left">${row.test}</td>
+              <td style="text-align: right">${row.computed.toFixed(3)}</td>
+              <td style="text-align: right">${row.reference.toFixed(3)}</td>
+              <td style="text-align: right">${percent(row.value, 1)}</td>
+              <td style="text-align: right">${percent(row.limit, 0)}</td>
+            </tr>`)}</tbody>
+          </table>
+          <div style=${mono(12)}>${verdict}${caveat}</div>
+        </div>`;
+      };
+      const shown = new Map();
       const drawAveraged = () => {
-        if (!inView(averagedHolder)) return;
         const result = live.average.profiles(flow, flow.sim.nu);
         const stamp = result ? result.end : `waiting ${live.stats.time}`;
-        if (stamp === shownAt) return;
-        shownAt = stamp;
+        const targets = [averagedHolder, miniAveraged].filter((el) => inView(el) && shown.get(el) !== stamp);
+        for (const el of targets) shown.set(el, stamp);
+        const waiting = `The average over time starts at t = ${live.averageFrom.toFixed(2)}. The run is at t = ${live.stats.time.toFixed(2)}.`;
+        if (targets.includes(miniAveraged)) {
+          const miniWidth = Math.max(200, Math.min(miniAveraged.clientWidth || 300, 360));
+          miniAveraged.replaceChildren(...(result
+            ? [...averagedFigure(result, referenceRows, miniWidth, true), ...(reference ? [checks(result, true)] : [])]
+            : [html`<div style=${mono(10)}>${waiting}</div>`]));
+        }
+        if (!targets.includes(averagedHolder)) return;
         if (!result) {
-          body.replaceChildren(html`<div style="font: 12px var(--monospace, monospace); margin: 4px 0 8px">The average starts at t = ${live.averageFrom.toFixed(2)}. The run is at t = ${live.stats.time.toFixed(2)}.</div>`);
+          body.replaceChildren(html`<div style=${mono(12)}>${waiting}</div>`);
           return;
         }
-        const reNow = Math.max(result.reTau, 15);
-        const plotWidth = Math.min(width, 640);
-        const centres = result.centres.map((d) => ({
-          yPlus: d.yPlus, u: d.u, uRms: Math.sqrt(Math.max(d.uu, 0)), wRms: Math.sqrt(Math.max(d.ww, 0)), uv: -d.uv,
-        }));
-        const faces = result.faces.map((d) => ({ yPlus: d.yPlus, vRms: Math.sqrt(Math.max(d.vv, 0)) }));
-        const dots = (y, stroke) =>
-          Plot.dot(referenceRows.filter((d) => d.yPlus >= 0.5), { x: 'yPlus', y, r: 2, stroke, strokeOpacity: 0.7 });
-        const plots = [
-          Plot.plot({
-            width: plotWidth,
-            height: 280,
-            x: { type: 'log', label: 'y⁺', domain: [0.5, reNow] },
-            y: { label: 'mean u⁺', domain: [0, Math.max(20, 1.05 * d3.max(centres, (d) => d.u))] },
-            marks: [
-              dots('u', ink),
-              Plot.line(centres, { x: 'yPlus', y: 'u', stroke: colour.u, strokeWidth: 2 }),
-            ],
-          }),
-          Plot.plot({
-            width: plotWidth,
-            height: 280,
-            x: { label: 'y⁺', domain: [0, reNow] },
-            y: { label: 'fluctuations, in wall units', domain: [0, Math.max(3, 1.05 * d3.max(centres, (d) => d.uRms))] },
-            marks: [
-              dots('uRms', colour.u), dots('vRms', colour.v), dots('wRms', colour.w), dots('uv', colour.uv),
-              Plot.line(centres, { x: 'yPlus', y: 'uRms', stroke: colour.u, strokeWidth: 2 }),
-              Plot.line(faces, { x: 'yPlus', y: 'vRms', stroke: colour.v, strokeWidth: 2 }),
-              Plot.line(centres, { x: 'yPlus', y: 'wRms', stroke: colour.w, strokeWidth: 2 }),
-              Plot.line(centres, { x: 'yPlus', y: 'uv', stroke: colour.uv, strokeWidth: 2 }),
-            ],
-          }),
-        ];
         // How far the total shear stress is from the straight line that a
         // settled flow must have; this falls as the average lengthens.
         const balance = d3.max(result.total, (d) => Math.abs(d.stress + d.y));
-        const against = (value, known, digits) =>
-          reference ? `${value.toFixed(digits)} (${known.toFixed(digits)})` : value.toFixed(digits);
         const lines = [
           `averaged over t = ${result.start.toFixed(2)} to ${result.end.toFixed(2)}, ${result.samples} samples`,
           `wall shear / driving force   ${(result.wallShear[0] / scales.drive).toFixed(4)} below, ${(result.wallShear[1] / scales.drive).toFixed(4)} above`,
-          `bulk velocity   ${against(result.bulkVelocity, reference?.bulkVelocity, 2)}      centreline velocity   ${against(result.centreline, reference?.centreline, 2)}`,
-          `total shear stress departs from a straight line by at most ${balance.toFixed(4)}`,
+          `bulk velocity ${result.bulkVelocity.toFixed(2)}   centreline velocity ${result.centreline.toFixed(2)}   total shear stress within ${balance.toFixed(4)} of a straight line`,
         ];
-        if (reference) lines.push(`○ and the values in brackets: Moser, Kim & Mansour (1999), Re_τ = ${reference.reTau}`);
+        if (reference) lines.push(`○ Moser, Kim & Mansour (1999), Re_τ = ${reference.reTau}`);
         body.replaceChildren(
-          ...plots,
-          html`<div style="font: 12px var(--monospace, monospace); white-space: pre-wrap; margin: 4px 0 8px"><span style=${{ color: colour.u }}>━ u rms</span>   <span style=${{ color: colour.v }}>━ v rms</span>   <span style=${{ color: colour.w }}>━ w rms</span>   <span style=${{ color: colour.uv }}>━ −⟨u v⟩</span>
-${lines.join('\n')}</div>`
+          ...averagedFigure(result, referenceRows, Math.min(width, 640)),
+          html`<div style=${mono(12)}>${lines.join('\n')}</div>`,
+          ...(reference ? [checks(result, false)] : [])
         );
       };
       drawAveraged();
       const averagedTimer = setInterval(drawAveraged, 1000);
-      invalidation.then(() => clearInterval(averagedTimer));
+      invalidation.then(() => {
+        clearInterval(averagedTimer);
+        miniAveraged.replaceChildren();
+      });
     }
   </script>
 
@@ -1969,6 +2043,37 @@ ${summary.join('\n')}</div>`
     }
   </script>
 
+  <script id="turbulence-validation-text" type="text/markdown">
+    ### Turbulence
+
+    The tests above have exact answers. Turbulence does not, but its averages do, to within the error of averaging a chaotic flow over a finite time. The run below is the turbulent scenario at ${tex`Re_\tau = 180`} in a box of ${tex`2\pi \times 2 \times \pi`} with 128 points in each direction. It is the simulation at the top of the page, not a separate calculation, so the flow can be watched while its statistics are gathered. After eight time units for the flow to settle, the average over time is compared with the simulation of Moser, Kim and Mansour, and each line of the table is marked once twelve time units have been averaged. The comparison appears under Statistics and, in small, among the controls beside the flow.
+
+    | Compared | Limit |
+    |---|---|
+    | Wall shear stress against the driving force, bulk velocity, centreline velocity | 2% |
+    | Mean velocity profile, largest difference as a fraction of the centreline velocity | 3% |
+    | Peak rms of the streamwise velocity | 6% |
+    | Peak rms of the wall-normal and spanwise velocities | 5% |
+    | Peak Reynolds shear stress | 4% |
+    | Departure of the total shear stress from a straight line | 4% |
+
+    The limits are wider than those of the other tests because two simulations of the same turbulence agree only as far as their averages have converged, and the reference used a box four times larger.
+  </script>
+
+  <script id="turbulence-validation-run" type="module">
+    {
+      // The set-up is kept in the query string, so the validation run is a
+      // link to this page with that set-up.
+      const { box, points } = VALIDATION_RUN;
+      const query = new URLSearchParams({
+        scenario: 'turbulent', sx: box.x, sz: box.z, nx: points.Nx, ny: points.Ny, nz: points.Nz,
+      });
+      display(html`<form><button type="button" onclick=${() => {
+        window.location.assign(`${window.location.pathname}?${query}#channel-vortices-figure`);
+      }}>Set up and run the turbulence validation</button></form>`);
+    }
+  </script>
+
   <script id="validation-text" type="text/markdown">
     ### The pressure solver of the difference method
 
@@ -2047,7 +2152,7 @@ ${summary.join('\n')}</div>`
 
     Several things separate the simulation from a research calculation.
 
-    The default grids are chosen to run interactively and are coarser than a careful study would use, particularly for the late stages of transition, where thin shear layers form. Grid-scale oscillations in the slices are the sign that a run has outgrown its grid. The hairpin train of the localized disturbance depends on the amplitude of the disturbance and on the grid, and has not been checked for convergence as the grid is refined.
+    The default grids are chosen to run interactively and are coarser than a careful study would use, particularly for the late stages of transition, where thin shear layers form. Energy piling up at the largest wavenumbers of the spectra is the sign that a run has outgrown its grid. The hairpin train of the localized disturbance depends on the amplitude of the disturbance and on the grid, and has not been checked for convergence as the grid is refined.
 
     With fourth-order differences across the channel, conservation of energy is not quite exact in the rows next to the walls.
 
