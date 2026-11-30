@@ -104,6 +104,8 @@
     // Small copies of the two statistics plots, shown among the controls so
     // that they can be watched beside the flow. The statistics cell fills it.
     const miniStatistics = html`<div id="channel-mini-statistics"></div>`;
+    // The same for the energy spectra, which the spectra cell fills.
+    const miniSpectra = html`<div id="channel-mini-spectra"></div>`;
     // Counts presses of the start-over button on the figure. The cell that
     // builds the run reads the count, and so runs again at each press.
     const startOver = Object.assign(html`<span></span>`, { value: 0 });
@@ -641,7 +643,7 @@
     const viewOffset = kept(simulation, 'offset', num(0, 1, 0.01), 0, Inputs.range([0, 1], { label: 'View offset along the channel (fraction of its length)', step: 0.01, value: 0 }));
     const stepsPerFrame = kept(simulation, 'steps', num(1, 20, 1), 4, Inputs.range([1, 20], { label: 'Steps per frame', step: 1, value: 4 }));
 
-    section('statistics').appendChild(miniStatistics);
+    section('statistics').append(miniStatistics, miniSpectra);
 
     const structures = section('vortices and streaks');
     // Triangles from marching cubes, or a ray-marched volume with soft edges.
@@ -1374,6 +1376,11 @@ ${lines.join('\n')}</div>`
       return { rows, energyAtCutoff: energy[last] / peakE, dissipationAtCutoff: dissipation[last] / peakD };
     };
     const decades = (x) => (x > 0 ? `10${String(Math.round(Math.log10(x))).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}` : '0');
+    // Laid out and within the window; a plot in a closed section is neither.
+    const visible = (element) => {
+      const box = element.getBoundingClientRect();
+      return box.width > 0 && box.bottom >= 0 && box.top <= window.innerHeight;
+    };
     const drawSpectra = (spectra) => {
       if (!spectra) return;
       const height = flow.yFaces[flow.Ny] - flow.yFaces[0];
@@ -1407,19 +1414,32 @@ ${lines.join('\n')}</div>`
           if (value > 0 && value < smallest) smallest = value;
       const floor = Math.min(1e-2, Math.max(1e-12, 10 ** Math.floor(Math.log10(smallest))));
       const spanned = Math.round(-Math.log10(floor));
-      const plots = panels.map(({ label, k, whole, one }) =>
+      // The same two plots at full size here and, small, among the controls.
+      const plotsAt = (panelWidth, panelHeight, compact) => panels.map(({ label, k, whole, one }) =>
         Plot.plot({
-          width: plotWidth / 2,
-          height: 260,
-          marginLeft: 48,
-          x: { type: 'log', label, domain: [k[1], k[k.length - 1]] },
-          y: { type: 'log', label: 'relative to peak', domain: [floor, 2], ticks: Math.min(7, spanned + 1), tickFormat: (d) => decades(d) },
+          width: panelWidth,
+          height: panelHeight,
+          marginLeft: compact ? 34 : 48,
+          ...(compact ? { marginBottom: 28, marginTop: 16, style: { fontSize: '9px' } } : {}),
+          x: { type: 'log', label: compact ? label.replace(' wavenumber', '') : label, domain: [k[1], k[k.length - 1]], ...(compact ? { ticks: 4 } : {}) },
+          y: {
+            type: 'log', label: compact ? 'E, k²E / peak' : 'relative to peak', domain: [floor, 2],
+            ticks: Math.min(compact ? 4 : 7, spanned + 1), tickFormat: (d) => decades(d),
+          },
           marks: [
             Plot.line(one.rows, { x: 'k', y: 'value', z: 'kind', stroke: (d) => colour[d.kind], strokeDasharray: '4 3', strokeOpacity: 0.8, clip: true }),
-            Plot.line(whole.rows, { x: 'k', y: 'value', z: 'kind', stroke: (d) => colour[d.kind], strokeWidth: 2, clip: true }),
+            Plot.line(whole.rows, { x: 'k', y: 'value', z: 'kind', stroke: (d) => colour[d.kind], strokeWidth: compact ? 1.5 : 2, clip: true }),
           ],
         })
       );
+      if (visible(miniSpectra)) {
+        const miniWidth = Math.max(200, Math.min(miniSpectra.clientWidth || 300, 360));
+        miniSpectra.replaceChildren(
+          html`<div style="display: flex">${plotsAt(miniWidth / 2, 120, true)}</div>`,
+          html`<div style="font: 10px var(--monospace, monospace); opacity: 0.85"><span style=${{ color: colour.energy }}>━ E(k)</span>  <span style=${{ color: colour.dissipation }}>━ k² E(k)</span>  dashed: busiest plane</div>`
+        );
+      }
+      const plots = plotsAt(plotWidth / 2, 260, false);
       const summary = panels.map(({ label, whole, one }) =>
         `${label.split(' ')[0]}: energy ${decades(whole.energyAtCutoff)}, dissipation ${decades(whole.dissipationAtCutoff)} ` +
         `(busiest plane ${decades(one.energyAtCutoff)}, ${decades(one.dissipationAtCutoff)})`
@@ -1434,14 +1454,14 @@ ${summary.join('\n')}</div>`
       );
     };
     if (!flow.spectra) {
+      miniSpectra.replaceChildren();
       spectraHolder.replaceChildren(html`<div style="font-size: 0.85em; opacity: 0.7">Spectra are available with the two Fourier methods.</div>`);
     } else {
       let shown = -1;
       let waiting = false;
       const refresh = () => {
         if (waiting || live.stats.time === shown) return;
-        const box = spectraHolder.getBoundingClientRect();
-        if (shown >= 0 && (box.bottom < 0 || box.top > window.innerHeight)) return;
+        if (shown >= 0 && !visible(spectraHolder) && !visible(miniSpectra)) return;
         waiting = true;
         flow.spectra().then((spectra) => {
           waiting = false;
@@ -1452,7 +1472,10 @@ ${summary.join('\n')}</div>`
       };
       refresh();
       const spectraTimer = setInterval(refresh, 1000);
-      invalidation.then(() => clearInterval(spectraTimer));
+      invalidation.then(() => {
+        clearInterval(spectraTimer);
+        miniSpectra.replaceChildren();
+      });
     }
   </script>
 
