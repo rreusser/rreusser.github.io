@@ -7,5 +7,5 @@ tags:
   - graphics
 seeAlso:
   - webgpu-lines
-  - adaptive-contouring-in-fragment-shaders
   - denali
+  - adaptive-contouring-in-fragment-shaders

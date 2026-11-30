@@ -1,7 +1,10 @@
-description: Direct numerical simulation of channel flow in WebGPU with an energy-conserving staggered scheme
+publishedAt: "November 29, 2026"
+description: Direct numerical simulation of channel flow in WebGPU
 maxWidth: 640px
 hideFromIndex: true
 hideFromSearch: true
 tags:
+  - slop
   - webgpu
+  - cfd
   - pde

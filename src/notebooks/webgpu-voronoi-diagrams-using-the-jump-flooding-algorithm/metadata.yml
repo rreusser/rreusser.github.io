@@ -7,5 +7,5 @@ tags:
   - algorithms
 seeAlso:
   - sliced-optimal-transport
-  - fast-generalized-winding-numbers-in-2d
-  - adaptive-contouring-in-fragment-shaders
+  - webgpu-lines
+  - aperiodic-monotile
