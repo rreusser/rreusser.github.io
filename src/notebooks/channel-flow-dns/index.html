@@ -643,33 +643,55 @@
     section('statistics').append(miniStatistics, miniSpectra);
 
     const structures = section('vortices and streaks');
+    // The section reads from what is shown, to how, to the settings of each
+    // structure in a group of its own, to those of the picture as a whole.
+    const group = (title) => structures.appendChild(
+      html`<div style="font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.6; margin: 10px 0 2px">${title}</div>`
+    );
+    // One control for which structures are drawn. Each keeps its own key
+    // in the URL.
+    const shownInput = Inputs.checkbox(
+      new Map([['Vortices', 'vortices'], ['Low-speed streaks', 'streaks']]),
+      { label: 'Show', value: ['vortices', 'streaks'] }
+    );
+    for (const name of ['vortices', 'streaks']) {
+      urlSettings.persist(name, flag, true, {
+        get: () => shownInput.value.includes(name),
+        set: (on) => { shownInput.value = ['vortices', 'streaks'].filter((n) => (n === name ? on : shownInput.value.includes(n))); },
+      });
+    }
+    structures.appendChild(shownInput);
+    const shownStructures = Generators.input(shownInput);
     // Triangles from marching cubes, or a ray-marched volume with soft edges.
     const renderMode = kept(structures, 'render', oneOf({ surfaces: 'surfaces', volume: 'volume' }), 'volume', Inputs.radio(
       new Map([['Volume', 'volume'], ['Surfaces', 'surfaces']]),
-      { label: 'Draw structures as', value: 'volume' }
+      { label: 'Draw as', value: 'volume' }
     ));
-    // Samples per cell along each ray of the volume. Too few and thin
-    // structures show bands and broken edges; more costs time in proportion.
-    const volumeQuality = kept(structures, 'quality', num(0.25, 4, 0.25), 1, Inputs.range([0.25, 4], { label: 'Volume quality (samples per cell)', step: 0.25, value: 1 }));
-    const showVortices = kept(structures, 'vortices', flag, true, Inputs.toggle({ label: 'Show vortices', value: true }));
+
+    group('vortices');
     // Both thresholds are multiples of the current root-mean-square of
     // their quantity over the channel, so the surfaces follow the flow from
     // a weak disturbance to turbulence without adjustment.
-    const qLevel = kept(structures, 'q', num(0.25, 20, 0.25), 2, Inputs.range([0.25, 20], { label: 'Q threshold (multiples of its rms)', step: 0.25, value: 2 }));
+    const qLevel = kept(structures, 'q', num(0.25, 20, 0.25), 2, Inputs.range([0.25, 20], { label: 'Q threshold (× rms)', step: 0.25, value: 2 }));
     const vortexColour = kept(structures, 'colour', oneOf({ velocity: 'velocity', wall: 'wall' }), 'velocity', Inputs.radio(
       new Map([['Streamwise velocity', 'velocity'], ['Distance from the wall', 'wall']]),
-      { label: 'Colour vortices by', value: 'velocity' }
+      { label: 'Colour by', value: 'velocity' }
     ));
-    const showStreaks = kept(structures, 'streaks', flag, true, Inputs.toggle({ label: 'Show low-speed streaks', value: true }));
-    const streakLevel = kept(structures, 'deficit', num(0.25, 6, 0.25), 2, Inputs.range([0.25, 6], { label: 'Streak velocity deficit (multiples of the rms of u′)', step: 0.25, value: 2 }));
+
+    group('streaks');
+    const streakLevel = kept(structures, 'deficit', num(0.25, 6, 0.25), 2, Inputs.range([0.25, 6], { label: 'Deficit (× rms u′)', step: 0.25, value: 2 }));
     // How opaque the streaks are in the volume, so that they can be reduced
     // to a faint background for the vortices.
-    const streakDensity = kept(structures, 'sdensity', sci(0.02, 1), 0.1, Inputs.range([0.02, 1], { label: 'Streak opacity (volume)', value: 0.1, transform: Math.log }));
-    const outlineOpacity = kept(structures, 'outline', num(0, 1, 0.05), 0.35, Inputs.range([0, 1], { label: 'Channel outline opacity', step: 0.05, value: 0.35 }));
+    const streakDensity = kept(structures, 'sdensity', sci(0.02, 1), 0.1, Inputs.range([0.02, 1], { label: 'Opacity (volume)', value: 0.1, transform: Math.log }));
 
+    group('view');
+    // Samples per cell along each ray of the volume. Too few and thin
+    // structures show bands and broken edges; more costs time in proportion.
+    const volumeQuality = kept(structures, 'quality', num(0.25, 4, 0.25), 1, Inputs.range([0.25, 4], { label: 'Volume quality', step: 0.25, value: 1 }));
+    const outlineOpacity = kept(structures, 'outline', num(0, 1, 0.05), 0.35, Inputs.range([0, 1], { label: 'Outline opacity', step: 0.05, value: 0.35 }));
     // The channel is periodic along its length, so it can be drawn with a
     // copy of itself at each end. Only the picture changes.
-    const repeatView = kept(structures, 'repeat', flag, false, Inputs.toggle({ label: 'Repeat the channel upstream and downstream', value: false }));
+    const repeatView = kept(structures, 'repeat', flag, false, Inputs.toggle({ label: 'Repeat along x', value: false }));
 
     const slices = section('slices', false);
     const sliceComponent = kept(slices, 'show', oneOf({ u: 'u', v: 'v', w: 'w', p: 'p' }), 'u', Inputs.radio(['u', 'v', 'w', 'p'], { label: 'Show', value: 'u' }));
@@ -677,6 +699,11 @@
 
     controlsContainer.appendChild(animationPanel.element);
     display(controlsContainer);
+  </script>
+
+  <script id="structure-visibility" type="module">
+    const showVortices = shownStructures.includes('vortices');
+    const showStreaks = shownStructures.includes('streaks');
   </script>
 
   <script id="simulation-state" type="module">
