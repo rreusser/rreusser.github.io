@@ -104,6 +104,9 @@
     // Small copies of the two statistics plots, shown among the controls so
     // that they can be watched beside the flow. The statistics cell fills it.
     const miniStatistics = html`<div id="channel-mini-statistics"></div>`;
+    // The GPU memory of the current run, shown with the set-up. The cell
+    // that follows the run fills it.
+    const memoryNote = html`<div id="channel-memory" style="font: 12px var(--monospace, monospace); opacity: 0.75; margin: 0 0 8px"></div>`;
     // The same for the energy spectra, which the spectra cell fills.
     const miniSpectra = html`<div id="channel-mini-spectra"></div>`;
     // Counts presses of the start-over button on the figure. The cell that
@@ -507,7 +510,7 @@
       size: axis !== 'y' && sizeCells ? html`<span style="display: inline-block; min-width: 2.4em"></span>` : readout(),
       spacing: readout(), relative: readout(), plus: readout(),
     }));
-    const tableNote = html`<div style="font-size: 0.8em; opacity: 0.75; margin: 4px 0 8px"></div>`;
+    const tableNote = html`<div style="font: 12px var(--monospace, monospace); white-space: pre-wrap; opacity: 0.75; margin: 4px 0 0"></div>`;
     const rowLabels = { x: 'Streamwise x', z: 'Spanwise z', y: 'Wall-normal y' };
     const heading = (text, title) => html`<th style="text-align: right; padding-left: 0.8em; font-weight: normal; opacity: 0.75; white-space: nowrap" title=${title}>${text}</th>`;
     const sizingTable = html`<div style="overflow-x: auto"><table style="font: 12px var(--monospace, monospace); border-collapse: collapse; margin: 4px 0; width: auto">
@@ -526,7 +529,7 @@
         ${row.spacing}${row.relative}${row.plus}
       </tr>`)}</tbody>
     </table></div>`;
-    const setupForm = html`<div>${sizingTable}${tableNote}${sliderInputs}</div>`;
+    const setupForm = html`<div>${sizingTable}${tableNote}${memoryNote}${sliderInputs}</div>`;
     Object.defineProperty(setupForm, 'value', {
       get: () => Object.fromEntries(Object.entries(setupFields).map(([name, input]) => [name, input.value])),
     });
@@ -565,22 +568,15 @@
       }
       const cells = value.Nx * value.Ny * value.Nz;
       tableNote.textContent =
-        `${(cells / 1e6).toPrecision(cells < 1e6 ? 2 : 3)} million cells in a box of ` +
-        `${digits(length.x)} × 2 × ${digits(length.z)} half-heights, or ` +
-        `${(length.x * reTau).toFixed(0)} × ${(2 * reTau).toFixed(0)} × ${(length.z * reTau).toFixed(0)} wall units ` +
-        `at a friction Reynolds number of ${reTau.toFixed(0)}` +
-        `${scenario === 'turbulent' ? '' : ', that of the laminar flow'}. ` +
-        'Spacings are in half-heights, then relative to the thickest row across the channel, then in wall units. ' +
-        'The rows are thinnest at the walls and thickest at the centre.';
+        `${(cells / 1e6).toPrecision(cells < 1e6 ? 2 : 3)} M cells\n` +
+        `box ${digits(length.x)} × 2 × ${digits(length.z)}\n` +
+        `    ${(length.x * reTau).toFixed(0)} × ${(2 * reTau).toFixed(0)} × ${(length.z * reTau).toFixed(0)} wall units, Reτ ${reTau.toFixed(0)}`;
     };
     refreshTable();
     setupForm.addEventListener('input', refreshTable);
     invalidation.then(() => setupForm.removeEventListener('input', refreshTable));
     const setupSection = controlSection('set-up');
-    setupSection.body.append(
-      setupForm,
-      html`<div style="font-size: 0.8em; opacity: 0.75">The Reynolds number changes the flow as it runs. The other settings here define the grid, the boundaries and the starting state, so changing one starts the run again.</div>`
-    );
+    setupSection.body.append(setupForm);
     display(html`<div id="channel-setup">${setupSection.details}</div>`);
     // The Reynolds number is only the viscosity, which the running flow
     // reads at every step, so it is applied live in the cell below.
@@ -667,7 +663,7 @@
     const streakLevel = kept(structures, 'deficit', num(0.25, 6, 0.25), 2, Inputs.range([0.25, 6], { label: 'Streak velocity deficit (multiples of the rms of u′)', step: 0.25, value: 2 }));
     // How opaque the streaks are in the volume, so that they can be reduced
     // to a faint background for the vortices.
-    const streakDensity = kept(structures, 'sdensity', sci(0.02, 1), 1, Inputs.range([0.02, 1], { label: 'Streak opacity (volume)', value: 1, transform: Math.log }));
+    const streakDensity = kept(structures, 'sdensity', sci(0.02, 1), 0.1, Inputs.range([0.02, 1], { label: 'Streak opacity (volume)', value: 0.1, transform: Math.log }));
     const outlineOpacity = kept(structures, 'outline', num(0, 1, 0.05), 0.35, Inputs.range([0, 1], { label: 'Channel outline opacity', step: 0.05, value: 0.35 }));
 
     // The channel is periodic along its length, so it can be drawn with a
@@ -815,12 +811,16 @@
   </script>
 
   <script id="simulation-resolution" type="module">
-    // The spacings are in the table of the set-up. What is known only once
-    // the run exists is the memory it takes.
-    display(html`<p style="font-size: 0.9em; margin: 0.4em 0">
-      ${flow.Nx} × ${flow.Ny} × ${flow.Nz} grid, ${(flow.cells / 1e6).toFixed(2)} million cells,
-      ${((flow.bytes + vortices.bytes + volumeView.bytes) / 2 ** 20).toFixed(0)} MB.
-    </p>`);
+    // The memory the run holds on the GPU, shown with the set-up. It is
+    // read again every second, since the views allocate what they need
+    // only when they are first used.
+    {
+      const megabytes = () => (flow.bytes + vortices.bytes + volumeView.bytes) / 2 ** 20;
+      const showMemory = () => { memoryNote.textContent = `memory ${megabytes().toFixed(0)} MB`; };
+      showMemory();
+      const memoryTimer = setInterval(showMemory, 1000);
+      invalidation.then(() => clearInterval(memoryTimer));
+    }
   </script>
 
   <script id="scenario-text" type="text/markdown">
@@ -836,7 +836,7 @@
   <script id="view-text" type="text/markdown">
     The three-dimensional view shows two things. The first is vortex cores, marked by a quantity ${tex`Q`} that is positive where the fluid rotates more than it strains. The second, in orange, is the low-speed streaks, where the fluid moves well below the average speed at its height. The section on seeing vortices below defines both. The two slices beneath the view show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
 
-    Drag to rotate the view and scroll to zoom. The buttons at its upper right restart the run, pause it, record it as a video and expand it to fill the window. The settings are kept in the address of the page, so a link reproduces a configuration, though not the state of the flow.
+    Drag to rotate the view and scroll to zoom. The buttons at its upper right restart the run, pause it, record it as a video and expand it to fill the window. The Reynolds number can be changed while the flow runs. The other settings of the set-up define the grid, the boundaries and the starting state, so changing one starts the run again. The settings are kept in the address of the page, so a link reproduces a configuration, though not the state of the flow.
 
     The structures travel downstream, leaving the view at one end and returning at the other. To follow one as it develops, let the view travel with it at a chosen fraction of the peak velocity. Nothing in the flow changes, only the frame from which it is seen, and the grid drawn on the lower wall slides back beneath it. Because the channel is periodic, the view can also be drawn with a copy of the channel at each end, which shows a structure that straddles the boundary in one piece. The copies are only drawn. The simulation still holds one period.
   </script>
