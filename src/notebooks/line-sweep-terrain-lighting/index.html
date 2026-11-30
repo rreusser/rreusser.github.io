@@ -2153,9 +2153,9 @@
     // a view preference, not part of the picture a shared link
     // reproduces.
     // The look of a section, and the rule that the first one takes no
-    // divider, live in the shared helper.
-    const controlSection = (label, children, { open = false, divider = true } = {}) =>
-      createControlSection(label, { open, divider, children }).details;
+    // divider, live in the shared helper and the site stylesheet.
+    const controlSection = (label, children, { open = false } = {}) =>
+      createControlSection(label, { open, children }).details;
 
     // The sun handle and the ramp editor are controls too, but they are
     // also overlays that want reading against the terrain, so they live
@@ -2175,7 +2175,7 @@
       // The editor is a block widget, so it sits below the sliders
       // rather than splitting them in two.
       rampSlotEl,
-    ], { divider: false }));
+    ]));
 
     // Where the light comes from and what it does when it arrives.
     // `relief strength` sits here despite being the one deliberately

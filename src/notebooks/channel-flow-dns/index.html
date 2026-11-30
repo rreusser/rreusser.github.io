@@ -86,10 +86,9 @@
     // values last used for each scenario.
     const figureUi = { expanded: false, camera: null, domain: null, setup: {}, sections: {} };
     // A collapsible group of controls. Whether it is open is remembered,
-    // since some groups are rebuilt when the scenario changes. The first
-    // group of the panel takes no rule above it.
-    const controlSection = (title, { open = true, divider = true } = {}) => {
-      const { details, body } = createControlSection(title, { open: figureUi.sections[title] ?? open, divider });
+    // since some groups are rebuilt when the scenario changes.
+    const controlSection = (title, { open = true } = {}) => {
+      const { details, body } = createControlSection(title, { open: figureUi.sections[title] ?? open });
       details.addEventListener('toggle', () => { figureUi.sections[title] = details.open; });
       return { details, body };
     };
@@ -337,7 +336,7 @@
   <script id="scenario-input" type="module">
     // In a container, like the two groups of controls below, so that all of
     // them float beside the 3D view when it is expanded.
-    const scenarioSection = controlSection('scenario', { divider: false });
+    const scenarioSection = controlSection('scenario');
     const scenarioContainer = html`<div id="channel-scenario">${scenarioSection.details}</div>`;
     const scenarioControl = (input) => {
       scenarioSection.body.appendChild(input);

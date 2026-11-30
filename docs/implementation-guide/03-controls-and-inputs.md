@@ -49,14 +49,14 @@ When a panel holds more controls than read comfortably as one column, group them
 ```js
 import { createControlSection } from './lib/control-section.js';
 
-const first = createControlSection('scenario', { divider: false });
+const first = createControlSection('scenario');
 const second = createControlSection('set-up');
 first.body.append(scenarioInput);
 second.body.append(sizeInput, gridInput);
 container.append(first.details, second.details);
 ```
 
-A hairline rule separates each section from the one above it, so the first section of a panel takes `divider: false`. This holds when the sections are spread over several containers too: only the first section of the first container goes without.
+The look is in `src/styles.css` under `.control-section`. A hairline rule separates each section from the one above it, and the stylesheet leaves it off the first section, including when the sections are spread over several containers. No option is needed for it.
 
 ## Dirty-flag pattern for render params
 
