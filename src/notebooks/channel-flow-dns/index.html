@@ -31,9 +31,10 @@
     import { createSpectralChannelFlow } from './lib/channel-flow/spectral-channel-flow.js';
     import {
       channelOptions, laminarOptions, kTypeOptions,
-      perturbedChannel, localizedDisturbance, kTypeDisturbance, fluxForcing,
-      addBackgroundDisturbance,
+      perturbedChannelTerms, localizedDisturbanceTerms, kTypeDisturbanceTerms, fluxForcing,
+      backgroundDisturbanceTerms,
     } from './lib/channel-flow/channel-setup.js';
+    import { fillTerms } from './lib/channel-flow/initial-field.js';
     import { orrSommerfeldSpectrum, orrSommerfeldMode } from './lib/channel-flow/orr-sommerfeld.js';
     import { channelDiagram, staggeredCellDiagram, rungeKuttaStabilityBoundary } from './figures.js';
     import { createSliceView } from './lib/channel-flow/slice-view.js';
@@ -711,18 +712,21 @@
       : laminarOptions({ re: initialReynolds, openChannel: !!setup.open, ...box, ...grid }));
     // The eigenmodes that seed the K-type run, for the stability section below.
     const waves = scenario === 'ktype'
-      ? kTypeDisturbance(flow, {
+      ? kTypeDisturbanceTerms(flow, {
           re: initialReynolds, alpha: setup.alpha, beta: setup.beta,
           amplitude2d: setup.amplitude2d, amplitude3d: setup.amplitude3d,
         })
       : null;
-    const startingState =
-      scenario === 'turbulent' ? perturbedChannel(flow, { amplitude: setup.amplitude })
-      : scenario === 'ktype' ? waves.state
+    // The starting state is a sum of terms, each a profile across the
+    // channel times a function of x times a function of z. The GPU sums
+    // them into the state, so the field is never held on the CPU.
+    const startingTerms =
+      scenario === 'turbulent' ? perturbedChannelTerms(flow, { amplitude: setup.amplitude })
+      : scenario === 'ktype' ? waves.terms
       // The pair's profile across the channel is (1 + y)^p (1 - y)^q, which
       // peaks 2p / (p + q) above the lower wall. A lower peak also keeps
       // the disturbance away from the upper wall.
-      : localizedDisturbance(flow, {
+      : localizedDisturbanceTerms(flow, {
           amplitude: setup.amplitude, lx: setup.lx, lz: setup.lz,
           p: 2, q: 2 * (2 / setup.height - 1),
           openChannel: !!setup.open,
@@ -730,7 +734,11 @@
     // The centreline velocity is one in the laminar scenarios and that of
     // the starting parabola in the turbulent one.
     const centreline = scenario === 'turbulent' ? 1.5 * 15.6 : 1;
-    flow.setState(addBackgroundDisturbance(flow, startingState, { amplitude: setup.noise * centreline }));
+    fillTerms(device, flow, [
+      ...startingTerms,
+      ...backgroundDisturbanceTerms(flow, { amplitude: setup.noise * centreline }),
+    ]);
+    flow.stateWritten();
     owned.push(flow);
     flow.project();
     const sliceView = createSliceView(device, flow, canvasFormat);
@@ -1901,6 +1909,7 @@ ${summary.join('\n')}</div>`
     | Start-up from rest | The approach to that profile under a constant force follows the exact series solution |
     | Orr–Sommerfeld eigenvalue | The stability solver agrees with the value published by Orszag in 1971 |
     | Tollmien–Schlichting wave | A small wave grows in the flow solver at the rate linear theory predicts |
+    | Starting fields | The starting state of each scenario, which the GPU builds as a sum of products of one-dimensional tables, equals its formula to rounding error |
     | Q of an analytic field | The vortex measure is computed to second order |
     | Marching cubes on a sphere | The extracted surface is closed, has the right area, and has outward normals |
 

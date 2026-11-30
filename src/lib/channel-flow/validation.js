@@ -7,7 +7,12 @@ import { createChannelFlow } from './channel-flow.js';
 import { createSpectralChannelFlow } from './spectral-channel-flow.js';
 import { createQCriterion, VERTEX_BYTES } from './q-criterion.js';
 import { uniformGrid, tanhGrid } from '../webgpu-poisson/channel-poisson.js';
-import { laminarOptions, wavePerturbedPoiseuille } from './channel-setup.js';
+import {
+  laminarOptions, channelOptions, kTypeOptions, wavePerturbedPoiseuille,
+  perturbedChannel, localizedDisturbance, kTypeDisturbance, addBackgroundDisturbance,
+  perturbedChannelTerms, localizedDisturbanceTerms, kTypeDisturbanceTerms, backgroundDisturbanceTerms,
+} from './channel-setup.js';
+import { evaluateTerms, fillTerms } from './initial-field.js';
 import { orrSommerfeldSpectrum, orrSommerfeldMode } from './orr-sommerfeld.js';
 
 /** Build an interleaved state from functions of position for u, v and w. */
@@ -483,6 +488,60 @@ async function testMovingFrame(device, results, create) {
  * @param {Object} [opts]
  * @param {string[]} [opts.only] - names of the tests to run; all by default
  */
+/**
+ * The starting fields of the scenarios are built on the GPU as sums of
+ * separable terms. Each is compared here with the direct statement of its
+ * formula, first summed on the CPU, which checks the terms, and then as the
+ * GPU builds it, which checks the shader. Both differences are relative to
+ * the largest velocity and should be at the rounding error of single
+ * precision. Every case includes the weak background disturbance, at a ten
+ * thousandth of the mean flow, so an error of that size would show.
+ */
+async function testInitialFields(device, results, create) {
+  const Nx = 32, Ny = 24, Nz = 16;
+  const grid = { Nx, Ny, Nz };
+  const kType = { re: 5000, alpha: 1.12, beta: 2.1, amplitude2d: 0.03, amplitude3d: 0.001, phase: 0.4, N: 48 };
+  const local = { amplitude: 0.15, lx: 0.8, lz: 0.35, p: 2, q: 5 };
+  const cases = [
+    {
+      options: channelOptions({ reTau: 180, ...grid, Lx: Math.PI, Lz: Math.PI / 2 }), noise: 2.3e-3,
+      direct: (flow) => perturbedChannel(flow, { amplitude: 0.2 }),
+      terms: (flow) => perturbedChannelTerms(flow, { amplitude: 0.2 }),
+    },
+    {
+      options: laminarOptions({ re: 3000, ...grid, Lx: 4 * Math.PI, Lz: Math.PI }), noise: 1e-4,
+      direct: (flow) => localizedDisturbance(flow, local),
+      terms: (flow) => localizedDisturbanceTerms(flow, local),
+    },
+    {
+      options: kTypeOptions({ ...kType, ...grid }), noise: 1e-4,
+      direct: (flow) => kTypeDisturbance(flow, kType).state,
+      terms: (flow) => kTypeDisturbanceTerms(flow, kType).terms,
+    },
+  ];
+  let fromFormula = 0, onGpu = 0;
+  for (const { options, noise, direct, terms } of cases) {
+    const flow = create(device, options);
+    const expected = addBackgroundDisturbance(flow, direct(flow), { amplitude: noise });
+    const all = [...terms(flow), ...backgroundDisturbanceTerms(flow, { amplitude: noise })];
+    const summed = evaluateTerms(flow, all);
+    fillTerms(device, flow, all);
+    const built = await flow.readState();
+    let scale = 0, a = 0, b = 0;
+    for (let n = 0; n < expected.length; n++) {
+      scale = Math.max(scale, Math.abs(expected[n]));
+      a = Math.max(a, Math.abs(summed[n] - expected[n]));
+      b = Math.max(b, Math.abs(built[n] - expected[n]));
+    }
+    fromFormula = Math.max(fromFormula, a / scale);
+    onGpu = Math.max(onGpu, b / scale);
+    flow.destroy();
+  }
+  const label = `${Nx}x${Ny}x${Nz}, three scenarios`;
+  results.push({ test: 'starting fields as separable terms: max difference from the formulas / max velocity', grid: label, value: fromFormula, limit: 5e-7 });
+  results.push({ test: 'starting fields built on the GPU: max difference from the formulas / max velocity', grid: label, value: onGpu, limit: 2e-6 });
+}
+
 export async function validateChannelFlow(device, method = 'fourier', { only = null } = {}) {
   // A factory may be passed in place of a name, to test a variant.
   const create = typeof method === 'function' ? method : FACTORIES[method];
@@ -496,6 +555,7 @@ export async function validateChannelFlow(device, method = 'fourier', { only = n
     startup: testStartup,
     tollmienSchlichting: testTollmienSchlichting,
     movingFrame: testMovingFrame,
+    initialFields: testInitialFields,
   };
   // `only` restricts the run to the named tests, for a quick check of one.
   for (const [name, test] of Object.entries(tests)) {

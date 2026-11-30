@@ -391,3 +391,207 @@ export function kTypeDisturbance(flow, opts = {}) {
   ]);
   return { state, plane, oblique };
 }
+
+// ---------------------------------------------------------------------------
+// The same starting fields as sums of separable terms, for building on the
+// GPU with `fillTerms` of initial-field.js, which describes a term. Each
+// function below gives the field of the function above of the same name,
+// which is kept as the direct statement of the formula and is what the
+// validation compares these against.
+// ---------------------------------------------------------------------------
+
+// Tables over the rows and over the points along x and z, at the places
+// where each component is stored. The wall-normal velocity sits on the
+// face below each row, and on the wall itself it is zero.
+function tabulate(flow) {
+  const { Nx, Ny, Nz, dx, dz, yFaces, yCenters, xOffsetU = 0, zOffsetW = 0 } = flow;
+  const over = (n, f) => Float64Array.from({ length: n }, (_, i) => f(i));
+  return {
+    centres: (f) => over(Ny, (j) => f(yCenters[j])),
+    faces: (f) => over(Ny, (j) => (j > 0 ? f(yFaces[j]) : 0)),
+    xCentre: (f) => over(Nx, (i) => f((i + 0.5) * dx)),
+    xFace: (f) => over(Nx, (i) => f((i + xOffsetU) * dx)),
+    zCentre: (f) => over(Nz, (k) => f((k + 0.5) * dz)),
+    zFace: (f) => over(Nz, (k) => f((k + zOffsetW) * dz)),
+  };
+}
+
+/** The field of `perturbedChannel`, as terms. */
+export function perturbedChannelTerms(flow, { bulk = 15.6, amplitude = 0.2, seed = 1 } = {}) {
+  const { Lx, Lz } = flow;
+  const t = tabulate(flow);
+  const rand = mulberry32(seed);
+  const ax = (2 * Math.PI) / Lx;
+  const az = (2 * Math.PI) / Lz;
+  const A = amplitude * bulk;
+  const envelope = (y) => (1 - y * y) ** 2;
+  const dEnvelope = (y) => -4 * y * (1 - y * y);
+  const terms = [{ component: 0, y: t.centres((y) => 1.5 * bulk * (1 - y * y)) }];
+  for (let nx = 0; nx <= 2; nx++)
+    for (let nz = 1; nz <= 2; nz++) {
+      const kx = nx * ax, kz = nz * az;
+      const amp = (nx === 0 ? 1 : 0.5) / nz;
+      const phase = [0, 1, 2, 3].map(() => 2 * Math.PI * rand());
+      if (kx !== 0) {
+        terms.push({
+          component: 0,
+          y: t.centres((y) => A * 0.5 * amp * envelope(y)),
+          x: t.xFace((x) => Math.sin(kx * x + phase[0])),
+          z: t.zCentre((z) => Math.sin(kz * z + phase[1])),
+        });
+      }
+      const along = t.xCentre((x) => Math.cos(kx * x + phase[2]));
+      terms.push({
+        component: 1,
+        y: t.faces((y) => A * amp * envelope(y)),
+        x: along,
+        z: t.zCentre((z) => Math.cos(kz * z + phase[3])),
+      });
+      terms.push({
+        component: 2,
+        y: t.centres((y) => -((A * amp) / kz) * dEnvelope(y)),
+        x: along,
+        z: t.zFace((z) => Math.sin(kz * z + phase[3])),
+      });
+    }
+  return terms;
+}
+
+/** What `addBackgroundDisturbance` adds, as terms. */
+export function backgroundDisturbanceTerms(flow, { amplitude = 1e-4, seed = 7, modes: count = 24, shortest = 0.5 } = {}) {
+  if (!(amplitude > 0)) return [];
+  const { Nx, Ny, Nz, Lx, Lz, yFaces, yCenters } = flow;
+  const rand = mulberry32(seed);
+  const periods = (L, N) => {
+    if (rand() < 0.2) return 0;
+    const wavelength = shortest * (Math.max(L / shortest, 1)) ** rand();
+    return Math.max(1, Math.min(Math.round(L / wavelength), Math.floor((N - 1) / 3)));
+  };
+  const y0 = yFaces[0];
+  const height = yFaces[Ny] - y0;
+  const TAU = 2 * Math.PI;
+  const terms = [];
+  for (let component = 0; component < 3; component++) {
+    const modes = [];
+    let scale = 0;
+    while (modes.length < count) {
+      const kx = periods(Lx, Nx);
+      const kz = periods(Lz, Nz);
+      if (kx === 0 && kz === 0) continue;
+      const amp = 0.5 + rand();
+      modes.push({ kx, kz, amp, px: TAU * rand(), pz: TAU * rand(), skew: 2 * rand() - 1 });
+      scale += amp * amp;
+    }
+    const norm = amplitude / (4 * Math.sqrt(scale / 4));
+    for (const m of modes) {
+      terms.push({
+        component,
+        y: Float64Array.from({ length: Ny }, (_, j) => {
+          if (component === 1 && j === 0) return 0;
+          const eta = (2 * ((component === 1 ? yFaces[j] : yCenters[j]) - y0)) / height - 1;
+          return norm * m.amp * (1 - eta * eta) ** 2 * (1 + 0.5 * m.skew * eta);
+        }),
+        x: Float64Array.from({ length: Nx }, (_, i) => Math.cos((TAU * m.kx * (i + 0.5)) / Nx + m.px)),
+        z: Float64Array.from({ length: Nz }, (_, k) => Math.cos((TAU * m.kz * (k + 0.5)) / Nz + m.pz)),
+      });
+    }
+  }
+  return terms;
+}
+
+/** The field of `localizedDisturbance`, as terms. */
+export function localizedDisturbanceTerms(flow, opts = {}) {
+  const { Lx, Lz } = flow;
+  const {
+    amplitude = 0.15, lx = 0.8, lz = 0.35, x0 = 0.15 * Lx, z0 = 0.5 * Lz, p = 2, q = 5, openChannel = false,
+  } = opts;
+  const t = tabulate(flow);
+  const base = openChannel ? openChannelProfile : (y) => 1 - y * y;
+  const f = (y) => (1 + y) ** p * (1 - y) ** q;
+  const df = (y) => p * (1 + y) ** (p - 1) * (1 - y) ** q - q * (1 + y) ** p * (1 - y) ** (q - 1);
+  const yPeak = (p - q) / (p + q);
+  const eps = (amplitude * lz) / f(yPeak);
+  const wrap = (d, L) => d - L * Math.round(d / L);
+  // The Gaussian envelope is the product of one factor in x and one in z.
+  const along = t.xCentre((x) => Math.exp(-((wrap(x - x0, Lx) / lx) ** 2)));
+  const zt = (z) => wrap(z - z0, Lz) / lz;
+  return [
+    { component: 0, y: t.centres(base) },
+    {
+      component: 1,
+      y: t.faces((y) => (eps / lz) * f(y)),
+      x: along,
+      z: t.zCentre((z) => (1 - 2 * zt(z) ** 2) * Math.exp(-(zt(z) ** 2))),
+    },
+    {
+      component: 2,
+      y: t.centres((y) => -eps * df(y)),
+      x: along,
+      z: t.zFace((z) => zt(z) * Math.exp(-(zt(z) ** 2))),
+    },
+  ];
+}
+
+/** The field of `wavePerturbedPoiseuille`, as terms. */
+export function wavePerturbedPoiseuilleTerms(flow, waves) {
+  const { Lx, Lz } = flow;
+  const t = tabulate(flow);
+  const terms = [{ component: 0, y: t.centres((y) => 1 - y * y) }];
+  for (const { mode, amplitude, phase = 0, pair = false } of waves) {
+    const { alpha, beta } = mode;
+    const nx = (alpha * Lx) / (2 * Math.PI);
+    const nz = (beta * Lz) / (2 * Math.PI);
+    if (Math.abs(nx - Math.round(nx)) > 1e-6 || Math.abs(nz - Math.round(nz)) > 1e-6) {
+      throw new Error(`Wave (alpha, beta) = (${alpha}, ${beta}) does not fit the box`);
+    }
+    // Real and imaginary parts of a component of the mode over the rows,
+    // times a factor.
+    const profile = (rows, name, part, factor) => rows((y) => factor * mode.sample(y)[name][part]);
+    const cosX = (xs) => xs((x) => Math.cos(alpha * x + phase));
+    const sinX = (xs) => xs((x) => Math.sin(alpha * x + phase));
+    const cosZ = (zs) => zs((z) => Math.cos(beta * z));
+    const sinZ = (zs) => zs((z) => Math.sin(beta * z));
+    const A = amplitude;
+    if (pair) {
+      // cos(beta z) Re[q e^(i a)] for u and v, -sin(beta z) Im[q e^(i a)]
+      // for w, with a = alpha x + phase.
+      for (const [component, name, rows, xs] of [[0, 'u', t.centres, t.xFace], [1, 'v', t.faces, t.xCentre]]) {
+        terms.push({ component, y: profile(rows, name, 0, A), x: cosX(xs), z: cosZ(t.zCentre) });
+        terms.push({ component, y: profile(rows, name, 1, -A), x: sinX(xs), z: cosZ(t.zCentre) });
+      }
+      terms.push({ component: 2, y: profile(t.centres, 'w', 0, -A), x: sinX(t.xCentre), z: sinZ(t.zFace) });
+      terms.push({ component: 2, y: profile(t.centres, 'w', 1, -A), x: cosX(t.xCentre), z: sinZ(t.zFace) });
+    } else {
+      // Re[q e^(i (a + b))] with b = beta z, expanded in products of
+      // functions of a and of b.
+      for (const [component, name, rows, xs, zs] of [
+        [0, 'u', t.centres, t.xFace, t.zCentre],
+        [1, 'v', t.faces, t.xCentre, t.zCentre],
+        [2, 'w', t.centres, t.xCentre, t.zFace],
+      ]) {
+        terms.push({ component, y: profile(rows, name, 0, A), x: cosX(xs), z: cosZ(zs) });
+        terms.push({ component, y: profile(rows, name, 0, -A), x: sinX(xs), z: sinZ(zs) });
+        terms.push({ component, y: profile(rows, name, 1, -A), x: sinX(xs), z: cosZ(zs) });
+        terms.push({ component, y: profile(rows, name, 1, -A), x: cosX(xs), z: sinZ(zs) });
+      }
+    }
+  }
+  return terms;
+}
+
+/**
+ * The field of `kTypeDisturbance`, as terms: { terms, plane, oblique }.
+ */
+export function kTypeDisturbanceTerms(flow, opts = {}) {
+  const {
+    re = 5000, alpha = 1.12, beta = 2.1,
+    amplitude2d = 0.03, amplitude3d = 0.001, phase = 0, N = 96,
+  } = opts;
+  const plane = orrSommerfeldMode({ re, alpha, N });
+  const oblique = orrSommerfeldMode({ re, alpha, beta, N });
+  const terms = wavePerturbedPoiseuilleTerms(flow, [
+    { mode: plane, amplitude: amplitude2d },
+    { mode: oblique, amplitude: amplitude3d, pair: true, phase },
+  ]);
+  return { terms, plane, oblique };
+}

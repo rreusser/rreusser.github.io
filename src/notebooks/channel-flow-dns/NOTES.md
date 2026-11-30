@@ -39,6 +39,7 @@ Solver and views, in `src/lib/channel-flow/`:
 | `wgsl-common.js` | Grid constants, the stage parameter struct, and the physical-state accessor `at(i, j, k)` with ghost cells. |
 | `flow-statistics.js` | Plane-averaged statistics reduced on the GPU. |
 | `channel-setup.js` | Options builders and initial conditions for the scenarios. |
+| `initial-field.js` | Builds a starting field on the GPU from separable terms; CPU evaluator for checking. |
 | `orr-sommerfeld.js` | Chebyshev collocation solver for the Orr–Sommerfeld and Squire equations. |
 | `q-criterion.js` | Q field, row statistics, relative thresholds, GPU marching cubes. |
 | `marching-cubes-table.js` | The triangle table. |
@@ -301,6 +302,18 @@ In `channel-setup.js`:
   shortest })`: 24 random waves per component with wavelengths from 0.5
   half-heights up to the domain size, vanishing at the walls, not symmetric
   in z or about the centre. Fixed seed, so runs repeat.
+- Each of the four has a `…Terms` twin (`localizedDisturbanceTerms`,
+  `kTypeDisturbanceTerms`, `perturbedChannelTerms`,
+  `backgroundDisturbanceTerms`) that returns the same field as a list of
+  separable terms `{ component, y, x, z }`. The notebook uses these:
+  `fillTerms(device, flow, terms)` in `initial-field.js` sums them into
+  `flow.state` on the GPU, then `flow.stateWritten()` (the Fourier solver
+  transforms and projects there) and `flow.project()`. No full-size array
+  is built on the CPU. Terms are summed smallest first, so the weak
+  background is not lost against the mean flow. The direct functions are
+  kept as the reference: the `initialFields` validation test compares the
+  terms, summed on the CPU and built on the GPU, against them (difference
+  7.7e-8 of the largest velocity on both solver families).
 - `fluxForcing(stats, target, relax)`: holds the bulk velocity in the
   laminar scenarios.
 - `openChannelProfile(y) = 1 − (1 − y)² / 4`.

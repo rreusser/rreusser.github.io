@@ -378,6 +378,13 @@ export function createChannelFlow(device, opts) {
     },
 
     /**
+     * To be called after something other than `setState` has written the
+     * `state` buffer on the GPU. This solver advances that buffer as it is,
+     * so there is nothing to do; the Fourier solver has work to do here.
+     */
+    stateWritten() {},
+
+    /**
      * Make the current state divergence-free, and zero the wall-normal
      * velocity on the bottom wall. Use after `setState` with arbitrary data.
      */

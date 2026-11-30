@@ -838,6 +838,15 @@ export function createSpectralChannelFlow(device, opts) {
     setState(data) {
       if (data.length !== cells * 4) throw new Error(`state must have ${cells * 4} floats`);
       device.queue.writeBuffer(state, 0, data);
+      this.stateWritten();
+    },
+
+    /**
+     * Take the contents of the `state` buffer as the new state, after
+     * something other than `setState` has written the velocities there on
+     * the GPU: they are transformed, projected and transformed back.
+     */
+    stateWritten() {
       writeParams(Number.isFinite(written.dt) ? written.dt : 1);
       const encoder = device.createCommandEncoder();
       const pass = encoder.beginComputePass({ label: 'flow load' });
