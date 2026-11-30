@@ -304,7 +304,7 @@
       onClick: () => toggleRecording(),
     }];
     const vortexContainer = html`<div id="channel-vortices-container" style="touch-action: none; position: relative">${vortexCanvas.canvas}${statusOverlay}</div>`;
-    display(html`<div style="font-size: 0.8em; max-width: ${figureWidth}px">Vortices: regions of high Q, coloured from dark to bright. Low-speed streaks in orange.</div>`);
+    display(html`<div style="font-size: 0.8em; max-width: ${figureWidth}px">Vortices: regions of high Q, coloured from dark to bright. Low-speed streaks in grey.</div>`);
     const vortexFigure = expandable(vortexContainer, {
       width: figureWidth,
       height: Math.round(0.62 * figureWidth),
@@ -701,7 +701,7 @@
     const streakLevel = kept(structures, 'deficit', num(0.25, 6, 0.25), 2, Inputs.range([0.25, 6], { label: 'Deficit (× rms u′)', step: 0.25, value: 2 }));
     // How opaque the streaks are in the volume, so that they can be reduced
     // to a faint background for the vortices.
-    const streakColour = kept(structures, 'scolour', hexColour, '#db804d', Inputs.color({ label: 'Colour', value: '#db804d' }));
+    const streakColour = kept(structures, 'scolour', hexColour, '#808080', Inputs.color({ label: 'Colour', value: '#808080' }));
     const streakDensity = kept(structures, 'sdensity', sci(0.02, 1), 0.1, Inputs.range([0.02, 1], { label: 'Opacity (volume)', value: 0.1, transform: Math.log }));
 
     group('view');
@@ -926,7 +926,7 @@
   </script>
 
   <script id="view-text" type="text/markdown">
-    The three-dimensional view shows two things. The first is vortex cores, marked by a quantity ${tex`Q`} that is positive where the fluid rotates more than it strains. The second, in orange, is the low-speed streaks, where the fluid moves well below the average speed at its height. The section on seeing vortices below defines both. The two slices beneath the view show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
+    The three-dimensional view shows two things. The first is vortex cores, marked by a quantity ${tex`Q`} that is positive where the fluid rotates more than it strains. The second, in grey by default, is the low-speed streaks, where the fluid moves well below the average speed at its height. The section on seeing vortices below defines both. The two slices beneath the view show one velocity component or the pressure on a vertical plane through the middle of the span and on a horizontal plane near the lower wall.
 
     Drag to rotate the view and scroll to zoom. The buttons at its upper right restart the run, pause it, record it as a video and expand it to fill the window. The first three are repeated at the top of the simulation controls. The Reynolds number can be changed while the flow runs. The other settings of the set-up define the grid, the boundaries and the starting state, so changing one starts the run again. The settings are kept in the address of the page, so a link reproduces a configuration, though not the state of the flow.
 
@@ -1834,7 +1834,7 @@ ${summary.join('\n')}</div>`
   </script>
 
   <script id="streaks-text" type="text/markdown">
-    Vortices are half of the picture near a wall. The other half is the streaks of slow fluid that they lift, which in turn give rise to new vortices. To show them, the streamwise velocity is split into its average ${tex`\bar u(y)`} over the plane at each height and the remainder ${tex`u' = u - \bar u`}. The orange surface is drawn where ${tex`u'`} equals a chosen negative value, so it encloses fluid moving slower than its surroundings by at least that amount. Like the threshold on ${tex`Q`}, and for the same reason, the deficit is a multiple of the current root-mean-square of ${tex`u'`} over the channel.
+    Vortices are half of the picture near a wall. The other half is the streaks of slow fluid that they lift, which in turn give rise to new vortices. To show them, the streamwise velocity is split into its average ${tex`\bar u(y)`} over the plane at each height and the remainder ${tex`u' = u - \bar u`}. The grey surface is drawn where ${tex`u'`} equals a chosen negative value, so it encloses fluid moving slower than its surroundings by at least that amount. Like the threshold on ${tex`Q`}, and for the same reason, the deficit is a multiple of the current root-mean-square of ${tex`u'`} over the channel.
 
     Seen together, the two surfaces show the relation described earlier. Hairpins sit astride a streak with their legs along its flanks, and in the turbulent channel the vortices near the wall lie beside the streaks, not on them.
   </script>
