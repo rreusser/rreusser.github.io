@@ -421,7 +421,7 @@ export function createVolumeView(device, flow, surface, format) {
   const spacing = Math.min(flow.dx, flow.dz, (y1 - y0) / Ny);
 
   return {
-    get bytes() { return (volume ? Nx * Ny * Nz * 8 : 0) + map.byteLength; },
+    get bytes() { return (volume ? Nx * Ny * Nz * 8 : 0) + heightMap.size + fillUniform.size + scene.size; },
 
     /**
      * Encode the copy of the current fields into the volume. Call after

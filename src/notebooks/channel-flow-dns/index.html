@@ -811,12 +811,27 @@
   </script>
 
   <script id="simulation-resolution" type="module">
-    // The memory the run holds on the GPU, shown with the set-up. It is
-    // read again every second, since the views allocate what they need
-    // only when they are first used.
+    // The memory held on the GPU, shown with the set-up. It is a sum of
+    // the sizes of everything the page allocates, not a measurement: the
+    // solver's buffers, the fields and triangles of the structures and the
+    // volume texture, the render targets of the 3D view, the readback
+    // buffers of a recording, and one frame for each canvas. It is read
+    // again every second, since the views allocate what they need when
+    // they are first used and the render targets follow the size of the
+    // picture.
     {
-      const megabytes = () => (flow.bytes + vortices.bytes + volumeView.bytes) / 2 ** 20;
-      const showMemory = () => { memoryNote.textContent = `memory ${megabytes().toFixed(0)} MB`; };
+      const MB = 2 ** 20;
+      const showMemory = () => {
+        const canvases = [vortexCanvas, sideView, planView].reduce((sum, { canvas }) => sum + 4 * canvas.width * canvas.height, 0);
+        const parts = {
+          solver: flow.bytes,
+          structures: vortices.bytes + volumeView.bytes,
+          views: vortexView.bytes + canvases + (figureState.video?.bytes ?? 0),
+        };
+        const total = parts.solver + parts.structures + parts.views;
+        memoryNote.textContent = `memory ${(total / MB).toFixed(0)} MB`;
+        memoryNote.title = Object.entries(parts).map(([name, bytes]) => `${name} ${(bytes / MB).toFixed(0)} MB`).join(', ');
+      };
       showMemory();
       const memoryTimer = setInterval(showMemory, 1000);
       invalidation.then(() => clearInterval(memoryTimer));

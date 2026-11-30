@@ -66,6 +66,12 @@ export function createVideoCapture(device, { createStream, format, onFrame, onSi
     get recording() { return accepting; },
     get pending() { return pending; },
     get frameCount() { return stream ? stream.frameCount : 0; },
+    /** Bytes of GPU memory held by the readback buffers of a recording. */
+    get bytes() {
+      let total = 0;
+      for (const buffer of all) total += buffer.size;
+      return total;
+    },
 
     /** Begin a recording. Resolves once frames are being accepted. */
     async start() {

@@ -273,6 +273,18 @@ export function createIsosurfaceView(device, flow, surface, format) {
 
   return {
     /**
+     * Bytes of GPU memory held: the multisampled colour and depth targets,
+     * which grow with the size of the picture, the two depth textures of
+     * `drawBoxDepth` once it has been used, and the small buffers. Four
+     * bytes per sample are assumed for colour and for depth.
+     */
+    get bytes() {
+      const drawn = targets ? targets.width * targets.height * SAMPLES * 8 : 0;
+      const depths = boxDepth ? boxDepth.width * boxDepth.height * 4 * 2 : 0;
+      return drawn + depths + scene.size + boxBuffer.size;
+    },
+
+    /**
      * @param {GPUCommandEncoder} encoder
      * @param {GPUTextureView} target - single-sampled view to resolve into
      * @param {number} width, height - size of the target in pixels
