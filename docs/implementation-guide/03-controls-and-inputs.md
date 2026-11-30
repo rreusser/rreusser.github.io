@@ -42,6 +42,22 @@ display(expandable(figure, {
 }));
 ```
 
+## Collapsible sections
+
+When a panel holds more controls than read comfortably as one column, group them into collapsible sections with `createControlSection` from `src/lib/control-section.js`. Do not style a `<details>` by hand in the notebook.
+
+```js
+import { createControlSection } from './lib/control-section.js';
+
+const first = createControlSection('scenario', { divider: false });
+const second = createControlSection('set-up');
+first.body.append(scenarioInput);
+second.body.append(sizeInput, gridInput);
+container.append(first.details, second.details);
+```
+
+A hairline rule separates each section from the one above it, so the first section of a panel takes `divider: false`. This holds when the sections are spread over several containers too: only the first section of the first container goes without.
+
 ## Dirty-flag pattern for render params
 
 A naive approach to connecting controls to rendering re-runs the render on every input event. If multiple controls exist, each triggers its own re-run even if only one value changed. A better approach is to accumulate all control values into a shared mutable `params` object and mark the renderer dirty:

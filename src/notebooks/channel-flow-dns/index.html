@@ -24,6 +24,7 @@
     import { createVideoCapture } from './lib/webgpu-video-capture.js';
     import { createAnimationPanel } from './animation-panel.js';
     import { createUrlSettings, num, sci, oneOf, flag } from './lib/url-params.js';
+    import { createControlSection } from './lib/control-section.js';
     import { tanhFaces } from './lib/webgpu-poisson/channel-poisson.js';
     import { validateChannelPoisson, benchmarkChannelPoisson } from './lib/webgpu-poisson/validation.js';
     import { createChannelFlow } from './lib/channel-flow/channel-flow.js';
@@ -84,15 +85,11 @@
     // the channel size the view was last centred on, and `setup` the set-up
     // values last used for each scenario.
     const figureUi = { expanded: false, camera: null, domain: null, setup: {}, sections: {} };
-    // A collapsible group of controls, in the style of the animation panel.
-    // Whether it is open is remembered, since some groups are rebuilt when
-    // the scenario changes.
-    const controlSection = (title, open = true) => {
-      const body = html`<div style="padding-top: 4px"></div>`;
-      const details = html`<details style="margin-top: 6px; border-top: 1px solid rgba(128, 128, 128, 0.3); padding-top: 6px">
-        <summary style="cursor: pointer; user-select: none">${title}</summary>${body}
-      </details>`;
-      details.open = figureUi.sections[title] ?? open;
+    // A collapsible group of controls. Whether it is open is remembered,
+    // since some groups are rebuilt when the scenario changes. The first
+    // group of the panel takes no rule above it.
+    const controlSection = (title, { open = true, divider = true } = {}) => {
+      const { details, body } = createControlSection(title, { open: figureUi.sections[title] ?? open, divider });
       details.addEventListener('toggle', () => { figureUi.sections[title] = details.open; });
       return { details, body };
     };
@@ -340,7 +337,7 @@
   <script id="scenario-input" type="module">
     // In a container, like the two groups of controls below, so that all of
     // them float beside the 3D view when it is expanded.
-    const scenarioSection = controlSection('scenario');
+    const scenarioSection = controlSection('scenario', { divider: false });
     const scenarioContainer = html`<div id="channel-scenario">${scenarioSection.details}</div>`;
     const scenarioControl = (input) => {
       scenarioSection.body.appendChild(input);
@@ -627,7 +624,7 @@
       return Generators.input(input);
     };
     const section = (title, open) => {
-      const { details, body } = controlSection(title, open);
+      const { details, body } = controlSection(title, { open });
       controlsContainer.appendChild(details);
       return body;
     };
