@@ -1349,122 +1349,247 @@
     lsaoCtx.putImageData(lsaoImg, 0, 0);
   </script>
   <script id="42" type="text/markdown">
-    ## Relief shading
+    ## Shading
 
-    Lit surfaces vary in brightness depending on their orientation. The most natural lighting choice is diffuse Lambertian shading, but this tends to darken the surface when lit at oblique angles, which isn't necessarily what we want for a map.
+    With cast shadows and sky occlusion in hand, the remaining question is how to turn them into a brightness. An earlier version of this notebook stacked them as independent darkenings: slope and aspect relief in the style of GDAL's hillshade, multiplied by an occlusion factor and then by a shadow factor. It looked fine at its defaults, but the terms fight. With enough relief a fully shadowed slope could render brighter than sunlit flat ground, and occlusion dimmed direct sunlight that it has no business touching.
 
-    Relief shading separates the terrain slope from its aspect (direction it faces relative to the sun), so the sun's altitude doesn't darken flat ground. Flat terrain stays white, slopes facing the sun brighten, and slopes facing away darken. Strength of the effect is proportional to the slope angle.
+    The fix is to stop combining effects and instead compute a single irradiance from two lights, the sun and the sky. For a surface with unit normal ${tex`\mathbf{N}`} and sun direction ${tex`\mathbf{L}`},
 
-    Concretely, I've adapted GDAL's relief shading function, computing the slope angle ${tex`\theta = \arctan(z_f \cdot \|\mathbf{n}_{xy}\| / n_z)`} and the aspect alignment ${tex`a = \hat{\mathbf{n}}_{xy} \cdot \hat{\mathbf{L}}_{xy} \in [-1, 1]`}, then a darkness term ${tex`d = \sin(\min(\theta \cdot 2s,\; 1.5)) \cdot (1 - \tfrac{1+a}{2})`} where ${tex`s`} is the strength parameter. The final relief value is ${tex`v = (1 - 0.85\,d)^{2.5}`}. The z-factor ${tex`z_f = 0.625 \sqrt{\cos \alpha}`} (where ${tex`\alpha`} is the sun's altitude) dampens slopes following the GDAL convention and modulates the perceived slope by sun altitude.
+    ${tex.block`E \;=\; k_\text{sun}\, V \max(\mathbf{N}\cdot\mathbf{L},\, 0) \;+\; k_\text{sky}\, \Omega \left[ (1 - \beta)\,\frac{1 + N_z}{2} \;+\; \beta\, V' \max(\mathbf{N}\cdot\mathbf{L},\, 0) \right].`}
+
+    The first term is the sun. ${tex`V`} is the fraction of the sun disk that the shadow sweep found visible, so relief shading and cast shadow are one product rather than two effects. Lambert's cosine says how obliquely the light arrives and ${tex`V`} says whether it arrives at all. A fully shadowed slope receives no direct light however squarely it faces the sun.
+
+    The second term is the sky, which holds a share ${tex`k_\text{sky} = 1 - k_\text{sun}`} of the light and is the only place ambient occlusion appears, as the fraction ${tex`\Omega`} of sky the pixel can see. Inside the brackets, ${tex`(1 + N_z)/2`} is the fraction of a uniform dome that a tilted plane faces. The remaining share ${tex`\beta`} is a circumsolar glow, sky light that arrives from near the sun. It keeps some relief alive inside shadows, which reads well on a map, and it can never exceed the sky's share of the budget. The ridge that hides the sun hides most of that glow as well, so it is gated by ${tex`V' = \ell + (1 - \ell)\,V`} with a small leak ${tex`\ell`}.
+
+    There's one subtlety in ${tex`\Omega`}. The occlusion sweep starts level, so a uniform hillside does not read as open since its own uphill directions block the sky. The ${tex`(1 + N_z)/2`} factor already accounts for that tilt, and counting it twice darkens every slope just for being a slope. So ${tex`\Omega`} is the measured openness divided by what an infinite plane of the same slope would measure, which leaves only the occlusion that the surrounding terrain actually causes.
+
+    Finally, we divide by the irradiance ${tex`E_\text{ref}`} of flat, open, sunlit ground under the same sun. The ratio ${tex`R = E / E_\text{ref}`} is exactly one on flat ground at every sun altitude, so it can simply multiply a base color, whether a gray, an elevation tint, or satellite imagery, and leave flat ground untouched. A soft clip measured in stops then rolls highlights and shadows off instead of clipping them. Dividing out the sun's altitude entirely means the map never dims toward sunset, so the *sunset dimming* slider below blends between that and a fixed noon reference.
+
+    Since the two lights are tracked separately, they can also be given different colors. Each pixel is tinted warm or cool by the sun's share of its own light, so sunlit faces warm slightly and shadows pick up the blue of the sky.
   </script>
   <script id="43" type="module">
-    const reliefSunDirMut = Mutable({ az: 314.5, alt: 45 });
-    const reliefSunDir = reliefSunDirMut;
-    const reliefSunDirAccessor = (() => { const m = reliefSunDirMut; return { get: () => m.value, set: (v) => { m.value = v; } }; })();
+    const shadingSunDirMut = Mutable({ az: 314.5, alt: 30 });
+    const shadingSunDirAccessor = (() => { const m = shadingSunDirMut; return { get: () => m.value, set: (v) => { m.value = v; } }; })();
   </script>
   <script id="44" type="module">
-    const reliefControls = html`<div></div>`;
-    function rctrl(input) {
-      reliefControls.appendChild(input);
-      return Generators.input(input);
-    }
+    // The lighting model itself is the shared reference the map's WGSL
+    // composite was ported from and is gated against, so this figure and
+    // the map cannot drift apart. The normals and the bake constants
+    // come from the shared CPU bake for the same reason.
+    import * as terrainLighting from "./lib/terrain-lighting.js";
+    import { computeNormals, AO_DIRECTIONS, AO_GAMMA } from "./lib/line-sweep-bake.js";
+    import { oklabToSrgbClipped } from "./lib/color-ramp.js";
 
-    const reliefStrength = rctrl(
-      Inputs.range([0, 1], {
-        label: "strength",
-        value: 0.5,
-        step: 0.01,
-      }),
-    );
-
-    display(reliefControls);
+    // Worker pools of this figure's own. Each pool abandons a batch
+    // still in flight when a new one arrives, so sharing the pools of
+    // the figures above would let one figure strand another's promise.
+    const shadingPools = {
+      soft: createSoftSweepPool({ poolSize: 4 }),
+      lsao: createLsaoSweepPool({ poolSize: 4 }),
+    };
   </script>
   <script id="45" type="module">
-    const rlN = elevation.N;
-    const rlDisp = Math.max(1, Math.floor(512 / rlN));
-    const rlPxDisplay = Math.min(rlN * rlDisp, width);
-    const reliefCanvas = html`<canvas
-      width=${rlN}
-      height=${rlN}
-      style="display:block; width:${rlPxDisplay}px; height:${rlPxDisplay}px; image-rendering:pixelated;"
+    // The driver loop below reads these elements directly, so dragging
+    // a slider does not re-run it.
+    const shadingLightEl = Inputs.radio(
+      new Map([["sun and sky", "both"], ["sun only", "sun"], ["sky only", "sky"]]),
+      { label: "light", value: "both" },
+    );
+    // Same ranges, defaults and names as the map's controls at the end.
+    const shadingAmbientEl = Inputs.range([0.05, 0.5], {
+      label: "ambient light",
+      value: terrainLighting.DEFAULTS.skyFrac,
+      step: 0.01,
+    });
+    const shadingDimmingEl = Inputs.range([0, 1], {
+      label: "sunset dimming",
+      value: 0.3,
+      step: 0.01,
+    });
+    const shadingControls = html`<div></div>`;
+    shadingControls.appendChild(shadingLightEl);
+    shadingControls.appendChild(shadingAmbientEl);
+    shadingControls.appendChild(shadingDimmingEl);
+    display(shadingControls);
+  </script>
+  <script id="46" type="module">
+    const shN = elevation.N;
+    const shDisp = Math.max(1, Math.floor(512 / shN));
+    const shPxDisplay = Math.min(shN * shDisp, width);
+    const shadingCanvas = html`<canvas
+      width=${shN}
+      height=${shN}
+      style="display:block; width:${shPxDisplay}px; height:${shPxDisplay}px; image-rendering:pixelated;"
     ></canvas>`;
 
-    const reliefFigure = mountSunHandle({
-      canvas: reliefCanvas,
-      ...reliefSunDirAccessor,
+    const shadingFigure = mountSunHandle({
+      canvas: shadingCanvas,
+      ...shadingSunDirAccessor,
       arrow: true,
     });
-    reliefFigure.appendChild(createSourceToggleBadge());
+    shadingFigure.appendChild(createSourceToggleBadge());
 
     display(
       html`<figure>
-        ${reliefFigure}
+        ${shadingFigure}
         <figcaption>
-          Relief shading from slope/aspect decomposition. Flat terrain stays
-          white; slopes darken proportionally to steepness and aspect relative
-          to the sun. Drag the yellow handle to change the light direction.
+          Irradiance from the sun and the sky on a uniform gray surface, with
+          soft shadows and sky occlusion from the sweeps above. Drag the yellow
+          handle to move the sun, and switch the light to see each term alone.
         </figcaption>
       </figure>`,
     );
-    reliefCanvas;
+    shadingCanvas;
   </script>
-  <script id="46" type="module">
-    const rlCtx = reliefCanvas.getContext("2d");
-    const rlN2 = elevation.N;
-    const rlImg = rlCtx.createImageData(rlN2, rlN2);
-    const rlPx = rlImg.data;
-    const rlH = elevation.heights;
-    const rlDx = elevation.pixelSizeM;
-
-    const rlAzRad = (reliefSunDir.az * Math.PI) / 180;
-    const rlAltRad = (reliefSunDir.alt * Math.PI) / 180;
-    const sunLx = Math.cos(rlAltRad) * Math.cos(rlAzRad);
-    const sunLy = Math.cos(rlAltRad) * Math.sin(rlAzRad);
-    const sunHL = Math.hypot(sunLx, sunLy);
-    const sunHx = sunHL > 0.001 ? sunLx / sunHL : 1;
-    const sunHy = sunHL > 0.001 ? sunLy / sunHL : 0;
-
-    const str = reliefStrength;
-
-    for (let row = 0; row < rlN2; row++) {
-      for (let col = 0; col < rlN2; col++) {
-        const rm = Math.max(row - 1, 0);
-        const rp = Math.min(row + 1, rlN2 - 1);
-        const cm = Math.max(col - 1, 0);
-        const cp = Math.min(col + 1, rlN2 - 1);
-
-        const eN = rlH[rm * rlN2 + col];
-        const eS = rlH[rp * rlN2 + col];
-        const eE = rlH[row * rlN2 + cp];
-        const eW = rlH[row * rlN2 + cm];
-
-        let nx = (eW - eE) / ((cp - cm) * rlDx);
-        let ny = (eS - eN) / ((rp - rm) * rlDx);
-        const nmag = Math.sqrt(nx * nx + ny * ny + 1);
-        nx /= nmag;
-        ny /= nmag;
-        const nz = 1 / nmag;
-
-        // Slope/aspect relief shading matching the tile viewer.
-        const slopeMag = Math.hypot(nx, ny);
-        const zFactor = 0.625 * Math.sqrt(sunHL);
-        const slopeAngle = Math.atan(zFactor * slopeMag / Math.max(nz, 0.001));
-        const scaledSlope = Math.min(slopeAngle * str * 2.0, 1.5);
-        const aspectAlign = slopeMag > 0.001 && sunHL > 0.001
-          ? (nx * sunHx + ny * sunHy) / slopeMag : 0;
-        const shade = 0.5 + 0.5 * aspectAlign;
-        const reliefDark = Math.sin(scaledSlope) * (1 - shade);
-        const v = Math.pow(1 - reliefDark * 0.85, 2.5);
-
-        const idx = (row * rlN2 + col) * 4;
-        const b = Math.round(v * 255);
-        rlPx[idx] = b;
-        rlPx[idx + 1] = b;
-        rlPx[idx + 2] = b;
-        rlPx[idx + 3] = 255;
+  <script id="shading-static" type="module">
+    // What does not depend on the sun: normals and sky openness. The
+    // openness is the same eight-direction sweep the map's bake runs,
+    // renormalised the way the composite reads it back out of the
+    // baked texture.
+    const shadingStatic = await (async () => {
+      const n = elevation.N;
+      const rowPx = new Float32Array(n).fill(elevation.pixelSizeM);
+      const { nx, ny } = computeNormals(elevation.heights, n, rowPx);
+      const tasks = [];
+      for (let d = 0; d < AO_DIRECTIONS; d++) {
+        tasks.push({
+          W: n,
+          H: n,
+          elev: elevation.heights,
+          azDeg: (d * 360) / AO_DIRECTIONS,
+          pxSizeM: elevation.pixelSizeM,
+          weight: 1 / AO_DIRECTIONS,
+          lsaoFalloff: "exp",
+        });
       }
+      const sweeps = await shadingPools.lsao.runLsao(tasks);
+      const openness = new Float32Array(n * n);
+      for (const sw of sweeps) {
+        for (let i = 0; i < openness.length; i++) openness[i] += sw[i];
+      }
+      for (let i = 0; i < openness.length; i++) {
+        const raw = Math.max(0, Math.min(1, openness[i]));
+        openness[i] = terrainLighting.opennessOf(Math.pow(raw, AO_GAMMA), "exp");
+      }
+      return { n, nx, ny, openness };
+    })();
+  </script>
+  <script id="shading-driver" type="module">
+    // Persistent driver loop, in the same shape as the soft-shadow
+    // figure's: poll the sun and the controls, sweep the shadow in the
+    // worker pool, shade on return.
+    //
+    // `shadingFrame` holds what the last frame was drawn from, so the
+    // per-pixel loop below can be checked against the reference's own
+    // composite() from outside the cell.
+    const shadingFrame = { shadow: null, sunDir: null, p: null, show: null, albedoL: 0.72 };
+    {
+      const { n, nx, ny, openness } = shadingStatic;
+      const L = terrainLighting;
+      const ctx = shadingCanvas.getContext("2d");
+      const img = ctx.createImageData(n, n);
+      const px = img.data;
+      const SHADOW_SAMPLES = 6;
+      const albedoL = shadingFrame.albedoL;
+
+      let cancelled = false;
+      invalidation.then(() => { cancelled = true; });
+
+      (async function driver() {
+        let lastSweepKey = null;
+        let lastKey = null;
+        let shadow = null;
+        while (!cancelled) {
+          const sd = shadingSunDirAccessor.get();
+          const show = shadingLightEl.value;
+          const skyFrac = Number(shadingAmbientEl.value);
+          const dimming = Number(shadingDimmingEl.value);
+          const sweepKey = sd.az + "|" + sd.alt;
+          const key = sweepKey + "|" + show + "|" + skyFrac + "|" + dimming;
+          if (key === lastKey) {
+            await new Promise((r) => setTimeout(r, 16));
+            continue;
+          }
+
+          // `eta` is how much of the sun's own altitude is divided back
+          // out, so the control is its complement, as on the map.
+          const p = { ...L.DEFAULTS, skyFrac, eta: 1 - dimming };
+
+          if (sweepKey !== lastSweepKey) {
+            // One radius for the shadow penumbra and for the Lambert
+            // term's own soft terminator, as in the map.
+            const sunR = p.sunRadiusDeg;
+            const sigma = (2 * sunR) / Math.sqrt(2 * Math.PI);
+            const tasks = [];
+            for (let ia = 0; ia < SHADOW_SAMPLES; ia++) {
+              const q = normInv((ia + 0.5) / SHADOW_SAMPLES);
+              tasks.push({
+                W: n,
+                H: n,
+                heights: elevation.heights,
+                azDeg: sd.az + q * sigma,
+                altDeg: sd.alt,
+                pxSizeM: elevation.pixelSizeM,
+                sunRadiusDeg: sunR,
+              });
+            }
+            const sweeps = await shadingPools.soft.runSoftSweeps(tasks);
+            if (cancelled) return;
+            shadow = new Float32Array(n * n);
+            const w = 1 / sweeps.length;
+            for (const sw of sweeps) {
+              for (let i = 0; i < shadow.length; i++) shadow[i] += w * sw[i];
+            }
+            lastSweepKey = sweepKey;
+          }
+
+          // Everything that depends only on the sun is hoisted out of
+          // the pixel loop; what is left per pixel is composite() from
+          // the reference, taken apart so each light can be shown alone.
+          const sunDir = L.sunDirOf(sd.alt, sd.az);
+          const here = Math.max(L.irradianceRef(sunDir, p), 1e-6);
+          const high = Math.max(L.irradianceRef([0, 0, 1], p), 1e-6);
+          const den = Math.max(Math.pow(here, p.eta) * Math.pow(high, 1 - p.eta), 1e-9);
+          const knee = Math.max(p.kneeMin, L.gradeL(albedoL, p));
+          const warm = p.saturation * p.sunWarmth * L.WARM_SCALE;
+          const wb = p.temperature * L.WHITE_BALANCE_SCALE;
+          const Nv = [0, 0, 1];
+          const args = { N: Nv, sunDir, shadow: 0, openness: 1, falloff: "exp", p };
+
+          for (let i = 0; i < shadow.length; i++) {
+            Nv[0] = nx[i];
+            Nv[1] = ny[i];
+            Nv[2] = Math.sqrt(Math.max(0, 1 - nx[i] * nx[i] - ny[i] * ny[i]));
+            args.shadow = Math.max(0, Math.min(1, shadow[i]));
+            args.openness = openness[i];
+            const parts = L.irradianceParts(args);
+            const sun = show === "sky" ? 0 : parts.sun;
+            const sky = show === "sun" ? 0 : parts.sky;
+            const E = sun + sky;
+            const Lout = L.shoulder(L.gradeL(albedoL * L.tone(E / den, p), p), knee);
+            // Warm where the disc supplies the light, cool where the
+            // sky does, neutral at an even split.
+            const share = E > 1e-12 ? sun / E : 0;
+            const k = (warm * (2 * share - 1) + wb) * Lout;
+            // The surface is a neutral gray, so its own a and b are zero
+            // and the light's tint is all the colour there is.
+            const rgb = oklabToSrgbClipped(Lout, k * L.WARM_AB[0], k * L.WARM_AB[1]);
+            const j = i * 4;
+            px[j] = Math.round(rgb[0] * 255);
+            px[j + 1] = Math.round(rgb[1] * 255);
+            px[j + 2] = Math.round(rgb[2] * 255);
+            px[j + 3] = 255;
+          }
+          ctx.putImageData(img, 0, 0);
+
+          shadingFrame.shadow = shadow;
+          shadingFrame.sunDir = sunDir;
+          shadingFrame.p = p;
+          shadingFrame.show = show;
+          lastKey = key;
+        }
+      })();
     }
-    rlCtx.putImageData(rlImg, 0, 0);
   </script>
   <script id="61" type="text/markdown">
     ## WebGPU implementation
@@ -1696,6 +1821,7 @@
       const W = N,
         H = N;
       const pxSizeM = elevation.pixelSizeM;
+      const ringScale = elevationHorizon.parentScale;
 
       // Bump a generation counter so any previous driver loop (from a
       // prior cell run) exits cleanly when its tick sees a mismatch.
@@ -1765,6 +1891,9 @@
             sunRadiusDeg: task.sunRadiusDeg || 0,
             weight,
             horizonN,
+            // The ring follows the Δz selector above, so its scale has
+            // to as well: the default of 2 is only right at Δz = 1.
+            parentScale: ringScale,
           });
           const uBytes = api.packUniforms(sweep);
           device.queue.writeBuffer(uniformBuffers[t], 0, uBytes);
@@ -1776,6 +1905,10 @@
               { binding: 1, resource: { buffer: elevBuffer } },
               { binding: 2, resource: { buffer: shadowBuffer } },
               { binding: 3, resource: { buffer: horizonBinding } },
+              // The outer prewarm ring, which only the map uses. This
+              // figure runs a single ring, so the slot takes the stub
+              // and farHorizonN stays 0 in the uniforms.
+              { binding: 4, resource: { buffer: horizonStub } },
             ],
           });
 
@@ -1875,11 +2008,13 @@
   <script id="68" type="text/markdown">
     ## Live WebGPU tile viewer
 
-    Finally, we have all the pieces in place to produce a map. In the map below, each tile goes through a two-phase bake (CPU or GPU). The **static bake** runs once when the tile's elevation data arrives: compute surface normals, 8-pass LSAO, and pack the results into an `rgba8unorm` texture:
+    Finally, we have all the pieces in place to produce a map. Each tile goes through a two-phase bake, on either the CPU or the GPU. The **static bake** runs once when a tile's elevation data arrives. It computes surface normals and eight directions of line-sweep ambient occlusion, then packs the results into an `rgba8unorm` texture:
 
     ${tex.block`(R, G) = (\tfrac{n_x + 1}{2},\; \tfrac{n_y + 1}{2}), \quad B = \mathrm{AO}^{\gamma}, \quad A = s_{\text{shadow}}.`}
 
-    The **shadow re-bake** runs whenever the sun direction changes, packing shadow values into the alpha channel for use in the final shading step. We can even use Volodymyr Agafonkin's [suncalc](https://www.npmjs.com/package/suncalc) library to compute physically accurate sun angles!
+    The **shadow re-bake** runs whenever the sun moves, writing a soft shadow into the alpha channel. Both sweeps are prewarmed from two nested rings of lower-zoom terrain rather than the single block of parents described above, since reach and resolution pull in different directions. A fine inner ring, ${tex`\Delta z = 2`} by default, meets the tile's edge and keeps seams from showing. A much coarser outer ring, as far up the pyramid as ${tex`\Delta z = 7`}, is walked first and catches the distant ridges that matter when the sun is low. Its level is chosen automatically from how far the surrounding terrain could possibly cast a shadow.
+
+    A final shader then lights each baked tile with the irradiance model from the shading section above. The base color it lights is a blend of an elevation ramp, a tint by how enclosed the terrain is, and optionally satellite imagery. Brightness, contrast, saturation, and white balance are applied afterward as a grade on the finished picture, so they never interfere with the lighting itself. The sun can be placed by hand or computed from a date and time using Volodymyr Agafonkin's [suncalc](https://www.npmjs.com/package/suncalc) library, and a whole day can be recorded as a video.
 
     The map viewer below is thrown together hastily with the help of Claude since I was not able to find another viewer which satisfied my requirements. Although it's not hard to get tiles onto a map, it's tricky if you really care about tile lifecycle, multi-pass computation, and smooth updates. Pan with click+drag; zoom with the mouse wheel.
 
@@ -1910,9 +2045,9 @@
       new Map([["CPU", "cpu"], ["GPU", "gpu"], ["debug", "debug"]]),
       { label: "bake mode", value: "cpu" },
     );
-    // Which shading model composites the map. "multiply" is the
-    // slope/aspect relief the sections above build, applied as a
-    // relative brightness. "overlay" is diffuse Lambertian relief
+    // Which shading model composites the map. "multiply" is the older
+    // slope/aspect relief, which no section above describes any more,
+    // applied as a relative brightness. "overlay" is diffuse Lambertian relief
     // measured against flat ground, accumulated with occlusion and
     // shadow as signed departures from neutral and blended onto the
     // albedo in overlay mode. The second is the one that holds up over
