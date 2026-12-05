@@ -1,0 +1,1050 @@
+<!doctype html>
+<notebook theme="midnight">
+  <title>Hello, BLAHPACK</title>
+  <script id="1" type="text/markdown">
+    # Hello, BLAHPACK
+  </script>
+  <script id="9" type="text/markdown">
+    I'm excited. This work has been a _very_ long time coming. It's imperfect. [BLAHPACK](https://www.npmjs.com/package/@rreusser/blahpack), my nascent experiment for performing linear algebra—like, *real* linear algebra—inside the browser, is not where it should be, which is nestled deep inside the [Stdlib](https://github.com/stdlib-js/stdlib) library. But this is what I can do at the moment, and it's finally starting to work.
+  </script>
+  <script id="10" type="text/markdown">
+    So let's do some linear algebra. We'll start by importing components of [@stdlib/ndarray](https://www.npmjs.com/package/@stdlib/ndarray), Stdlib's interface for n-dimensional arrays.
+  </script>
+  <script id="2" type="text/x-tsx" pinned="">
+    import array from "https://esm.sh/@stdlib/ndarray-array";
+    import copy from "https://esm.sh/@stdlib/ndarray-copy";
+  </script>
+  <script id="11" type="text/markdown">
+    We'll define a couple matrices and solve the equation ${tex`\mathbf{A}\mathbf{x} = \mathbf{b}.`}
+  </script>
+  <script id="8" type="text/x-typescript">
+    display(texnd.block`\underbrace{${A}}_{\mathbf{A}} \mathbf{x} = \underbrace{${b}}_{\mathbf{b}}`);
+  </script>
+  <script id="3" type="text/x-tsx" pinned="">
+    const A = array( [ [ 4, 1, 2 ], [ 1, 3, 0 ], [ 2, 0, 5 ] ] );
+    const b = array( [ [ 1 ], [ 2 ], [ 3 ] ] );
+  </script>
+  <script id="12" type="text/markdown">
+    Here's the moment of truth. We import the ndarray inteface for the LAPACK function [`dgesv`](https://rreusser.github.io/blahpack/reference/lapack/dgesv.html) (that's <em>**d**ouble precision **ge**neral matrix **s**ol**v**e</em>) and solve it!
+  </script>
+  <script id="13" type="text/x-tsx" pinned="">
+    import dgesv from "npm:@rreusser/blahpack/lapack/dgesv/ndarray";
+
+    const Alu = copy(A);
+    const x = copy(b);
+    dgesv(Alu, x);
+  </script>
+  <script id="pre-14" type="text/x-typescript">
+    display(texnd.block`\mathbf{x} = ${x}`);
+  </script>
+  <script id="44" type="text/markdown">
+    It's not the most ergonomic for day to day interactive usage, but the functions could be wrapped with convenience interfaces, and at any rate, your LLM agent will know exactly what to do with `dgesv`.
+  </script>
+  <script id="46" type="text/markdown">
+    ## What *are* BLAS and LAPACK?
+  </script>
+  <script id="16" type="text/markdown">
+    Let's back up for a moment. [BLAS](https://netlib.org/blas/) and [LAPACK](https://netlib.org/lapack/) are the bedrock of numerical computing. The reference implementations are written in Fortran and are still widely used to day in libraries like [NumPy](https://numpy.org). BLAS, *Basic Linear Algebra Subprograms*, was first released in 1979, LAPACK, *Linear Algebra PACKage*, in 1992.
+
+    BLAS is a streamlined library implementing vector, matrix-vector, and matrix-matrix operations, for example summing a vector of numbers or multiplying two matrices. LAPACK is a sprawling, complicated library implementing a variety of basic and advanced linear algebra algorithms.
+  </script>
+  <script id="40" type="text/markdown">
+    At present, I'm not aware of any library which exposes these libraries to JavaScript for straightforward usage. My approach, love it or hate it, has been to translate them to idiomatic JavaScript by way of LLMs, mostly Opus 5.5 and Fable 5.2. I've [written about this previously](/notebooks/mobius-strip/).
+
+    Throwing LLMs at tasks like this should be met with great skepticism, but the availability of reference Fortran enables exhaustive element-by-element comparison, and linting, fuzzing, and conformance checks lend further confidence in the accuracy, if not perfection, of the library. Again, take it or leave it. I didn't end up here because the alternatives worked. More about that below.
+  </script>
+  <script id="7" type="text/x-typescript" hidden="">
+    const isNdarray = (v) => v && Array.isArray(v.shape) && typeof v.get === "function";
+
+    function matrixSource(x, {fmt = (v) => +v.toPrecision(6), env = "bmatrix"} = {}) {
+      if (x.shape.length > 2) throw new Error("Only 1D and 2D ndarrays supported");
+      const [m, n = 1] = x.shape;
+      const rows = Array.from({length: m}, (_, i) =>
+        Array.from({length: n}, (_, j) => fmt(x.shape.length === 1 ? x.get(i) : x.get(i, j))).join(" & ")
+      );
+      return `\\begin{${env}} ${rows.join(" \\\\ ")} \\end{${env}}`;
+    }
+
+    const interpolate = (strings, values) =>
+      (strings.raw ?? strings).reduce(
+        (acc, s, i) => acc + s + (i < values.length ? (isNdarray(values[i]) ? matrixSource(values[i]) : String(values[i])) : ""),
+        ""
+      );
+
+    function texnd(strings, ...values) {
+      return tex({raw: [interpolate(strings, values)]});
+    }
+    texnd.block = (strings, ...values) => tex.block({raw: [interpolate(strings, values)]});
+
+  </script>
+  <script id="50" type="text/markdown">
+    ## Laplace's equation
+  </script>
+  <script id="laplace-intro" type="text/markdown">
+    For something more substantial, we'll solve Laplace's equation, ${tex`\nabla^2 u = 0,`} using Stefano Costa's [AAA Laplace solver](https://arxiv.org/abs/2001.09439) algorithm. You can think of it like a glorified curve-fitting algorithm. The method fits a complex rational function to values tabulated along a boundary, and by discarding poles inside the boundary, we can obtain a complex analytic function whose real part solves Laplace's equation in that region. By discarding poles outside the region, we can solve for the exterior field instead.
+
+    The method requires a [generalized eigenvalue](https://en.wikipedia.org/wiki/Eigendecomposition_of_a_matrix#Generalized_eigenvalue_problem) solver and [singular value decomposition](https://en.wikipedia.org/wiki/Singular_value_decomposition), both of which are highly nontrivial to implement. I hear you, [ml.js](https://github.com/mljs/ml) has perfectly good eigenvalue and SVD solvers, but---no disrespect, I've used ml.js many times with great success!---the library doesn't implement the variety of algorithms I tend to find a need for in practice. This includes *generalized* (there's a difference!) eigenvalue and *tall* (huge performance difference!) SVD solvers.
+
+    The figure below displays the resulting Laplace equation solver.
+  </script>
+  <script id="52" type="module">
+    import { createElementStack } from './lib/element-stack.js';
+    import { createZoomableAxes } from './lib/zoomable-axes.js';
+    import { createWebGPUContext, webgpuElement, webgpuAxesViewport } from './lib/webgpu-canvas.js';
+    import { expandable } from './lib/expandable.js';
+    import { createFrameLoop } from './lib/frame-loop.js';
+    import { createRectangularDomainColoringShaderWGSL } from './lib/domain-coloring-rectangular-wgsl.js';
+    import { observeTheme } from './lib/theme.js';
+    import { collapseCodeBlocks } from './lib/collapsible-code.js';
+  </script>
+  <script id="53" type="module">
+    // A duct of width 0.6 with a 60° bend, counterclockwise from the bottom of the
+    // inlet: outer wall, outlet, inner wall (through the re-entrant corner), inlet.
+    // Its corners are draggable.
+    const laplaceDuct = (() => {
+      const width = 0.6, leg = 1.3, outLeg = 1.9, angle = Math.PI / 3;
+      const d = [Math.cos(angle), Math.sin(angle)], n = [-d[1], d[0]];
+      const s = (width - width * n[1]) / d[1]; // where the inner wall's two legs meet
+      const inner = [leg + width * n[0] + s * d[0], width];
+      const outerEnd = [leg + outLeg * d[0], outLeg * d[1]];
+      return [[0, 0], [leg, 0], outerEnd, [outerEnd[0] + width * n[0], outerEnd[1] + width * n[1]], inner, [0, width]];
+    })();
+    // Boundary data attached to the boundary rather than to the plane: u at each
+    // corner, interpolated linearly along the edges (t from 0 to 1 along edge i,
+    // from corner i to corner i + 1). u = 0 on the outer wall and 1 on the inner
+    // wall, with a linear transition across the inlet and outlet, so u is the
+    // stream function of potential flow through the duct and Im w the potential.
+    const laplaceDuctValues = [0, 0, 0, 1, 1, 1];
+    // Other ducts, counterclockwise and sized to the same view. Each wall holds
+    // a constant u and each opening is a linear transition between its walls.
+    // The junction's far wall holds u = 1/2, so half the flow leaves by each
+    // branch; change both of its corners to split it differently.
+    const laplacePresets = {
+      Bend: {vertices: laplaceDuct, values: laplaceDuctValues},
+      Step: {
+        vertices: [[-1.1, 1.0], [0.7, 1.0], [0.7, 0.3], [3.3, 0.3], [3.3, 1.6], [-1.1, 1.6]],
+        values: [0, 0, 0, 0, 1, 1]
+      },
+      Contraction: {
+        vertices: [[-1.1, 0.1], [0.5, 0.1], [1.8, 0.7], [3.3, 0.7], [3.3, 1.3], [1.8, 1.3], [0.5, 1.9], [-1.1, 1.9]],
+        values: [0, 0, 0, 0, 1, 1, 1, 1]
+      },
+      Cavity: {
+        vertices: [[-1.1, 1.0], [0.6, 1.0], [0.6, 0.1], [1.7, 0.1], [1.7, 1.0], [3.3, 1.0], [3.3, 1.6], [-1.1, 1.6]],
+        values: [0, 0, 0, 0, 0, 0, 1, 1]
+      },
+      Junction: {
+        vertices: [[-0.6, 0.67], [1.6, 0.67], [1.6, -0.35], [2.2, -0.35], [2.2, 2.29], [1.6, 2.29], [1.6, 1.27], [-0.6, 1.27]],
+        values: [0, 0, 0, 0.5, 0.5, 1, 1, 1]
+      }
+    };
+    const cornerBC = (values) => (i, t) => values[i] * (1 - t) + values[(i + 1) % values.length] * t;
+    // About M boundary samples, shared among the edges by length and, within
+    // each edge, clustered hard toward both corners, where the solution is
+    // singular. Measured against an independent fine check, this beats uniform
+    // spacing with half as many points (100 poles: 4e-4 with 400 clustered
+    // samples, 2e-2 with 800 uniform ones). With `uniform`, the spacing is even
+    // instead, as for the error check. Each edge starts at its corner, with the
+    // boundary data bc(i, t) at each sample.
+    const cluster = (s) => 0.5 - 0.5 * Math.cos(Math.PI * s);
+    // A point well inside the polygon, as far from its edges as a grid search
+    // finds. The exterior problem expands in powers of 1 / (z - c), so c must
+    // sit inside the polygon, and the centroid of a bent shape needn't.
+    function deepestPoint(vertices, n = 48) {
+      const xs = vertices.map(v => v[0]), ys = vertices.map(v => v[1]);
+      const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+      let best = null, bestD = -1;
+      for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
+        const p = [x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * j / n];
+        let inside = false, d = Infinity;
+        for (let k = 0, m = vertices.length; k < m; k++) {
+          const a = vertices[k], b = vertices[(k + 1) % m];
+          if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < a[0] + (p[1] - a[1]) / (b[1] - a[1]) * (b[0] - a[0])) inside = !inside;
+          const ex = b[0] - a[0], ey = b[1] - a[1];
+          const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / (ex * ex + ey * ey)));
+          d = Math.min(d, Math.hypot(p[0] - a[0] - ex * t, p[1] - a[1] - ey * t));
+        }
+        if (inside && d > bestD) { bestD = d; best = p; }
+      }
+      return best;
+    }
+    function sampleBoundary(vertices, bc, M, {uniform = false} = {}) {
+      const n = vertices.length;
+      let perimeter = 0;
+      for (let i = 0; i < n; i++) {
+        const [a, b] = [vertices[i], vertices[(i + 1) % n]];
+        perimeter += Math.hypot(b[0] - a[0], b[1] - a[1]);
+      }
+      const points = [], values = [];
+      for (let i = 0; i < n; i++) {
+        const [a, b] = [vertices[i], vertices[(i + 1) % n]];
+        const k = Math.max(4, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / perimeter * M));
+        for (let j = 0; j < k; j++) {
+          const t = uniform ? j / k : cluster(cluster(j / k));
+          points.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+          values.push(bc(i, t));
+        }
+      }
+      return {points, values};
+    }
+  </script>
+  <script id="54" type="module">
+    // Latest-wins solver: while one solve runs, further requests collapse into
+    // a single follow-up carrying the newest geometry.
+    const laplaceWorker = new Worker(new URL('./laplace-worker.js', import.meta.url), {type: 'module'});
+    invalidation.then(() => laplaceWorker.terminate());
+    const solver = {busy: false, queued: null, nextId: 0, onResult: null};
+    laplaceWorker.onmessage = (e) => {
+      solver.busy = false;
+      if (e.data.error) console.error(e.data.error);
+      else solver.onResult?.(e.data);
+      if (solver.queued) { const q = solver.queued; solver.queued = null; solveLaplace(q); }
+    };
+    function solveLaplace(request) {
+      if (solver.busy) { solver.queued = request; return; }
+      solver.busy = true;
+      laplaceWorker.postMessage({...request, id: solver.nextId++});
+    }
+  </script>
+  <script id="55" type="module">
+    const { device, canvasFormat } = await createWebGPUContext();
+  </script>
+  <script id="56" type="module">
+    // Mutable figure state shared by the cells below.
+    const lap = {
+      vertices: laplaceDuct.map(v => [...v]),
+      values: [...laplaceDuctValues], // u at each corner
+      mmax: 50,
+      poles: true,
+      dirty: true,
+      gpu: null      // bind group and data of the last solve
+    };
+  </script>
+  <script id="67" type="module">
+    const laplaceTheme = Generators.observe(observeTheme);
+  </script>
+  <script id="57" type="module">
+    const laplaceShader = /* wgsl */`
+      struct Params {
+        viewInverse: mat4x4<f32>,
+        center: vec2<f32>,
+        b0: vec2<f32>,
+        imCorr: f32,
+        vmin: f32,
+        vmax: f32,
+        exterior: f32,  // 1 if solved outside the polygon
+        pxPerUnit: f32,
+        nSmooth: u32,
+        nPoles: u32,
+        nVerts: u32,
+        showPoles: f32,
+        pad1: f32,
+        dpr: f32,
+        pad: f32,
+        bg: vec4<f32>,  // page background rgb, and 1 if the theme is dark
+      };
+      @group(0) @binding(0) var<uniform> P: Params;
+      @group(0) @binding(1) var<storage, read> smoothCoeffs: array<vec2<f32>>;
+      @group(0) @binding(2) var<storage, read> poles: array<vec2<f32>>;
+      @group(0) @binding(3) var<storage, read> singCoeffs: array<vec2<f32>>;
+      @group(0) @binding(4) var<storage, read> verts: array<vec2<f32>>;
+
+      ${createRectangularDomainColoringShaderWGSL()}
+
+      struct VSOut { @builtin(position) pos: vec4<f32>, @location(0) uv: vec2<f32> };
+
+      @vertex fn vs(@builtin(vertex_index) i: u32) -> VSOut {
+        let p = vec2<f32>(f32(i & 1u) * 2.0 - 1.0, f32(i >> 1u) * 2.0 - 1.0);
+        return VSOut(vec4<f32>(p, 0.0, 1.0), p);
+      }
+
+      // The fill colour for u: the soft colour wheel from plot-with-zoom's domain
+      // colouring (its rainbow(vec2(t, 0.5)), in domain-coloring.js there), a
+      // fitted map of low-order Fourier terms in the angle 2πt. It's cyclic, so
+      // the two ends of the range share a colour.
+      fn softWheel(t: f32) -> vec3<f32> {
+        let th = 6.28318530718 * t;
+        let c = cos(th);
+        let s = sin(th);
+        return clamp(
+          mat3x3<f32>(0.5230851, 0.56637411, 0.46725319,
+                      0.12769652, 0.14082407, 0.13691271,
+                      -0.25934743, -0.12121582, 0.2348705) * vec3<f32>(1.0, 0.0, s) +
+          mat3x3<f32>(0.3555664, -0.11472876, -0.01250831,
+                      0.15243126, -0.03668075, 0.0765231,
+                      -0.00192128, -0.01350681, -0.0036526) * vec3<f32>(c, s * c, c * c - s * s),
+          vec3<f32>(0.0), vec3<f32>(1.0));
+      }
+
+      fn cmul(a: vec2<f32>, b: vec2<f32>) -> vec2<f32> {
+        return vec2<f32>(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x);
+      }
+
+
+      @fragment fn fs(in: VSOut) -> @location(0) vec4<f32> {
+        let z = (P.viewInverse * vec4<f32>(in.uv, 0.0, 1.0)).xy;
+
+        // Signed distance to the boundary (negative inside) and inside test.
+        var inside = false;
+        var dmin = 1e20;
+        for (var i = 0u; i < P.nVerts; i++) {
+          let a = verts[i];
+          let b = verts[select(i + 1u, 0u, i + 1u == P.nVerts)];
+          let e = b - a;
+          let w = z - a;
+          let t = clamp(dot(w, e) / max(dot(e, e), 1e-20), 0.0, 1.0);
+          dmin = min(dmin, length(w - e * t));
+          if ((a.y <= z.y) != (b.y <= z.y)) {
+            if (z.x < a.x + (z.y - a.y) / (b.y - a.y) * (b.x - a.x)) { inside = !inside; }
+          }
+        }
+        let sd = select(dmin, -dmin, inside) * P.pxPerUnit;
+
+        // w(z) = Σ a_n (z - c)^n + Σ b_k / (z - p_k) + b0 + i·imCorr, u = Re w.
+        // For the exterior problem the series is in powers of 1 / (z - c).
+        let zc = z - P.center;
+        let dz = select(zc, vec2<f32>(zc.x, -zc.y) / dot(zc, zc), P.exterior > 0.5);
+        var pw = vec2<f32>(1.0, 0.0);
+        var w = P.b0 + vec2<f32>(0.0, P.imCorr);
+        for (var n = 0u; n < P.nSmooth; n++) {
+          w += cmul(smoothCoeffs[n], pw);
+          pw = cmul(pw, dz);
+        }
+        var poleDist = 1e20;
+        for (var k = 0u; k < P.nPoles; k++) {
+          let d = z - poles[k];
+          let r2 = dot(d, d);
+          w += cmul(singCoeffs[k], vec2<f32>(d.x, -d.y) / r2);
+          poleDist = min(poleDist, r2);
+        }
+        poleDist = sqrt(poleDist) * P.pxPerUnit;
+
+        // The conformal grid alone on the page background: level sets of u = Re w
+        // (streamlines, red) and v = Im w (equipotentials, blue).
+        let dark = P.bg.w;
+        let paper = P.bg.rgb;
+        let steps = 4.0;
+
+        // The solved domain: inside the polygon, or outside it for the exterior problem.
+        let insideMask = 1.0 - smoothstep(-0.75, 0.75, select(sd, -sd, P.exterior > 0.5));
+
+        // A fill of u under the contours, half strength over the page, from the
+        // smallest boundary value to the largest. By the maximum principle u stays
+        // within that range inside the domain.
+        let tint = softWheel(clamp((w.x - P.vmin) / max(P.vmax - P.vmin, 1e-6), 0.0, 1.0));
+        let base = mix(paper, tint, 0.5 * insideMask);
+
+        // Contour colours, sRGB, chosen in OKLCH for each theme and for each side
+        // of the boundary. Red and blue share a lightness, with modest chroma.
+        // Inside, they sit a little off the fill (OKLab L 0.79 to 0.88 on the light
+        // page, 0.40 to 0.51 on the dark): darker on light, lighter on dark.
+        // Outside, over the bare page, they're closer to it and greyer still.
+        let reIn = mix(vec3<f32>(0.759, 0.367, 0.331), vec3<f32>(0.937, 0.584, 0.555), dark); // oklch(0.60 0.13 27) / (0.76 0.11 25)
+        let imIn = mix(vec3<f32>(0.358, 0.499, 0.760), vec3<f32>(0.565, 0.696, 0.933), dark); // oklch(0.60 0.11 262) / (0.76 0.095 262)
+        let reOut = mix(vec3<f32>(0.916, 0.748, 0.726), vec3<f32>(0.354, 0.219, 0.207), dark); // oklch(0.84 0.05 27) / (0.38 0.05 25)
+        let imOut = mix(vec3<f32>(0.732, 0.797, 0.913), vec3<f32>(0.209, 0.261, 0.355), dark); // oklch(0.84 0.045 262) / (0.38 0.045 262)
+        // The domain colouring mixes grid colours in gamma-encoded space and
+        // decodes at the end, so encode them to come out as chosen.
+        let reG = pow(mix(reOut, reIn, insideMask), vec3<f32>(0.454));
+        let imG = pow(mix(imOut, imIn, insideMask), vec3<f32>(0.454));
+        let col = rectangularDomainColoring(
+          // Derivatives per device pixel, so line widths are device pixels.
+          vec4<f32>(w, rdcHypot(dpdx(w)), rdcHypot(dpdy(w))),
+          vec2<f32>(steps),      // steps
+          vec2<f32>(P.dpr),      // baseScale: spacing in CSS px, widths in device px
+          vec2<f32>(2.5, 2.5),   // gridOpacity (Re, Im): above 1 boosts the fainter octaves
+          0.0,                   // shadingOpacity: no checkerboard
+          1.5,                   // lineWidth
+          1.0,                   // lineFeather: a full device pixel, for smoother AA
+          reG,                   // gridColorRe: streamlines (on top)
+          imG,                   // gridColorIm: equipotentials
+          0.0,                   // phaseColoring
+          base                   // baseColor
+        ).rgb;
+
+        // Outside, the same rational function continued beyond the boundary, in
+        // its fainter colours, with its poles as dots.
+        let ink = mix(vec3<f32>(0.25), vec3<f32>(0.8), dark);
+        let poleDot = (1.0 - smoothstep(2.0, 3.0, poleDist)) * P.showPoles;
+        var c = mix(col, ink, poleDot * (1.0 - insideMask));
+
+        // The walls, in the fill colour for their boundary value, taken half way
+        // to black on a light page or white on a dark one so they stand out from
+        // the fill beside them.
+        let wallColor = mix(tint, vec3<f32>(dark), 0.5);
+        c = mix(c, vec3<f32>(0.5), 1.0 - smoothstep(0.5, 1.5, abs(sd)));
+        c = mix(c, wallColor, 1.0 - smoothstep(1.0, 2.0, abs(sd)));
+        return vec4<f32>(min(c, vec3<f32>(1.0)), 1.0);
+      }
+    `;
+
+    const shaderModule = device.createShaderModule({label: 'laplace', code: laplaceShader});
+    const laplacePipeline = device.createRenderPipeline({
+      layout: 'auto',
+      vertex: {module: shaderModule, entryPoint: 'vs'},
+      fragment: {module: shaderModule, entryPoint: 'fs', targets: [{format: canvasFormat}]},
+      primitive: {topology: 'triangle-strip'}
+    });
+
+    const laplaceParams = device.createBuffer({size: 144, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
+    invalidation.then(() => laplaceParams.destroy());
+  </script>
+  <script id="58" type="module">
+    const laplaceStack = createElementStack({
+      layers: [{
+        id: 'webgpu',
+        element: webgpuElement(device, canvasFormat, {pixelRatio: devicePixelRatio})
+      }, {
+        id: 'svg',
+        element: ({current, width, height}) =>
+          (current ? d3.select(current) : d3.create('svg'))
+            .attr('width', width)
+            .attr('height', height)
+            .node()
+      }]
+    });
+    laplaceStack.element.style.touchAction = 'none';
+
+    // Fixed x extent; createZoomableAxes derives y from the aspect ratio.
+    function laplaceScales(w, h) {
+      return {
+        x: d3.scaleLinear().domain([1.125 - 2.35, 1.125 + 2.35]).range([0, w]),
+        y: d3.scaleLinear().domain([0.97 - 2.35 * h / w, 0.97 + 2.35 * h / w]).range([h, 0])
+      };
+    }
+    const initialScales = laplaceScales(laplaceStack.width, laplaceStack.height);
+    const laplaceAxes = createZoomableAxes({
+      d3,
+      element: laplaceStack.elements.svg,
+      xScale: initialScales.x,
+      yScale: initialScales.y,
+      aspectRatio: 1,
+      scaleExtent: [0.25, 200],
+      onChange: () => {
+        lap.dirty = true;
+        laplaceStack.dispatchEvent(new CustomEvent('update'));
+      }
+    });
+  </script>
+  <script id="laplace-controls" type="module">
+    // The figure's controls, in one box that floats beside the figure when it's expanded.
+    const laplaceControls = html`<div id="laplace-controls"></div>`;
+    const laplaceShapeInput = Inputs.button(Object.entries(laplacePresets).map(([name, {vertices, values}]) => [name, () => {
+      lap.vertices = vertices.map(v => [...v]);
+      lap.values = [...values];
+      selectLaplaceCorner(null);
+      drawLaplaceHandles();
+      laplaceAxes.reset();
+      requestLaplaceSolve();
+    }]), {label: "Shape"});
+    // Inputs.button lays its buttons out in one row beside the label; give them
+    // a row of their own that wraps, so they fit the narrow floating panel.
+    const laplaceShapeRow = html`<div style="display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0">`;
+    laplaceShapeRow.append(...laplaceShapeInput.querySelectorAll('button'));
+    for (const b of laplaceShapeRow.children) b.style.margin = '0';
+    laplaceShapeInput.append(laplaceShapeRow);
+    laplaceControls.append(laplaceShapeInput);
+    // AAA with m support points has at most m - 1 poles, so the solver's mmax is
+    // one more than the number chosen here.
+    const laplaceMaxPolesInput = Inputs.radio([50, 100, 150], {label: "Max poles", value: 50});
+    laplaceControls.append(laplaceMaxPolesInput);
+    const laplaceMaxPoles = Generators.input(laplaceMaxPolesInput);
+    const laplaceExteriorInput = Inputs.radio(new Map([["Interior", false], ["Exterior", true]]), {label: "Region", value: false});
+    laplaceControls.append(laplaceExteriorInput);
+    const laplaceExterior = Generators.input(laplaceExteriorInput);
+    display(laplaceControls);
+  </script>
+  <script id="59" type="module">
+    const laplaceFigure = html`<figure style="margin:0">
+      ${laplaceStack.element}
+      <figcaption>Drag the corners. Click a corner to select it, then set its value with the slider or remove it with the trash button or the Delete key. Click an edge to add a corner. Scroll to zoom, drag to pan.</figcaption>
+    </figure>`;
+    display(expandable(laplaceFigure, {
+      id: 'laplace',
+      width: Math.min(width, 1000),
+      height: Math.min(width, 1000) * 0.62,
+      wide: true,
+      maxWidth: 1000,
+      controls: laplaceControls,
+      aspectRatio: 1 / 0.62,
+      onResize(el, w, h) {
+        laplaceStack.resize(w, h);
+        const s = laplaceScales(w, h);
+        laplaceAxes.updateScales(s.x, s.y);
+        // The stack starts at a placeholder size; centre the view once it is real.
+        if (!lap.centered) { laplaceAxes.reset(); lap.centered = true; }
+        lap.dirty = true;
+      }
+    }));
+  </script>
+  <script id="66" type="module">
+    const laplaceReadout = display(html`<p style="font-size:0.85em;opacity:0.75;min-height:2.6em"></p>`);
+  </script>
+  <script id="laplace-method" type="text/markdown">
+    The method is built on the remarkable [AAA algorithm](https://arxiv.org/abs/1612.00337) of Nakatsukasa, Sète and Trefethen. The paper presents a straightforward MATLAB program, but it's built on a number of linear algebra algorithms which are far from straightforward to implement from scratch. This includes the generalized eigenvalue problem, ${tex`\mathbf{A}\mathbf{x} = \lambda \mathbf{B}\mathbf{x}`} (`zggev` in LAPACK), a singular value decomposition (`zgesvd`), and least squares (`dgels`). In total, 105 BLAS and LAPACK routines come together to power the computation.
+  </script>
+  <script id="laplace-deps-data" type="text/x-typescript">
+    // Every BLAS / LAPACK routine in laplace-bundle.js, and which calls which,
+    // read from the bundle's own module graph by bundles/deps-graph.mjs.
+    import laplaceDeps from './deps-graph.json';
+    const laplaceDepsCount = laplaceDeps.nodes.length;
+    const laplaceEntryCount = laplaceDeps.nodes.filter((n: any) => n.entry).length;
+  </script>
+  <script id="laplace-deps-graph" type="text/x-typescript">
+    // Layered call graph, adapted from the Möbius strip notebook. The graph is a
+    // DAG, so a routine always sits below every routine that calls it. Routines
+    // the solver calls directly wear a ring; those nothing else calls sit in the
+    // top row, and the BLAS kernels settle toward the bottom.
+    {
+      const dark = laplaceTheme.isDark;
+      const PKG: any = {
+        blas:   { label: 'BLAS',   color: dark ? '#3987e5' : '#2a78d6' },
+        lapack: { label: 'LAPACK', color: dark ? '#c98500' : '#eda100' },
+      };
+      const BLURB: any = {
+        blas: 'Basic Linear Algebra Subprograms: the vector and matrix kernels everything else stands on',
+        lapack: 'Linear Algebra PACKage: factorizations, solvers and eigensolvers, built on BLAS',
+      };
+
+      const W = 1000, H = 720, PAD_X = 16, TOP = 46, BOT = 42;
+      const nodes = laplaceDeps.nodes.map((d: any) => ({ ...d }));
+      const byId = new Map<string, any>(nodes.map((n: any) => [n.id, n]));
+      const dag = laplaceDeps.edges;
+      const callees = new Map<string, string[]>(nodes.map((n: any) => [n.id, []]));
+      const callers = new Map<string, string[]>(nodes.map((n: any) => [n.id, []]));
+      for (const [a, b] of dag) { callees.get(a)!.push(b); callers.get(b)!.push(a); }
+
+      // Longest-path layering: a routine sits one row below its deepest caller.
+      const level = new Map<string, number>(nodes.map((n: any) => [n.id, 0]));
+      for (let i = 0; i < nodes.length; i++) {
+        let changed = false;
+        for (const [a, b] of dag) {
+          const want = level.get(a)! + 1;
+          if (want > level.get(b)!) { level.set(b, want); changed = true; }
+        }
+        if (!changed) break;
+      }
+      const maxLevel = Math.max(...level.values());
+      const rows: any[][] = Array.from({ length: maxLevel + 1 }, () => []);
+      for (const n of nodes) { n.level = level.get(n.id)!; rows[n.level].push(n); }
+
+      const spread = (row: any[]) => row.forEach((n, i) => { n.x = PAD_X + ((i + 0.5) * (W - 2 * PAD_X)) / row.length; });
+      for (const row of rows) { row.sort((a, b) => a.id.localeCompare(b.id)); spread(row); }
+
+      // Barycenter sweeps: order each row by the mean x of its neighbours in the
+      // adjacent row, to pull the edge crossings out.
+      const meanX = (ids: string[]) => (ids.length ? ids.reduce((s, id) => s + byId.get(id)!.x, 0) / ids.length : null);
+      for (let pass = 0; pass < 12; pass++) {
+        const down = pass % 2 === 0;
+        const order = down ? [...rows.keys()] : [...rows.keys()].reverse();
+        for (const L of order) {
+          const row = rows[L];
+          if (!row.length) continue;
+          const k = new Map(row.map((n) => [n.id, meanX(down ? callers.get(n.id)! : callees.get(n.id)!) ?? n.x]));
+          row.sort((a, b) => k.get(a.id)! - k.get(b.id)!);
+          spread(row);
+        }
+      }
+
+      const rowH = (H - TOP - BOT) / Math.max(1, maxLevel);
+      for (const n of nodes) n.y = TOP + n.level * rowH;
+      // Labels alternate above and below within a row, so neighbours get twice the room.
+      for (const row of rows) row.forEach((n, i) => { n.up = i % 2 === 0; });
+
+      const radius = (d: any) => (d.entry ? 7 : 4) + Math.sqrt(d.fanIn) * 1.5;
+      const edges = dag.map(([a, b]: any) => ({ s: byId.get(a)!, t: byId.get(b)! }));
+
+      const svg = d3.create('svg')
+        .attr('viewBox', `0 0 ${W} ${H}`)
+        .style('width', '100%').style('height', 'auto').style('display', 'block')
+        .style('font-family', 'var(--sans-serif, system-ui, sans-serif)');
+
+      const linkSel = svg.append('g')
+        .attr('fill', 'none').attr('stroke', 'currentColor')
+        .selectAll('path').data(edges).join('path')
+        .attr('d', (e: any) => {
+          const y1 = e.s.y + radius(e.s), y2 = e.t.y - radius(e.t), my = (y1 + y2) / 2;
+          return `M${e.s.x},${y1} C${e.s.x},${my} ${e.t.x},${my} ${e.t.x},${y2}`;
+        })
+        .attr('stroke-width', 0.7).attr('stroke-opacity', 0.14);
+
+      const nodeSel = svg.append('g')
+        .selectAll('a').data(nodes).join('a')
+        .attr('href', (d: any) => d.url).attr('target', '_blank').attr('rel', 'noopener')
+        .attr('transform', (d: any) => `translate(${d.x},${d.y})`)
+        .style('cursor', 'pointer');
+      nodeSel.append('circle').attr('r', 11).attr('fill', 'transparent');
+      nodeSel.append('circle')
+        .attr('r', radius)
+        .attr('fill', (d: any) => PKG[d.pkg].color)
+        .attr('stroke', 'var(--theme-background, #fff)').attr('stroke-width', 1);
+      // The routines the solver calls itself wear a detached ring.
+      nodeSel.filter((d: any) => !!d.entry).append('circle')
+        .attr('r', (d: any) => radius(d) + 4)
+        .attr('fill', 'none').attr('stroke', 'var(--theme-foreground, #111)').attr('stroke-width', 1.5);
+      nodeSel.append('text')
+        .text((d: any) => d.id)
+        .attr('text-anchor', 'middle')
+        .attr('y', (d: any) => (d.up ? -radius(d) - (d.entry ? 10 : 7) : radius(d) + (d.entry ? 19 : 16)))
+        .attr('font-size', (d: any) => (d.entry ? 17 : 14)).attr('font-weight', 600)
+        .attr('fill', 'var(--theme-foreground, #111)')
+        .attr('paint-order', 'stroke').attr('stroke', 'var(--theme-background, #fff)')
+        .attr('stroke-width', 2.5).attr('stroke-linejoin', 'round');
+
+      // Hover status. A fixed height with clipped single-line rows, so changing
+      // text never reflows the page out from under the cursor.
+      const line = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+      const status = html`<div style="height:4.65em;margin:0 0 0.4rem;font:13px/1.55 var(--sans-serif,system-ui,sans-serif);color:var(--theme-foreground-muted,#777);pointer-events:none"></div>`;
+      const l1 = html`<div style="${line}"></div>`;
+      const l2 = html`<div style="${line};color:var(--theme-foreground,#111)"></div>`;
+      const l3 = html`<div style="${line}"></div>`;
+      status.append(l1, l2, l3);
+
+      const fmt = (ids: string[]) => ids.slice().sort().map((s) => `<code>${s}</code>`).join(', ');
+      function resetStatus() {
+        l1.innerHTML = 'Hover a routine to isolate it. Click to open the translated source.';
+        l2.innerHTML = '';
+        l3.innerHTML = '';
+      }
+      function focus(d: any | null) {
+        if (!d) {
+          linkSel.attr('stroke-opacity', 0.14).attr('stroke-width', 0.7);
+          nodeSel.style('opacity', 1);
+          resetStatus();
+          return;
+        }
+        const outs = callees.get(d.id)!, ins = callers.get(d.id)!;
+        const near = new Set([d.id, ...outs, ...ins]);
+        nodeSel.style('opacity', (n: any) => (near.has(n.id) ? 1 : 0.1));
+        linkSel
+          .attr('stroke-opacity', (e: any) => (e.s.id === d.id || e.t.id === d.id ? 0.8 : 0.03))
+          .attr('stroke-width', (e: any) => (e.s.id === d.id || e.t.id === d.id ? 1.3 : 0.7));
+        l1.innerHTML = `<strong style="color:var(--theme-foreground,#111)">${d.id}</strong> &middot; ${PKG[d.pkg].label}`
+          + (d.entry ? ` &middot; called by the solver: ${d.entry}` : '');
+        l2.textContent = d.desc ?? '';
+        l3.innerHTML = [outs.length ? `calls ${fmt(outs)}` : '', ins.length ? `called by ${fmt(ins)}` : '']
+          .filter(Boolean).join(' &nbsp;|&nbsp; ');
+      }
+      resetStatus();
+      nodeSel.on('mouseenter', (_e: any, d: any) => focus(d)).on('mouseleave', () => focus(null));
+
+      // Legend. Each swatch is also a filter: hovering one isolates that library.
+      const counts: any = {};
+      for (const n of nodes) counts[n.pkg] = (counts[n.pkg] ?? 0) + 1;
+      function filterPkg(key: string | null) {
+        if (!key) { focus(null); return; }
+        nodeSel.style('opacity', (n: any) => (n.pkg === key ? 1 : 0.08));
+        linkSel
+          .attr('stroke-opacity', (e: any) => (e.s.pkg === key && e.t.pkg === key ? 0.5 : 0.03))
+          .attr('stroke-width', 0.7);
+        const entries = nodes.filter((n: any) => n.pkg === key && n.entry).map((n: any) => n.id);
+        l1.innerHTML = `<strong style="color:var(--theme-foreground,#111)">${PKG[key].label}</strong> &middot; ${counts[key]} routines`;
+        l2.textContent = BLURB[key];
+        l3.innerHTML = entries.length ? `called by the solver: ${fmt(entries)}` : '';
+      }
+      const legend = html`<div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 0.5rem;font:13px/1.4 var(--sans-serif,system-ui,sans-serif);color:var(--theme-foreground-muted,#777)"></div>`;
+      for (const key of ['blas', 'lapack']) {
+        const item = html`<span style="display:inline-flex;align-items:center;gap:6px;cursor:default"><span style="width:10px;height:10px;border-radius:50%;background:${PKG[key].color};display:inline-block"></span>${PKG[key].label} <strong style="color:var(--theme-foreground,#222)">${counts[key]}</strong></span>`;
+        item.addEventListener('mouseenter', () => filterPkg(key));
+        item.addEventListener('mouseleave', () => filterPkg(null));
+        legend.appendChild(item);
+      }
+      legend.appendChild(html`<span style="display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" style="display:block;overflow:visible"><circle cx="8" cy="8" r="3.4" fill="var(--theme-foreground-muted,#777)"/><circle cx="8" cy="8" r="6.4" fill="none" stroke="var(--theme-foreground,#222)" stroke-width="1.5"/></svg>called by the solver directly</span>`);
+
+      // width:100% keeps the figure from shrink-wrapping to the status text,
+      // which would resize the svg under the cursor and flicker the hover.
+      const fig = html`<figure style="margin:0 0 2rem;width:100%"></figure>`;
+      fig.append(legend, status, svg.node()!);
+      display(fig);
+    }
+  </script>
+  <script id="laplace-aaa-listing" type="text/markdown">
+    Below is the complete AAA routine, adapted from the original MATLAB, with one substantial change. It replaces the SVD at each step with an updated QR factorization and inverse iteration. The result is equivalent and much faster.
+
+    Prior to this version, I implemented the algorithm twice by hand, first in C++ using the [Eigen](https://libeigen.gitlab.io/) library. But Eigen didn't implement a suitable generalized eigenvalue solver, so I got stuck right at the very last step. When that didn't work, I looked at switching to [clapack](https://netlib.org/clapack/), a version of BLAS/LAPACK translated from Fortran to JavaScript. But this library turned out to skip the generalized eigenvalue solver as well.
+
+    George Stagg wrote a nice post in 2024, [Fortran on WebAssembly](https://gws.phd/posts/fortran_wasm/) about compiling the reference Netlib version to WebAssembly. This was kind of my last hope.
+
+    But, truth is, I didn't really want any of this. WebAssembly is great. Or more honestly for many cases, it's the only game in town. But there are different levels of granularity to choose from: do you implement the entire algorithm in a native language and only invoke it with JavaScript? Do you write a JavaScript driver which invokes individually-compiled and distributed BLAS/LAPACK routines? Do you compile a custom bundle which exposes the routines you need? And at any rate, this probably involves getting Docker and Emscripten up and running.
+
+    This 
+
+  
+
+  </script>
+  <script id="laplace-aaa-source" type="module">
+    // The AAA driver the solver runs, from blahpack's examples/aaa-pure.js
+    // (copied here by bundles/build.mjs).
+    // Shown like plot-with-zoom's code: cut off at 600 px under a fade, with
+    // an Expand button.
+    const aaaSource = await FileAttachment("aaa-source.txt").text();
+    const aaaBlock = md`\`\`\`\`js\n${aaaSource.trimEnd()}\n\`\`\`\``;
+    (aaaBlock.tagName === 'PRE' ? aaaBlock : aaaBlock.querySelector('pre')).classList.add('aaa-source');
+    display(aaaBlock);
+    collapseCodeBlocks({maxHeight: 600, selector: 'pre.aaa-source'});
+  </script>
+  <script id="60" type="module">
+    // Upload each solve to the GPU and report it.
+    function f32buf(pairs) {
+      const data = new Float32Array(pairs.flat());
+      const buf = device.createBuffer({size: Math.max(data.byteLength, 8), usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST});
+      device.queue.writeBuffer(buf, 0, data);
+      return buf;
+    }
+    solver.onResult = ({result, ms, request}) => {
+      const old = lap.gpu;
+      const buffers = [f32buf(result.smoothCoeffs), f32buf(result.poles), f32buf(result.singularCoeffs), f32buf(lap.solvedVertices)];
+      lap.gpu = {
+        buffers,
+        bindGroup: device.createBindGroup({
+          layout: laplacePipeline.getBindGroupLayout(0),
+          entries: [
+            {binding: 0, resource: {buffer: laplaceParams}},
+            ...buffers.map((buffer, i) => ({binding: i + 1, resource: {buffer}}))
+          ]
+        }),
+        result,
+        nVerts: lap.solvedVertices.length,
+        range: lap.solvedRange
+      };
+      old?.buffers.forEach(b => b.destroy());
+      lap.dirty = true;
+      laplaceReadout.textContent = `${result.smoothCoeffs.length} ${result.exterior ? 'terms in 1/(z − c)' : 'polynomial terms'} + ${result.poles.length} poles (of ${result.allPoles.length} from AAA), fit to ${result.M} boundary points; max error ${result.checkError.toExponential(1)} on ${result.checkPoints.toLocaleString()} points between them; solved in ${ms.toFixed(0)} ms.`;
+    };
+    invalidation.then(() => { solver.onResult = null; lap.gpu?.buffers.forEach(b => b.destroy()); lap.gpu = null; });
+
+    // Six clustered samples per pole: three per pole was not enough (the fit
+    // went wild between samples), and more than six gained little.
+    const SAMPLES_PER_POLE = 6;
+    const CHECK_POINTS = 4000;
+    function requestLaplaceSolve() {
+      const bc = cornerBC(lap.values);
+      const {points: boundary, values} = sampleBoundary(lap.vertices, bc, SAMPLES_PER_POLE * (lap.mmax - 1));
+      // The error is measured on a separate, evenly spaced sample, since the
+      // fit can be far worse between its own points than at them.
+      const check = sampleBoundary(lap.vertices, bc, CHECK_POINTS, {uniform: true});
+      lap.solvedVertices = lap.vertices.map(v => [...v]);
+      lap.solvedRange = d3.extent(values);
+      solveLaplace({boundary, values, vertices: lap.solvedVertices, check, options: {mmax: lap.mmax, ...(lap.exterior ? {interior: false, center: deepestPoint(lap.solvedVertices)} : {})}});
+    }
+  </script>
+  <script id="61" type="module">
+    // Corner handles and clickable edges. Clicking a corner selects it (and
+    // dragging moves it); a selected corner gets a small toolbar with a slider
+    // for its value and a delete button, and Delete or Backspace removes it.
+    // Clicking an edge inserts a corner. A captured pointer keeps a drag alive
+    // off the handle, and handles swallow mousedown so d3.zoom doesn't pan.
+    const handleLayer = d3.select(laplaceStack.elements.svg).selectAll('g.handles').data([0]).join('g').attr('class', 'handles');
+    const edgeLayer = handleLayer.selectAll('g.edges').data([0]).join('g').attr('class', 'edges');
+    // The theme's focus colour, nudged 10% toward pure blue. Mixed in oklch, since
+    // the dark theme's focus colour is an oklch colour outside sRGB.
+    const FOCUS = 'color-mix(in oklch, var(--theme-foreground-focus, #3b82f6) 90%, #00f)';
+    // Handles from a previous run of this cell lack the selection ring.
+    handleLayer.selectAll('g.handle').remove();
+    let drag = null;
+    let selected = null;
+
+    // Shortcuts: shift-click deletes (with a delete cursor while shift is held),
+    // and option-drag changes the value (with a vertical resize cursor).
+    const deleteCursor = `url("data:image/svg+xml,${encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="8" fill="#e5484d" stroke="#fff" stroke-width="1.5"/><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>'
+    )}") 10 10, not-allowed`;
+    let shiftHeld = false, altHeld = false;
+    const canDelete = () => lap.vertices.length > 3;
+    const handleCursor = () =>
+      drag?.mode === 'value' || altHeld ? 'ns-resize'
+        : shiftHeld && canDelete() ? deleteCursor
+        : 'move';
+    function setModifiers(e) {
+      const shift = !!e.shiftKey, alt = !!e.altKey;
+      if (shift === shiftHeld && alt === altHeld) return;
+      shiftHeld = shift; altHeld = alt;
+      handleLayer.selectAll('g.handle').style('cursor', handleCursor());
+    }
+    const clearModifiers = () => setModifiers({});
+
+    // Drop the value tag an earlier version of this cell drew while option-dragging.
+    handleLayer.selectAll('g.value-label').remove();
+    const U_PER_PIXEL = 1 / 150;
+    const U_MIN = -1, U_MAX = 2;
+
+    // Toolbar for the selected corner: a slider for u and a delete button. It
+    // sits in the stack's container above the svg, so the zoom never sees it.
+    const toolbar = html`<div class="laplace-corner-toolbar" style="
+        position:absolute; z-index:2; display:none; align-items:center; gap:6px;
+        padding:4px 6px; border-radius:6px; font:13px var(--sans-serif, system-ui, sans-serif);
+        color:var(--theme-foreground, #222); background:var(--theme-background, #fff);
+        border:1px solid var(--theme-foreground-faint, rgba(127,127,127,0.4));
+        box-shadow:0 2px 8px rgba(0,0,0,0.15); touch-action:none; user-select:none; white-space:nowrap">
+      <label style="display:flex;align-items:center;gap:6px;cursor:default">
+        <span><i>u</i> =</span>
+        <input type="range" min=${U_MIN} max=${U_MAX} step="0.01" style="width:110px;margin:0">
+        <output style="display:inline-block;width:3.2em;font-variant-numeric:tabular-nums"></output>
+      </label>
+      <button type="button" title="Delete corner (Delete)" aria-label="Delete corner" style="
+          display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;
+          border:none;border-radius:4px;background:transparent;color:inherit;cursor:pointer">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.5 6.5v4.5M9.5 6.5v4.5"/>
+        </svg>
+      </button>
+    </div>`;
+    const slider = toolbar.querySelector('input');
+    const readout = toolbar.querySelector('output');
+    const trash = toolbar.querySelector('button');
+    laplaceStack.element.appendChild(toolbar);
+    for (const type of ['pointerdown', 'mousedown', 'touchstart', 'wheel', 'dblclick']) {
+      toolbar.addEventListener(type, e => e.stopPropagation(), {passive: true});
+    }
+    trash.addEventListener('pointerenter', () => { if (!trash.disabled) trash.style.color = '#e5484d'; });
+    trash.addEventListener('pointerleave', () => { trash.style.color = ''; });
+
+    function placeToolbar() {
+      if (selected === null) { toolbar.style.display = 'none'; return; }
+      const [x, y] = lap.vertices[selected];
+      const px = laplaceAxes.xScale(x), py = laplaceAxes.yScale(y);
+      const W = laplaceStack.element.clientWidth, H = laplaceStack.element.clientHeight;
+      toolbar.style.display = 'flex';
+      const w = toolbar.offsetWidth, h = toolbar.offsetHeight;
+      // Below and to the right of the corner, flipped to stay inside the figure.
+      let left = px + 14, top = py + 14;
+      if (left + w > W - 4) left = px - 14 - w;
+      if (top + h > H - 4) top = py - 14 - h;
+      toolbar.style.left = `${Math.max(4, left)}px`;
+      toolbar.style.top = `${Math.max(4, top)}px`;
+    }
+    function syncToolbar() {
+      if (selected === null) { toolbar.style.display = 'none'; return; }
+      const u = lap.values[selected];
+      if (document.activeElement !== slider) slider.value = u;
+      readout.textContent = u.toFixed(2);
+      trash.disabled = !canDelete();
+      trash.style.opacity = canDelete() ? 1 : 0.35;
+      trash.style.cursor = canDelete() ? 'pointer' : 'not-allowed';
+      placeToolbar();
+    }
+    function selectLaplaceCorner(i) {
+      selected = i;
+      handleLayer.selectAll('g.handle').select('circle.ring').style('display', (d, j) => j === selected ? null : 'none');
+      syncToolbar();
+    }
+    function removeCorner(i) {
+      if (!canDelete()) return;
+      lap.vertices.splice(i, 1);
+      lap.values.splice(i, 1);
+      if (selected !== null) selected = selected === i ? null : selected - (selected > i);
+      drawLaplaceHandles();
+      requestLaplaceSolve();
+    }
+    slider.addEventListener('input', () => {
+      if (selected === null) return;
+      lap.values[selected] = +slider.value;
+      readout.textContent = lap.values[selected].toFixed(2);
+      requestLaplaceSolve();
+    });
+    slider.addEventListener('change', () => slider.blur());
+    trash.addEventListener('click', () => { if (selected !== null) removeCorner(selected); });
+
+    function drawLaplaceHandles() {
+      const pts = lap.vertices;
+      const sx = laplaceAxes.xScale, sy = laplaceAxes.yScale;
+      if (selected !== null && selected >= pts.length) selected = null;
+      edgeLayer.selectAll('line.edge').data(pts).join(enter => enter.append('line').attr('class', 'edge')
+          .attr('stroke', 'transparent').attr('stroke-width', 14).style('pointer-events', 'stroke').style('cursor', 'copy'))
+        .attr('x1', d => sx(d[0])).attr('y1', d => sy(d[1]))
+        .attr('x2', (d, i) => sx(pts[(i + 1) % pts.length][0])).attr('y2', (d, i) => sy(pts[(i + 1) % pts.length][1]));
+      const g = handleLayer.selectAll('g.handle').data(pts).join(enter => {
+        const h = enter.append('g').attr('class', 'handle');
+        h.append('circle').attr('r', 16).attr('fill', 'transparent').style('pointer-events', 'all');
+        h.append('circle').attr('class', 'ring').attr('r', 10).attr('fill', 'none')
+          .style('stroke', FOCUS).attr('stroke-width', 2).style('display', 'none');
+        h.append('circle').attr('class', 'dot').attr('r', 5.5).style('fill', FOCUS).attr('stroke', 'var(--theme-background, #fff)').attr('stroke-width', 1.5);
+        return h;
+      });
+      g.attr('transform', d => `translate(${sx(d[0])},${sy(d[1])})`)
+        .style('cursor', handleCursor());
+      g.select('circle.ring').style('display', (d, j) => j === selected ? null : 'none');
+      syncToolbar();
+    }
+    drawLaplaceHandles();
+    laplaceStack.addEventListener('update', drawLaplaceHandles);
+
+    const svgNode = laplaceStack.elements.svg;
+    const toWorld = (e) => {
+      const r = svgNode.getBoundingClientRect();
+      return [laplaceAxes.xScale.invert(e.clientX - r.left), laplaceAxes.yScale.invert(e.clientY - r.top)];
+    };
+    // A press on empty space that doesn't move (i.e. not a pan) deselects.
+    let background = null;
+    function onDown(e) {
+      if (drag) return;
+      let handle = e.target.closest?.('g.handle');
+      const edge = e.target.closest?.('line.edge');
+      let index;
+      if (handle) {
+        index = handleLayer.selectAll('g.handle').nodes().indexOf(handle);
+        if (e.shiftKey) {
+          removeCorner(index);
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        selectLaplaceCorner(index);
+        if (e.altKey) {
+          drag = {pointerId: e.pointerId, el: handle, index, mode: 'value', y0: e.clientY, u0: lap.values[index]};
+          try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+      } else if (edge) {
+        // Insert a corner at the nearest point of the edge, with u interpolated
+        // there so the boundary data is unchanged, then select and drag it.
+        const i = edgeLayer.selectAll('line.edge').nodes().indexOf(edge);
+        const n = lap.vertices.length, a = lap.vertices[i], b = lap.vertices[(i + 1) % n];
+        const p = toWorld(e), ex = b[0] - a[0], ey = b[1] - a[1];
+        const t = Math.min(1, Math.max(0, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / (ex * ex + ey * ey)));
+        index = i + 1;
+        lap.vertices.splice(index, 0, [a[0] + ex * t, a[1] + ey * t]);
+        lap.values.splice(index, 0, cornerBC(lap.values)(i, t));
+        selected = index;
+        drawLaplaceHandles();
+        handle = handleLayer.selectAll('g.handle').nodes()[index];
+        requestLaplaceSolve();
+      } else {
+        background = {pointerId: e.pointerId, x: e.clientX, y: e.clientY};
+        return;
+      }
+      drag = {pointerId: e.pointerId, el: handle, index};
+      try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    function onMove(e) {
+      if (!drag || e.pointerId !== drag.pointerId) return;
+      if (drag.mode === 'value') {
+        lap.values[drag.index] = drag.u0 + (drag.y0 - e.clientY) * U_PER_PIXEL;
+        syncToolbar();
+        requestLaplaceSolve();
+        e.preventDefault();
+        return;
+      }
+      lap.vertices[drag.index] = toWorld(e);
+      drawLaplaceHandles();
+      requestLaplaceSolve();
+      e.preventDefault();
+    }
+    function onEnd(e) {
+      if (background && e && e.pointerId === background.pointerId) {
+        if (e.type === 'pointerup' && Math.hypot(e.clientX - background.x, e.clientY - background.y) < 4) selectLaplaceCorner(null);
+        background = null;
+      }
+      if (!drag || (e && e.pointerId !== drag.pointerId)) return;
+      try { drag.el.releasePointerCapture(drag.pointerId); } catch (_) {}
+      drag = null;
+      handleLayer.selectAll('g.handle').style('cursor', handleCursor());
+    }
+    // Delete or Backspace removes the selected corner; Escape deselects. Keys
+    // typed into a text field elsewhere on the page are left alone.
+    function onKey(e) {
+      setModifiers(e);
+      if (e.type !== 'keydown' || selected === null) return;
+      const t = e.target;
+      if (t !== slider && (t.isContentEditable || /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === 'INPUT' && t.type !== 'range'))) return;
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        removeCorner(selected);
+        e.preventDefault();
+      } else if (e.key === 'Escape') {
+        selectLaplaceCorner(null);
+      }
+    }
+    const stopTouch = (e) => { if (e.target.closest?.('g.handle, line.edge')) e.stopPropagation(); };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKey);
+    window.addEventListener('blur', clearModifiers);
+    svgNode.addEventListener('pointermove', setModifiers);
+    svgNode.addEventListener('pointerdown', onDown);
+    svgNode.addEventListener('pointermove', onMove);
+    svgNode.addEventListener('pointerup', onEnd);
+    svgNode.addEventListener('pointercancel', onEnd);
+    svgNode.addEventListener('lostpointercapture', onEnd);
+    // d3.zoom listens for mousedown/touchstart on the svg; handles and edges swallow them.
+    handleLayer.node().addEventListener('mousedown', e => e.stopPropagation());
+    handleLayer.node().addEventListener('touchstart', stopTouch, {passive: true});
+    invalidation.then(() => {
+      toolbar.remove();
+      laplaceStack.removeEventListener('update', drawLaplaceHandles);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKey);
+      window.removeEventListener('blur', clearModifiers);
+      svgNode.removeEventListener('pointermove', setModifiers);
+      svgNode.removeEventListener('pointerdown', onDown);
+      svgNode.removeEventListener('pointermove', onMove);
+      svgNode.removeEventListener('pointerup', onEnd);
+      svgNode.removeEventListener('pointercancel', onEnd);
+      svgNode.removeEventListener('lostpointercapture', onEnd);
+    });
+  </script>
+  <script id="68" type="module">
+    lap.theme = laplaceTheme;
+    lap.dirty = true;
+  </script>
+  <script id="laplace-exterior-apply" type="module">
+    lap.exterior = laplaceExterior;
+    requestLaplaceSolve();
+  </script>
+  <script id="laplace-poles-apply" type="module">
+    lap.mmax = laplaceMaxPoles + 1;
+    requestLaplaceSolve();
+  </script>
+  <script id="62" type="module">
+    drawLaplaceHandles();
+    requestLaplaceSolve();
+  </script>
+  <script id="65" type="module">
+    // Render when something changed and the figure is visible.
+    const canvas = laplaceStack.elements.webgpu;
+    const gpuContext = canvas.value.context;
+    let visible = true;
+    const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) lap.dirty = true; });
+    io.observe(canvas);
+    const params = new ArrayBuffer(144);
+    const pf = new Float32Array(params), pu = new Uint32Array(params);
+
+    const loop = createFrameLoop(() => {
+      const g = lap.gpu;
+      if (!g || !visible || !lap.dirty) return;
+      lap.dirty = false;
+      const r = g.result;
+      const dpr = canvas.width / laplaceStack.width;
+      pf.set(laplaceAxes.viewInverse, 0);
+      pf[16] = r.center[0]; pf[17] = r.center[1];
+      pf[18] = r.b0[0]; pf[19] = r.b0[1];
+      pf[20] = r.imCorr;
+      pf[21] = g.range[0]; pf[22] = g.range[1];
+      pf[23] = r.exterior ? 1 : 0;
+      pf[24] = Math.abs(laplaceAxes.xRange[1] - laplaceAxes.xRange[0]) / Math.abs(laplaceAxes.xDomain[1] - laplaceAxes.xDomain[0]);
+      pu[25] = r.smoothCoeffs.length;
+      pu[26] = r.poles.length;
+      pu[27] = g.nVerts;
+      pf[28] = lap.poles ? 1 : 0;
+      pf[30] = dpr;
+      const bg = lap.theme?.background ?? [1, 1, 1];
+      pf.set([...bg, lap.theme?.isDark ? 1 : 0], 32);
+      device.queue.writeBuffer(laplaceParams, 0, params);
+
+      const vp = webgpuAxesViewport(laplaceAxes, dpr, canvas.height);
+      const encoder = device.createCommandEncoder();
+      const pass = encoder.beginRenderPass({
+        colorAttachments: [{view: gpuContext.getCurrentTexture().createView(), clearValue: {r: bg[0], g: bg[1], b: bg[2], a: 1}, loadOp: 'clear', storeOp: 'store'}]
+      });
+      pass.setViewport(vp.x, vp.y, vp.width, vp.height, 0, 1);
+      pass.setPipeline(laplacePipeline);
+      pass.setBindGroup(0, g.bindGroup);
+      pass.draw(4);
+      pass.end();
+      device.queue.submit([encoder.finish()]);
+    });
+    invalidation.then(() => { loop.cancel(); io.disconnect(); });
+  </script>
+</notebook>

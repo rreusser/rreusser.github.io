@@ -1,0 +1,12 @@
+description: "Real linear algebra in the browser with blahpack: dgesv, and Laplace's equation solved by AAA rational approximation and drawn in WebGPU"
+maxWidth: 640px
+tags:
+  - webgpu
+  - math
+  - pde
+hideFromIndex: true
+hideFromSearch: true
+seeAlso:
+  - mobius-strip
+  - hess-smith-panel-solver
+  - plot-with-zoom
