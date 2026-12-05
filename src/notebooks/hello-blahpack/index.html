@@ -1,16 +1,28 @@
 <!doctype html>
-<notebook theme="midnight">
+<notebook theme="air">
   <title>Hello, BLAHPACK</title>
   <script id="1" type="text/markdown">
     # Hello, BLAHPACK
   </script>
   <script id="9" type="text/markdown">
-    I'm excited. This work has been a _very_ long time coming. It's imperfect. [BLAHPACK](https://www.npmjs.com/package/@rreusser/blahpack), my nascent experiment for performing linear algebra—like, *real* linear algebra—inside the browser, is not where it should be, which is nestled deep inside the [Stdlib](https://github.com/stdlib-js/stdlib) library. But this is what I can do at the moment, and it's finally starting to work.
+    I'm excited. This work has been a _very_ long time coming. This post walks through usage of my nascent [BLAHPACK](https://www.npmjs.com/package/@rreusser/blahpack) library for performing linear algebra—like, *real* linear algebra—inside the browser. The cheeky name is a portmanteau of [BLAS](https://netlib.org/blas/) and [LAPACK](https://netlib.org/lapack/), mixed with the emotion of being a software engineer in 2026. LAPACK in particular is a sprawling library of almost two thousand highly nontrivial routines written with 80s era control flow, so the task is not straightforward.
+  </script>
+  <script id="78" type="text/markdown">
+    This is only the most recent in a long line of my attempts to produce a workable solution, if only for myself. First was the [scijs](https://github.com/scijs) project, but I can only devote so many weekends to reading textbooks and implementing the SVD by hand. Then, I tried compiling [Eigen to WebAssembly](https://observablehq.com/@rreusser/eigen) in the style of [linear-algebra-js](https://rohan-sawhney.github.io/linear-algebra-js/), but I didn't like the memory management WebAssembly entailed. I even just tried translating Fortran to JavaScript, first by hand and then programatically, contributing modules to [Stdlib](https://github.com/stdlib-js/stdlib) in the process, but the task proved too large.
+  </script>
+  <script id="79" type="text/markdown">
+    BLAHPACK outsources translation to an LLM. This should rightfully be viewed with great skepticism. Fortunately though, the reference implementation is the ideal oracle which allows the LLM to exhaustively guess, check, and iterate. It additionally uses a whole variety of strategies like linters, conformance checks, and mutations, i.e. injecting indexing and loop bound errors to ensure tests are nontrivial and can be made to _fail_.
+  </script>
+  <script id="80" type="text/markdown">
+    I view this library as a stopgap, something which is genuinely useful and increasingly robust, but something which, with continuing refinement, could eventually be pulled into [Stdlib](https://github.com/stdlib-js/stdlib). Even with LLMs, that's still a very large task, so I've published this library in the mean time.
+  </script>
+  <script id="81" type="text/markdown">
+    ## Basic usage
   </script>
   <script id="10" type="text/markdown">
     So let's do some linear algebra. We'll start by importing components of [@stdlib/ndarray](https://www.npmjs.com/package/@stdlib/ndarray), Stdlib's interface for n-dimensional arrays.
   </script>
-  <script id="2" type="text/x-tsx" pinned="">
+  <script id="2" type="module" pinned="">
     import array from "https://esm.sh/@stdlib/ndarray-array";
     import copy from "https://esm.sh/@stdlib/ndarray-copy";
   </script>
@@ -20,38 +32,25 @@
   <script id="8" type="text/x-typescript">
     display(texnd.block`\underbrace{${A}}_{\mathbf{A}} \mathbf{x} = \underbrace{${b}}_{\mathbf{b}}`);
   </script>
-  <script id="3" type="text/x-tsx" pinned="">
+  <script id="3" type="module" pinned="">
     const A = array( [ [ 4, 1, 2 ], [ 1, 3, 0 ], [ 2, 0, 5 ] ] );
     const b = array( [ [ 1 ], [ 2 ], [ 3 ] ] );
   </script>
   <script id="12" type="text/markdown">
     Here's the moment of truth. We import the ndarray inteface for the LAPACK function [`dgesv`](https://rreusser.github.io/blahpack/reference/lapack/dgesv.html) (that's <em>**d**ouble precision **ge**neral matrix **s**ol**v**e</em>) and solve it!
   </script>
-  <script id="13" type="text/x-tsx" pinned="">
+  <script id="13" type="module" pinned="">
     import dgesv from "npm:@rreusser/blahpack/lapack/dgesv/ndarray";
 
     const Alu = copy(A);
     const x = copy(b);
     dgesv(Alu, x);
   </script>
-  <script id="pre-14" type="text/x-typescript">
+  <script id="14" type="text/x-typescript">
     display(texnd.block`\mathbf{x} = ${x}`);
   </script>
   <script id="44" type="text/markdown">
-    It's not the most ergonomic for day today interactive usage, but the functions could be wrapped with convenience interfaces, and at any rate, your LLM agent will know exactly what to do with `dgesv`.
-  </script>
-  <script id="46" type="text/markdown">
-    ## What *are* BLAS and LAPACK?
-  </script>
-  <script id="16" type="text/markdown">
-    Let's back up for a moment. [BLAS](https://netlib.org/blas/) and [LAPACK](https://netlib.org/lapack/) are the bedrock of numerical computing. The reference implementations are written in Fortran and are still widely used to day in libraries like [NumPy](https://numpy.org). BLAS, *Basic Linear Algebra Subprograms*, was first released in 1979, LAPACK, *Linear Algebra PACKage*, in 1992.
-
-    BLAS is a streamlined library implementing vector, matrix-vector, and matrix-matrix operations, for example summing a vector of numbers or multiplying two matrices. LAPACK is a sprawling, complicated library implementing a variety of basic and advanced linear algebra algorithms.
-  </script>
-  <script id="40" type="text/markdown">
-    At present, I'm not aware of any library which exposes these libraries to JavaScript for straightforward usage. My approach, love it or hate it, has been to translate them to idiomatic JavaScript by way of LLMs, mostly Opus 5.5 and Fable 5.2. I've [written about this previously](/notebooks/mobius-strip/).
-
-    Throwing LLMs at tasks like this should be met with great skepticism, but the availability of reference Fortran enables exhaustive element-by-element comparison, and linting, fuzzing, and conformance checks lend further confidence in the accuracy, if not perfection, of the library. Again, take it or leave it. I didn't end up here because the alternatives worked. More about that below.
+    It's not the most ergonomic for day to day interactive usage, but the functions could be wrapped with convenience interfaces, and at any rate, your LLM agent will know exactly what to do with `dgesv`.
   </script>
   <script id="7" type="text/x-typescript" hidden="">
     const isNdarray = (v) => v && Array.isArray(v.shape) && typeof v.get === "function";
@@ -80,11 +79,13 @@
   <script id="50" type="text/markdown">
     ## Laplace's equation
   </script>
-  <script id="laplace-intro" type="text/markdown">
-    For something more substantial, we'll solve Laplace's equation, ${tex`\nabla^2 u = 0,`} using Stefano Costa's [AAA Laplace solver](https://arxiv.org/abs/2001.09439) algorithm. You can think of it like a glorified curve-fitting algorithm. The method fits a complex rational function to values tabulated along a boundary, and by discarding poles inside the boundary, we can obtain a complex analytic function whose real part solves Laplace's equation in that region. By discarding poles outside the region, we can solve for the exterior field instead.
-
-    The method requires a [generalized eigenvalue](https://en.wikipedia.org/wiki/Eigendecomposition_of_a_matrix#Generalized_eigenvalue_problem) solver and [singular value decomposition](https://en.wikipedia.org/wiki/Singular_value_decomposition), both of which are highly nontrivial to implement. I hear you, [ml.js](https://github.com/mljs/ml) has perfectly good eigenvalue and SVD solvers, but---no disrespect, I've used ml.js many times with great success!---the library doesn't implement the variety of algorithms I tend to find a need for in practice. This includes *generalized* (there's a difference!) eigenvalue and *tall* (huge performance difference!) SVD solvers.
-
+  <script id="51" type="text/markdown">
+    For something more substantial, we'll solve Laplace's equation, ${tex`\nabla^2 u = 0,`} using Stefano Costa's [AAA Laplace solver](https://arxiv.org/abs/2001.09439) algorithm. You can think of it like a glorified curve-fitting algorithm. The method fits a complex rational function to values tabulated along a boundary, and by discarding poles inside the boundary, we can obtain a complex analytic function whose real part solves Laplace's equation in that region. Conversely, by discarding poles outside the boundary, we can solve for the exterior field instead.
+  </script>
+  <script id="82" type="text/markdown">
+    The method requires a [generalized eigenvalue](https://en.wikipedia.org/wiki/Eigendecomposition_of_a_matrix#Generalized_eigenvalue_problem) solver and [singular value decomposition](https://en.wikipedia.org/wiki/Singular_value_decomposition), both of which are highly nontrivial to implement. I hear you, [ml.js](https://github.com/mljs/ml) has perfectly good eigenvalue and SVD solvers, but---no disrespect, I've used ml.js many times with great success!---the library only implements basic variants which are not sufficient for this task. This includes a *generalized* (there's a difference!) eigenvalue solver and the *tall* (huge performance difference!) SVD.
+  </script>
+  <script id="83" type="text/markdown">
     The figure below displays the resulting Laplace equation solver.
   </script>
   <script id="52" type="module">
@@ -426,7 +427,7 @@
       }
     });
   </script>
-  <script id="laplace-controls" type="module">
+  <script id="68" type="module">
     // The figure's controls, in one box that floats beside the figure when it's expanded.
     const laplaceControls = html`<div id="laplace-controls"></div>`;
     const laplaceShapeInput = Inputs.button(Object.entries(laplacePresets).map(([name, {vertices, values}]) => [name, () => {
@@ -480,17 +481,17 @@
   <script id="66" type="module">
     const laplaceReadout = display(html`<p style="font-size:0.85em;opacity:0.75;min-height:2.6em"></p>`);
   </script>
-  <script id="laplace-method" type="text/markdown">
-    The method is built on the remarkable [AAA algorithm](https://arxiv.org/abs/1612.00337) of Nakatsukasa, Sète and Trefethen. The paper presents a straightforward MATLAB program, but it's built on a number of linear algebra algorithms which are far from straightforward to implement from scratch. This includes the generalized eigenvalue problem, ${tex`\mathbf{A}\mathbf{x} = \lambda \mathbf{B}\mathbf{x}`} (`zggev` in LAPACK), a singular value decomposition (`zgesvd`), and least squares (`dgels`). In total, 105 BLAS and LAPACK routines come together to power the computation.
+  <script id="69" type="text/markdown">
+    The method is built on the remarkable [AAA algorithm](https://arxiv.org/abs/1612.00337) of Nakatsukasa, Sète and Trefethen. The paper presents a straightforward MATLAB program, but translating the operations to BLAS/LAPACK required the 105 routines illustrated below.
   </script>
-  <script id="laplace-deps-data" type="text/x-typescript">
+  <script id="70" type="text/x-typescript">
     // Every BLAS / LAPACK routine in laplace-bundle.js, and which calls which,
     // read from the bundle's own module graph by bundles/deps-graph.mjs.
     import laplaceDeps from './deps-graph.json';
     const laplaceDepsCount = laplaceDeps.nodes.length;
     const laplaceEntryCount = laplaceDeps.nodes.filter((n: any) => n.entry).length;
   </script>
-  <script id="laplace-deps-graph" type="text/x-typescript">
+  <script id="71" type="text/x-typescript">
     // Layered call graph, adapted from the Möbius strip notebook. The graph is a
     // DAG, so a routine always sits below every routine that calls it. Routines
     // the solver calls directly wear a ring; those nothing else calls sit in the
@@ -658,21 +659,12 @@
       display(fig);
     }
   </script>
-  <script id="laplace-aaa-listing" type="text/markdown">
+  <script id="72" type="text/markdown">
     Below is the complete AAA routine, adapted from the original MATLAB, with one substantial change. It replaces the SVD at each step with an updated QR factorization and inverse iteration. The result is equivalent and much faster.
 
-    Prior to this version, I implemented the algorithm twice by hand, first in C++ using the [Eigen](https://libeigen.gitlab.io/) library. But Eigen didn't implement a suitable generalized eigenvalue solver, so I got stuck right at the very last step. When that didn't work, I looked at switching to [clapack](https://netlib.org/clapack/), a version of BLAS/LAPACK translated from Fortran to JavaScript. But this library turned out to skip the generalized eigenvalue solver as well.
-
-    George Stagg wrote a nice post in 2024, [Fortran on WebAssembly](https://gws.phd/posts/fortran_wasm/) about compiling the reference Netlib version to WebAssembly. This was kind of my last hope.
-
-    But, truth is, I didn't really want any of this. WebAssembly is great. Or more honestly for many cases, it's the only game in town. But there are different levels of granularity to choose from: do you implement the entire algorithm in a native language and only invoke it with JavaScript? Do you write a JavaScript driver which invokes individually-compiled and distributed BLAS/LAPACK routines? Do you compile a custom bundle which exposes the routines you need? And at any rate, this probably involves getting Docker and Emscripten up and running.
-
-    This 
-
-  
-
+    The entire function was initially written by hand and then progressively cleaned up and optimized with Claude Code. Prior to this version, I implemented the algorithm twice by hand, first in C++ using the [Eigen](https://libeigen.gitlab.io/) library. But Eigen didn't implement a suitable generalized eigenvalue solver, so I got stuck right at the very last step. When that didn't work, I looked at switching to [clapack](https://netlib.org/clapack/), a version of BLAS/LAPACK programatically translated from Fortran to C. But this library turned out to skip the generalized eigenvalue solver as well. This motivated me to finally try translating the majority of LAPACK directly to JavaScript, yielding the [BLAHPACK](https://www.npmjs.com/package/@rreusser/blahpack) library.
   </script>
-  <script id="laplace-aaa-source" type="module">
+  <script id="73" type="module">
     // The AAA driver the solver runs, from blahpack's examples/aaa-pure.js
     // (copied here by bundles/build.mjs).
     // Shown like plot-with-zoom's code: cut off at 600 px under a fade, with
@@ -985,15 +977,15 @@
       svgNode.removeEventListener('lostpointercapture', onEnd);
     });
   </script>
-  <script id="68" type="module">
+  <script id="74" type="module">
     lap.theme = laplaceTheme;
     lap.dirty = true;
   </script>
-  <script id="laplace-exterior-apply" type="module">
+  <script id="75" type="module">
     lap.exterior = laplaceExterior;
     requestLaplaceSolve();
   </script>
-  <script id="laplace-poles-apply" type="module">
+  <script id="76" type="module">
     lap.mmax = laplaceMaxPoles + 1;
     requestLaplaceSolve();
   </script>
@@ -1046,5 +1038,11 @@
       device.queue.submit([encoder.finish()]);
     });
     invalidation.then(() => { loop.cancel(); io.disconnect(); });
+  </script>
+  <script id="77" type="text/markdown">
+    ## Conclusions 
+    Where does this leave us? It works quite well. It's maybe too early to break out the champagne just yet though. The library is still marked experimental, and I'm still tracking down a long tail of issues, both in correctness and consistency. I believe it's headed in the right direction though. I've wanted these libraries distributed in this manner for over a decade, and I'm not sure if this form of the library suits your needs, but it suits mine.
+
+    I don't know. Sometimes I have a crisis of conscience and wonder if I should be throwing LLMs at this rapid acceleration of technology. Would anyone even conceivably use this library, either for good or for evil? Would this be a triumph of effort if I'd translated it all by hand? Is it suspect because I haven't?
   </script>
 </notebook>
