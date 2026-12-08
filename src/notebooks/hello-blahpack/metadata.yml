@@ -1,0 +1,14 @@
+description: "Laplace's equation solved by AAA rational approximation and drawn in WebGPU"
+publishedAt: "December 8, 2026"
+maxWidth: 640px
+tags:
+  - webgpu
+  - math
+  - pde
+hideFromIndex: false
+hideFromSearch: false
+seeAlso:
+  - mobius-strip
+  - hess-smith-panel-solver
+  - plot-with-zoom
+observableUrl: https://observablehq.com/@rreusser/hello-blahpack

@@ -1,0 +1,1557 @@
+{
+ "nodes": [
+  {
+   "id": "daxpy",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/daxpy",
+   "fanIn": 1,
+   "desc": "Multiply a vector x by a constant and add the result to y."
+  },
+  {
+   "id": "dcopy",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dcopy",
+   "fanIn": 2,
+   "desc": "Copy a vector x to a vector y"
+  },
+  {
+   "id": "ddot",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/ddot",
+   "fanIn": 1,
+   "desc": "Compute the dot product of two double-precision floating-point vectors"
+  },
+  {
+   "id": "dgelq2",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dgelq2",
+   "fanIn": 1,
+   "desc": "Computes the LQ factorization of a general rectangular matrix using an unblocked algorithm"
+  },
+  {
+   "id": "dgelqf",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dgelqf",
+   "fanIn": 1,
+   "desc": "Compute the LQ factorization of a real matrix (blocked)"
+  },
+  {
+   "id": "dgels",
+   "pkg": "lapack",
+   "entry": "least-squares fits of the polynomial and pole coefficients",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dgels",
+   "fanIn": 0,
+   "desc": "Solves overdetermined or underdetermined systems for general matrices"
+  },
+  {
+   "id": "dgemm",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dgemm",
+   "fanIn": 1,
+   "desc": "Performs one of the matrix-matrix operations C := α·op(A)·op(B) + β·C"
+  },
+  {
+   "id": "dgemv",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dgemv",
+   "fanIn": 2,
+   "desc": "Performs one of the matrix-vector operations y := α·A·x + β·y, or y := α·Aᵀ·x + β·y"
+  },
+  {
+   "id": "dgeqr2",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dgeqr2",
+   "fanIn": 1,
+   "desc": "Computes the QR factorization of a general rectangular matrix using an unblocked algorithm"
+  },
+  {
+   "id": "dgeqrf",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dgeqrf",
+   "fanIn": 1,
+   "desc": "Compute QR factorization of a real matrix (blocked)."
+  },
+  {
+   "id": "dger",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dger",
+   "fanIn": 1,
+   "desc": "Perform the rank-1 update A := alpha*x*y**T + A."
+  },
+  {
+   "id": "disnan",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/disnan",
+   "fanIn": 1,
+   "desc": "Test if input is NaN"
+  },
+  {
+   "id": "dladiv",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dladiv",
+   "fanIn": 1,
+   "desc": "Perform safe complex division in real arithmetic"
+  },
+  {
+   "id": "dlamch",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlamch",
+   "fanIn": 16,
+   "desc": "Determine double-precision machine parameters"
+  },
+  {
+   "id": "dlange",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlange",
+   "fanIn": 1,
+   "desc": "Compute the value of the one norm, Frobenius norm, infinity norm, or largest absolute value of a matrix"
+  },
+  {
+   "id": "dlapy2",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlapy2",
+   "fanIn": 1,
+   "desc": "Returns sqrt(x2+y2)"
+  },
+  {
+   "id": "dlapy3",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlapy3",
+   "fanIn": 1,
+   "desc": "Returns sqrt(x2+y2+z2)"
+  },
+  {
+   "id": "dlarf",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlarf",
+   "fanIn": 4,
+   "desc": "Applies an elementary reflector to a general rectangular matrix"
+  },
+  {
+   "id": "dlarfb",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlarfb",
+   "fanIn": 4,
+   "desc": "Applies a block reflector or its transpose to a general rectangular matrix"
+  },
+  {
+   "id": "dlarfg",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlarfg",
+   "fanIn": 2,
+   "desc": "Generates an elementary reflector (Householder matrix)"
+  },
+  {
+   "id": "dlarft",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlarft",
+   "fanIn": 4,
+   "desc": "Forms the triangular factor T of a block reflector H = I - vtvH"
+  },
+  {
+   "id": "dlartg",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlartg",
+   "fanIn": 1,
+   "desc": "Generates a plane rotation with real cosine and real sine"
+  },
+  {
+   "id": "dlas2",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlas2",
+   "fanIn": 2,
+   "desc": "Computes singular values of a 2-by-2 triangular matrix"
+  },
+  {
+   "id": "dlascl",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlascl",
+   "fanIn": 3,
+   "desc": "Scale a matrix by CTO/CFROM with overflow protection"
+  },
+  {
+   "id": "dlaset",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlaset",
+   "fanIn": 1,
+   "desc": "Initializes the off-diagonal elements and the diagonal elements of a matrix to given values"
+  },
+  {
+   "id": "dlasq1",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlasq1",
+   "fanIn": 1,
+   "desc": "Computes the singular values of a real square bidiagonal matrix"
+  },
+  {
+   "id": "dlasq2",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlasq2",
+   "fanIn": 1,
+   "desc": "Computes all the eigenvalues of the symmetric positive definite tridiagonal matrix associated with the qd Array Z to high relative accuracy"
+  },
+  {
+   "id": "dlasq3",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlasq3",
+   "fanIn": 1,
+   "desc": "Checks for deflation, computes a shift and calls dqds"
+  },
+  {
+   "id": "dlasq4",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlasq4",
+   "fanIn": 1,
+   "desc": "Computes an approximation to the smallest eigenvalue using values of d from the previous transform"
+  },
+  {
+   "id": "dlasq5",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlasq5",
+   "fanIn": 1,
+   "desc": "Compute one dqds transform with shift"
+  },
+  {
+   "id": "dlasq6",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlasq6",
+   "fanIn": 1,
+   "desc": "Compute one dqds transform without shift"
+  },
+  {
+   "id": "dlasrt",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlasrt",
+   "fanIn": 2,
+   "desc": "Sorts numbers in increasing or decreasing order"
+  },
+  {
+   "id": "dlassq",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlassq",
+   "fanIn": 1,
+   "desc": "Return an updated sum of squares represented in scaled form"
+  },
+  {
+   "id": "dlasv2",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlasv2",
+   "fanIn": 1,
+   "desc": "Compute SVD of a 2-by-2 triangular matrix"
+  },
+  {
+   "id": "dnrm2",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dnrm2",
+   "fanIn": 1,
+   "desc": "Compute the Euclidean norm of a real vector."
+  },
+  {
+   "id": "dorm2r",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dorm2r",
+   "fanIn": 1,
+   "desc": "Multiplies a general matrix by the orthogonal matrix from a QR factorization determined by sgeqrf (unblocked algorithm)"
+  },
+  {
+   "id": "dorml2",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dorml2",
+   "fanIn": 1,
+   "desc": "Multiplies a general matrix by the orthogonal matrix from a LQ factorization determined by sgelqf (unblocked algorithm)"
+  },
+  {
+   "id": "dormlq",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dormlq",
+   "fanIn": 1,
+   "desc": "Multiplies a general real matrix by the orthogonal matrix Q (or its transpose) from an LQ factorization"
+  },
+  {
+   "id": "dormqr",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dormqr",
+   "fanIn": 1,
+   "desc": "Multiplies a general real matrix by the orthogonal matrix Q (or its transpose) from a QR factorization"
+  },
+  {
+   "id": "dscal",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dscal",
+   "fanIn": 2,
+   "desc": "Multiply a double-precision floating-point vector by a constant"
+  },
+  {
+   "id": "dtrmm",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dtrmm",
+   "fanIn": 1,
+   "desc": "Performs one of the matrix-matrix operations B := α·op(A)·B, or B := α·B·op(A)"
+  },
+  {
+   "id": "dtrmv",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dtrmv",
+   "fanIn": 1,
+   "desc": "Performs one of the matrix-vector operations x := A·x, or x := Aᵀ·x"
+  },
+  {
+   "id": "dtrsm",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dtrsm",
+   "fanIn": 1,
+   "desc": "Solves one of the matrix equations op(A)·X = α·B, or X·op(A) = α·B"
+  },
+  {
+   "id": "dtrtrs",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dtrtrs",
+   "fanIn": 1,
+   "desc": "Solves a triangular system of the form A·X = B or Aᵀ·X = B"
+  },
+  {
+   "id": "dznrm2",
+   "pkg": "blas",
+   "entry": "QR updates and inverse iteration",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dznrm2",
+   "fanIn": 1,
+   "desc": "Compute the Euclidean norm of a complex double-precision floating-point vector"
+  },
+  {
+   "id": "ieeeck",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/ieeeck",
+   "fanIn": 1,
+   "desc": "Checks whether infinity and NaN arithmetic is safe."
+  },
+  {
+   "id": "iladlc",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/iladlc",
+   "fanIn": 1,
+   "desc": "Find the last non-zero column of a real matrix."
+  },
+  {
+   "id": "iladlr",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/iladlr",
+   "fanIn": 1,
+   "desc": "Find the last non-zero row of a real matrix."
+  },
+  {
+   "id": "ilaenv",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/ilaenv",
+   "fanIn": 16,
+   "desc": "Returns problem-dependent parameters for the local environment."
+  },
+  {
+   "id": "ilazlc",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/ilazlc",
+   "fanIn": 1,
+   "desc": "Scan a complex matrix for its last non-zero column"
+  },
+  {
+   "id": "ilazlr",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/ilazlr",
+   "fanIn": 1,
+   "desc": "Scan a complex matrix for its last non-zero row"
+  },
+  {
+   "id": "iparmq",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/iparmq",
+   "fanIn": 1,
+   "desc": "Returns the tuning parameters of the multishift QR algorithm."
+  },
+  {
+   "id": "izamax",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/izamax",
+   "fanIn": 1,
+   "desc": "Finds the index of the first element having maximum |Re(.)| + |Im(.)|"
+  },
+  {
+   "id": "zaxpy",
+   "pkg": "blas",
+   "entry": "QR updates",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/zaxpy",
+   "fanIn": 0,
+   "desc": "Constant times a vector plus a vector"
+  },
+  {
+   "id": "zbdsqr",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zbdsqr",
+   "fanIn": 1,
+   "desc": "Compute SVD of a real bidiagonal matrix"
+  },
+  {
+   "id": "zcopy",
+   "pkg": "blas",
+   "entry": "QR updates",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/zcopy",
+   "fanIn": 1,
+   "desc": "Copy a complex double-precision vector"
+  },
+  {
+   "id": "zdrot",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/zdrot",
+   "fanIn": 1,
+   "desc": "Applies a plane rotation"
+  },
+  {
+   "id": "zdscal",
+   "pkg": "blas",
+   "entry": "QR updates",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/zdscal",
+   "fanIn": 4,
+   "desc": "Scale a complex double-precision vector by a double-precision constant."
+  },
+  {
+   "id": "zgebd2",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zgebd2",
+   "fanIn": 1,
+   "desc": "Reduces a general matrix to bidiagonal form using an unblocked algorithm"
+  },
+  {
+   "id": "zgebrd",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zgebrd",
+   "fanIn": 1,
+   "desc": "Reduces a general complex M-by-N matrix A to upper or lower bidiagonal form B by a unitary transformation: Qᴴ·A·P = B"
+  },
+  {
+   "id": "zgelq2",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zgelq2",
+   "fanIn": 1,
+   "desc": "Computes the LQ factorization of a general rectangular matrix using an unblocked algorithm"
+  },
+  {
+   "id": "zgelqf",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zgelqf",
+   "fanIn": 1,
+   "desc": "Compute LQ factorization of a complex matrix (blocked)"
+  },
+  {
+   "id": "zgemm",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/zgemm",
+   "fanIn": 4,
+   "desc": "Performs one of the matrix-matrix operations C := α·op(A)·op(B) + β·C"
+  },
+  {
+   "id": "zgemv",
+   "pkg": "blas",
+   "entry": "QR updates and rational function evaluation",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/zgemv",
+   "fanIn": 4,
+   "desc": "Performs one of the matrix-vector operations y := α·A·x + β·y, or y := α·Aᵀ·x + β·y, or y := α·Aᴴ·x + β·y"
+  },
+  {
+   "id": "zgeqr2",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zgeqr2",
+   "fanIn": 1,
+   "desc": "Computes the QR factorization of a general rectangular matrix using an unblocked algorithm"
+  },
+  {
+   "id": "zgeqrf",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zgeqrf",
+   "fanIn": 2,
+   "desc": "Compute a QR factorization of a complex matrix (blocked algorithm)."
+  },
+  {
+   "id": "zgerc",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/zgerc",
+   "fanIn": 1,
+   "desc": "Performs the rank 1 operation A := α·x·yᴴ + A"
+  },
+  {
+   "id": "zgesvd",
+   "pkg": "lapack",
+   "entry": "AAA weights, when inverse iteration does not converge",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zgesvd",
+   "fanIn": 0,
+   "desc": "Computes the singular value decomposition (SVD) for general matrices"
+  },
+  {
+   "id": "zggbak",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zggbak",
+   "fanIn": 1,
+   "desc": "Back-transform eigenvectors of a balanced pair of matrices."
+  },
+  {
+   "id": "zggbal",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zggbal",
+   "fanIn": 1,
+   "desc": "Balance a pair of complex general matrices for the generalized eigenvalue problem."
+  },
+  {
+   "id": "zggev",
+   "pkg": "lapack",
+   "entry": "poles of the AAA rational function",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zggev",
+   "fanIn": 0,
+   "desc": "Compute the generalized eigenvalues and optionally the eigenvectors of a complex matrix pair (A, B)."
+  },
+  {
+   "id": "zgghrd",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zgghrd",
+   "fanIn": 1,
+   "desc": "Reduces a pair of complex matrices (A,B) to generalized upper Hessenberg form using unitary transformations"
+  },
+  {
+   "id": "zhgeqz",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zhgeqz",
+   "fanIn": 1,
+   "desc": "Computes the eigenvalues of a complex matrix pair (H,T)"
+  },
+  {
+   "id": "zlabrd",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlabrd",
+   "fanIn": 1,
+   "desc": "Reduces the first nb rows and columns of a general matrix to a bidiagonal form"
+  },
+  {
+   "id": "zlacgv",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlacgv",
+   "fanIn": 6,
+   "desc": "Conjugate a complex vector in-place"
+  },
+  {
+   "id": "zlacpy",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlacpy",
+   "fanIn": 2,
+   "desc": "Copy all or part of a complex matrix"
+  },
+  {
+   "id": "zladiv",
+   "pkg": "lapack",
+   "entry": "pole locations from the eigenvalues",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zladiv",
+   "fanIn": 2,
+   "desc": "Perform complex division using dladiv"
+  },
+  {
+   "id": "zlange",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlange",
+   "fanIn": 2,
+   "desc": "Compute the value of a matrix norm"
+  },
+  {
+   "id": "zlanhs",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlanhs",
+   "fanIn": 1,
+   "desc": "Returns the value of the 1-norm, Frobenius norm, infinity-norm, or the largest absolute value of any element of an upper Hessenberg matrix"
+  },
+  {
+   "id": "zlarf",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlarf",
+   "fanIn": 7,
+   "desc": "Applies an elementary reflector to a general rectangular matrix"
+  },
+  {
+   "id": "zlarfb",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlarfb",
+   "fanIn": 6,
+   "desc": "Applies a block reflector or its conjugate-transpose to a general rectangular matrix"
+  },
+  {
+   "id": "zlarfg",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlarfg",
+   "fanIn": 4,
+   "desc": "Generates an elementary reflector (Householder matrix)"
+  },
+  {
+   "id": "zlarft",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlarft",
+   "fanIn": 6,
+   "desc": "Forms the triangular factor T of a block reflector H = I - vtvH"
+  },
+  {
+   "id": "zlartg",
+   "pkg": "lapack",
+   "entry": "QR row deletion",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlartg",
+   "fanIn": 2,
+   "desc": "Generate a complex Givens plane rotation"
+  },
+  {
+   "id": "zlascl",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlascl",
+   "fanIn": 2,
+   "desc": "Multiplies a general rectangular matrix by a real scalar defined as cto/cfrom"
+  },
+  {
+   "id": "zlaset",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlaset",
+   "fanIn": 4,
+   "desc": "Initializes the off-diagonal elements and the diagonal elements of a matrix to given values"
+  },
+  {
+   "id": "zlasr",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlasr",
+   "fanIn": 1,
+   "desc": "Apply a sequence of plane rotations to a complex matrix"
+  },
+  {
+   "id": "zlassq",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlassq",
+   "fanIn": 2,
+   "desc": "Update a sum of squares represented in scaled form"
+  },
+  {
+   "id": "zrot",
+   "pkg": "lapack",
+   "entry": "QR row deletion",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zrot",
+   "fanIn": 2,
+   "desc": "Applies a plane rotation with real cosine and complex sine to a pair of complex vectors"
+  },
+  {
+   "id": "zscal",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/zscal",
+   "fanIn": 5,
+   "desc": "Scale a complex double-precision vector by a complex constant"
+  },
+  {
+   "id": "zswap",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/zswap",
+   "fanIn": 3,
+   "desc": "Interchange two complex double-precision vectors."
+  },
+  {
+   "id": "ztgevc",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/ztgevc",
+   "fanIn": 1,
+   "desc": "Compute eigenvectors of a pair of complex upper triangular matrices"
+  },
+  {
+   "id": "ztrmm",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/ztrmm",
+   "fanIn": 1,
+   "desc": "Performs one of the matrix-matrix operations B := α·op(A)·B, or B := α·B·op(A)"
+  },
+  {
+   "id": "ztrmv",
+   "pkg": "blas",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/ztrmv",
+   "fanIn": 1,
+   "desc": "Performs one of the matrix-vector operations x := A·x, or x := Aᵀ·x, or x := Aᴴ·x"
+  },
+  {
+   "id": "ztrsv",
+   "pkg": "blas",
+   "entry": "AAA weights by inverse iteration",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/ztrsv",
+   "fanIn": 0,
+   "desc": "Solves one of the systems of equations A·x = b, or Aᵀ·x = b, or Aᴴ·x = b"
+  },
+  {
+   "id": "zung2r",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zung2r",
+   "fanIn": 1,
+   "desc": "Generates an m by n complex matrix Q with orthonormal columns, which is defined as the first n columns of a product of k elementary reflectors of order m Q = H(1) H(2)"
+  },
+  {
+   "id": "zungbr",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zungbr",
+   "fanIn": 1,
+   "desc": "Generates one of the complex unitary matrices Q or Pᴴ determined by ZGEBRD when reducing a complex matrix A to bidiagonal form: A = Q·B·Pᴴ"
+  },
+  {
+   "id": "zungl2",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zungl2",
+   "fanIn": 1,
+   "desc": "Generates all or part of the unitary matrix Q from an LQ factorization determined by cgelqf (unblocked algorithm)"
+  },
+  {
+   "id": "zunglq",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zunglq",
+   "fanIn": 2,
+   "desc": "Generates an M-by-N complex matrix Q with orthonormal rows, which is defined as the first M rows of a product of K elementary reflectors of order N Q = H(k)ᴴ"
+  },
+  {
+   "id": "zungqr",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zungqr",
+   "fanIn": 3,
+   "desc": "Generates an M-by-N complex matrix Q with orthonormal columns, which is defined as the first N columns of a product of K elementary reflectors of order M Q = H(1) H(2)"
+  },
+  {
+   "id": "zunm2r",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zunm2r",
+   "fanIn": 1,
+   "desc": "Multiplies a general matrix by the unitary matrix from a QR factorization determined by cgeqrf (unblocked algorithm)"
+  },
+  {
+   "id": "zunmbr",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zunmbr",
+   "fanIn": 1,
+   "desc": "Multiplies a general matrix by the unitary matrix Q or P from a bidiagonal reduction"
+  },
+  {
+   "id": "zunml2",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zunml2",
+   "fanIn": 1,
+   "desc": "Multiplies a general matrix by the unitary matrix from a LQ factorization determined by cgelqf (unblocked algorithm)"
+  },
+  {
+   "id": "zunmlq",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zunmlq",
+   "fanIn": 1,
+   "desc": "Multiplies a general complex matrix by the unitary matrix Q (or its conjugate transpose) from an LQ factorization"
+  },
+  {
+   "id": "zunmqr",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zunmqr",
+   "fanIn": 2,
+   "desc": "Multiplies a general complex matrix by the unitary matrix Q (or its conjugate transpose) from a QR factorization"
+  }
+ ],
+ "edges": [
+  [
+   "dgelq2",
+   "dlarf"
+  ],
+  [
+   "dgelq2",
+   "dlarfg"
+  ],
+  [
+   "dgelqf",
+   "dgelq2"
+  ],
+  [
+   "dgelqf",
+   "dlarfb"
+  ],
+  [
+   "dgelqf",
+   "dlarft"
+  ],
+  [
+   "dgelqf",
+   "ilaenv"
+  ],
+  [
+   "dgels",
+   "dgelqf"
+  ],
+  [
+   "dgels",
+   "dgeqrf"
+  ],
+  [
+   "dgels",
+   "dlamch"
+  ],
+  [
+   "dgels",
+   "dlange"
+  ],
+  [
+   "dgels",
+   "dlascl"
+  ],
+  [
+   "dgels",
+   "dlaset"
+  ],
+  [
+   "dgels",
+   "dormlq"
+  ],
+  [
+   "dgels",
+   "dormqr"
+  ],
+  [
+   "dgels",
+   "dtrtrs"
+  ],
+  [
+   "dgels",
+   "ilaenv"
+  ],
+  [
+   "dgeqr2",
+   "dlarf"
+  ],
+  [
+   "dgeqr2",
+   "dlarfg"
+  ],
+  [
+   "dgeqrf",
+   "dgeqr2"
+  ],
+  [
+   "dgeqrf",
+   "dlarfb"
+  ],
+  [
+   "dgeqrf",
+   "dlarft"
+  ],
+  [
+   "dgeqrf",
+   "ilaenv"
+  ],
+  [
+   "dladiv",
+   "dlamch"
+  ],
+  [
+   "dlange",
+   "dlassq"
+  ],
+  [
+   "dlarf",
+   "dgemv"
+  ],
+  [
+   "dlarf",
+   "dger"
+  ],
+  [
+   "dlarf",
+   "iladlc"
+  ],
+  [
+   "dlarf",
+   "iladlr"
+  ],
+  [
+   "dlarfb",
+   "dcopy"
+  ],
+  [
+   "dlarfb",
+   "dgemm"
+  ],
+  [
+   "dlarfb",
+   "dtrmm"
+  ],
+  [
+   "dlarfg",
+   "dlamch"
+  ],
+  [
+   "dlarfg",
+   "dlapy2"
+  ],
+  [
+   "dlarfg",
+   "dnrm2"
+  ],
+  [
+   "dlarfg",
+   "dscal"
+  ],
+  [
+   "dlarft",
+   "dgemv"
+  ],
+  [
+   "dlarft",
+   "dtrmv"
+  ],
+  [
+   "dlascl",
+   "dlamch"
+  ],
+  [
+   "dlasq1",
+   "dcopy"
+  ],
+  [
+   "dlasq1",
+   "dlamch"
+  ],
+  [
+   "dlasq1",
+   "dlas2"
+  ],
+  [
+   "dlasq1",
+   "dlascl"
+  ],
+  [
+   "dlasq1",
+   "dlasq2"
+  ],
+  [
+   "dlasq1",
+   "dlasrt"
+  ],
+  [
+   "dlasq2",
+   "dlamch"
+  ],
+  [
+   "dlasq2",
+   "dlasq3"
+  ],
+  [
+   "dlasq2",
+   "dlasrt"
+  ],
+  [
+   "dlasq2",
+   "ilaenv"
+  ],
+  [
+   "dlasq3",
+   "disnan"
+  ],
+  [
+   "dlasq3",
+   "dlamch"
+  ],
+  [
+   "dlasq3",
+   "dlasq4"
+  ],
+  [
+   "dlasq3",
+   "dlasq5"
+  ],
+  [
+   "dlasq3",
+   "dlasq6"
+  ],
+  [
+   "dlasq6",
+   "dlamch"
+  ],
+  [
+   "dorm2r",
+   "dlarf"
+  ],
+  [
+   "dorml2",
+   "dlarf"
+  ],
+  [
+   "dormlq",
+   "dlarfb"
+  ],
+  [
+   "dormlq",
+   "dlarft"
+  ],
+  [
+   "dormlq",
+   "dorml2"
+  ],
+  [
+   "dormlq",
+   "ilaenv"
+  ],
+  [
+   "dormqr",
+   "dlarfb"
+  ],
+  [
+   "dormqr",
+   "dlarft"
+  ],
+  [
+   "dormqr",
+   "dorm2r"
+  ],
+  [
+   "dormqr",
+   "ilaenv"
+  ],
+  [
+   "dtrtrs",
+   "dtrsm"
+  ],
+  [
+   "ilaenv",
+   "ieeeck"
+  ],
+  [
+   "ilaenv",
+   "iparmq"
+  ],
+  [
+   "zbdsqr",
+   "dlamch"
+  ],
+  [
+   "zbdsqr",
+   "dlartg"
+  ],
+  [
+   "zbdsqr",
+   "dlas2"
+  ],
+  [
+   "zbdsqr",
+   "dlasq1"
+  ],
+  [
+   "zbdsqr",
+   "dlasv2"
+  ],
+  [
+   "zbdsqr",
+   "zdrot"
+  ],
+  [
+   "zbdsqr",
+   "zdscal"
+  ],
+  [
+   "zbdsqr",
+   "zlasr"
+  ],
+  [
+   "zbdsqr",
+   "zswap"
+  ],
+  [
+   "zgebd2",
+   "zlacgv"
+  ],
+  [
+   "zgebd2",
+   "zlarf"
+  ],
+  [
+   "zgebd2",
+   "zlarfg"
+  ],
+  [
+   "zgebrd",
+   "ilaenv"
+  ],
+  [
+   "zgebrd",
+   "zgebd2"
+  ],
+  [
+   "zgebrd",
+   "zgemm"
+  ],
+  [
+   "zgebrd",
+   "zlabrd"
+  ],
+  [
+   "zgelq2",
+   "zlacgv"
+  ],
+  [
+   "zgelq2",
+   "zlarf"
+  ],
+  [
+   "zgelq2",
+   "zlarfg"
+  ],
+  [
+   "zgelqf",
+   "ilaenv"
+  ],
+  [
+   "zgelqf",
+   "zgelq2"
+  ],
+  [
+   "zgelqf",
+   "zlarfb"
+  ],
+  [
+   "zgelqf",
+   "zlarft"
+  ],
+  [
+   "zgeqr2",
+   "zlarf"
+  ],
+  [
+   "zgeqr2",
+   "zlarfg"
+  ],
+  [
+   "zgeqrf",
+   "ilaenv"
+  ],
+  [
+   "zgeqrf",
+   "zgeqr2"
+  ],
+  [
+   "zgeqrf",
+   "zlarfb"
+  ],
+  [
+   "zgeqrf",
+   "zlarft"
+  ],
+  [
+   "zgesvd",
+   "dlamch"
+  ],
+  [
+   "zgesvd",
+   "dlascl"
+  ],
+  [
+   "zgesvd",
+   "ilaenv"
+  ],
+  [
+   "zgesvd",
+   "zbdsqr"
+  ],
+  [
+   "zgesvd",
+   "zgebrd"
+  ],
+  [
+   "zgesvd",
+   "zgelqf"
+  ],
+  [
+   "zgesvd",
+   "zgemm"
+  ],
+  [
+   "zgesvd",
+   "zgeqrf"
+  ],
+  [
+   "zgesvd",
+   "zlacpy"
+  ],
+  [
+   "zgesvd",
+   "zlange"
+  ],
+  [
+   "zgesvd",
+   "zlascl"
+  ],
+  [
+   "zgesvd",
+   "zlaset"
+  ],
+  [
+   "zgesvd",
+   "zungbr"
+  ],
+  [
+   "zgesvd",
+   "zunglq"
+  ],
+  [
+   "zgesvd",
+   "zungqr"
+  ],
+  [
+   "zgesvd",
+   "zunmbr"
+  ],
+  [
+   "zggbak",
+   "zdscal"
+  ],
+  [
+   "zggbak",
+   "zswap"
+  ],
+  [
+   "zggbal",
+   "daxpy"
+  ],
+  [
+   "zggbal",
+   "ddot"
+  ],
+  [
+   "zggbal",
+   "dlamch"
+  ],
+  [
+   "zggbal",
+   "dscal"
+  ],
+  [
+   "zggbal",
+   "izamax"
+  ],
+  [
+   "zggbal",
+   "zdscal"
+  ],
+  [
+   "zggbal",
+   "zswap"
+  ],
+  [
+   "zggev",
+   "dlamch"
+  ],
+  [
+   "zggev",
+   "ilaenv"
+  ],
+  [
+   "zggev",
+   "zgeqrf"
+  ],
+  [
+   "zggev",
+   "zggbak"
+  ],
+  [
+   "zggev",
+   "zggbal"
+  ],
+  [
+   "zggev",
+   "zgghrd"
+  ],
+  [
+   "zggev",
+   "zhgeqz"
+  ],
+  [
+   "zggev",
+   "zlacpy"
+  ],
+  [
+   "zggev",
+   "zlange"
+  ],
+  [
+   "zggev",
+   "zlascl"
+  ],
+  [
+   "zggev",
+   "zlaset"
+  ],
+  [
+   "zggev",
+   "ztgevc"
+  ],
+  [
+   "zggev",
+   "zungqr"
+  ],
+  [
+   "zggev",
+   "zunmqr"
+  ],
+  [
+   "zgghrd",
+   "zlartg"
+  ],
+  [
+   "zgghrd",
+   "zlaset"
+  ],
+  [
+   "zgghrd",
+   "zrot"
+  ],
+  [
+   "zhgeqz",
+   "dlamch"
+  ],
+  [
+   "zhgeqz",
+   "zladiv"
+  ],
+  [
+   "zhgeqz",
+   "zlanhs"
+  ],
+  [
+   "zhgeqz",
+   "zlartg"
+  ],
+  [
+   "zhgeqz",
+   "zlaset"
+  ],
+  [
+   "zhgeqz",
+   "zrot"
+  ],
+  [
+   "zhgeqz",
+   "zscal"
+  ],
+  [
+   "zlabrd",
+   "zgemv"
+  ],
+  [
+   "zlabrd",
+   "zlacgv"
+  ],
+  [
+   "zlabrd",
+   "zlarfg"
+  ],
+  [
+   "zlabrd",
+   "zscal"
+  ],
+  [
+   "zladiv",
+   "dladiv"
+  ],
+  [
+   "zlange",
+   "zlassq"
+  ],
+  [
+   "zlanhs",
+   "zlassq"
+  ],
+  [
+   "zlarf",
+   "ilazlc"
+  ],
+  [
+   "zlarf",
+   "ilazlr"
+  ],
+  [
+   "zlarf",
+   "zgemv"
+  ],
+  [
+   "zlarf",
+   "zgerc"
+  ],
+  [
+   "zlarfb",
+   "zcopy"
+  ],
+  [
+   "zlarfb",
+   "zgemm"
+  ],
+  [
+   "zlarfb",
+   "zlacgv"
+  ],
+  [
+   "zlarfb",
+   "ztrmm"
+  ],
+  [
+   "zlarfg",
+   "dlamch"
+  ],
+  [
+   "zlarfg",
+   "dlapy3"
+  ],
+  [
+   "zlarfg",
+   "dznrm2"
+  ],
+  [
+   "zlarfg",
+   "zdscal"
+  ],
+  [
+   "zlarfg",
+   "zscal"
+  ],
+  [
+   "zlarft",
+   "zgemm"
+  ],
+  [
+   "zlarft",
+   "zgemv"
+  ],
+  [
+   "zlarft",
+   "ztrmv"
+  ],
+  [
+   "zlascl",
+   "dlamch"
+  ],
+  [
+   "ztgevc",
+   "dlamch"
+  ],
+  [
+   "ztgevc",
+   "zgemv"
+  ],
+  [
+   "ztgevc",
+   "zladiv"
+  ],
+  [
+   "zung2r",
+   "zlarf"
+  ],
+  [
+   "zung2r",
+   "zscal"
+  ],
+  [
+   "zungbr",
+   "zunglq"
+  ],
+  [
+   "zungbr",
+   "zungqr"
+  ],
+  [
+   "zungl2",
+   "zlacgv"
+  ],
+  [
+   "zungl2",
+   "zlarf"
+  ],
+  [
+   "zungl2",
+   "zscal"
+  ],
+  [
+   "zunglq",
+   "ilaenv"
+  ],
+  [
+   "zunglq",
+   "zlarfb"
+  ],
+  [
+   "zunglq",
+   "zlarft"
+  ],
+  [
+   "zunglq",
+   "zungl2"
+  ],
+  [
+   "zungqr",
+   "ilaenv"
+  ],
+  [
+   "zungqr",
+   "zlarfb"
+  ],
+  [
+   "zungqr",
+   "zlarft"
+  ],
+  [
+   "zungqr",
+   "zung2r"
+  ],
+  [
+   "zunm2r",
+   "zlarf"
+  ],
+  [
+   "zunmbr",
+   "ilaenv"
+  ],
+  [
+   "zunmbr",
+   "zunmlq"
+  ],
+  [
+   "zunmbr",
+   "zunmqr"
+  ],
+  [
+   "zunml2",
+   "zlacgv"
+  ],
+  [
+   "zunml2",
+   "zlarf"
+  ],
+  [
+   "zunmlq",
+   "ilaenv"
+  ],
+  [
+   "zunmlq",
+   "zlarfb"
+  ],
+  [
+   "zunmlq",
+   "zlarft"
+  ],
+  [
+   "zunmlq",
+   "zunml2"
+  ],
+  [
+   "zunmqr",
+   "ilaenv"
+  ],
+  [
+   "zunmqr",
+   "zlarfb"
+  ],
+  [
+   "zunmqr",
+   "zlarft"
+  ],
+  [
+   "zunmqr",
+   "zunm2r"
+  ]
+ ]
+}
