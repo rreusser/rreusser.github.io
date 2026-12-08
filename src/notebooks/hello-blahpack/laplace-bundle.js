@@ -1,4 +1,3 @@
-// Built by bundles/build.mjs from blahpack 852e2ac3cf74f2b6533df0e89441385a8db8b94d.
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -25,18 +24,18 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// node_modules/@stdlib/utils/define-property/lib/define_property.js
+// ../../../../blahpack/node_modules/@stdlib/utils/define-property/lib/define_property.js
 var require_define_property = __commonJS({
-  "node_modules/@stdlib/utils/define-property/lib/define_property.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/define-property/lib/define_property.js"(exports, module) {
     "use strict";
     var main = typeof Object.defineProperty === "function" ? Object.defineProperty : null;
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/utils/define-property/lib/has_define_property_support.js
+// ../../../../blahpack/node_modules/@stdlib/utils/define-property/lib/has_define_property_support.js
 var require_has_define_property_support = __commonJS({
-  "node_modules/@stdlib/utils/define-property/lib/has_define_property_support.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/define-property/lib/has_define_property_support.js"(exports, module) {
     "use strict";
     var defineProperty = require_define_property();
     function hasDefinePropertySupport() {
@@ -51,18 +50,18 @@ var require_has_define_property_support = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/define-property/lib/builtin.js
+// ../../../../blahpack/node_modules/@stdlib/utils/define-property/lib/builtin.js
 var require_builtin = __commonJS({
-  "node_modules/@stdlib/utils/define-property/lib/builtin.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/define-property/lib/builtin.js"(exports, module) {
     "use strict";
     var defineProperty = Object.defineProperty;
     module.exports = defineProperty;
   }
 });
 
-// node_modules/@stdlib/string/base/format-interpolate/lib/is_number.js
+// ../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/is_number.js
 var require_is_number = __commonJS({
-  "node_modules/@stdlib/string/base/format-interpolate/lib/is_number.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/is_number.js"(exports, module) {
     "use strict";
     function isNumber(value) {
       return typeof value === "number";
@@ -71,9 +70,9 @@ var require_is_number = __commonJS({
   }
 });
 
-// node_modules/@stdlib/string/base/format-interpolate/lib/zero_pad.js
+// ../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/zero_pad.js
 var require_zero_pad = __commonJS({
-  "node_modules/@stdlib/string/base/format-interpolate/lib/zero_pad.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/zero_pad.js"(exports, module) {
     "use strict";
     function startsWithMinus(str) {
       return str[0] === "-";
@@ -106,9 +105,9 @@ var require_zero_pad = __commonJS({
   }
 });
 
-// node_modules/@stdlib/string/base/format-interpolate/lib/format_integer.js
+// ../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/format_integer.js
 var require_format_integer = __commonJS({
-  "node_modules/@stdlib/string/base/format-interpolate/lib/format_integer.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/format_integer.js"(exports, module) {
     "use strict";
     var isNumber = require_is_number();
     var zeroPad = require_zero_pad();
@@ -181,9 +180,9 @@ var require_format_integer = __commonJS({
   }
 });
 
-// node_modules/@stdlib/string/base/format-interpolate/lib/is_string.js
+// ../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/is_string.js
 var require_is_string = __commonJS({
-  "node_modules/@stdlib/string/base/format-interpolate/lib/is_string.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/is_string.js"(exports, module) {
     "use strict";
     function isString(value) {
       return typeof value === "string";
@@ -192,9 +191,9 @@ var require_is_string = __commonJS({
   }
 });
 
-// node_modules/@stdlib/string/base/format-interpolate/lib/format_double.js
+// ../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/format_double.js
 var require_format_double = __commonJS({
-  "node_modules/@stdlib/string/base/format-interpolate/lib/format_double.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/format_double.js"(exports, module) {
     "use strict";
     var isNumber = require_is_number();
     var abs = Math.abs;
@@ -263,9 +262,9 @@ var require_format_double = __commonJS({
   }
 });
 
-// node_modules/@stdlib/string/base/format-interpolate/lib/space_pad.js
+// ../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/space_pad.js
 var require_space_pad = __commonJS({
-  "node_modules/@stdlib/string/base/format-interpolate/lib/space_pad.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/space_pad.js"(exports, module) {
     "use strict";
     function spaces(n) {
       var out = "";
@@ -287,9 +286,9 @@ var require_space_pad = __commonJS({
   }
 });
 
-// node_modules/@stdlib/string/base/format-interpolate/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/main.js
 var require_main = __commonJS({
-  "node_modules/@stdlib/string/base/format-interpolate/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/main.js"(exports, module) {
     "use strict";
     var formatInteger2 = require_format_integer();
     var isString = require_is_string();
@@ -445,18 +444,18 @@ var require_main = __commonJS({
   }
 });
 
-// node_modules/@stdlib/string/base/format-interpolate/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/index.js
 var require_lib = __commonJS({
-  "node_modules/@stdlib/string/base/format-interpolate/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/string/base/format-interpolate/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/string/base/format-tokenize/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/string/base/format-tokenize/lib/main.js
 var require_main2 = __commonJS({
-  "node_modules/@stdlib/string/base/format-tokenize/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/string/base/format-tokenize/lib/main.js"(exports, module) {
     "use strict";
     var RE = /%(?:([1-9]\d*)\$)?([0 +\-#]*)(\*|\d+)?(?:(\.)(\*|\d+)?)?[hlL]?([%A-Za-z])/g;
     function parse(match) {
@@ -499,18 +498,18 @@ var require_main2 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/string/base/format-tokenize/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/string/base/format-tokenize/lib/index.js
 var require_lib2 = __commonJS({
-  "node_modules/@stdlib/string/base/format-tokenize/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/string/base/format-tokenize/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main2();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/string/format/lib/is_string.js
+// ../../../../blahpack/node_modules/@stdlib/string/format/lib/is_string.js
 var require_is_string2 = __commonJS({
-  "node_modules/@stdlib/string/format/lib/is_string.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/string/format/lib/is_string.js"(exports, module) {
     "use strict";
     function isString(value) {
       return typeof value === "string";
@@ -519,9 +518,9 @@ var require_is_string2 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/string/format/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/string/format/lib/main.js
 var require_main3 = __commonJS({
-  "node_modules/@stdlib/string/format/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/string/format/lib/main.js"(exports, module) {
     "use strict";
     var interpolate = require_lib();
     var tokenize = require_lib2();
@@ -542,18 +541,18 @@ var require_main3 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/string/format/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/string/format/lib/index.js
 var require_lib3 = __commonJS({
-  "node_modules/@stdlib/string/format/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/string/format/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main3();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/utils/define-property/lib/polyfill.js
+// ../../../../blahpack/node_modules/@stdlib/utils/define-property/lib/polyfill.js
 var require_polyfill = __commonJS({
-  "node_modules/@stdlib/utils/define-property/lib/polyfill.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/define-property/lib/polyfill.js"(exports, module) {
     "use strict";
     var format2 = require_lib3();
     var objectProtoype = Object.prototype;
@@ -602,9 +601,9 @@ var require_polyfill = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/define-property/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/utils/define-property/lib/index.js
 var require_lib4 = __commonJS({
-  "node_modules/@stdlib/utils/define-property/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/define-property/lib/index.js"(exports, module) {
     "use strict";
     var hasDefinePropertySupport = require_has_define_property_support();
     var builtin = require_builtin();
@@ -619,9 +618,9 @@ var require_lib4 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/define-nonenumerable-read-only-property/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/utils/define-nonenumerable-read-only-property/lib/main.js
 var require_main4 = __commonJS({
-  "node_modules/@stdlib/utils/define-nonenumerable-read-only-property/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/define-nonenumerable-read-only-property/lib/main.js"(exports, module) {
     "use strict";
     var defineProperty = require_lib4();
     function setNonEnumerableReadOnly(obj, prop, value) {
@@ -636,18 +635,18 @@ var require_main4 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/define-nonenumerable-read-only-property/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/utils/define-nonenumerable-read-only-property/lib/index.js
 var require_lib5 = __commonJS({
-  "node_modules/@stdlib/utils/define-nonenumerable-read-only-property/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/define-nonenumerable-read-only-property/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main4();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/is-number/lib/primitive.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-number/lib/primitive.js
 var require_primitive = __commonJS({
-  "node_modules/@stdlib/assert/is-number/lib/primitive.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-number/lib/primitive.js"(exports, module) {
     "use strict";
     function isNumber(value) {
       return typeof value === "number";
@@ -656,9 +655,9 @@ var require_primitive = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/has-symbol-support/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/has-symbol-support/lib/main.js
 var require_main5 = __commonJS({
-  "node_modules/@stdlib/assert/has-symbol-support/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/has-symbol-support/lib/main.js"(exports, module) {
     "use strict";
     function hasSymbolSupport() {
       return typeof Symbol === "function" && typeof /* @__PURE__ */ Symbol("foo") === "symbol";
@@ -667,18 +666,18 @@ var require_main5 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/has-symbol-support/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/has-symbol-support/lib/index.js
 var require_lib6 = __commonJS({
-  "node_modules/@stdlib/assert/has-symbol-support/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/has-symbol-support/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main5();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/has-tostringtag-support/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/has-tostringtag-support/lib/main.js
 var require_main6 = __commonJS({
-  "node_modules/@stdlib/assert/has-tostringtag-support/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/has-tostringtag-support/lib/main.js"(exports, module) {
     "use strict";
     var hasSymbols = require_lib6();
     var FLG = hasSymbols();
@@ -689,27 +688,27 @@ var require_main6 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/has-tostringtag-support/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/has-tostringtag-support/lib/index.js
 var require_lib7 = __commonJS({
-  "node_modules/@stdlib/assert/has-tostringtag-support/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/has-tostringtag-support/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main6();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/utils/native-class/lib/tostring.js
+// ../../../../blahpack/node_modules/@stdlib/utils/native-class/lib/tostring.js
 var require_tostring = __commonJS({
-  "node_modules/@stdlib/utils/native-class/lib/tostring.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/native-class/lib/tostring.js"(exports, module) {
     "use strict";
     var toStr = Object.prototype.toString;
     module.exports = toStr;
   }
 });
 
-// node_modules/@stdlib/utils/native-class/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/utils/native-class/lib/main.js
 var require_main7 = __commonJS({
-  "node_modules/@stdlib/utils/native-class/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/native-class/lib/main.js"(exports, module) {
     "use strict";
     var toStr = require_tostring();
     function nativeClass(v) {
@@ -719,9 +718,9 @@ var require_main7 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/has-own-property/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/has-own-property/lib/main.js
 var require_main8 = __commonJS({
-  "node_modules/@stdlib/assert/has-own-property/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/has-own-property/lib/main.js"(exports, module) {
     "use strict";
     var has = Object.prototype.hasOwnProperty;
     function hasOwnProp(value, property) {
@@ -734,36 +733,36 @@ var require_main8 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/has-own-property/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/has-own-property/lib/index.js
 var require_lib8 = __commonJS({
-  "node_modules/@stdlib/assert/has-own-property/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/has-own-property/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main8();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/symbol/ctor/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/symbol/ctor/lib/main.js
 var require_main9 = __commonJS({
-  "node_modules/@stdlib/symbol/ctor/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/symbol/ctor/lib/main.js"(exports, module) {
     "use strict";
     var Sym = typeof Symbol === "function" ? Symbol : void 0;
     module.exports = Sym;
   }
 });
 
-// node_modules/@stdlib/symbol/ctor/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/symbol/ctor/lib/index.js
 var require_lib9 = __commonJS({
-  "node_modules/@stdlib/symbol/ctor/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/symbol/ctor/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main9();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/utils/native-class/lib/tostringtag.js
+// ../../../../blahpack/node_modules/@stdlib/utils/native-class/lib/tostringtag.js
 var require_tostringtag = __commonJS({
-  "node_modules/@stdlib/utils/native-class/lib/tostringtag.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/native-class/lib/tostringtag.js"(exports, module) {
     "use strict";
     var Symbol2 = require_lib9();
     var toStrTag = typeof Symbol2 === "function" ? Symbol2.toStringTag : "";
@@ -771,9 +770,9 @@ var require_tostringtag = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/native-class/lib/polyfill.js
+// ../../../../blahpack/node_modules/@stdlib/utils/native-class/lib/polyfill.js
 var require_polyfill2 = __commonJS({
-  "node_modules/@stdlib/utils/native-class/lib/polyfill.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/native-class/lib/polyfill.js"(exports, module) {
     "use strict";
     var hasOwnProp = require_lib8();
     var toStringTag = require_tostringtag();
@@ -804,9 +803,9 @@ var require_polyfill2 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/native-class/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/utils/native-class/lib/index.js
 var require_lib10 = __commonJS({
-  "node_modules/@stdlib/utils/native-class/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/native-class/lib/index.js"(exports, module) {
     "use strict";
     var hasToStringTag = require_lib7();
     var builtin = require_main7();
@@ -821,26 +820,26 @@ var require_lib10 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/number/ctor/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/number/ctor/lib/main.js
 var require_main10 = __commonJS({
-  "node_modules/@stdlib/number/ctor/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/number/ctor/lib/main.js"(exports, module) {
     "use strict";
     module.exports = Number;
   }
 });
 
-// node_modules/@stdlib/number/ctor/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/number/ctor/lib/index.js
 var require_lib11 = __commonJS({
-  "node_modules/@stdlib/number/ctor/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/number/ctor/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main10();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/is-number/lib/tostring.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-number/lib/tostring.js
 var require_tostring2 = __commonJS({
-  "node_modules/@stdlib/assert/is-number/lib/tostring.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-number/lib/tostring.js"(exports, module) {
     "use strict";
     var Number2 = require_lib11();
     var toString = Number2.prototype.toString;
@@ -848,9 +847,9 @@ var require_tostring2 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-number/lib/try2serialize.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-number/lib/try2serialize.js
 var require_try2serialize = __commonJS({
-  "node_modules/@stdlib/assert/is-number/lib/try2serialize.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-number/lib/try2serialize.js"(exports, module) {
     "use strict";
     var toString = require_tostring2();
     function test(value) {
@@ -865,9 +864,9 @@ var require_try2serialize = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-number/lib/object.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-number/lib/object.js
 var require_object = __commonJS({
-  "node_modules/@stdlib/assert/is-number/lib/object.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-number/lib/object.js"(exports, module) {
     "use strict";
     var hasToStringTag = require_lib7();
     var nativeClass = require_lib10();
@@ -890,9 +889,9 @@ var require_object = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-number/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-number/lib/main.js
 var require_main11 = __commonJS({
-  "node_modules/@stdlib/assert/is-number/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-number/lib/main.js"(exports, module) {
     "use strict";
     var isPrimitive = require_primitive();
     var isObject = require_object();
@@ -903,9 +902,9 @@ var require_main11 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-number/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-number/lib/index.js
 var require_lib12 = __commonJS({
-  "node_modules/@stdlib/assert/is-number/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-number/lib/index.js"(exports, module) {
     "use strict";
     var setReadOnly = require_lib5();
     var main = require_main11();
@@ -917,18 +916,18 @@ var require_lib12 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/constants/float64/pinf/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/constants/float64/pinf/lib/index.js
 var require_lib13 = __commonJS({
-  "node_modules/@stdlib/constants/float64/pinf/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/constants/float64/pinf/lib/index.js"(exports, module) {
     "use strict";
     var FLOAT64_PINF = Number.POSITIVE_INFINITY;
     module.exports = FLOAT64_PINF;
   }
 });
 
-// node_modules/@stdlib/constants/float64/ninf/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/constants/float64/ninf/lib/index.js
 var require_lib14 = __commonJS({
-  "node_modules/@stdlib/constants/float64/ninf/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/constants/float64/ninf/lib/index.js"(exports, module) {
     "use strict";
     var Number2 = require_lib11();
     var FLOAT64_NINF = Number2.NEGATIVE_INFINITY;
@@ -936,27 +935,27 @@ var require_lib14 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/math/base/special/floor/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/math/base/special/floor/lib/main.js
 var require_main12 = __commonJS({
-  "node_modules/@stdlib/math/base/special/floor/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/math/base/special/floor/lib/main.js"(exports, module) {
     "use strict";
     var floor = Math.floor;
     module.exports = floor;
   }
 });
 
-// node_modules/@stdlib/math/base/special/floor/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/math/base/special/floor/lib/index.js
 var require_lib15 = __commonJS({
-  "node_modules/@stdlib/math/base/special/floor/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/math/base/special/floor/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main12();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/math/base/assert/is-integer/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/math/base/assert/is-integer/lib/main.js
 var require_main13 = __commonJS({
-  "node_modules/@stdlib/math/base/assert/is-integer/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/math/base/assert/is-integer/lib/main.js"(exports, module) {
     "use strict";
     var floor = require_lib15();
     function isInteger(x) {
@@ -966,18 +965,18 @@ var require_main13 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/math/base/assert/is-integer/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/math/base/assert/is-integer/lib/index.js
 var require_lib16 = __commonJS({
-  "node_modules/@stdlib/math/base/assert/is-integer/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/math/base/assert/is-integer/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main13();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/is-integer/lib/integer.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-integer/lib/integer.js
 var require_integer = __commonJS({
-  "node_modules/@stdlib/assert/is-integer/lib/integer.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-integer/lib/integer.js"(exports, module) {
     "use strict";
     var PINF = require_lib13();
     var NINF = require_lib14();
@@ -989,9 +988,9 @@ var require_integer = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-integer/lib/primitive.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-integer/lib/primitive.js
 var require_primitive2 = __commonJS({
-  "node_modules/@stdlib/assert/is-integer/lib/primitive.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-integer/lib/primitive.js"(exports, module) {
     "use strict";
     var isNumber = require_lib12().isPrimitive;
     var isInt = require_integer();
@@ -1002,9 +1001,9 @@ var require_primitive2 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-integer/lib/object.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-integer/lib/object.js
 var require_object2 = __commonJS({
-  "node_modules/@stdlib/assert/is-integer/lib/object.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-integer/lib/object.js"(exports, module) {
     "use strict";
     var isNumber = require_lib12().isObject;
     var isInt = require_integer();
@@ -1015,9 +1014,9 @@ var require_object2 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-integer/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-integer/lib/main.js
 var require_main14 = __commonJS({
-  "node_modules/@stdlib/assert/is-integer/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-integer/lib/main.js"(exports, module) {
     "use strict";
     var isPrimitive = require_primitive2();
     var isObject = require_object2();
@@ -1028,9 +1027,9 @@ var require_main14 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-integer/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-integer/lib/index.js
 var require_lib17 = __commonJS({
-  "node_modules/@stdlib/assert/is-integer/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-integer/lib/index.js"(exports, module) {
     "use strict";
     var setReadOnly = require_lib5();
     var main = require_main14();
@@ -1042,9 +1041,9 @@ var require_lib17 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-nonnegative-integer/lib/primitive.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-nonnegative-integer/lib/primitive.js
 var require_primitive3 = __commonJS({
-  "node_modules/@stdlib/assert/is-nonnegative-integer/lib/primitive.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-nonnegative-integer/lib/primitive.js"(exports, module) {
     "use strict";
     var isInteger = require_lib17().isPrimitive;
     function isNonNegativeInteger(value) {
@@ -1054,9 +1053,9 @@ var require_primitive3 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-nonnegative-integer/lib/object.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-nonnegative-integer/lib/object.js
 var require_object3 = __commonJS({
-  "node_modules/@stdlib/assert/is-nonnegative-integer/lib/object.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-nonnegative-integer/lib/object.js"(exports, module) {
     "use strict";
     var isInteger = require_lib17().isObject;
     function isNonNegativeInteger(value) {
@@ -1066,9 +1065,9 @@ var require_object3 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-nonnegative-integer/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-nonnegative-integer/lib/main.js
 var require_main15 = __commonJS({
-  "node_modules/@stdlib/assert/is-nonnegative-integer/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-nonnegative-integer/lib/main.js"(exports, module) {
     "use strict";
     var isPrimitive = require_primitive3();
     var isObject = require_object3();
@@ -1079,9 +1078,9 @@ var require_main15 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-nonnegative-integer/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-nonnegative-integer/lib/index.js
 var require_lib18 = __commonJS({
-  "node_modules/@stdlib/assert/is-nonnegative-integer/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-nonnegative-integer/lib/index.js"(exports, module) {
     "use strict";
     var setReadOnly = require_lib5();
     var main = require_main15();
@@ -1093,18 +1092,18 @@ var require_lib18 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/constants/array/max-array-length/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/constants/array/max-array-length/lib/index.js
 var require_lib19 = __commonJS({
-  "node_modules/@stdlib/constants/array/max-array-length/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/constants/array/max-array-length/lib/index.js"(exports, module) {
     "use strict";
     var MAX_ARRAY_LENGTH = 4294967295 >>> 0;
     module.exports = MAX_ARRAY_LENGTH;
   }
 });
 
-// node_modules/@stdlib/assert/is-array-like-object/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-array-like-object/lib/main.js
 var require_main16 = __commonJS({
-  "node_modules/@stdlib/assert/is-array-like-object/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-array-like-object/lib/main.js"(exports, module) {
     "use strict";
     var isInteger = require_lib16();
     var MAX_LENGTH = require_lib19();
@@ -1115,27 +1114,27 @@ var require_main16 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-array-like-object/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-array-like-object/lib/index.js
 var require_lib20 = __commonJS({
-  "node_modules/@stdlib/assert/is-array-like-object/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-array-like-object/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main16();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/constants/array/max-typed-array-length/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/constants/array/max-typed-array-length/lib/index.js
 var require_lib21 = __commonJS({
-  "node_modules/@stdlib/constants/array/max-typed-array-length/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/constants/array/max-typed-array-length/lib/index.js"(exports, module) {
     "use strict";
     var MAX_TYPED_ARRAY_LENGTH = 9007199254740991;
     module.exports = MAX_TYPED_ARRAY_LENGTH;
   }
 });
 
-// node_modules/@stdlib/assert/is-collection/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-collection/lib/main.js
 var require_main17 = __commonJS({
-  "node_modules/@stdlib/assert/is-collection/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-collection/lib/main.js"(exports, module) {
     "use strict";
     var isInteger = require_lib16();
     var MAX_LENGTH = require_lib21();
@@ -1146,18 +1145,18 @@ var require_main17 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-collection/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-collection/lib/index.js
 var require_lib22 = __commonJS({
-  "node_modules/@stdlib/assert/is-collection/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-collection/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main17();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/is-arraybuffer/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-arraybuffer/lib/main.js
 var require_main18 = __commonJS({
-  "node_modules/@stdlib/assert/is-arraybuffer/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-arraybuffer/lib/main.js"(exports, module) {
     "use strict";
     var nativeClass = require_lib10();
     var hasArrayBuffer = typeof ArrayBuffer === "function";
@@ -1169,18 +1168,18 @@ var require_main18 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-arraybuffer/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-arraybuffer/lib/index.js
 var require_lib23 = __commonJS({
-  "node_modules/@stdlib/assert/is-arraybuffer/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-arraybuffer/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main18();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/is-array/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-array/lib/main.js
 var require_main19 = __commonJS({
-  "node_modules/@stdlib/assert/is-array/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-array/lib/main.js"(exports, module) {
     "use strict";
     var nativeClass = require_lib10();
     var f;
@@ -1196,18 +1195,18 @@ var require_main19 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-array/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-array/lib/index.js
 var require_lib24 = __commonJS({
-  "node_modules/@stdlib/assert/is-array/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-array/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main19();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/is-object/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-object/lib/main.js
 var require_main20 = __commonJS({
-  "node_modules/@stdlib/assert/is-object/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-object/lib/main.js"(exports, module) {
     "use strict";
     var isArray = require_lib24();
     function isObject(value) {
@@ -1217,18 +1216,18 @@ var require_main20 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-object/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-object/lib/index.js
 var require_lib25 = __commonJS({
-  "node_modules/@stdlib/assert/is-object/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-object/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main20();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/tools/array-function/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/tools/array-function/lib/main.js
 var require_main21 = __commonJS({
-  "node_modules/@stdlib/assert/tools/array-function/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/tools/array-function/lib/main.js"(exports, module) {
     "use strict";
     var isArray = require_lib24();
     var format2 = require_lib3();
@@ -1259,18 +1258,18 @@ var require_main21 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/tools/array-function/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/tools/array-function/lib/index.js
 var require_lib26 = __commonJS({
-  "node_modules/@stdlib/assert/tools/array-function/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/tools/array-function/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main21();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/is-string/lib/primitive.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-string/lib/primitive.js
 var require_primitive4 = __commonJS({
-  "node_modules/@stdlib/assert/is-string/lib/primitive.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-string/lib/primitive.js"(exports, module) {
     "use strict";
     function isString(value) {
       return typeof value === "string";
@@ -1279,18 +1278,18 @@ var require_primitive4 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-string/lib/valueof.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-string/lib/valueof.js
 var require_valueof = __commonJS({
-  "node_modules/@stdlib/assert/is-string/lib/valueof.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-string/lib/valueof.js"(exports, module) {
     "use strict";
     var valueOf = String.prototype.valueOf;
     module.exports = valueOf;
   }
 });
 
-// node_modules/@stdlib/assert/is-string/lib/try2valueof.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-string/lib/try2valueof.js
 var require_try2valueof = __commonJS({
-  "node_modules/@stdlib/assert/is-string/lib/try2valueof.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-string/lib/try2valueof.js"(exports, module) {
     "use strict";
     var valueOf = require_valueof();
     function test(value) {
@@ -1305,9 +1304,9 @@ var require_try2valueof = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-string/lib/object.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-string/lib/object.js
 var require_object4 = __commonJS({
-  "node_modules/@stdlib/assert/is-string/lib/object.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-string/lib/object.js"(exports, module) {
     "use strict";
     var hasToStringTag = require_lib7();
     var nativeClass = require_lib10();
@@ -1329,9 +1328,9 @@ var require_object4 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-string/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-string/lib/main.js
 var require_main22 = __commonJS({
-  "node_modules/@stdlib/assert/is-string/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-string/lib/main.js"(exports, module) {
     "use strict";
     var isPrimitive = require_primitive4();
     var isObject = require_object4();
@@ -1342,9 +1341,9 @@ var require_main22 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-string/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-string/lib/index.js
 var require_lib27 = __commonJS({
-  "node_modules/@stdlib/assert/is-string/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-string/lib/index.js"(exports, module) {
     "use strict";
     var setReadOnly = require_lib5();
     var main = require_main22();
@@ -1356,9 +1355,9 @@ var require_lib27 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-string-array/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-string-array/lib/index.js
 var require_lib28 = __commonJS({
-  "node_modules/@stdlib/assert/is-string-array/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-string-array/lib/index.js"(exports, module) {
     "use strict";
     var setReadOnly = require_lib5();
     var arrayfun = require_lib26();
@@ -1372,18 +1371,18 @@ var require_lib28 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/type-of/lib/fixtures/re.js
+// ../../../../blahpack/node_modules/@stdlib/utils/type-of/lib/fixtures/re.js
 var require_re = __commonJS({
-  "node_modules/@stdlib/utils/type-of/lib/fixtures/re.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/type-of/lib/fixtures/re.js"(exports, module) {
     "use strict";
     var RE = /./;
     module.exports = RE;
   }
 });
 
-// node_modules/@stdlib/assert/is-boolean/lib/primitive.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-boolean/lib/primitive.js
 var require_primitive5 = __commonJS({
-  "node_modules/@stdlib/assert/is-boolean/lib/primitive.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-boolean/lib/primitive.js"(exports, module) {
     "use strict";
     function isBoolean(value) {
       return typeof value === "boolean";
@@ -1392,36 +1391,36 @@ var require_primitive5 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/boolean/ctor/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/boolean/ctor/lib/main.js
 var require_main23 = __commonJS({
-  "node_modules/@stdlib/boolean/ctor/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/boolean/ctor/lib/main.js"(exports, module) {
     "use strict";
     var Bool = Boolean;
     module.exports = Bool;
   }
 });
 
-// node_modules/@stdlib/boolean/ctor/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/boolean/ctor/lib/index.js
 var require_lib29 = __commonJS({
-  "node_modules/@stdlib/boolean/ctor/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/boolean/ctor/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main23();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/is-boolean/lib/tostring.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-boolean/lib/tostring.js
 var require_tostring3 = __commonJS({
-  "node_modules/@stdlib/assert/is-boolean/lib/tostring.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-boolean/lib/tostring.js"(exports, module) {
     "use strict";
     var toString = Boolean.prototype.toString;
     module.exports = toString;
   }
 });
 
-// node_modules/@stdlib/assert/is-boolean/lib/try2serialize.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-boolean/lib/try2serialize.js
 var require_try2serialize2 = __commonJS({
-  "node_modules/@stdlib/assert/is-boolean/lib/try2serialize.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-boolean/lib/try2serialize.js"(exports, module) {
     "use strict";
     var toString = require_tostring3();
     function test(value) {
@@ -1436,9 +1435,9 @@ var require_try2serialize2 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-boolean/lib/object.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-boolean/lib/object.js
 var require_object5 = __commonJS({
-  "node_modules/@stdlib/assert/is-boolean/lib/object.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-boolean/lib/object.js"(exports, module) {
     "use strict";
     var hasToStringTag = require_lib7();
     var nativeClass = require_lib10();
@@ -1461,9 +1460,9 @@ var require_object5 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-boolean/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-boolean/lib/main.js
 var require_main24 = __commonJS({
-  "node_modules/@stdlib/assert/is-boolean/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-boolean/lib/main.js"(exports, module) {
     "use strict";
     var isPrimitive = require_primitive5();
     var isObject = require_object5();
@@ -1474,9 +1473,9 @@ var require_main24 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-boolean/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-boolean/lib/index.js
 var require_lib30 = __commonJS({
-  "node_modules/@stdlib/assert/is-boolean/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-boolean/lib/index.js"(exports, module) {
     "use strict";
     var setReadOnly = require_lib5();
     var main = require_main24();
@@ -1488,9 +1487,9 @@ var require_lib30 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/global/lib/codegen.js
+// ../../../../blahpack/node_modules/@stdlib/utils/global/lib/codegen.js
 var require_codegen = __commonJS({
-  "node_modules/@stdlib/utils/global/lib/codegen.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/global/lib/codegen.js"(exports, module) {
     "use strict";
     function getGlobal() {
       return new Function("return this;")();
@@ -1499,45 +1498,45 @@ var require_codegen = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/global/lib/self.js
+// ../../../../blahpack/node_modules/@stdlib/utils/global/lib/self.js
 var require_self = __commonJS({
-  "node_modules/@stdlib/utils/global/lib/self.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/global/lib/self.js"(exports, module) {
     "use strict";
     var obj = typeof self === "object" ? self : null;
     module.exports = obj;
   }
 });
 
-// node_modules/@stdlib/utils/global/lib/window.js
+// ../../../../blahpack/node_modules/@stdlib/utils/global/lib/window.js
 var require_window = __commonJS({
-  "node_modules/@stdlib/utils/global/lib/window.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/global/lib/window.js"(exports, module) {
     "use strict";
     var obj = typeof window === "object" ? window : null;
     module.exports = obj;
   }
 });
 
-// node_modules/@stdlib/utils/global/lib/global.js
+// ../../../../blahpack/node_modules/@stdlib/utils/global/lib/global.js
 var require_global = __commonJS({
-  "node_modules/@stdlib/utils/global/lib/global.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/global/lib/global.js"(exports, module) {
     "use strict";
     var obj = typeof global === "object" ? global : null;
     module.exports = obj;
   }
 });
 
-// node_modules/@stdlib/utils/global/lib/global_this.js
+// ../../../../blahpack/node_modules/@stdlib/utils/global/lib/global_this.js
 var require_global_this = __commonJS({
-  "node_modules/@stdlib/utils/global/lib/global_this.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/global/lib/global_this.js"(exports, module) {
     "use strict";
     var obj = typeof globalThis === "object" ? globalThis : null;
     module.exports = obj;
   }
 });
 
-// node_modules/@stdlib/utils/global/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/utils/global/lib/main.js
 var require_main25 = __commonJS({
-  "node_modules/@stdlib/utils/global/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/global/lib/main.js"(exports, module) {
     "use strict";
     var isBoolean = require_lib30().isPrimitive;
     var format2 = require_lib3();
@@ -1573,18 +1572,18 @@ var require_main25 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/global/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/utils/global/lib/index.js
 var require_lib31 = __commonJS({
-  "node_modules/@stdlib/utils/global/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/global/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main25();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/utils/type-of/lib/fixtures/nodelist.js
+// ../../../../blahpack/node_modules/@stdlib/utils/type-of/lib/fixtures/nodelist.js
 var require_nodelist = __commonJS({
-  "node_modules/@stdlib/utils/type-of/lib/fixtures/nodelist.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/type-of/lib/fixtures/nodelist.js"(exports, module) {
     "use strict";
     var getGlobal = require_lib31();
     var root = getGlobal();
@@ -1593,18 +1592,18 @@ var require_nodelist = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/type-of/lib/fixtures/typedarray.js
+// ../../../../blahpack/node_modules/@stdlib/utils/type-of/lib/fixtures/typedarray.js
 var require_typedarray = __commonJS({
-  "node_modules/@stdlib/utils/type-of/lib/fixtures/typedarray.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/type-of/lib/fixtures/typedarray.js"(exports, module) {
     "use strict";
     var typedarray = Int8Array;
     module.exports = typedarray;
   }
 });
 
-// node_modules/@stdlib/utils/type-of/lib/check.js
+// ../../../../blahpack/node_modules/@stdlib/utils/type-of/lib/check.js
 var require_check = __commonJS({
-  "node_modules/@stdlib/utils/type-of/lib/check.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/type-of/lib/check.js"(exports, module) {
     "use strict";
     var RE = require_re();
     var nodeList = require_nodelist();
@@ -1624,9 +1623,9 @@ var require_check = __commonJS({
   }
 });
 
-// node_modules/@stdlib/regexp/function-name/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/regexp/function-name/lib/main.js
 var require_main26 = __commonJS({
-  "node_modules/@stdlib/regexp/function-name/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/regexp/function-name/lib/main.js"(exports, module) {
     "use strict";
     function reFunctionName() {
       return /^\s*function\s*([^(]*)/i;
@@ -1635,9 +1634,9 @@ var require_main26 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/regexp/function-name/lib/regexp.js
+// ../../../../blahpack/node_modules/@stdlib/regexp/function-name/lib/regexp.js
 var require_regexp = __commonJS({
-  "node_modules/@stdlib/regexp/function-name/lib/regexp.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/regexp/function-name/lib/regexp.js"(exports, module) {
     "use strict";
     var reFunctionName = require_main26();
     var RE_FUNCTION_NAME = reFunctionName();
@@ -1645,9 +1644,9 @@ var require_regexp = __commonJS({
   }
 });
 
-// node_modules/@stdlib/regexp/function-name/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/regexp/function-name/lib/index.js
 var require_lib32 = __commonJS({
-  "node_modules/@stdlib/regexp/function-name/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/regexp/function-name/lib/index.js"(exports, module) {
     "use strict";
     var setReadOnly = require_lib5();
     var main = require_main26();
@@ -1657,9 +1656,9 @@ var require_lib32 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-object-like/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-object-like/lib/main.js
 var require_main27 = __commonJS({
-  "node_modules/@stdlib/assert/is-object-like/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-object-like/lib/main.js"(exports, module) {
     "use strict";
     function isObjectLike(value) {
       return value !== null && typeof value === "object";
@@ -1668,9 +1667,9 @@ var require_main27 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-object-like/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-object-like/lib/index.js
 var require_lib33 = __commonJS({
-  "node_modules/@stdlib/assert/is-object-like/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-object-like/lib/index.js"(exports, module) {
     "use strict";
     var setReadOnly = require_lib5();
     var arrayfun = require_lib26();
@@ -1681,9 +1680,9 @@ var require_lib33 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-buffer/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-buffer/lib/main.js
 var require_main28 = __commonJS({
-  "node_modules/@stdlib/assert/is-buffer/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-buffer/lib/main.js"(exports, module) {
     "use strict";
     var isObjectLike = require_lib33();
     function isBuffer(value) {
@@ -1696,18 +1695,18 @@ var require_main28 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-buffer/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-buffer/lib/index.js
 var require_lib34 = __commonJS({
-  "node_modules/@stdlib/assert/is-buffer/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-buffer/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main28();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/utils/constructor-name/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/utils/constructor-name/lib/main.js
 var require_main29 = __commonJS({
-  "node_modules/@stdlib/utils/constructor-name/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/constructor-name/lib/main.js"(exports, module) {
     "use strict";
     var nativeClass = require_lib10();
     var RE = require_lib32().REGEXP;
@@ -1736,18 +1735,18 @@ var require_main29 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/constructor-name/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/utils/constructor-name/lib/index.js
 var require_lib35 = __commonJS({
-  "node_modules/@stdlib/utils/constructor-name/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/constructor-name/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main29();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/utils/type-of/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/utils/type-of/lib/main.js
 var require_main30 = __commonJS({
-  "node_modules/@stdlib/utils/type-of/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/type-of/lib/main.js"(exports, module) {
     "use strict";
     var ctorName = require_lib35();
     function typeOf(v) {
@@ -1765,9 +1764,9 @@ var require_main30 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/type-of/lib/polyfill.js
+// ../../../../blahpack/node_modules/@stdlib/utils/type-of/lib/polyfill.js
 var require_polyfill3 = __commonJS({
-  "node_modules/@stdlib/utils/type-of/lib/polyfill.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/type-of/lib/polyfill.js"(exports, module) {
     "use strict";
     var ctorName = require_lib35();
     function typeOf(v) {
@@ -1777,9 +1776,9 @@ var require_polyfill3 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/type-of/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/utils/type-of/lib/index.js
 var require_lib36 = __commonJS({
-  "node_modules/@stdlib/utils/type-of/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/type-of/lib/index.js"(exports, module) {
     "use strict";
     var usePolyfill = require_check();
     var builtin = require_main30();
@@ -1789,9 +1788,9 @@ var require_lib36 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-function/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-function/lib/main.js
 var require_main31 = __commonJS({
-  "node_modules/@stdlib/assert/is-function/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-function/lib/main.js"(exports, module) {
     "use strict";
     var typeOf = require_lib36();
     function isFunction(value) {
@@ -1801,18 +1800,18 @@ var require_main31 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-function/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-function/lib/index.js
 var require_lib37 = __commonJS({
-  "node_modules/@stdlib/assert/is-function/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-function/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main31();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/complex/float64/ctor/lib/tostring.js
+// ../../../../blahpack/node_modules/@stdlib/complex/float64/ctor/lib/tostring.js
 var require_tostring4 = __commonJS({
-  "node_modules/@stdlib/complex/float64/ctor/lib/tostring.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/complex/float64/ctor/lib/tostring.js"(exports, module) {
     "use strict";
     function toString() {
       var str = "" + this.re;
@@ -1828,9 +1827,9 @@ var require_tostring4 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/complex/float64/ctor/lib/tojson.js
+// ../../../../blahpack/node_modules/@stdlib/complex/float64/ctor/lib/tojson.js
 var require_tojson = __commonJS({
-  "node_modules/@stdlib/complex/float64/ctor/lib/tojson.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/complex/float64/ctor/lib/tojson.js"(exports, module) {
     "use strict";
     function toJSON() {
       var out = {};
@@ -1843,9 +1842,9 @@ var require_tojson = __commonJS({
   }
 });
 
-// node_modules/@stdlib/complex/float64/ctor/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/complex/float64/ctor/lib/main.js
 var require_main32 = __commonJS({
-  "node_modules/@stdlib/complex/float64/ctor/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/complex/float64/ctor/lib/main.js"(exports, module) {
     "use strict";
     var isNumber = require_lib12().isPrimitive;
     var defineProperty = require_lib4();
@@ -1886,27 +1885,27 @@ var require_main32 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/complex/float64/ctor/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/complex/float64/ctor/lib/index.js
 var require_lib38 = __commonJS({
-  "node_modules/@stdlib/complex/float64/ctor/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/complex/float64/ctor/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main32();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/number/float64/base/to-float32/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/number/float64/base/to-float32/lib/main.js
 var require_main33 = __commonJS({
-  "node_modules/@stdlib/number/float64/base/to-float32/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/number/float64/base/to-float32/lib/main.js"(exports, module) {
     "use strict";
     var fround = typeof Math.fround === "function" ? Math.fround : null;
     module.exports = fround;
   }
 });
 
-// node_modules/@stdlib/assert/is-float32array/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-float32array/lib/main.js
 var require_main34 = __commonJS({
-  "node_modules/@stdlib/assert/is-float32array/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-float32array/lib/main.js"(exports, module) {
     "use strict";
     var nativeClass = require_lib10();
     var hasFloat32Array = typeof Float32Array === "function";
@@ -1918,27 +1917,27 @@ var require_main34 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-float32array/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-float32array/lib/index.js
 var require_lib39 = __commonJS({
-  "node_modules/@stdlib/assert/is-float32array/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-float32array/lib/index.js"(exports, module) {
     "use strict";
     var isFloat32Array = require_main34();
     module.exports = isFloat32Array;
   }
 });
 
-// node_modules/@stdlib/assert/has-float32array-support/lib/float32array.js
+// ../../../../blahpack/node_modules/@stdlib/assert/has-float32array-support/lib/float32array.js
 var require_float32array = __commonJS({
-  "node_modules/@stdlib/assert/has-float32array-support/lib/float32array.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/has-float32array-support/lib/float32array.js"(exports, module) {
     "use strict";
     var main = typeof Float32Array === "function" ? Float32Array : null;
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/has-float32array-support/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/has-float32array-support/lib/main.js
 var require_main35 = __commonJS({
-  "node_modules/@stdlib/assert/has-float32array-support/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/has-float32array-support/lib/main.js"(exports, module) {
     "use strict";
     var isFloat32Array = require_lib39();
     var PINF = require_lib13();
@@ -1961,27 +1960,27 @@ var require_main35 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/has-float32array-support/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/has-float32array-support/lib/index.js
 var require_lib40 = __commonJS({
-  "node_modules/@stdlib/assert/has-float32array-support/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/has-float32array-support/lib/index.js"(exports, module) {
     "use strict";
     var hasFloat32ArraySupport = require_main35();
     module.exports = hasFloat32ArraySupport;
   }
 });
 
-// node_modules/@stdlib/array/float32/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/array/float32/lib/main.js
 var require_main36 = __commonJS({
-  "node_modules/@stdlib/array/float32/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/float32/lib/main.js"(exports, module) {
     "use strict";
     var ctor = typeof Float32Array === "function" ? Float32Array : void 0;
     module.exports = ctor;
   }
 });
 
-// node_modules/@stdlib/array/float32/lib/polyfill.js
+// ../../../../blahpack/node_modules/@stdlib/array/float32/lib/polyfill.js
 var require_polyfill4 = __commonJS({
-  "node_modules/@stdlib/array/float32/lib/polyfill.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/float32/lib/polyfill.js"(exports, module) {
     "use strict";
     function polyfill() {
       throw new Error("not implemented");
@@ -1990,9 +1989,9 @@ var require_polyfill4 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/array/float32/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/array/float32/lib/index.js
 var require_lib41 = __commonJS({
-  "node_modules/@stdlib/array/float32/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/float32/lib/index.js"(exports, module) {
     "use strict";
     var hasFloat32ArraySupport = require_lib40();
     var builtin = require_main36();
@@ -2007,9 +2006,9 @@ var require_lib41 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/number/float64/base/to-float32/lib/polyfill.js
+// ../../../../blahpack/node_modules/@stdlib/number/float64/base/to-float32/lib/polyfill.js
 var require_polyfill5 = __commonJS({
-  "node_modules/@stdlib/number/float64/base/to-float32/lib/polyfill.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/number/float64/base/to-float32/lib/polyfill.js"(exports, module) {
     "use strict";
     var Float32Array2 = require_lib41();
     var FLOAT32_VIEW = new Float32Array2(1);
@@ -2021,9 +2020,9 @@ var require_polyfill5 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/number/float64/base/to-float32/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/number/float64/base/to-float32/lib/index.js
 var require_lib42 = __commonJS({
-  "node_modules/@stdlib/number/float64/base/to-float32/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/number/float64/base/to-float32/lib/index.js"(exports, module) {
     "use strict";
     var builtin = require_main33();
     var polyfill = require_polyfill5();
@@ -2037,9 +2036,9 @@ var require_lib42 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/complex/float32/ctor/lib/tostring.js
+// ../../../../blahpack/node_modules/@stdlib/complex/float32/ctor/lib/tostring.js
 var require_tostring5 = __commonJS({
-  "node_modules/@stdlib/complex/float32/ctor/lib/tostring.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/complex/float32/ctor/lib/tostring.js"(exports, module) {
     "use strict";
     function toString() {
       var str = "" + this.re;
@@ -2055,9 +2054,9 @@ var require_tostring5 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/complex/float32/ctor/lib/tojson.js
+// ../../../../blahpack/node_modules/@stdlib/complex/float32/ctor/lib/tojson.js
 var require_tojson2 = __commonJS({
-  "node_modules/@stdlib/complex/float32/ctor/lib/tojson.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/complex/float32/ctor/lib/tojson.js"(exports, module) {
     "use strict";
     function toJSON() {
       var out = {};
@@ -2070,9 +2069,9 @@ var require_tojson2 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/complex/float32/ctor/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/complex/float32/ctor/lib/main.js
 var require_main37 = __commonJS({
-  "node_modules/@stdlib/complex/float32/ctor/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/complex/float32/ctor/lib/main.js"(exports, module) {
     "use strict";
     var isNumber = require_lib12().isPrimitive;
     var defineProperty = require_lib4();
@@ -2114,18 +2113,18 @@ var require_main37 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/complex/float32/ctor/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/complex/float32/ctor/lib/index.js
 var require_lib43 = __commonJS({
-  "node_modules/@stdlib/complex/float32/ctor/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/complex/float32/ctor/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main37();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/is-complex-like/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-complex-like/lib/main.js
 var require_main38 = __commonJS({
-  "node_modules/@stdlib/assert/is-complex-like/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-complex-like/lib/main.js"(exports, module) {
     "use strict";
     var Complex12815 = require_lib38();
     var Complex64 = require_lib43();
@@ -2139,18 +2138,18 @@ var require_main38 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-complex-like/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-complex-like/lib/index.js
 var require_lib44 = __commonJS({
-  "node_modules/@stdlib/assert/is-complex-like/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-complex-like/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main38();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/math/base/assert/is-even/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/math/base/assert/is-even/lib/main.js
 var require_main39 = __commonJS({
-  "node_modules/@stdlib/math/base/assert/is-even/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/math/base/assert/is-even/lib/main.js"(exports, module) {
     "use strict";
     var isInteger = require_lib16();
     function isEven(x) {
@@ -2160,18 +2159,18 @@ var require_main39 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/math/base/assert/is-even/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/math/base/assert/is-even/lib/index.js
 var require_lib45 = __commonJS({
-  "node_modules/@stdlib/math/base/assert/is-even/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/math/base/assert/is-even/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main39();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/array/base/assert/is-complex64array/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/array/base/assert/is-complex64array/lib/main.js
 var require_main40 = __commonJS({
-  "node_modules/@stdlib/array/base/assert/is-complex64array/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/base/assert/is-complex64array/lib/main.js"(exports, module) {
     "use strict";
     var BYTES_PER_ELEMENT = 8;
     function isComplex64Array(value) {
@@ -2181,18 +2180,18 @@ var require_main40 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/array/base/assert/is-complex64array/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/array/base/assert/is-complex64array/lib/index.js
 var require_lib46 = __commonJS({
-  "node_modules/@stdlib/array/base/assert/is-complex64array/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/base/assert/is-complex64array/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main40();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/array/base/assert/is-complex128array/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/array/base/assert/is-complex128array/lib/main.js
 var require_main41 = __commonJS({
-  "node_modules/@stdlib/array/base/assert/is-complex128array/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/base/assert/is-complex128array/lib/main.js"(exports, module) {
     "use strict";
     var BYTES_PER_ELEMENT = 16;
     function isComplex128Array(value) {
@@ -2202,18 +2201,18 @@ var require_main41 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/array/base/assert/is-complex128array/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/array/base/assert/is-complex128array/lib/index.js
 var require_lib47 = __commonJS({
-  "node_modules/@stdlib/array/base/assert/is-complex128array/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/base/assert/is-complex128array/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main41();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/has-iterator-symbol-support/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/has-iterator-symbol-support/lib/main.js
 var require_main42 = __commonJS({
-  "node_modules/@stdlib/assert/has-iterator-symbol-support/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/has-iterator-symbol-support/lib/main.js"(exports, module) {
     "use strict";
     var hasOwnProp = require_lib8();
     var Symbol2 = require_lib9();
@@ -2224,18 +2223,18 @@ var require_main42 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/has-iterator-symbol-support/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/has-iterator-symbol-support/lib/index.js
 var require_lib48 = __commonJS({
-  "node_modules/@stdlib/assert/has-iterator-symbol-support/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/has-iterator-symbol-support/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main42();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/symbol/iterator/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/symbol/iterator/lib/main.js
 var require_main43 = __commonJS({
-  "node_modules/@stdlib/symbol/iterator/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/symbol/iterator/lib/main.js"(exports, module) {
     "use strict";
     var hasIteratorSymbolSupport = require_lib48();
     var IteratorSymbol = hasIteratorSymbolSupport() ? Symbol.iterator : null;
@@ -2243,18 +2242,18 @@ var require_main43 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/symbol/iterator/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/symbol/iterator/lib/index.js
 var require_lib49 = __commonJS({
-  "node_modules/@stdlib/symbol/iterator/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/symbol/iterator/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main43();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/utils/define-nonenumerable-read-only-accessor/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/utils/define-nonenumerable-read-only-accessor/lib/main.js
 var require_main44 = __commonJS({
-  "node_modules/@stdlib/utils/define-nonenumerable-read-only-accessor/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/define-nonenumerable-read-only-accessor/lib/main.js"(exports, module) {
     "use strict";
     var defineProperty = require_lib4();
     function setNonEnumerableReadOnlyAccessor(obj, prop, getter) {
@@ -2268,18 +2267,18 @@ var require_main44 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/utils/define-nonenumerable-read-only-accessor/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/utils/define-nonenumerable-read-only-accessor/lib/index.js
 var require_lib50 = __commonJS({
-  "node_modules/@stdlib/utils/define-nonenumerable-read-only-accessor/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/utils/define-nonenumerable-read-only-accessor/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main44();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/is-float64array/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-float64array/lib/main.js
 var require_main45 = __commonJS({
-  "node_modules/@stdlib/assert/is-float64array/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-float64array/lib/main.js"(exports, module) {
     "use strict";
     var nativeClass = require_lib10();
     var hasFloat64Array = typeof Float64Array === "function";
@@ -2291,27 +2290,27 @@ var require_main45 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/is-float64array/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/is-float64array/lib/index.js
 var require_lib51 = __commonJS({
-  "node_modules/@stdlib/assert/is-float64array/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/is-float64array/lib/index.js"(exports, module) {
     "use strict";
     var isFloat64Array = require_main45();
     module.exports = isFloat64Array;
   }
 });
 
-// node_modules/@stdlib/assert/has-float64array-support/lib/float64array.js
+// ../../../../blahpack/node_modules/@stdlib/assert/has-float64array-support/lib/float64array.js
 var require_float64array = __commonJS({
-  "node_modules/@stdlib/assert/has-float64array-support/lib/float64array.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/has-float64array-support/lib/float64array.js"(exports, module) {
     "use strict";
     var main = typeof Float64Array === "function" ? Float64Array : null;
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/assert/has-float64array-support/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/assert/has-float64array-support/lib/main.js
 var require_main46 = __commonJS({
-  "node_modules/@stdlib/assert/has-float64array-support/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/has-float64array-support/lib/main.js"(exports, module) {
     "use strict";
     var isFloat64Array = require_lib51();
     var GlobalFloat64Array = require_float64array();
@@ -2333,27 +2332,27 @@ var require_main46 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/assert/has-float64array-support/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/assert/has-float64array-support/lib/index.js
 var require_lib52 = __commonJS({
-  "node_modules/@stdlib/assert/has-float64array-support/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/assert/has-float64array-support/lib/index.js"(exports, module) {
     "use strict";
     var hasFloat64ArraySupport = require_main46();
     module.exports = hasFloat64ArraySupport;
   }
 });
 
-// node_modules/@stdlib/array/float64/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/array/float64/lib/main.js
 var require_main47 = __commonJS({
-  "node_modules/@stdlib/array/float64/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/float64/lib/main.js"(exports, module) {
     "use strict";
     var ctor = typeof Float64Array === "function" ? Float64Array : void 0;
     module.exports = ctor;
   }
 });
 
-// node_modules/@stdlib/array/float64/lib/polyfill.js
+// ../../../../blahpack/node_modules/@stdlib/array/float64/lib/polyfill.js
 var require_polyfill6 = __commonJS({
-  "node_modules/@stdlib/array/float64/lib/polyfill.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/float64/lib/polyfill.js"(exports, module) {
     "use strict";
     function polyfill() {
       throw new Error("not implemented");
@@ -2362,9 +2361,9 @@ var require_polyfill6 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/array/float64/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/array/float64/lib/index.js
 var require_lib53 = __commonJS({
-  "node_modules/@stdlib/array/float64/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/float64/lib/index.js"(exports, module) {
     "use strict";
     var hasFloat64ArraySupport = require_lib52();
     var builtin = require_main47();
@@ -2379,9 +2378,9 @@ var require_lib53 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/complex/float64/real/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/complex/float64/real/lib/main.js
 var require_main48 = __commonJS({
-  "node_modules/@stdlib/complex/float64/real/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/complex/float64/real/lib/main.js"(exports, module) {
     "use strict";
     function real2(z) {
       return z.re;
@@ -2390,18 +2389,18 @@ var require_main48 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/complex/float64/real/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/complex/float64/real/lib/index.js
 var require_lib54 = __commonJS({
-  "node_modules/@stdlib/complex/float64/real/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/complex/float64/real/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main48();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/complex/float64/imag/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/complex/float64/imag/lib/main.js
 var require_main49 = __commonJS({
-  "node_modules/@stdlib/complex/float64/imag/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/complex/float64/imag/lib/main.js"(exports, module) {
     "use strict";
     function imag2(z) {
       return z.im;
@@ -2410,18 +2409,18 @@ var require_main49 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/complex/float64/imag/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/complex/float64/imag/lib/index.js
 var require_lib55 = __commonJS({
-  "node_modules/@stdlib/complex/float64/imag/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/complex/float64/imag/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main49();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/strided/base/reinterpret-complex64/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/strided/base/reinterpret-complex64/lib/main.js
 var require_main50 = __commonJS({
-  "node_modules/@stdlib/strided/base/reinterpret-complex64/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/strided/base/reinterpret-complex64/lib/main.js"(exports, module) {
     "use strict";
     var Float32Array2 = require_lib41();
     function reinterpret3(x, offset) {
@@ -2431,18 +2430,18 @@ var require_main50 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/strided/base/reinterpret-complex64/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/strided/base/reinterpret-complex64/lib/index.js
 var require_lib56 = __commonJS({
-  "node_modules/@stdlib/strided/base/reinterpret-complex64/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/strided/base/reinterpret-complex64/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main50();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/strided/base/reinterpret-complex128/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/strided/base/reinterpret-complex128/lib/main.js
 var require_main51 = __commonJS({
-  "node_modules/@stdlib/strided/base/reinterpret-complex128/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/strided/base/reinterpret-complex128/lib/main.js"(exports, module) {
     "use strict";
     var Float64Array2 = require_lib53();
     function reinterpret3(x, offset) {
@@ -2452,18 +2451,18 @@ var require_main51 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/strided/base/reinterpret-complex128/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/strided/base/reinterpret-complex128/lib/index.js
 var require_lib57 = __commonJS({
-  "node_modules/@stdlib/strided/base/reinterpret-complex128/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/strided/base/reinterpret-complex128/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main51();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/array/base/getter/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/array/base/getter/lib/main.js
 var require_main52 = __commonJS({
-  "node_modules/@stdlib/array/base/getter/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/base/getter/lib/main.js"(exports, module) {
     "use strict";
     var GETTERS = {
       "float64": getFloat64,
@@ -2522,18 +2521,18 @@ var require_main52 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/array/base/getter/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/array/base/getter/lib/index.js
 var require_lib58 = __commonJS({
-  "node_modules/@stdlib/array/base/getter/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/base/getter/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main52();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/array/base/accessor-getter/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/array/base/accessor-getter/lib/main.js
 var require_main53 = __commonJS({
-  "node_modules/@stdlib/array/base/accessor-getter/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/base/accessor-getter/lib/main.js"(exports, module) {
     "use strict";
     var GETTERS = {
       "complex128": getComplex128,
@@ -2560,18 +2559,18 @@ var require_main53 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/array/base/accessor-getter/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/array/base/accessor-getter/lib/index.js
 var require_lib59 = __commonJS({
-  "node_modules/@stdlib/array/base/accessor-getter/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/base/accessor-getter/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main53();
     module.exports = main;
   }
 });
 
-// node_modules/@stdlib/array/complex128/lib/from_iterator.js
+// ../../../../blahpack/node_modules/@stdlib/array/complex128/lib/from_iterator.js
 var require_from_iterator = __commonJS({
-  "node_modules/@stdlib/array/complex128/lib/from_iterator.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/complex128/lib/from_iterator.js"(exports, module) {
     "use strict";
     var isArrayLikeObject = require_lib20();
     var isComplexLike = require_lib44();
@@ -2603,9 +2602,9 @@ var require_from_iterator = __commonJS({
   }
 });
 
-// node_modules/@stdlib/array/complex128/lib/from_iterator_map.js
+// ../../../../blahpack/node_modules/@stdlib/array/complex128/lib/from_iterator_map.js
 var require_from_iterator_map = __commonJS({
-  "node_modules/@stdlib/array/complex128/lib/from_iterator_map.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/complex128/lib/from_iterator_map.js"(exports, module) {
     "use strict";
     var isArrayLikeObject = require_lib20();
     var isComplexLike = require_lib44();
@@ -2640,9 +2639,9 @@ var require_from_iterator_map = __commonJS({
   }
 });
 
-// node_modules/@stdlib/array/complex128/lib/from_array.js
+// ../../../../blahpack/node_modules/@stdlib/array/complex128/lib/from_array.js
 var require_from_array = __commonJS({
-  "node_modules/@stdlib/array/complex128/lib/from_array.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/complex128/lib/from_array.js"(exports, module) {
     "use strict";
     var isComplexLike = require_lib44();
     var real2 = require_lib54();
@@ -2669,9 +2668,9 @@ var require_from_array = __commonJS({
   }
 });
 
-// node_modules/@stdlib/array/complex128/lib/main.js
+// ../../../../blahpack/node_modules/@stdlib/array/complex128/lib/main.js
 var require_main54 = __commonJS({
-  "node_modules/@stdlib/array/complex128/lib/main.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/complex128/lib/main.js"(exports, module) {
     "use strict";
     var isNonNegativeInteger = require_lib18().isPrimitive;
     var isArrayLikeObject = require_lib20();
@@ -3952,27 +3951,372 @@ var require_main54 = __commonJS({
   }
 });
 
-// node_modules/@stdlib/array/complex128/lib/index.js
+// ../../../../blahpack/node_modules/@stdlib/array/complex128/lib/index.js
 var require_lib60 = __commonJS({
-  "node_modules/@stdlib/array/complex128/lib/index.js"(exports, module) {
+  "../../../../blahpack/node_modules/@stdlib/array/complex128/lib/index.js"(exports, module) {
     "use strict";
     var main = require_main54();
     module.exports = main;
   }
 });
 
-// examples/aaa-pure.js
-var import_lib24 = __toESM(require_lib60(), 1);
-var import_lib25 = __toESM(require_lib57(), 1);
-var import_lib26 = __toESM(require_lib38(), 1);
+// ../../../../blahpack/node_modules/@stdlib/math/base/special/abs/lib/main.js
+var require_main55 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/special/abs/lib/main.js"(exports, module) {
+    "use strict";
+    function abs(x) {
+      return Math.abs(x);
+    }
+    module.exports = abs;
+  }
+});
 
-// lib/util.js
+// ../../../../blahpack/node_modules/@stdlib/math/base/special/abs/lib/index.js
+var require_lib61 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/special/abs/lib/index.js"(exports, module) {
+    "use strict";
+    var main = require_main55();
+    module.exports = main;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/assert/is-positive-zero/lib/main.js
+var require_main56 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/assert/is-positive-zero/lib/main.js"(exports, module) {
+    "use strict";
+    var PINF = require_lib13();
+    function isPositiveZero(x) {
+      return x === 0 && 1 / x === PINF;
+    }
+    module.exports = isPositiveZero;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/assert/is-positive-zero/lib/index.js
+var require_lib62 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/assert/is-positive-zero/lib/index.js"(exports, module) {
+    "use strict";
+    var main = require_main56();
+    module.exports = main;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/assert/is-nan/lib/main.js
+var require_main57 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/assert/is-nan/lib/main.js"(exports, module) {
+    "use strict";
+    function isnan(x) {
+      return x !== x;
+    }
+    module.exports = isnan;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/assert/is-nan/lib/index.js
+var require_lib63 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/assert/is-nan/lib/index.js"(exports, module) {
+    "use strict";
+    var main = require_main57();
+    module.exports = main;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/special/max/lib/main.js
+var require_main58 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/special/max/lib/main.js"(exports, module) {
+    "use strict";
+    var isPositiveZero = require_lib62();
+    var isnan = require_lib63();
+    var PINF = require_lib13();
+    function max(x, y) {
+      if (isnan(x) || isnan(y)) {
+        return NaN;
+      }
+      if (x === PINF || y === PINF) {
+        return PINF;
+      }
+      if (x === y && x === 0) {
+        if (isPositiveZero(x)) {
+          return x;
+        }
+        return y;
+      }
+      if (x > y) {
+        return x;
+      }
+      return y;
+    }
+    module.exports = max;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/special/max/lib/index.js
+var require_lib64 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/special/max/lib/index.js"(exports, module) {
+    "use strict";
+    var max = require_main58();
+    module.exports = max;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/constants/float64/max/lib/index.js
+var require_lib65 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/constants/float64/max/lib/index.js"(exports, module) {
+    "use strict";
+    var FLOAT64_MAX = 17976931348623157e292;
+    module.exports = FLOAT64_MAX;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/constants/float64/smallest-normal/lib/index.js
+var require_lib66 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/constants/float64/smallest-normal/lib/index.js"(exports, module) {
+    "use strict";
+    var FLOAT64_SMALLEST_NORMAL = 22250738585072014e-324;
+    module.exports = FLOAT64_SMALLEST_NORMAL;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/constants/float64/eps/lib/index.js
+var require_lib67 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/constants/float64/eps/lib/index.js"(exports, module) {
+    "use strict";
+    var FLOAT64_EPSILON = 2220446049250313e-31;
+    module.exports = FLOAT64_EPSILON;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/ops/cdiv/lib/internal_compreal.js
+var require_internal_compreal = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/ops/cdiv/lib/internal_compreal.js"(exports, module) {
+    "use strict";
+    function internalCompreal(re1, im1, re2, im2, r, t) {
+      var br;
+      if (r === 0) {
+        return (re1 + im2 * (im1 / re2)) * t;
+      }
+      br = im1 * r;
+      if (br === 0) {
+        return re1 * t + im1 * t * r;
+      }
+      return (re1 + br) * t;
+    }
+    module.exports = internalCompreal;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/ops/cdiv/lib/robust_internal.js
+var require_robust_internal = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/ops/cdiv/lib/robust_internal.js"(exports, module) {
+    "use strict";
+    var internalCompreal = require_internal_compreal();
+    function robustInternal(re1, im1, re2, im2) {
+      var out;
+      var r;
+      var t;
+      out = [0, 0];
+      r = im2 / re2;
+      t = 1 / (re2 + im2 * r);
+      out[0] = internalCompreal(re1, im1, re2, im2, r, t);
+      out[1] = internalCompreal(im1, -re1, re2, im2, r, t);
+      return out;
+    }
+    module.exports = robustInternal;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/ops/cdiv/lib/main.js
+var require_main59 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/ops/cdiv/lib/main.js"(exports, module) {
+    "use strict";
+    var abs = require_lib61();
+    var max = require_lib64();
+    var FLOAT64_BIGGEST = require_lib65();
+    var FLOAT64_SMALLEST = require_lib66();
+    var EPS4 = require_lib67();
+    var real2 = require_lib54();
+    var imag2 = require_lib55();
+    var Complex12815 = require_lib38();
+    var robustInternal = require_robust_internal();
+    var LARGE_THRESHOLD = FLOAT64_BIGGEST * 0.5;
+    var SMALL_THRESHOLD = FLOAT64_SMALLEST * (2 / EPS4);
+    var RECIP_EPS_SQR = 2 / (EPS4 * EPS4);
+    function cdiv2(z1, z2) {
+      var re1;
+      var re2;
+      var im1;
+      var im2;
+      var out;
+      var ab;
+      var cd;
+      var s;
+      re1 = real2(z1);
+      re2 = real2(z2);
+      im1 = imag2(z1);
+      im2 = imag2(z2);
+      ab = max(abs(re1), abs(im1));
+      cd = max(abs(re2), abs(im2));
+      s = 1;
+      if (ab >= LARGE_THRESHOLD) {
+        re1 *= 0.5;
+        im1 *= 0.5;
+        s *= 2;
+      } else if (ab <= SMALL_THRESHOLD) {
+        re1 *= RECIP_EPS_SQR;
+        im1 *= RECIP_EPS_SQR;
+        s /= RECIP_EPS_SQR;
+      }
+      if (cd >= LARGE_THRESHOLD) {
+        re2 *= 0.5;
+        im2 *= 0.5;
+        s *= 0.5;
+      } else if (cd <= SMALL_THRESHOLD) {
+        re2 *= RECIP_EPS_SQR;
+        im2 *= RECIP_EPS_SQR;
+        s *= RECIP_EPS_SQR;
+      }
+      if (abs(im2) <= abs(re2)) {
+        out = robustInternal(re1, im1, re2, im2);
+      } else {
+        out = robustInternal(im1, re1, im2, re2);
+        out[1] *= -1;
+      }
+      out[0] *= s;
+      out[1] *= s;
+      return new Complex12815(out[0], out[1]);
+    }
+    module.exports = cdiv2;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/ops/cdiv/lib/index.js
+var require_lib68 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/ops/cdiv/lib/index.js"(exports, module) {
+    "use strict";
+    var main = require_main59();
+    module.exports = main;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/assert/is-infinite/lib/main.js
+var require_main60 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/assert/is-infinite/lib/main.js"(exports, module) {
+    "use strict";
+    var PINF = require_lib13();
+    var NINF = require_lib14();
+    function isInfinite(x) {
+      return x === PINF || x === NINF;
+    }
+    module.exports = isInfinite;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/assert/is-infinite/lib/index.js
+var require_lib69 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/assert/is-infinite/lib/index.js"(exports, module) {
+    "use strict";
+    var main = require_main60();
+    module.exports = main;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/special/sqrt/lib/main.js
+var require_main61 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/special/sqrt/lib/main.js"(exports, module) {
+    "use strict";
+    var sqrt = Math.sqrt;
+    module.exports = sqrt;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/special/sqrt/lib/index.js
+var require_lib70 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/special/sqrt/lib/index.js"(exports, module) {
+    "use strict";
+    var main = require_main61();
+    module.exports = main;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/special/hypot/lib/main.js
+var require_main62 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/special/hypot/lib/main.js"(exports, module) {
+    "use strict";
+    var isnan = require_lib63();
+    var isInfinite = require_lib69();
+    var PINF = require_lib13();
+    var sqrt = require_lib70();
+    function hypot2(x, y) {
+      var tmp;
+      if (isnan(x) || isnan(y)) {
+        return NaN;
+      }
+      if (isInfinite(x) || isInfinite(y)) {
+        return PINF;
+      }
+      if (x < 0) {
+        x = -x;
+      }
+      if (y < 0) {
+        y = -y;
+      }
+      if (x < y) {
+        tmp = y;
+        y = x;
+        x = tmp;
+      }
+      if (x === 0) {
+        return 0;
+      }
+      y /= x;
+      return x * sqrt(1 + y * y);
+    }
+    module.exports = hypot2;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/special/hypot/lib/index.js
+var require_lib71 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/special/hypot/lib/index.js"(exports, module) {
+    "use strict";
+    var main = require_main62();
+    module.exports = main;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/special/cabs/lib/main.js
+var require_main63 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/special/cabs/lib/main.js"(exports, module) {
+    "use strict";
+    var hypot2 = require_lib71();
+    var real2 = require_lib54();
+    var imag2 = require_lib55();
+    function cabs5(z) {
+      return hypot2(real2(z), imag2(z));
+    }
+    module.exports = cabs5;
+  }
+});
+
+// ../../../../blahpack/node_modules/@stdlib/math/base/special/cabs/lib/index.js
+var require_lib72 = __commonJS({
+  "../../../../blahpack/node_modules/@stdlib/math/base/special/cabs/lib/index.js"(exports, module) {
+    "use strict";
+    var main = require_main63();
+    module.exports = main;
+  }
+});
+
+// ../../../../blahpack/examples/aaa-pure.js
+var import_lib26 = __toESM(require_lib60(), 1);
+var import_lib27 = __toESM(require_lib57(), 1);
+var import_lib28 = __toESM(require_lib38(), 1);
+
+// ../../../../blahpack/lib/util.js
 var MATRIX_TRIANGLES = ["upper", "lower"];
 var TRANSPOSE_OPERATIONS = ["no-transpose", "transpose", "conjugate-transpose"];
 var DIAGONAL_TYPES = ["non-unit", "unit"];
-var SPLIT = 134217729;
-var HYPOT_SMALL = 2851060964896706e-151;
-var HYPOT_BIG = 3273390607896142e135;
+var HYPOT_SMALL = 4008336720017946e-307;
 var HYPOT_UP = 4149515568880993e165;
 var HYPOT_DOWN = 2409919865102884e-196;
 function formatInteger(value) {
@@ -4011,68 +4355,27 @@ function real(z) {
 function imag(z) {
   return z.im;
 }
-function fmaSquare(u, c) {
-  const uh = u * u;
-  const g = SPLIT * u;
-  const hi = g - (g - u);
-  const lo = u - hi;
-  const ul = hi * hi - uh + 2 * hi * lo + lo * lo;
-  const th = c + uh;
-  const bv = th - c;
-  const tl = c - (th - bv) + (uh - bv);
-  const v = tl + ul;
-  const vv = v - tl;
-  const ev = tl - (v - vv) + (ul - vv);
-  let s = th + v;
-  if (ev !== 0) {
-    const d = th - s + v;
-    if (d !== 0 && s + (d + d) - s === d + d && d > 0 === ev > 0) {
-      s += d + d;
-    }
-  }
-  return s;
-}
-function copysign(a, b) {
-  const m = Math.abs(a);
-  if (b < 0 || b === 0 && 1 / b < 0) {
-    return -m;
-  }
-  return m;
-}
 function hypot(x, y) {
-  const ax = Math.abs(x);
-  const ay = Math.abs(y);
-  let a = Math.max(ax, ay);
-  let b = Math.min(ax, ay);
+  const s = x * x + y * y;
   let kinv = 1;
-  if (!(a >= HYPOT_SMALL && a <= HYPOT_BIG)) {
-    if (ax === Infinity || ay === Infinity) {
-      return Infinity;
-    }
-    if (a !== a) {
-      return NaN;
-    }
-    if (a === 0) {
-      return 0;
-    }
-    if (a > HYPOT_BIG) {
-      a *= HYPOT_DOWN;
-      b *= HYPOT_DOWN;
-      kinv = HYPOT_UP;
-    } else {
-      a *= HYPOT_UP;
-      b *= HYPOT_UP;
-      kinv = HYPOT_DOWN;
-    }
+  let k = 1;
+  if (!(s > HYPOT_SMALL)) {
+    k = HYPOT_UP;
+    kinv = HYPOT_DOWN;
+  } else if (s === Infinity) {
+    k = HYPOT_DOWN;
+    kinv = HYPOT_UP;
   }
-  return Math.sqrt(fmaSquare(b, a * a)) * kinv;
+  const xs = x * k;
+  const ys = y * k;
+  return Math.sqrt(xs * xs + ys * ys) * kinv;
 }
 
-// lib/lapack/zgesvd/lib/base.js
-var import_lib14 = __toESM(require_lib38(), 1);
-var import_lib15 = __toESM(require_lib60(), 1);
+// ../../../../blahpack/lib/lapack/zgesvd/lib/base.js
+var import_lib17 = __toESM(require_lib38(), 1);
+var import_lib18 = __toESM(require_lib60(), 1);
 
-// lib/lapack/dlamch/lib/base.js
+// ../../../../blahpack/lib/lapack/dlamch/lib/base.js
 var EPS = 11102230246251565e-32;
 var SFMIN = 22250738585072014e-324;
 var BASE = 2;
@@ -4104,7 +4407,7 @@ function dlamch(cmach) {
 }
 var base_default = dlamch;
 
-// lib/lapack/dlascl/lib/base.js
+// ../../../../blahpack/lib/lapack/dlascl/lib/base.js
 function dlascl(type, kl, ku, cfrom, cto, M5, N, A, strideA1, strideA2, offsetA) {
   let cfromc, cfrom1, itype, ctoc, cto1, done, iMax, iMin, mul, k1, k2, k3;
   let k4, ai, i, j;
@@ -4229,7 +4532,7 @@ function dlascl(type, kl, ku, cfrom, cto, M5, N, A, strideA1, strideA2, offsetA)
 }
 var base_default2 = dlascl;
 
-// lib/lapack/dlartg/lib/base.js
+// ../../../../blahpack/lib/lapack/dlartg/lib/base.js
 var SAFMIN = 22250738585072014e-324;
 var SAFMAX = 449423283715579e293;
 var RTMIN = Math.sqrt(SAFMIN);
@@ -4244,12 +4547,12 @@ function dlartg(f, g, c, s, r) {
     r[0] = f;
   } else if (f === 0) {
     c[0] = 0;
-    s[0] = copysign(1, g);
+    s[0] = g > 0 ? 1 : -1;
     r[0] = g1;
   } else if (f1 > RTMIN && f1 < RTMAX && g1 > RTMIN && g1 < RTMAX) {
     d = Math.sqrt(f * f + g * g);
     c[0] = f1 / d;
-    r[0] = copysign(d, f);
+    r[0] = f > 0 ? d : -d;
     s[0] = g / r[0];
   } else {
     u = Math.min(SAFMAX, Math.max(SAFMIN, f1, g1));
@@ -4257,14 +4560,13 @@ function dlartg(f, g, c, s, r) {
     gs = g / u;
     d = Math.sqrt(fs * fs + gs * gs);
     c[0] = Math.abs(fs) / d;
-    r[0] = copysign(d, f);
-    s[0] = gs / r[0];
-    r[0] *= u;
+    r[0] = f > 0 ? d * u : -(d * u);
+    s[0] = gs / (f > 0 ? d : -d);
   }
 }
 var base_default3 = dlartg;
 
-// lib/lapack/dlas2/lib/base.js
+// ../../../../blahpack/lib/lapack/dlas2/lib/base.js
 function dlas2(f, g, h, ssmin, ssmax) {
   let as, at, au, c;
   const fa = Math.abs(f);
@@ -4303,7 +4605,7 @@ function dlas2(f, g, h, ssmin, ssmax) {
 }
 var base_default4 = dlas2;
 
-// lib/blas/dcopy/lib/base.js
+// ../../../../blahpack/lib/blas/dcopy/lib/base.js
 var M = 7;
 function dcopy(N, x, strideX, offsetX, y, strideY, offsetY) {
   let ix, iy, m, i;
@@ -4346,13 +4648,13 @@ function dcopy(N, x, strideX, offsetX, y, strideY, offsetY) {
 }
 var base_default5 = dcopy;
 
-// lib/lapack/disnan/lib/base.js
+// ../../../../blahpack/lib/lapack/disnan/lib/base.js
 function disnan(din) {
   return din !== din;
 }
 var base_default6 = disnan;
 
-// lib/lapack/dlasq4/lib/base.js
+// ../../../../blahpack/lib/lapack/dlasq4/lib/base.js
 var CNST1 = 0.563;
 var CNST2 = 1.01;
 var CNST3 = 1.05;
@@ -4575,7 +4877,7 @@ function dlasq4(i0, n0, z, strideZ, offsetZ, pp, n0in, dmin, dmin1, dmin2, dn, d
 }
 var base_default7 = dlasq4;
 
-// lib/lapack/dlasq5/lib/base.js
+// ../../../../blahpack/lib/lapack/dlasq5/lib/base.js
 function dlasq5(i0, n0, z, strideZ, offsetZ, pp, tau, sigma, dmin, dmin1, dmin2, dn, dnm1, dnm2, ieee, eps) {
   let emin, dminLocal, temp, j4p2, j4, d;
   if (n0 - i0 - 1 <= 0) {
@@ -4820,7 +5122,7 @@ function dlasq5(i0, n0, z, strideZ, offsetZ, pp, tau, sigma, dmin, dmin1, dmin2,
 }
 var base_default8 = dlasq5;
 
-// lib/lapack/dlasq6/lib/base.js
+// ../../../../blahpack/lib/lapack/dlasq6/lib/base.js
 function dlasq6(i0, n0, z, strideZ, offsetZ, pp, dmin, dmin1, dmin2, dn, dnm1, dnm2) {
   let emin, dminLocal, temp, j4p2, j4, d;
   if (n0 - i0 - 1 <= 0) {
@@ -4925,7 +5227,7 @@ function dlasq6(i0, n0, z, strideZ, offsetZ, pp, dmin, dmin1, dmin2, dn, dnm1, d
 }
 var base_default9 = dlasq6;
 
-// lib/lapack/dlasq3/lib/base.js
+// ../../../../blahpack/lib/lapack/dlasq3/lib/base.js
 var CBIAS = 1.5;
 var QURTR2 = 0.25;
 var HALF2 = 0.5;
@@ -5105,7 +5407,7 @@ function dlasq3(i0, n0, z, strideZ, offsetZ, pp, dmin, sigma, desig, qmax, nfail
 }
 var base_default10 = dlasq3;
 
-// lib/lapack/dlasrt/lib/base.js
+// ../../../../blahpack/lib/lapack/dlasrt/lib/base.js
 var SELECT = 20;
 function dlasrt(id, N, d, strideD, offsetD) {
   let stkpnt, start, dmnmx, endd, dir, tmp, d1, d2, d3, i, j;
@@ -5236,7 +5538,7 @@ function dlasrt(id, N, d, strideD, offsetD) {
 }
 var base_default11 = dlasrt;
 
-// lib/lapack/ieeeck/lib/base.js
+// ../../../../blahpack/lib/lapack/ieeeck/lib/base.js
 function ieeeck(ispec, zero, one) {
   let NEGZRO;
   let NEWZRO;
@@ -5292,7 +5594,7 @@ function ieeeck(ispec, zero, one) {
 }
 var base_default12 = ieeeck;
 
-// lib/lapack/iparmq/lib/base.js
+// ../../../../blahpack/lib/lapack/iparmq/lib/base.js
 var INMIN = 12;
 var INWIN = 13;
 var INIBL = 14;
@@ -5314,34 +5616,34 @@ function iparmq(ispec, name, opts, N, ilo, ihi) {
   let subnam;
   let iparm;
   let NH;
-  let NS3;
+  let NS;
   let ic;
   let s;
   let i;
   NH = 0;
-  NS3 = 0;
+  NS = 0;
   if (ispec === ISHFTS || ispec === INWIN || ispec === IACC22) {
     NH = ihi - ilo + 1;
-    NS3 = 2;
+    NS = 2;
     if (NH >= 30) {
-      NS3 = 4;
+      NS = 4;
     }
     if (NH >= 60) {
-      NS3 = 10;
+      NS = 10;
     }
     if (NH >= 150) {
-      NS3 = Math.max(10, NH / nint(Math.fround(Math.fround(Math.log(Math.fround(NH))) / LOGTWO)) | 0);
+      NS = Math.max(10, NH / nint(Math.fround(Math.fround(Math.log(Math.fround(NH))) / LOGTWO)) | 0);
     }
     if (NH >= 590) {
-      NS3 = 64;
+      NS = 64;
     }
     if (NH >= 3e3) {
-      NS3 = 128;
+      NS = 128;
     }
     if (NH >= 6e3) {
-      NS3 = 256;
+      NS = 256;
     }
-    NS3 = Math.max(2, NS3 - NS3 % 2);
+    NS = Math.max(2, NS - NS % 2);
   }
   if (ispec === INMIN) {
     return NMIN;
@@ -5350,13 +5652,13 @@ function iparmq(ispec, name, opts, N, ilo, ihi) {
     return NIBBLE;
   }
   if (ispec === ISHFTS) {
-    return NS3;
+    return NS;
   }
   if (ispec === INWIN) {
     if (NH <= KNWSWP) {
-      return NS3;
+      return NS;
     }
-    return 3 * NS3 / 2 | 0;
+    return 3 * NS / 2 | 0;
   }
   if (ispec === IACC22) {
     subnam = (name + BLANKS).slice(0, 6);
@@ -5383,10 +5685,10 @@ function iparmq(ispec, name, opts, N, ilo, ihi) {
         iparm = 2;
       }
     } else if (subnam.slice(1, 6) === "HSEQR" || subnam.slice(1, 5) === "LAQR") {
-      if (NS3 >= KACMIN) {
+      if (NS >= KACMIN) {
         iparm = 1;
       }
-      if (NS3 >= K22MIN) {
+      if (NS >= K22MIN) {
         iparm = 2;
       }
     }
@@ -5399,7 +5701,7 @@ function iparmq(ispec, name, opts, N, ilo, ihi) {
 }
 var base_default13 = iparmq;
 
-// lib/lapack/ilaenv/lib/base.js
+// ../../../../blahpack/lib/lapack/ilaenv/lib/base.js
 var BLANKS2 = "                ";
 var ONE_POINT_SIX = Math.fround(1.6);
 function isBlockedSuffix(c4) {
@@ -5628,7 +5930,7 @@ function ilaenv(ispec, name, opts, n1, n2, n3, n4) {
 }
 var base_default14 = ilaenv;
 
-// lib/lapack/dlasq2/lib/base.js
+// ../../../../blahpack/lib/lapack/dlasq2/lib/base.js
 var CBIAS2 = 1.5;
 var ZERO2 = 0;
 var HALF3 = 0.5;
@@ -6007,7 +6309,7 @@ function dlasq2(N, z, strideZ, offsetZ) {
 }
 var base_default15 = dlasq2;
 
-// lib/lapack/dlasq1/lib/base.js
+// ../../../../blahpack/lib/lapack/dlasq1/lib/base.js
 var ZERO3 = 0;
 function dlasq1(N, d, strideD, offsetD, e, strideE, offsetE, WORK, strideWork, offsetWork) {
   const ssmin = new Float64Array(1);
@@ -6053,10 +6355,10 @@ function dlasq1(N, d, strideD, offsetD, e, strideE, offsetE, WORK, strideWork, o
   }
   const eps = base_default("precision");
   const safmin = base_default("safe-minimum");
-  const scale2 = Math.sqrt(eps / safmin);
+  const scale = Math.sqrt(eps / safmin);
   base_default5(N, d, strideD, offsetD, WORK, 2 * strideWork, offsetWork);
   base_default5(N - 1, e, strideE, offsetE, WORK, 2 * strideWork, offsetWork + strideWork);
-  base_default2("general", 0, 0, sigmx, scale2, 2 * N - 1, 1, WORK, strideWork, (2 * N - 1) * strideWork, offsetWork);
+  base_default2("general", 0, 0, sigmx, scale, 2 * N - 1, 1, WORK, strideWork, (2 * N - 1) * strideWork, offsetWork);
   iw = offsetWork;
   for (i = 0; i < 2 * N - 1; i++) {
     WORK[iw] *= WORK[iw];
@@ -6072,7 +6374,7 @@ function dlasq1(N, d, strideD, offsetD, e, strideE, offsetE, WORK, strideWork, o
       id += strideD;
       iw += strideWork;
     }
-    base_default2("general", 0, 0, scale2, sigmx, N, 1, d, strideD, N * strideD, offsetD);
+    base_default2("general", 0, 0, scale, sigmx, N, 1, d, strideD, N * strideD, offsetD);
   } else if (info === 2) {
     id = offsetD;
     ie = offsetE;
@@ -6084,15 +6386,22 @@ function dlasq1(N, d, strideD, offsetD, e, strideE, offsetE, WORK, strideWork, o
       id += strideD;
       iw += 2 * strideWork;
     }
-    base_default2("general", 0, 0, scale2, sigmx, N, 1, d, strideD, N * strideD, offsetD);
-    base_default2("general", 0, 0, scale2, sigmx, N, 1, e, strideE, N * strideE, offsetE);
+    base_default2("general", 0, 0, scale, sigmx, N, 1, d, strideD, N * strideD, offsetD);
+    base_default2("general", 0, 0, scale, sigmx, N, 1, e, strideE, N * strideE, offsetE);
   }
   return info;
 }
 var base_default16 = dlasq1;
 
-// lib/lapack/dlasv2/lib/base.js
+// ../../../../blahpack/lib/lapack/dlasv2/lib/base.js
 var EPS2 = 11102230246251565e-32;
+function sign(a, b) {
+  const mag = Math.abs(a);
+  if (b > 0 || b === 0 && !Object.is(b, -0)) {
+    return mag;
+  }
+  return -mag;
+}
 function dlasv2(f, g, h, ssmin, ssmax, snr, csr, snl, csl) {
   let gasmal, tsign = NaN, pmax, temp, clt = NaN, crt = NaN;
   let slt = NaN, srt = NaN, ft, fa, ht, ha, mm, tt, d, l, m, r, s, t, a;
@@ -6160,9 +6469,9 @@ function dlasv2(f, g, h, ssmin, ssmax, snr, csr, snl, csl) {
       ssmax[0] = fa * a;
       if (mm === 0) {
         if (l === 0) {
-          t = copysign(2, ft) * copysign(1, gt);
+          t = sign(2, ft) * sign(1, gt);
         } else {
-          t = gt / copysign(d, ft) + m / t;
+          t = gt / sign(d, ft) + m / t;
         }
       } else {
         t = (m / (s + t) + m / (r + l)) * (1 + a);
@@ -6186,43 +6495,22 @@ function dlasv2(f, g, h, ssmin, ssmax, snr, csr, snl, csl) {
     snr[0] = srt;
   }
   if (pmax === 1) {
-    tsign = copysign(1, csr[0]) * copysign(1, csl[0]) * copysign(1, f);
+    tsign = sign(1, csr[0]) * sign(1, csl[0]) * sign(1, f);
   }
   if (pmax === 2) {
-    tsign = copysign(1, snr[0]) * copysign(1, csl[0]) * copysign(1, g);
+    tsign = sign(1, snr[0]) * sign(1, csl[0]) * sign(1, g);
   }
   if (pmax === 3) {
-    tsign = copysign(1, snr[0]) * copysign(1, snl[0]) * copysign(1, h);
+    tsign = sign(1, snr[0]) * sign(1, snl[0]) * sign(1, h);
   }
-  ssmax[0] = copysign(ssmax[0], tsign);
-  ssmin[0] = copysign(ssmin[0], tsign * copysign(1, f) * copysign(1, h));
+  ssmax[0] = sign(ssmax[0], tsign);
+  ssmin[0] = sign(ssmin[0], tsign * sign(1, f) * sign(1, h));
 }
 var base_default17 = dlasv2;
 
-// lib/mixed.js
-function rmulRe(r, xr, xi) {
-  return xr * r;
-}
-function rmulIm(r, xr, xi) {
-  return xi * r;
-}
-function rdivRe(xr, xi, d) {
-  return xr / d;
-}
-function rdivIm(xr, xi, d) {
-  return xi / d;
-}
-var mixed_default = {
-  "exact": false,
-  "rmulRe": rmulRe,
-  "rmulIm": rmulIm,
-  "rdivRe": rdivRe,
-  "rdivIm": rdivIm
-};
-
-// lib/blas/zdrot/lib/base.js
+// ../../../../blahpack/lib/blas/zdrot/lib/base.js
 function zdrot(N, x, strideX, offsetX, y, strideY, offsetY, c, s) {
-  let xr, xi, yr, yi, ix, iy, i;
+  let tempr, tempi, ix, iy, i;
   if (N <= 0) {
     return y;
   }
@@ -6233,14 +6521,12 @@ function zdrot(N, x, strideX, offsetX, y, strideY, offsetY, c, s) {
   const sx = strideX * 2;
   const sy = strideY * 2;
   for (i = 0; i < N; i++) {
-    xr = xv[ix];
-    xi = xv[ix + 1];
-    yr = yv[iy];
-    yi = yv[iy + 1];
-    xv[ix] = mixed_default.rmulRe(c, xr, xi) + mixed_default.rmulRe(s, yr, yi);
-    xv[ix + 1] = mixed_default.rmulIm(c, xr, xi) + mixed_default.rmulIm(s, yr, yi);
-    yv[iy] = mixed_default.rmulRe(c, yr, yi) - mixed_default.rmulRe(s, xr, xi);
-    yv[iy + 1] = mixed_default.rmulIm(c, yr, yi) - mixed_default.rmulIm(s, xr, xi);
+    tempr = c * xv[ix] + s * yv[iy];
+    tempi = c * xv[ix + 1] + s * yv[iy + 1];
+    yv[iy] = c * yv[iy] - s * xv[ix];
+    yv[iy + 1] = c * yv[iy + 1] - s * xv[ix + 1];
+    xv[ix] = tempr;
+    xv[ix + 1] = tempi;
     ix += sx;
     iy += sy;
   }
@@ -6248,7 +6534,7 @@ function zdrot(N, x, strideX, offsetX, y, strideY, offsetY, c, s) {
 }
 var base_default18 = zdrot;
 
-// lib/blas/zdscal/lib/base.js
+// ../../../../blahpack/lib/blas/zdscal/lib/base.js
 function zdscal(N, alpha, x, strideX, offsetX) {
   let ix, i;
   if (N <= 0) {
@@ -6266,7 +6552,7 @@ function zdscal(N, alpha, x, strideX, offsetX) {
 }
 var base_default19 = zdscal;
 
-// lib/lapack/zlasr/lib/base.js
+// ../../../../blahpack/lib/lapack/zlasr/lib/base.js
 function zlasr(side, pivot, direct, M5, N, c, strideC, offsetC, s, strideS, offsetS, A, strideA1, strideA2, offsetA) {
   let tempRe, tempIm, ctemp, stemp, idx1, idx2, aRe, aIm, i, j;
   if (M5 === 0 || N === 0) {
@@ -6290,10 +6576,10 @@ function zlasr(side, pivot, direct, M5, N, c, strideC, offsetC, s, strideS, offs
               tempIm = Av[idx1 + 1];
               aRe = Av[idx2];
               aIm = Av[idx2 + 1];
-              Av[idx1] = mixed_default.rmulRe(ctemp, tempRe, tempIm) - mixed_default.rmulRe(stemp, aRe, aIm);
-              Av[idx1 + 1] = mixed_default.rmulIm(ctemp, tempRe, tempIm) - mixed_default.rmulIm(stemp, aRe, aIm);
-              Av[idx2] = mixed_default.rmulRe(stemp, tempRe, tempIm) + mixed_default.rmulRe(ctemp, aRe, aIm);
-              Av[idx2 + 1] = mixed_default.rmulIm(stemp, tempRe, tempIm) + mixed_default.rmulIm(ctemp, aRe, aIm);
+              Av[idx1] = ctemp * tempRe - stemp * aRe;
+              Av[idx1 + 1] = ctemp * tempIm - stemp * aIm;
+              Av[idx2] = stemp * tempRe + ctemp * aRe;
+              Av[idx2 + 1] = stemp * tempIm + ctemp * aIm;
             }
           }
         }
@@ -6309,10 +6595,10 @@ function zlasr(side, pivot, direct, M5, N, c, strideC, offsetC, s, strideS, offs
               tempIm = Av[idx1 + 1];
               aRe = Av[idx2];
               aIm = Av[idx2 + 1];
-              Av[idx1] = mixed_default.rmulRe(ctemp, tempRe, tempIm) - mixed_default.rmulRe(stemp, aRe, aIm);
-              Av[idx1 + 1] = mixed_default.rmulIm(ctemp, tempRe, tempIm) - mixed_default.rmulIm(stemp, aRe, aIm);
-              Av[idx2] = mixed_default.rmulRe(stemp, tempRe, tempIm) + mixed_default.rmulRe(ctemp, aRe, aIm);
-              Av[idx2 + 1] = mixed_default.rmulIm(stemp, tempRe, tempIm) + mixed_default.rmulIm(ctemp, aRe, aIm);
+              Av[idx1] = ctemp * tempRe - stemp * aRe;
+              Av[idx1 + 1] = ctemp * tempIm - stemp * aIm;
+              Av[idx2] = stemp * tempRe + ctemp * aRe;
+              Av[idx2 + 1] = stemp * tempIm + ctemp * aIm;
             }
           }
         }
@@ -6330,10 +6616,10 @@ function zlasr(side, pivot, direct, M5, N, c, strideC, offsetC, s, strideS, offs
               tempIm = Av[idx1 + 1];
               aRe = Av[idx2];
               aIm = Av[idx2 + 1];
-              Av[idx1] = mixed_default.rmulRe(ctemp, tempRe, tempIm) - mixed_default.rmulRe(stemp, aRe, aIm);
-              Av[idx1 + 1] = mixed_default.rmulIm(ctemp, tempRe, tempIm) - mixed_default.rmulIm(stemp, aRe, aIm);
-              Av[idx2] = mixed_default.rmulRe(stemp, tempRe, tempIm) + mixed_default.rmulRe(ctemp, aRe, aIm);
-              Av[idx2 + 1] = mixed_default.rmulIm(stemp, tempRe, tempIm) + mixed_default.rmulIm(ctemp, aRe, aIm);
+              Av[idx1] = ctemp * tempRe - stemp * aRe;
+              Av[idx1 + 1] = ctemp * tempIm - stemp * aIm;
+              Av[idx2] = stemp * tempRe + ctemp * aRe;
+              Av[idx2 + 1] = stemp * tempIm + ctemp * aIm;
             }
           }
         }
@@ -6349,10 +6635,10 @@ function zlasr(side, pivot, direct, M5, N, c, strideC, offsetC, s, strideS, offs
               tempIm = Av[idx1 + 1];
               aRe = Av[idx2];
               aIm = Av[idx2 + 1];
-              Av[idx1] = mixed_default.rmulRe(ctemp, tempRe, tempIm) - mixed_default.rmulRe(stemp, aRe, aIm);
-              Av[idx1 + 1] = mixed_default.rmulIm(ctemp, tempRe, tempIm) - mixed_default.rmulIm(stemp, aRe, aIm);
-              Av[idx2] = mixed_default.rmulRe(stemp, tempRe, tempIm) + mixed_default.rmulRe(ctemp, aRe, aIm);
-              Av[idx2 + 1] = mixed_default.rmulIm(stemp, tempRe, tempIm) + mixed_default.rmulIm(ctemp, aRe, aIm);
+              Av[idx1] = ctemp * tempRe - stemp * aRe;
+              Av[idx1 + 1] = ctemp * tempIm - stemp * aIm;
+              Av[idx2] = stemp * tempRe + ctemp * aRe;
+              Av[idx2 + 1] = stemp * tempIm + ctemp * aIm;
             }
           }
         }
@@ -6370,10 +6656,10 @@ function zlasr(side, pivot, direct, M5, N, c, strideC, offsetC, s, strideS, offs
               tempIm = Av[idx1 + 1];
               aRe = Av[idx2];
               aIm = Av[idx2 + 1];
-              Av[idx1] = mixed_default.rmulRe(stemp, aRe, aIm) + mixed_default.rmulRe(ctemp, tempRe, tempIm);
-              Av[idx1 + 1] = mixed_default.rmulIm(stemp, aRe, aIm) + mixed_default.rmulIm(ctemp, tempRe, tempIm);
-              Av[idx2] = mixed_default.rmulRe(ctemp, aRe, aIm) - mixed_default.rmulRe(stemp, tempRe, tempIm);
-              Av[idx2 + 1] = mixed_default.rmulIm(ctemp, aRe, aIm) - mixed_default.rmulIm(stemp, tempRe, tempIm);
+              Av[idx1] = stemp * aRe + ctemp * tempRe;
+              Av[idx1 + 1] = stemp * aIm + ctemp * tempIm;
+              Av[idx2] = ctemp * aRe - stemp * tempRe;
+              Av[idx2 + 1] = ctemp * aIm - stemp * tempIm;
             }
           }
         }
@@ -6389,10 +6675,10 @@ function zlasr(side, pivot, direct, M5, N, c, strideC, offsetC, s, strideS, offs
               tempIm = Av[idx1 + 1];
               aRe = Av[idx2];
               aIm = Av[idx2 + 1];
-              Av[idx1] = mixed_default.rmulRe(stemp, aRe, aIm) + mixed_default.rmulRe(ctemp, tempRe, tempIm);
-              Av[idx1 + 1] = mixed_default.rmulIm(stemp, aRe, aIm) + mixed_default.rmulIm(ctemp, tempRe, tempIm);
-              Av[idx2] = mixed_default.rmulRe(ctemp, aRe, aIm) - mixed_default.rmulRe(stemp, tempRe, tempIm);
-              Av[idx2 + 1] = mixed_default.rmulIm(ctemp, aRe, aIm) - mixed_default.rmulIm(stemp, tempRe, tempIm);
+              Av[idx1] = stemp * aRe + ctemp * tempRe;
+              Av[idx1 + 1] = stemp * aIm + ctemp * tempIm;
+              Av[idx2] = ctemp * aRe - stemp * tempRe;
+              Av[idx2 + 1] = ctemp * aIm - stemp * tempIm;
             }
           }
         }
@@ -6412,10 +6698,10 @@ function zlasr(side, pivot, direct, M5, N, c, strideC, offsetC, s, strideS, offs
               tempIm = Av[idx1 + 1];
               aRe = Av[idx2];
               aIm = Av[idx2 + 1];
-              Av[idx1] = mixed_default.rmulRe(ctemp, tempRe, tempIm) - mixed_default.rmulRe(stemp, aRe, aIm);
-              Av[idx1 + 1] = mixed_default.rmulIm(ctemp, tempRe, tempIm) - mixed_default.rmulIm(stemp, aRe, aIm);
-              Av[idx2] = mixed_default.rmulRe(stemp, tempRe, tempIm) + mixed_default.rmulRe(ctemp, aRe, aIm);
-              Av[idx2 + 1] = mixed_default.rmulIm(stemp, tempRe, tempIm) + mixed_default.rmulIm(ctemp, aRe, aIm);
+              Av[idx1] = ctemp * tempRe - stemp * aRe;
+              Av[idx1 + 1] = ctemp * tempIm - stemp * aIm;
+              Av[idx2] = stemp * tempRe + ctemp * aRe;
+              Av[idx2 + 1] = stemp * tempIm + ctemp * aIm;
             }
           }
         }
@@ -6431,10 +6717,10 @@ function zlasr(side, pivot, direct, M5, N, c, strideC, offsetC, s, strideS, offs
               tempIm = Av[idx1 + 1];
               aRe = Av[idx2];
               aIm = Av[idx2 + 1];
-              Av[idx1] = mixed_default.rmulRe(ctemp, tempRe, tempIm) - mixed_default.rmulRe(stemp, aRe, aIm);
-              Av[idx1 + 1] = mixed_default.rmulIm(ctemp, tempRe, tempIm) - mixed_default.rmulIm(stemp, aRe, aIm);
-              Av[idx2] = mixed_default.rmulRe(stemp, tempRe, tempIm) + mixed_default.rmulRe(ctemp, aRe, aIm);
-              Av[idx2 + 1] = mixed_default.rmulIm(stemp, tempRe, tempIm) + mixed_default.rmulIm(ctemp, aRe, aIm);
+              Av[idx1] = ctemp * tempRe - stemp * aRe;
+              Av[idx1 + 1] = ctemp * tempIm - stemp * aIm;
+              Av[idx2] = stemp * tempRe + ctemp * aRe;
+              Av[idx2 + 1] = stemp * tempIm + ctemp * aIm;
             }
           }
         }
@@ -6452,10 +6738,10 @@ function zlasr(side, pivot, direct, M5, N, c, strideC, offsetC, s, strideS, offs
               tempIm = Av[idx1 + 1];
               aRe = Av[idx2];
               aIm = Av[idx2 + 1];
-              Av[idx1] = mixed_default.rmulRe(ctemp, tempRe, tempIm) - mixed_default.rmulRe(stemp, aRe, aIm);
-              Av[idx1 + 1] = mixed_default.rmulIm(ctemp, tempRe, tempIm) - mixed_default.rmulIm(stemp, aRe, aIm);
-              Av[idx2] = mixed_default.rmulRe(stemp, tempRe, tempIm) + mixed_default.rmulRe(ctemp, aRe, aIm);
-              Av[idx2 + 1] = mixed_default.rmulIm(stemp, tempRe, tempIm) + mixed_default.rmulIm(ctemp, aRe, aIm);
+              Av[idx1] = ctemp * tempRe - stemp * aRe;
+              Av[idx1 + 1] = ctemp * tempIm - stemp * aIm;
+              Av[idx2] = stemp * tempRe + ctemp * aRe;
+              Av[idx2 + 1] = stemp * tempIm + ctemp * aIm;
             }
           }
         }
@@ -6471,10 +6757,10 @@ function zlasr(side, pivot, direct, M5, N, c, strideC, offsetC, s, strideS, offs
               tempIm = Av[idx1 + 1];
               aRe = Av[idx2];
               aIm = Av[idx2 + 1];
-              Av[idx1] = mixed_default.rmulRe(ctemp, tempRe, tempIm) - mixed_default.rmulRe(stemp, aRe, aIm);
-              Av[idx1 + 1] = mixed_default.rmulIm(ctemp, tempRe, tempIm) - mixed_default.rmulIm(stemp, aRe, aIm);
-              Av[idx2] = mixed_default.rmulRe(stemp, tempRe, tempIm) + mixed_default.rmulRe(ctemp, aRe, aIm);
-              Av[idx2 + 1] = mixed_default.rmulIm(stemp, tempRe, tempIm) + mixed_default.rmulIm(ctemp, aRe, aIm);
+              Av[idx1] = ctemp * tempRe - stemp * aRe;
+              Av[idx1 + 1] = ctemp * tempIm - stemp * aIm;
+              Av[idx2] = stemp * tempRe + ctemp * aRe;
+              Av[idx2 + 1] = stemp * tempIm + ctemp * aIm;
             }
           }
         }
@@ -6492,10 +6778,10 @@ function zlasr(side, pivot, direct, M5, N, c, strideC, offsetC, s, strideS, offs
               tempIm = Av[idx1 + 1];
               aRe = Av[idx2];
               aIm = Av[idx2 + 1];
-              Av[idx1] = mixed_default.rmulRe(stemp, aRe, aIm) + mixed_default.rmulRe(ctemp, tempRe, tempIm);
-              Av[idx1 + 1] = mixed_default.rmulIm(stemp, aRe, aIm) + mixed_default.rmulIm(ctemp, tempRe, tempIm);
-              Av[idx2] = mixed_default.rmulRe(ctemp, aRe, aIm) - mixed_default.rmulRe(stemp, tempRe, tempIm);
-              Av[idx2 + 1] = mixed_default.rmulIm(ctemp, aRe, aIm) - mixed_default.rmulIm(stemp, tempRe, tempIm);
+              Av[idx1] = stemp * aRe + ctemp * tempRe;
+              Av[idx1 + 1] = stemp * aIm + ctemp * tempIm;
+              Av[idx2] = ctemp * aRe - stemp * tempRe;
+              Av[idx2 + 1] = ctemp * aIm - stemp * tempIm;
             }
           }
         }
@@ -6511,10 +6797,10 @@ function zlasr(side, pivot, direct, M5, N, c, strideC, offsetC, s, strideS, offs
               tempIm = Av[idx1 + 1];
               aRe = Av[idx2];
               aIm = Av[idx2 + 1];
-              Av[idx1] = mixed_default.rmulRe(stemp, aRe, aIm) + mixed_default.rmulRe(ctemp, tempRe, tempIm);
-              Av[idx1 + 1] = mixed_default.rmulIm(stemp, aRe, aIm) + mixed_default.rmulIm(ctemp, tempRe, tempIm);
-              Av[idx2] = mixed_default.rmulRe(ctemp, aRe, aIm) - mixed_default.rmulRe(stemp, tempRe, tempIm);
-              Av[idx2 + 1] = mixed_default.rmulIm(ctemp, aRe, aIm) - mixed_default.rmulIm(stemp, tempRe, tempIm);
+              Av[idx1] = stemp * aRe + ctemp * tempRe;
+              Av[idx1 + 1] = stemp * aIm + ctemp * tempIm;
+              Av[idx2] = ctemp * aRe - stemp * tempRe;
+              Av[idx2 + 1] = ctemp * aIm - stemp * tempIm;
             }
           }
         }
@@ -6525,7 +6811,7 @@ function zlasr(side, pivot, direct, M5, N, c, strideC, offsetC, s, strideS, offs
 }
 var base_default20 = zlasr;
 
-// lib/blas/zswap/lib/base.js
+// ../../../../blahpack/lib/blas/zswap/lib/base.js
 function zswap(N, x, strideX, offsetX, y, strideY, offsetY) {
   let tmp0, tmp1, ix, iy, i;
   if (N <= 0) {
@@ -6551,7 +6837,7 @@ function zswap(N, x, strideX, offsetX, y, strideY, offsetY) {
 }
 var base_default21 = zswap;
 
-// lib/lapack/zbdsqr/lib/base.js
+// ../../../../blahpack/lib/lapack/zbdsqr/lib/base.js
 var ZERO4 = 0;
 var ONE3 = 1;
 var NEGONE = -1;
@@ -6560,6 +6846,13 @@ var TEN = 10;
 var HNDRD = 100;
 var MEIGTH = -0.125;
 var MAXITR = 6;
+function sign2(a, b) {
+  const mag = Math.abs(a);
+  if (b > 0 || b === 0 && !Object.is(b, -0)) {
+    return mag;
+  }
+  return -mag;
+}
 function zbdsqr(uplo, N, ncvt, nru, ncc, d, strideD, offsetD, e, strideE, offsetE, VT, strideVT1, strideVT2, offsetVT, U, strideU1, strideU2, offsetU, C, strideC1, strideC2, offsetC, RWORK, strideRWork, offsetRWork) {
   const ssmin = new Float64Array(1);
   const ssmax = new Float64Array(1);
@@ -6882,7 +7175,7 @@ function zbdsqr(uplo, N, ncvt, nru, ncc, d, strideD, offsetD, e, strideE, offset
         }
       }
     } else if (idir === 1) {
-      f = (Math.abs(d[offsetD + ll * strideD]) - shift) * (copysign(ONE3, d[offsetD + ll * strideD]) + shift / d[offsetD + ll * strideD]);
+      f = (Math.abs(d[offsetD + ll * strideD]) - shift) * (sign2(ONE3, d[offsetD + ll * strideD]) + shift / d[offsetD + ll * strideD]);
       g = e[offsetE + ll * strideE];
       for (i = ll; i < m; i++) {
         base_default3(f, g, c, s, rOut);
@@ -6925,7 +7218,7 @@ function zbdsqr(uplo, N, ncvt, nru, ncc, d, strideD, offsetD, e, strideE, offset
         e[offsetE + (m - 1) * strideE] = ZERO4;
       }
     } else {
-      f = (Math.abs(d[offsetD + m * strideD]) - shift) * (copysign(ONE3, d[offsetD + m * strideD]) + shift / d[offsetD + m * strideD]);
+      f = (Math.abs(d[offsetD + m * strideD]) - shift) * (sign2(ONE3, d[offsetD + m * strideD]) + shift / d[offsetD + m * strideD]);
       g = e[offsetE + (m - 1) * strideE];
       for (i = m; i >= ll + 1; i--) {
         base_default3(f, g, c, s, rOut);
@@ -7011,16 +7304,16 @@ function sortSingularValues(N, d, strideD, offsetD, ncvt, VT, strideVT1, strideV
 }
 var base_default22 = zbdsqr;
 
-// lib/lapack/zgebrd/lib/base.js
-var import_lib6 = __toESM(require_lib38(), 1);
+// ../../../../blahpack/lib/lapack/zgebrd/lib/base.js
+var import_lib9 = __toESM(require_lib38(), 1);
 
-// lib/lapack/zgebd2/lib/base.js
-var import_lib3 = __toESM(require_lib60(), 1);
+// ../../../../blahpack/lib/lapack/zgebd2/lib/base.js
+var import_lib6 = __toESM(require_lib60(), 1);
 
-// lib/lapack/zlarfg/lib/base.js
-var import_lib = __toESM(require_lib60(), 1);
+// ../../../../blahpack/lib/lapack/zlarfg/lib/base.js
+var import_lib4 = __toESM(require_lib60(), 1);
 
-// lib/blas/dznrm2/lib/base.js
+// ../../../../blahpack/lib/blas/dznrm2/lib/base.js
 var TSML = 14916681462400413e-170;
 var TBIG = 1997919072202235e131;
 var SSML = 44989137945431964e145;
@@ -7126,9 +7419,9 @@ function dznrm2(N, x, strideX, offsetX) {
       amed = Math.sqrt(amed);
       asml = Math.sqrt(asml) / SSML;
       if (asml > amed) {
-        return Math.sqrt(asml * asml * (1 + amed / asml * (amed / asml)));
+        return asml * Math.sqrt(1 + amed / asml * (amed / asml));
       }
-      return Math.sqrt(amed * amed * (1 + asml / amed * (asml / amed)));
+      return amed * Math.sqrt(1 + asml / amed * (asml / amed));
     }
     return Math.sqrt(asml) / SSML;
   }
@@ -7136,7 +7429,7 @@ function dznrm2(N, x, strideX, offsetX) {
 }
 var base_default23 = dznrm2;
 
-// lib/blas/zscal/lib/base.js
+// ../../../../blahpack/lib/blas/zscal/lib/base.js
 function zscal(N, alpha, x, strideX, offsetX) {
   let ix, tr, i;
   if (N <= 0) {
@@ -7160,7 +7453,7 @@ function zscal(N, alpha, x, strideX, offsetX) {
 }
 var base_default24 = zscal;
 
-// lib/lapack/dlapy3/lib/base.js
+// ../../../../blahpack/lib/lapack/dlapy3/lib/base.js
 var HUGEVAL = 17976931348623157e292;
 function dlapy3(x, y, z) {
   const xabs = Math.abs(x);
@@ -7174,98 +7467,95 @@ function dlapy3(x, y, z) {
 }
 var base_default25 = dlapy3;
 
-// lib/lapack/dladiv/lib/base.js
-var OUT = new Float64Array(2);
-var BS = 2;
-var HALF4 = 0.5;
-var TWO3 = 2;
-var OV = base_default("overflow");
-var UN = base_default("underflow");
-var EPS3 = base_default("epsilon");
-var BE = BS / (EPS3 * EPS3);
-var HALF_OV = HALF4 * OV;
-var SCALE_THRESH = UN * BS / EPS3;
-function dladiv2(a, b, c, d, r, t) {
-  let br;
-  if (r !== 0) {
-    br = b * r;
-    if (br !== 0) {
-      return (a + br) * t;
-    }
-    return a * t + b * t * r;
+// ../../../../blahpack/lib/cmplx.js
+var import_lib = __toESM(require_lib38(), 1);
+var import_lib2 = __toESM(require_lib68(), 1);
+var import_lib3 = __toESM(require_lib72(), 1);
+function cabsAt(arr, idx) {
+  const ar = Math.abs(arr[idx]);
+  const ai = Math.abs(arr[idx + 1]);
+  let mx, mn;
+  if (ar === 0 && ai === 0) {
+    return 0;
   }
-  return (a + d * (b / c)) * t;
-}
-function dladiv1(a, b, c, d, out) {
-  const r = d / c;
-  const t = 1 / (c + d * r);
-  out[0] = dladiv2(a, b, c, d, r, t);
-  out[1] = dladiv2(b, -a, c, d, r, t);
-}
-function dladiv(a, b, c, d, p, q) {
-  let aa, bb, cc, dd, s;
-  aa = a;
-  bb = b;
-  cc = c;
-  dd = d;
-  const ab = Math.max(Math.abs(a), Math.abs(b));
-  const cd = Math.max(Math.abs(c), Math.abs(d));
-  s = 1;
-  if (ab >= HALF_OV) {
-    aa *= HALF4;
-    bb *= HALF4;
-    s *= TWO3;
-  }
-  if (cd >= HALF_OV) {
-    cc *= HALF4;
-    dd *= HALF4;
-    s *= HALF4;
-  }
-  if (ab <= SCALE_THRESH) {
-    aa *= BE;
-    bb *= BE;
-    s /= BE;
-  }
-  if (cd <= SCALE_THRESH) {
-    cc *= BE;
-    dd *= BE;
-    s *= BE;
-  }
-  if (Math.abs(dd) <= Math.abs(cc)) {
-    dladiv1(aa, bb, cc, dd, OUT);
+  if (ar >= ai) {
+    mx = ar;
+    mn = ai;
   } else {
-    dladiv1(bb, aa, dd, cc, OUT);
-    OUT[1] = -OUT[1];
+    mx = ai;
+    mn = ar;
   }
-  OUT[0] *= s;
-  OUT[1] *= s;
-  q[0] = OUT[1];
-  p[0] = OUT[0];
+  const r = mn / mx;
+  return mx * Math.sqrt(1 + r * r);
 }
-var base_default26 = dladiv;
-
-// lib/lapack/zladiv/lib/base.js
-var P = new Float64Array(1);
-var Q = new Float64Array(1);
-function zladiv(x, offsetX, y, offsetY, out, offsetOut) {
-  const xv = reinterpret(x, 0);
-  const yv = reinterpret(y, 0);
-  const ov = reinterpret(out, 0);
-  const ox = offsetX * 2;
-  const oy = offsetY * 2;
-  const oo = offsetOut * 2;
-  base_default26(xv[ox], xv[ox + 1], yv[oy], yv[oy + 1], P, Q);
-  ov[oo] = P[0];
-  ov[oo + 1] = Q[0];
-  return out;
+function cabs1At(arr, idx) {
+  return Math.abs(arr[idx]) + Math.abs(arr[idx + 1]);
 }
-var base_default27 = zladiv;
+function cmulAt(out, oi, a, ai, b, bi) {
+  const ar = a[ai];
+  const aim = a[ai + 1];
+  const br = b[bi];
+  const bim = b[bi + 1];
+  out[oi] = ar * br - aim * bim;
+  out[oi + 1] = ar * bim + aim * br;
+}
+function cdivAt(out, oi, a, ai, b, bi) {
+  const ar = a[ai];
+  const aim = a[ai + 1];
+  const br = b[bi];
+  const bim = b[bi + 1];
+  let r, d;
+  if (Math.abs(bim) <= Math.abs(br)) {
+    r = bim / br;
+    d = br + bim * r;
+    out[oi] = (ar + aim * r) / d;
+    out[oi + 1] = (aim - ar * r) / d;
+  } else {
+    r = br / bim;
+    d = bim + br * r;
+    out[oi] = (ar * r + aim) / d;
+    out[oi + 1] = (aim * r - ar) / d;
+  }
+}
+function cmul(z1, z2) {
+  return new import_lib.default(z1.re * z2.re - z1.im * z2.im, z1.re * z2.im + z1.im * z2.re);
+}
+function cadd(z1, z2) {
+  return new import_lib.default(z1.re + z2.re, z1.im + z2.im);
+}
+function csub(z1, z2) {
+  return new import_lib.default(z1.re - z2.re, z1.im - z2.im);
+}
+function cneg(z) {
+  return new import_lib.default(-z.re, -z.im);
+}
+function conj(z) {
+  return new import_lib.default(z.re, -z.im);
+}
+function cabs2(z) {
+  return z.re * z.re + z.im * z.im;
+}
+var cmplx_default = {
+  "mul": cmul,
+  "add": cadd,
+  "div": import_lib2.default,
+  "sub": csub,
+  "neg": cneg,
+  "abs": import_lib3.default,
+  "abs2": cabs2,
+  "conj": conj,
+  "real": real,
+  "imag": imag,
+  "absAt": cabsAt,
+  "abs1At": cabs1At,
+  "mulAt": cmulAt,
+  "divAt": cdivAt
+};
 
-// lib/lapack/zlarfg/lib/base.js
-var ONE_CA = new import_lib.default([1, 0]);
-var DEN = new import_lib.default(1);
-var DENv = reinterpret(DEN, 0);
-var SCRATCH_CA = new import_lib.default(1);
+// ../../../../blahpack/lib/lapack/zlarfg/lib/base.js
+var SCRATCH = new Float64Array(4);
+var SCRATCH_CA = new import_lib4.default(1);
+var SCRATCH_CAv = reinterpret(SCRATCH_CA, 0);
 function zlarfg(N, alpha, offsetAlpha, x, strideX, offsetX, tau, offsetTau) {
   let rsafmn, safmin, alphr, alphi, xnorm, beta, knt, j;
   const tauv = reinterpret(tau, 0);
@@ -7284,7 +7574,7 @@ function zlarfg(N, alpha, offsetAlpha, x, strideX, offsetX, tau, offsetTau) {
     tauv[oT] = 0;
     tauv[oT + 1] = 0;
   } else {
-    beta = -copysign(base_default25(alphr, alphi, xnorm), alphr);
+    beta = -(Math.sign(alphr) || 1) * base_default25(alphr, alphi, xnorm);
     safmin = base_default("safe-minimum") / base_default("epsilon");
     rsafmn = 1 / safmin;
     knt = 0;
@@ -7299,13 +7589,17 @@ function zlarfg(N, alpha, offsetAlpha, x, strideX, offsetX, tau, offsetTau) {
       xnorm = base_default23(N - 1, x, strideX, offsetX);
       av[oA] = alphr;
       av[oA + 1] = alphi;
-      beta = -copysign(base_default25(alphr, alphi, xnorm), alphr);
+      beta = -(Math.sign(alphr) || 1) * base_default25(alphr, alphi, xnorm);
     }
     tauv[oT] = (beta - alphr) / beta;
     tauv[oT + 1] = -(alphi / beta);
-    DENv[0] = alphr - beta;
-    DENv[1] = alphi;
-    base_default27(ONE_CA, 0, DEN, 0, SCRATCH_CA, 0);
+    SCRATCH[0] = 1;
+    SCRATCH[1] = 0;
+    SCRATCH[2] = alphr - beta;
+    SCRATCH[3] = alphi;
+    cmplx_default.divAt(SCRATCH, 0, SCRATCH, 0, SCRATCH, 2);
+    SCRATCH_CAv[0] = SCRATCH[0];
+    SCRATCH_CAv[1] = SCRATCH[1];
     base_default24(N - 1, SCRATCH_CA.get(0), x, strideX, offsetX);
     for (j = 0; j < knt; j++) {
       beta *= safmin;
@@ -7315,20 +7609,16 @@ function zlarfg(N, alpha, offsetAlpha, x, strideX, offsetX, tau, offsetTau) {
   }
   return x;
 }
-var base_default28 = zlarfg;
+var base_default26 = zlarfg;
 
-// lib/lapack/zlarf1f/lib/base.js
-var import_lib2 = __toESM(require_lib38(), 1);
+// ../../../../blahpack/lib/lapack/zlarf1f/lib/base.js
+var import_lib5 = __toESM(require_lib38(), 1);
 
-// lib/blas/zgemv/lib/base.js
-var NS = 2048;
-var STRIP = new Float64Array(4096);
-var DOT_MAX = 4096;
+// ../../../../blahpack/lib/blas/zgemv/lib/base.js
 function zgemv(trans, M5, N, alpha, A, strideA1, strideA2, offsetA, x, strideX, offsetX, beta, y, strideY, offsetY) {
   let noConj, leny, lenx, sb1, sb2, s0r, s0i, s1r, s1i, s2r, s2i, s3r, s3i;
   let t0r, t0i, t1r, t1i, t2r, t2i, t3r, t3i, b0r, b0i, b1r, b1i, b2r, b2i;
   let b3r, b3i, xr, xi, yr, yi, tR, tI, m4, a0, a1, a2, a3, ix, iy, jx, i, j;
-  let x0r, x0i, x1r, x1i, x2r, x2i, x3r, x3i, rowsUnit, isN, jc, nc, k;
   if (M5 === 0 || N === 0) {
     return y;
   }
@@ -7381,9 +7671,7 @@ function zgemv(trans, M5, N, alpha, A, strideA1, strideA2, offsetA, x, strideX, 
   if (alphaR === 0 && alphaI === 0) {
     return y;
   }
-  isN = trans === "no-transpose";
-  rowsUnit = (sb2 < 0 ? -sb2 : sb2) <= (sb1 < 0 ? -sb1 : sb1);
-  if (!isN && (rowsUnit || lenx * leny < DOT_MAX)) {
+  if ((sb2 < 0 ? -sb2 : sb2) <= (sb1 < 0 ? -sb1 : sb1)) {
     m4 = leny - leny % 4;
     iy = oY;
     for (i = 0; i < m4; i += 4) {
@@ -7495,7 +7783,7 @@ function zgemv(trans, M5, N, alpha, A, strideA1, strideA2, offsetA, x, strideX, 
       yv[iy + 1] += alphaR * s0i + alphaI * s0r;
       iy += sy;
     }
-  } else if (isN && !rowsUnit) {
+  } else {
     m4 = lenx - lenx % 4;
     jx = oX;
     for (j = 0; j < m4; j += 4) {
@@ -7607,198 +7895,12 @@ function zgemv(trans, M5, N, alpha, A, strideA1, strideA2, offsetA, x, strideX, 
       }
       jx += sx;
     }
-  } else if (isN) {
-    m4 = leny - leny % 4;
-    for (jc = 0; jc < lenx; jc += NS) {
-      nc = 2 * (lenx - jc < NS ? lenx - jc : NS);
-      ix = oX + jc * sx;
-      for (k = 0; k < nc; k += 2) {
-        xr = xv[ix];
-        xi = xv[ix + 1];
-        STRIP[k] = alphaR * xr - alphaI * xi;
-        STRIP[k + 1] = alphaR * xi + alphaI * xr;
-        ix += sx;
-      }
-      iy = oY;
-      for (i = 0; i < m4; i += 4) {
-        s0r = yv[iy];
-        s0i = yv[iy + 1];
-        s1r = yv[iy + sy];
-        s1i = yv[iy + sy + 1];
-        s2r = yv[iy + 2 * sy];
-        s2i = yv[iy + 2 * sy + 1];
-        s3r = yv[iy + 3 * sy];
-        s3i = yv[iy + 3 * sy + 1];
-        a0 = oA + i * sb1 + jc * sb2;
-        a1 = a0 + sb1;
-        a2 = a1 + sb1;
-        a3 = a2 + sb1;
-        for (k = 0; k < nc; k += 2) {
-          tR = STRIP[k];
-          tI = STRIP[k + 1];
-          b0r = Av[a0];
-          b0i = Av[a0 + 1];
-          s0r += tR * b0r - tI * b0i;
-          s0i += tR * b0i + tI * b0r;
-          b1r = Av[a1];
-          b1i = Av[a1 + 1];
-          s1r += tR * b1r - tI * b1i;
-          s1i += tR * b1i + tI * b1r;
-          b2r = Av[a2];
-          b2i = Av[a2 + 1];
-          s2r += tR * b2r - tI * b2i;
-          s2i += tR * b2i + tI * b2r;
-          b3r = Av[a3];
-          b3i = Av[a3 + 1];
-          s3r += tR * b3r - tI * b3i;
-          s3i += tR * b3i + tI * b3r;
-          a0 += sb2;
-          a1 += sb2;
-          a2 += sb2;
-          a3 += sb2;
-        }
-        yv[iy] = s0r;
-        yv[iy + 1] = s0i;
-        yv[iy + sy] = s1r;
-        yv[iy + sy + 1] = s1i;
-        yv[iy + 2 * sy] = s2r;
-        yv[iy + 2 * sy + 1] = s2i;
-        yv[iy + 3 * sy] = s3r;
-        yv[iy + 3 * sy + 1] = s3i;
-        iy += 4 * sy;
-      }
-      for (; i < leny; i++) {
-        s0r = yv[iy];
-        s0i = yv[iy + 1];
-        a0 = oA + i * sb1 + jc * sb2;
-        for (k = 0; k < nc; k += 2) {
-          tR = STRIP[k];
-          tI = STRIP[k + 1];
-          b0r = Av[a0];
-          b0i = Av[a0 + 1];
-          s0r += tR * b0r - tI * b0i;
-          s0i += tR * b0i + tI * b0r;
-          a0 += sb2;
-        }
-        yv[iy] = s0r;
-        yv[iy + 1] = s0i;
-        iy += sy;
-      }
-    }
-  } else {
-    m4 = lenx - lenx % 4;
-    for (jc = 0; jc < leny; jc += NS) {
-      nc = 2 * (leny - jc < NS ? leny - jc : NS);
-      for (k = 0; k < nc; k++) {
-        STRIP[k] = 0;
-      }
-      jx = oX;
-      for (j = 0; j < m4; j += 4) {
-        x0r = xv[jx];
-        x0i = xv[jx + 1];
-        x1r = xv[jx + sx];
-        x1i = xv[jx + sx + 1];
-        x2r = xv[jx + 2 * sx];
-        x2i = xv[jx + 2 * sx + 1];
-        x3r = xv[jx + 3 * sx];
-        x3i = xv[jx + 3 * sx + 1];
-        a0 = oA + jc * sb1 + j * sb2;
-        a1 = a0 + sb2;
-        a2 = a1 + sb2;
-        a3 = a2 + sb2;
-        if (noConj) {
-          for (k = 0; k < nc; k += 2) {
-            yr = STRIP[k];
-            yi = STRIP[k + 1];
-            b0r = Av[a0];
-            b0i = Av[a0 + 1];
-            yr += b0r * x0r - b0i * x0i;
-            yi += b0r * x0i + b0i * x0r;
-            b1r = Av[a1];
-            b1i = Av[a1 + 1];
-            yr += b1r * x1r - b1i * x1i;
-            yi += b1r * x1i + b1i * x1r;
-            b2r = Av[a2];
-            b2i = Av[a2 + 1];
-            yr += b2r * x2r - b2i * x2i;
-            yi += b2r * x2i + b2i * x2r;
-            b3r = Av[a3];
-            b3i = Av[a3 + 1];
-            yr += b3r * x3r - b3i * x3i;
-            yi += b3r * x3i + b3i * x3r;
-            STRIP[k] = yr;
-            STRIP[k + 1] = yi;
-            a0 += sb1;
-            a1 += sb1;
-            a2 += sb1;
-            a3 += sb1;
-          }
-        } else {
-          for (k = 0; k < nc; k += 2) {
-            yr = STRIP[k];
-            yi = STRIP[k + 1];
-            b0r = Av[a0];
-            b0i = Av[a0 + 1];
-            yr += b0r * x0r + b0i * x0i;
-            yi += b0r * x0i - b0i * x0r;
-            b1r = Av[a1];
-            b1i = Av[a1 + 1];
-            yr += b1r * x1r + b1i * x1i;
-            yi += b1r * x1i - b1i * x1r;
-            b2r = Av[a2];
-            b2i = Av[a2 + 1];
-            yr += b2r * x2r + b2i * x2i;
-            yi += b2r * x2i - b2i * x2r;
-            b3r = Av[a3];
-            b3i = Av[a3 + 1];
-            yr += b3r * x3r + b3i * x3i;
-            yi += b3r * x3i - b3i * x3r;
-            STRIP[k] = yr;
-            STRIP[k + 1] = yi;
-            a0 += sb1;
-            a1 += sb1;
-            a2 += sb1;
-            a3 += sb1;
-          }
-        }
-        jx += 4 * sx;
-      }
-      for (; j < lenx; j++) {
-        x0r = xv[jx];
-        x0i = xv[jx + 1];
-        a0 = oA + jc * sb1 + j * sb2;
-        if (noConj) {
-          for (k = 0; k < nc; k += 2) {
-            b0r = Av[a0];
-            b0i = Av[a0 + 1];
-            STRIP[k] += b0r * x0r - b0i * x0i;
-            STRIP[k + 1] += b0r * x0i + b0i * x0r;
-            a0 += sb1;
-          }
-        } else {
-          for (k = 0; k < nc; k += 2) {
-            b0r = Av[a0];
-            b0i = Av[a0 + 1];
-            STRIP[k] += b0r * x0r + b0i * x0i;
-            STRIP[k + 1] += b0r * x0i - b0i * x0r;
-            a0 += sb1;
-          }
-        }
-        jx += sx;
-      }
-      iy = oY + jc * sy;
-      for (k = 0; k < nc; k += 2) {
-        yv[iy] += alphaR * STRIP[k] - alphaI * STRIP[k + 1];
-        yv[iy + 1] += alphaR * STRIP[k + 1] + alphaI * STRIP[k];
-        iy += sy;
-      }
-    }
   }
   return y;
 }
-var base_default29 = zgemv;
+var base_default27 = zgemv;
 
-// lib/blas/zgerc/lib/base.js
+// ../../../../blahpack/lib/blas/zgerc/lib/base.js
 function zgerc(M5, N, alpha, x, strideX, offsetX, y, strideY, offsetY, A, strideA1, strideA2, offsetA) {
   let m4, n4, ix, jy, jj, aj, ia0, ia1, ia2, ia3, t0r, t0i, t1r, t1i, t2r;
   let t2i, t3r, t3i, x0r, x0i, x1r, x1i, x2r, x2i, x3r, x3i, xr, xi, yr, yi;
@@ -7977,9 +8079,9 @@ function zgerc(M5, N, alpha, x, strideX, offsetX, y, strideY, offsetY, A, stride
   }
   return A;
 }
-var base_default30 = zgerc;
+var base_default28 = zgerc;
 
-// lib/blas/zaxpy/lib/base.js
+// ../../../../blahpack/lib/blas/zaxpy/lib/base.js
 function zaxpy(N, alpha, x, strideX, offsetX, y, strideY, offsetY) {
   let ix, iy, xr, xi, i;
   if (N <= 0) {
@@ -8006,9 +8108,9 @@ function zaxpy(N, alpha, x, strideX, offsetX, y, strideY, offsetY) {
   }
   return y;
 }
-var base_default31 = zaxpy;
+var base_default29 = zaxpy;
 
-// lib/lapack/ilazlr/lib/base.js
+// ../../../../blahpack/lib/lapack/ilazlr/lib/base.js
 function ilazlr(M5, N, A, strideA1, strideA2, offsetA) {
   let result, re, im, i, j;
   if (M5 === 0 || N === 0) {
@@ -8045,9 +8147,9 @@ function ilazlr(M5, N, A, strideA1, strideA2, offsetA) {
   }
   return result;
 }
-var base_default32 = ilazlr;
+var base_default30 = ilazlr;
 
-// lib/lapack/ilazlc/lib/base.js
+// ../../../../blahpack/lib/lapack/ilazlc/lib/base.js
 function ilazlc(M5, N, A, strideA1, strideA2, offsetA) {
   let re, im, i, j;
   if (N === 0) {
@@ -8078,11 +8180,11 @@ function ilazlc(M5, N, A, strideA1, strideA2, offsetA) {
   }
   return -1;
 }
-var base_default33 = ilazlc;
+var base_default31 = ilazlc;
 
-// lib/lapack/zlarf1f/lib/base.js
-var ONE4 = new import_lib2.default(1, 0);
-var ZERO5 = new import_lib2.default(0, 0);
+// ../../../../blahpack/lib/lapack/zlarf1f/lib/base.js
+var ONE4 = new import_lib5.default(1, 0);
+var ZERO5 = new import_lib5.default(0, 0);
 function zlarf1f(side, M5, N, v, strideV, offsetV, tau, offsetTau, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork) {
   let lastv, lastc, wR, wI, cR, cI, vv, sv, ix, iw, ic, i;
   const tauv = reinterpret(tau, 0);
@@ -8109,21 +8211,21 @@ function zlarf1f(side, M5, N, v, strideV, offsetV, tau, offsetTau, C, strideC1, 
       ix -= sv;
     }
     if (applyLeft) {
-      lastc = base_default33(lastv, N, C, strideC1, strideC2, offsetC) + 1;
+      lastc = base_default31(lastv, N, C, strideC1, strideC2, offsetC) + 1;
     } else {
-      lastc = base_default32(M5, lastv, C, strideC1, strideC2, offsetC) + 1;
+      lastc = base_default30(M5, lastv, C, strideC1, strideC2, offsetC) + 1;
     }
   }
   if (lastc === 0) {
     return C;
   }
-  const negTau = new import_lib2.default(-tauR, -tauI);
+  const negTau = new import_lib5.default(-tauR, -tauI);
   if (applyLeft) {
     if (lastv === 1) {
-      base_default24(lastc, new import_lib2.default(1 - tauR, 0 - tauI), C, strideC2, offsetC);
+      base_default24(lastc, new import_lib5.default(1 - tauR, -tauI), C, strideC2, offsetC);
       return C;
     }
-    base_default29("conjugate-transpose", lastv - 1, lastc, ONE4, C, strideC1, strideC2, offsetC + strideC1, v, strideV, offsetV + strideV, ZERO5, WORK, strideWork, offsetWork);
+    base_default27("conjugate-transpose", lastv - 1, lastc, ONE4, C, strideC1, strideC2, offsetC + strideC1, v, strideV, offsetV + strideV, ZERO5, WORK, strideWork, offsetWork);
     const Cv = reinterpret(C, 0);
     const Wv = reinterpret(WORK, 0);
     const sc2 = strideC2 * 2;
@@ -8148,22 +8250,22 @@ function zlarf1f(side, M5, N, v, strideV, offsetV, tau, offsetTau, C, strideC1, 
       ic += sc2;
       iw += sw;
     }
-    base_default30(lastv - 1, lastc, negTau, v, strideV, offsetV + strideV, WORK, strideWork, offsetWork, C, strideC1, strideC2, offsetC + strideC1);
+    base_default28(lastv - 1, lastc, negTau, v, strideV, offsetV + strideV, WORK, strideWork, offsetWork, C, strideC1, strideC2, offsetC + strideC1);
     return C;
   }
   if (lastv === 1) {
-    base_default24(lastc, new import_lib2.default(1 - tauR, 0 - tauI), C, strideC1, offsetC);
+    base_default24(lastc, new import_lib5.default(1 - tauR, -tauI), C, strideC1, offsetC);
     return C;
   }
-  base_default29("no-transpose", lastc, lastv - 1, ONE4, C, strideC1, strideC2, offsetC + strideC2, v, strideV, offsetV + strideV, ZERO5, WORK, strideWork, offsetWork);
-  base_default31(lastc, ONE4, C, strideC1, offsetC, WORK, strideWork, offsetWork);
-  base_default31(lastc, negTau, WORK, strideWork, offsetWork, C, strideC1, offsetC);
-  base_default30(lastc, lastv - 1, negTau, WORK, strideWork, offsetWork, v, strideV, offsetV + strideV, C, strideC1, strideC2, offsetC + strideC2);
+  base_default27("no-transpose", lastc, lastv - 1, ONE4, C, strideC1, strideC2, offsetC + strideC2, v, strideV, offsetV + strideV, ZERO5, WORK, strideWork, offsetWork);
+  base_default29(lastc, ONE4, C, strideC1, offsetC, WORK, strideWork, offsetWork);
+  base_default29(lastc, negTau, WORK, strideWork, offsetWork, C, strideC1, offsetC);
+  base_default28(lastc, lastv - 1, negTau, WORK, strideWork, offsetWork, v, strideV, offsetV + strideV, C, strideC1, strideC2, offsetC + strideC2);
   return C;
 }
-var base_default34 = zlarf1f;
+var base_default32 = zlarf1f;
 
-// lib/lapack/zlacgv/lib/base.js
+// ../../../../blahpack/lib/lapack/zlacgv/lib/base.js
 function zlacgv(N, x, strideX, offsetX) {
   let ix, i;
   if (N <= 0) {
@@ -8178,9 +8280,9 @@ function zlacgv(N, x, strideX, offsetX) {
   }
   return x;
 }
-var base_default35 = zlacgv;
+var base_default33 = zlacgv;
 
-// lib/lapack/zgebd2/lib/base.js
+// ../../../../blahpack/lib/lapack/zgebd2/lib/base.js
 function zgebd2(M5, N, A, strideA1, strideA2, offsetA, d, strideD, offsetD, e, strideE, offsetE, TAUQ, strideTAUQ, offsetTAUQ, TAUP, strideTAUP, offsetTAUP, WORK, strideWork, offsetWork) {
   let tauq_off, taup_off, aii, aij, i;
   const Av = reinterpret(A, 0);
@@ -8189,29 +8291,29 @@ function zgebd2(M5, N, A, strideA1, strideA2, offsetA, d, strideD, offsetD, e, s
   const sa1 = strideA1 * 2;
   const sa2 = strideA2 * 2;
   const oA = offsetA * 2;
-  const conj_tauq = new import_lib3.default(1);
+  const conj_tauq = new import_lib6.default(1);
   const conj_f64 = reinterpret(conj_tauq, 0);
   if (M5 >= N) {
     for (i = 0; i < N; i++) {
       aii = oA + i * sa1 + i * sa2;
       tauq_off = offsetTAUQ + i * strideTAUQ;
-      base_default28(M5 - i, A, offsetA + i * strideA1 + i * strideA2, A, strideA1, offsetA + Math.min(i + 1, M5 - 1) * strideA1 + i * strideA2, TAUQ, tauq_off);
+      base_default26(M5 - i, A, offsetA + i * strideA1 + i * strideA2, A, strideA1, offsetA + Math.min(i + 1, M5 - 1) * strideA1 + i * strideA2, TAUQ, tauq_off);
       d[offsetD + i * strideD] = Av[aii];
       if (i < N - 1) {
         conj_f64[0] = tauq_f64[(offsetTAUQ + i * strideTAUQ) * 2];
         conj_f64[1] = -tauq_f64[(offsetTAUQ + i * strideTAUQ) * 2 + 1];
-        base_default34("left", M5 - i, N - i - 1, A, strideA1, offsetA + i * strideA1 + i * strideA2, conj_tauq, 0, A, strideA1, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2, WORK, strideWork, offsetWork);
+        base_default32("left", M5 - i, N - i - 1, A, strideA1, offsetA + i * strideA1 + i * strideA2, conj_tauq, 0, A, strideA1, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2, WORK, strideWork, offsetWork);
       }
       Av[aii] = d[offsetD + i * strideD];
       Av[aii + 1] = 0;
       if (i < N - 1) {
         taup_off = offsetTAUP + i * strideTAUP;
         aij = oA + i * sa1 + (i + 1) * sa2;
-        base_default35(N - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
-        base_default28(N - i - 1, A, offsetA + i * strideA1 + (i + 1) * strideA2, A, strideA2, offsetA + i * strideA1 + Math.min(i + 2, N - 1) * strideA2, TAUP, taup_off);
+        base_default33(N - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
+        base_default26(N - i - 1, A, offsetA + i * strideA1 + (i + 1) * strideA2, A, strideA2, offsetA + i * strideA1 + Math.min(i + 2, N - 1) * strideA2, TAUP, taup_off);
         e[offsetE + i * strideE] = Av[aij];
-        base_default34("right", M5 - i - 1, N - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2, TAUP, taup_off, A, strideA1, strideA2, offsetA + (i + 1) * strideA1 + (i + 1) * strideA2, WORK, strideWork, offsetWork);
-        base_default35(N - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
+        base_default32("right", M5 - i - 1, N - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2, TAUP, taup_off, A, strideA1, strideA2, offsetA + (i + 1) * strideA1 + (i + 1) * strideA2, WORK, strideWork, offsetWork);
+        base_default33(N - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
         Av[aij] = e[offsetE + i * strideE];
         Av[aij + 1] = 0;
       } else {
@@ -8224,23 +8326,23 @@ function zgebd2(M5, N, A, strideA1, strideA2, offsetA, d, strideD, offsetD, e, s
     for (i = 0; i < M5; i++) {
       aii = oA + i * sa1 + i * sa2;
       taup_off = offsetTAUP + i * strideTAUP;
-      base_default35(N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2);
-      base_default28(N - i, A, offsetA + i * strideA1 + i * strideA2, A, strideA2, offsetA + i * strideA1 + Math.min(i + 1, N - 1) * strideA2, TAUP, taup_off);
+      base_default33(N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2);
+      base_default26(N - i, A, offsetA + i * strideA1 + i * strideA2, A, strideA2, offsetA + i * strideA1 + Math.min(i + 1, N - 1) * strideA2, TAUP, taup_off);
       d[offsetD + i * strideD] = Av[aii];
       if (i < M5 - 1) {
-        base_default34("right", M5 - i - 1, N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2, TAUP, taup_off, A, strideA1, strideA2, offsetA + (i + 1) * strideA1 + i * strideA2, WORK, strideWork, offsetWork);
+        base_default32("right", M5 - i - 1, N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2, TAUP, taup_off, A, strideA1, strideA2, offsetA + (i + 1) * strideA1 + i * strideA2, WORK, strideWork, offsetWork);
       }
-      base_default35(N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2);
+      base_default33(N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2);
       Av[aii] = d[offsetD + i * strideD];
       Av[aii + 1] = 0;
       if (i < M5 - 1) {
         tauq_off = offsetTAUQ + i * strideTAUQ;
         aij = oA + (i + 1) * sa1 + i * sa2;
-        base_default28(M5 - i - 1, A, offsetA + (i + 1) * strideA1 + i * strideA2, A, strideA1, offsetA + Math.min(i + 2, M5 - 1) * strideA1 + i * strideA2, TAUQ, tauq_off);
+        base_default26(M5 - i - 1, A, offsetA + (i + 1) * strideA1 + i * strideA2, A, strideA1, offsetA + Math.min(i + 2, M5 - 1) * strideA1 + i * strideA2, TAUQ, tauq_off);
         e[offsetE + i * strideE] = Av[aij];
         conj_f64[0] = tauq_f64[(offsetTAUQ + i * strideTAUQ) * 2];
         conj_f64[1] = -tauq_f64[(offsetTAUQ + i * strideTAUQ) * 2 + 1];
-        base_default34("left", M5 - i - 1, N - i - 1, A, strideA1, offsetA + (i + 1) * strideA1 + i * strideA2, conj_tauq, 0, A, strideA1, strideA2, offsetA + (i + 1) * strideA1 + (i + 1) * strideA2, WORK, strideWork, offsetWork);
+        base_default32("left", M5 - i - 1, N - i - 1, A, strideA1, offsetA + (i + 1) * strideA1 + i * strideA2, conj_tauq, 0, A, strideA1, strideA2, offsetA + (i + 1) * strideA1 + (i + 1) * strideA2, WORK, strideWork, offsetWork);
         Av[aij] = e[offsetE + i * strideE];
         Av[aij + 1] = 0;
       } else {
@@ -8252,173 +8354,64 @@ function zgebd2(M5, N, A, strideA1, strideA2, offsetA, d, strideD, offsetD, e, s
   }
   return 0;
 }
-var base_default36 = zgebd2;
+var base_default34 = zgebd2;
 
-// lib/blas/zgemm/lib/base.js
-var KS = 1024;
-var PB = new Float64Array(4 * KS);
-function axpyForm(M5, N, K, alphaR, alphaI, A, ar, ak, oA, B, bk, bn, oB, csb, betaR, betaI, C, sc1, sc2, oC) {
-  let c00R, c00I, c01R, c01I, c10R, c10I, c11R, c11I, a0R, a0I, a1R, a1I;
-  let t0R, t0I, t1R, t1I, bR, bI, pa0, pa1, pb0, pb1, pak, pc, pcc, cR, cI;
-  let tR, tI, aR, aI, pa, pb, l0, kn, i, j, l, q, h;
-  const Av = reinterpret(A, 0);
-  const Bv = reinterpret(B, 0);
-  const Cv = reinterpret(C, 0);
-  const bZero = betaR === 0 && betaI === 0;
-  const bOne = betaR === 1 && betaI === 0;
-  const mb = M5 - M5 % 2;
-  const nb = N - N % 2;
-  for (j = 0; j < nb; j += 2) {
-    for (l0 = 0; l0 < K; l0 += KS) {
-      kn = K - l0 < KS ? K - l0 : KS;
-      pb0 = oB + j * bn + l0 * bk;
-      pb1 = pb0 + bn;
-      for (l = 0, q = 0; l < kn; l++, q += 4) {
-        bR = Bv[pb0 + l * bk];
-        bI = csb * Bv[pb0 + l * bk + 1];
-        PB[q] = alphaR * bR - alphaI * bI;
-        PB[q + 1] = alphaR * bI + alphaI * bR;
-        bR = Bv[pb1 + l * bk];
-        bI = csb * Bv[pb1 + l * bk + 1];
-        PB[q + 2] = alphaR * bR - alphaI * bI;
-        PB[q + 3] = alphaR * bI + alphaI * bR;
-      }
-      for (i = 0; i < mb; i += 2) {
-        pc = oC + i * sc1 + j * sc2;
-        pcc = pc + sc2;
-        if (l0 === 0 && bZero) {
-          c00R = 0;
-          c00I = 0;
-          c10R = 0;
-          c10I = 0;
-          c01R = 0;
-          c01I = 0;
-          c11R = 0;
-          c11I = 0;
-        } else {
-          c00R = Cv[pc];
-          c00I = Cv[pc + 1];
-          c10R = Cv[pc + sc1];
-          c10I = Cv[pc + sc1 + 1];
-          c01R = Cv[pcc];
-          c01I = Cv[pcc + 1];
-          c11R = Cv[pcc + sc1];
-          c11I = Cv[pcc + sc1 + 1];
-          if (l0 === 0 && !bOne) {
-            cR = c00R;
-            c00R = betaR * cR - betaI * c00I;
-            c00I = betaR * c00I + betaI * cR;
-            cR = c10R;
-            c10R = betaR * cR - betaI * c10I;
-            c10I = betaR * c10I + betaI * cR;
-            cR = c01R;
-            c01R = betaR * cR - betaI * c01I;
-            c01I = betaR * c01I + betaI * cR;
-            cR = c11R;
-            c11R = betaR * cR - betaI * c11I;
-            c11I = betaR * c11I + betaI * cR;
-          }
-        }
-        pa0 = oA + i * ar + l0 * ak;
-        pa1 = pa0 + ar;
-        for (l = 0, q = 0; l < kn; l++, q += 4) {
-          pak = l * ak;
-          a0R = Av[pa0 + pak];
-          a0I = Av[pa0 + pak + 1];
-          a1R = Av[pa1 + pak];
-          a1I = Av[pa1 + pak + 1];
-          t0R = PB[q];
-          t0I = PB[q + 1];
-          t1R = PB[q + 2];
-          t1I = PB[q + 3];
-          c00R += t0R * a0R - t0I * a0I;
-          c00I += t0R * a0I + t0I * a0R;
-          c10R += t0R * a1R - t0I * a1I;
-          c10I += t0R * a1I + t0I * a1R;
-          c01R += t1R * a0R - t1I * a0I;
-          c01I += t1R * a0I + t1I * a0R;
-          c11R += t1R * a1R - t1I * a1I;
-          c11I += t1R * a1I + t1I * a1R;
-        }
-        Cv[pc] = c00R;
-        Cv[pc + 1] = c00I;
-        Cv[pc + sc1] = c10R;
-        Cv[pc + sc1 + 1] = c10I;
-        Cv[pcc] = c01R;
-        Cv[pcc + 1] = c01I;
-        Cv[pcc + sc1] = c11R;
-        Cv[pcc + sc1 + 1] = c11I;
-      }
-      for (i = mb; i < M5; i++) {
-        pa = oA + i * ar + l0 * ak;
-        for (h = 0; h < 2; h++) {
-          pc = oC + i * sc1 + (j + h) * sc2;
-          if (l0 === 0 && bZero) {
-            cR = 0;
-            cI = 0;
-          } else {
-            cR = Cv[pc];
-            cI = Cv[pc + 1];
-            if (l0 === 0 && !bOne) {
-              tR = cR;
-              cR = betaR * tR - betaI * cI;
-              cI = betaR * cI + betaI * tR;
-            }
-          }
-          for (l = 0, q = 2 * h; l < kn; l++, q += 4) {
-            aR = Av[pa + l * ak];
-            aI = Av[pa + l * ak + 1];
-            tR = PB[q];
-            tI = PB[q + 1];
-            cR += tR * aR - tI * aI;
-            cI += tR * aI + tI * aR;
-          }
-          Cv[pc] = cR;
-          Cv[pc + 1] = cI;
-        }
-      }
-    }
-  }
-  for (j = nb; j < N; j++) {
-    pb = oB + j * bn;
-    for (i = 0; i < M5; i++) {
-      pc = oC + i * sc1 + j * sc2;
-      if (bZero) {
-        cR = 0;
-        cI = 0;
-      } else {
-        cR = Cv[pc];
-        cI = Cv[pc + 1];
-        if (!bOne) {
-          tR = cR;
-          cR = betaR * tR - betaI * cI;
-          cI = betaR * cI + betaI * tR;
-        }
-      }
-      pa = oA + i * ar;
-      for (l = 0; l < K; l++) {
-        bR = Bv[pb + l * bk];
-        bI = csb * Bv[pb + l * bk + 1];
-        tR = alphaR * bR - alphaI * bI;
-        tI = alphaR * bI + alphaI * bR;
-        aR = Av[pa + l * ak];
-        aI = Av[pa + l * ak + 1];
-        cR += tR * aR - tI * aI;
-        cI += tR * aI + tI * aR;
-      }
-      Cv[pc] = cR;
-      Cv[pc + 1] = cI;
-    }
-  }
-}
-function dotForm(M5, N, K, alphaR, alphaI, A, ar, ak, oA, csa, B, bk, bn, oB, csb, betaR, betaI, C, sc1, sc2, oC) {
+// ../../../../blahpack/lib/blas/zgemm/lib/base.js
+function zgemm(transa, transb, M5, N, K, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB, beta, C, strideC1, strideC2, offsetC) {
   let c00R, c00I, c01R, c01I, c10R, c10I, c11R, c11I, a0R, a0I, a1R, a1I, b0R;
   let b0I, b1R, b1I, pa0, pa1, pb0, pb1, pak, pbk, pc, pcc, sR, sI, cR, cI;
   let tR, tI, aR, aI, bR, bI, pa, pb, i, j, l;
+  if (M5 === 0 || N === 0) {
+    return C;
+  }
+  const alphaR = real(alpha);
+  const alphaI = imag(alpha);
+  const betaR = real(beta);
+  const betaI = imag(beta);
+  if (alphaR === 0 && alphaI === 0 && betaR === 1 && betaI === 0) {
+    return C;
+  }
+  const nota = transa === "no-transpose";
+  const notb = transb === "no-transpose";
+  const csa = transa === "conjugate-transpose" ? -1 : 1;
+  const csb = transb === "conjugate-transpose" ? -1 : 1;
   const Av = reinterpret(A, 0);
   const Bv = reinterpret(B, 0);
   const Cv = reinterpret(C, 0);
-  const bZero = betaR === 0 && betaI === 0;
+  const oA = offsetA * 2;
+  const oB = offsetB * 2;
+  const oC = offsetC * 2;
+  const sa1 = strideA1 * 2;
+  const sa2 = strideA2 * 2;
+  const sb1 = strideB1 * 2;
+  const sb2 = strideB2 * 2;
+  const ar = nota ? sa1 : sa2;
+  const ak = nota ? sa2 : sa1;
+  const bk = notb ? sb1 : sb2;
+  const bn = notb ? sb2 : sb1;
+  const sc1 = strideC1 * 2;
+  const sc2 = strideC2 * 2;
+  if (alphaR === 0 && alphaI === 0) {
+    for (j = 0; j < N; j++) {
+      pc = oC + j * sc2;
+      if (betaR === 0 && betaI === 0) {
+        for (i = 0; i < M5; i++) {
+          Cv[pc] = 0;
+          Cv[pc + 1] = 0;
+          pc += sc1;
+        }
+      } else {
+        for (i = 0; i < M5; i++) {
+          cR = Cv[pc];
+          cI = Cv[pc + 1];
+          Cv[pc] = betaR * cR - betaI * cI;
+          Cv[pc + 1] = betaR * cI + betaI * cR;
+          pc += sc1;
+        }
+      }
+    }
+    return C;
+  }
   const mb = M5 - M5 % 2;
   const nb = N - N % 2;
   for (j = 0; j < nb; j += 2) {
@@ -8456,7 +8449,7 @@ function dotForm(M5, N, K, alphaR, alphaI, A, ar, ak, oA, csa, B, bk, bn, oB, cs
         c11I += a1R * b1I + a1I * b1R;
       }
       pc = oC + i * sc1 + j * sc2;
-      if (bZero) {
+      if (betaR === 0 && betaI === 0) {
         pcc = pc;
         Cv[pcc] = alphaR * c00R - alphaI * c00I;
         Cv[pcc + 1] = alphaR * c00I + alphaI * c00R;
@@ -8473,33 +8466,33 @@ function dotForm(M5, N, K, alphaR, alphaI, A, ar, ak, oA, csa, B, bk, bn, oB, cs
         sI = c00I;
         cR = Cv[pcc];
         cI = Cv[pcc + 1];
-        Cv[pcc] = alphaR * sR - alphaI * sI + (betaR * cR - betaI * cI);
-        Cv[pcc + 1] = alphaR * sI + alphaI * sR + (betaR * cI + betaI * cR);
+        Cv[pcc] = alphaR * sR - alphaI * sI + betaR * cR - betaI * cI;
+        Cv[pcc + 1] = alphaR * sI + alphaI * sR + betaR * cI + betaI * cR;
         sR = c10R;
         sI = c10I;
         cR = Cv[pcc + sc1];
         cI = Cv[pcc + sc1 + 1];
-        Cv[pcc + sc1] = alphaR * sR - alphaI * sI + (betaR * cR - betaI * cI);
-        Cv[pcc + sc1 + 1] = alphaR * sI + alphaI * sR + (betaR * cI + betaI * cR);
+        Cv[pcc + sc1] = alphaR * sR - alphaI * sI + betaR * cR - betaI * cI;
+        Cv[pcc + sc1 + 1] = alphaR * sI + alphaI * sR + betaR * cI + betaI * cR;
         pcc = pc + sc2;
         sR = c01R;
         sI = c01I;
         cR = Cv[pcc];
         cI = Cv[pcc + 1];
-        Cv[pcc] = alphaR * sR - alphaI * sI + (betaR * cR - betaI * cI);
-        Cv[pcc + 1] = alphaR * sI + alphaI * sR + (betaR * cI + betaI * cR);
+        Cv[pcc] = alphaR * sR - alphaI * sI + betaR * cR - betaI * cI;
+        Cv[pcc + 1] = alphaR * sI + alphaI * sR + betaR * cI + betaI * cR;
         sR = c11R;
         sI = c11I;
         cR = Cv[pcc + sc1];
         cI = Cv[pcc + sc1 + 1];
-        Cv[pcc + sc1] = alphaR * sR - alphaI * sI + (betaR * cR - betaI * cI);
-        Cv[pcc + sc1 + 1] = alphaR * sI + alphaI * sR + (betaR * cI + betaI * cR);
+        Cv[pcc + sc1] = alphaR * sR - alphaI * sI + betaR * cR - betaI * cI;
+        Cv[pcc + sc1 + 1] = alphaR * sI + alphaI * sR + betaR * cI + betaI * cR;
       }
     }
   }
-  for (j = 0; j < N; j++) {
+  for (j = nb; j < N; j++) {
     pb = oB + j * bn;
-    for (i = j < nb ? mb : 0; i < M5; i++) {
+    for (i = 0; i < M5; i++) {
       tR = 0;
       tI = 0;
       pa = oA + i * ar;
@@ -8512,85 +8505,56 @@ function dotForm(M5, N, K, alphaR, alphaI, A, ar, ak, oA, csa, B, bk, bn, oB, cs
         tI += aR * bI + aI * bR;
       }
       pc = oC + i * sc1 + j * sc2;
-      if (bZero) {
+      if (betaR === 0 && betaI === 0) {
         Cv[pc] = alphaR * tR - alphaI * tI;
         Cv[pc + 1] = alphaR * tI + alphaI * tR;
       } else {
         cR = Cv[pc];
         cI = Cv[pc + 1];
-        Cv[pc] = alphaR * tR - alphaI * tI + (betaR * cR - betaI * cI);
-        Cv[pc + 1] = alphaR * tI + alphaI * tR + (betaR * cI + betaI * cR);
+        Cv[pc] = alphaR * tR - alphaI * tI + betaR * cR - betaI * cI;
+        Cv[pc + 1] = alphaR * tI + alphaI * tR + betaR * cI + betaI * cR;
       }
     }
   }
-}
-function zgemm(transa, transb, M5, N, K, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB, beta, C, strideC1, strideC2, offsetC) {
-  let pc, cR, cI, i, j;
-  if (M5 === 0 || N === 0) {
-    return C;
-  }
-  const alphaR = real(alpha);
-  const alphaI = imag(alpha);
-  const betaR = real(beta);
-  const betaI = imag(beta);
-  if ((alphaR === 0 && alphaI === 0 || K === 0) && betaR === 1 && betaI === 0) {
-    return C;
-  }
-  const nota = transa === "no-transpose";
-  const notb = transb === "no-transpose";
-  const csa = transa === "conjugate-transpose" ? -1 : 1;
-  const csb = transb === "conjugate-transpose" ? -1 : 1;
-  const sa1 = strideA1 * 2;
-  const sa2 = strideA2 * 2;
-  const sb1 = strideB1 * 2;
-  const sb2 = strideB2 * 2;
-  const sc1 = strideC1 * 2;
-  const sc2 = strideC2 * 2;
-  const oC = offsetC * 2;
-  const ar = nota ? sa1 : sa2;
-  const ak = nota ? sa2 : sa1;
-  const bk = notb ? sb1 : sb2;
-  const bn = notb ? sb2 : sb1;
-  if (alphaR === 0 && alphaI === 0 || nota && K === 0) {
-    const Cv = reinterpret(C, 0);
-    for (j = 0; j < N; j++) {
-      pc = oC + j * sc2;
+  for (j = 0; j < nb; j++) {
+    pb = oB + j * bn;
+    for (i = mb; i < M5; i++) {
+      tR = 0;
+      tI = 0;
+      pa = oA + i * ar;
+      for (l = 0; l < K; l++) {
+        aR = Av[pa + l * ak];
+        aI = csa * Av[pa + l * ak + 1];
+        bR = Bv[pb + l * bk];
+        bI = csb * Bv[pb + l * bk + 1];
+        tR += aR * bR - aI * bI;
+        tI += aR * bI + aI * bR;
+      }
+      pc = oC + i * sc1 + j * sc2;
       if (betaR === 0 && betaI === 0) {
-        for (i = 0; i < M5; i++) {
-          Cv[pc] = 0;
-          Cv[pc + 1] = 0;
-          pc += sc1;
-        }
+        Cv[pc] = alphaR * tR - alphaI * tI;
+        Cv[pc + 1] = alphaR * tI + alphaI * tR;
       } else {
-        for (i = 0; i < M5; i++) {
-          cR = Cv[pc];
-          cI = Cv[pc + 1];
-          Cv[pc] = betaR * cR - betaI * cI;
-          Cv[pc + 1] = betaR * cI + betaI * cR;
-          pc += sc1;
-        }
+        cR = Cv[pc];
+        cI = Cv[pc + 1];
+        Cv[pc] = alphaR * tR - alphaI * tI + betaR * cR - betaI * cI;
+        Cv[pc + 1] = alphaR * tI + alphaI * tR + betaR * cI + betaI * cR;
       }
     }
-    return C;
-  }
-  if (nota) {
-    axpyForm(M5, N, K, alphaR, alphaI, A, ar, ak, offsetA * 2, B, bk, bn, offsetB * 2, csb, betaR, betaI, C, sc1, sc2, oC);
-  } else {
-    dotForm(M5, N, K, alphaR, alphaI, A, ar, ak, offsetA * 2, csa, B, bk, bn, offsetB * 2, csb, betaR, betaI, C, sc1, sc2, oC);
   }
   return C;
 }
-var base_default37 = zgemm;
+var base_default35 = zgemm;
 
-// lib/lapack/zlabrd/lib/base.js
-var import_lib4 = __toESM(require_lib60(), 1);
-var import_lib5 = __toESM(require_lib38(), 1);
-var ONE5 = new import_lib5.default(1, 0);
-var ZERO6 = new import_lib5.default(0, 0);
-var NEGONE2 = new import_lib5.default(-1, -0);
+// ../../../../blahpack/lib/lapack/zlabrd/lib/base.js
+var import_lib7 = __toESM(require_lib60(), 1);
+var import_lib8 = __toESM(require_lib38(), 1);
+var ONE5 = new import_lib8.default(1, 0);
+var ZERO6 = new import_lib8.default(0, 0);
+var NEGONE2 = new import_lib8.default(-1, 0);
 function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, e, strideE, offsetE, TAUQ, strideTAUQ, offsetTAUQ, TAUP, strideTAUP, offsetTAUP, X, strideX1, strideX2, offsetX, Y, strideY1, strideY2, offsetY) {
   let alphaRe, alphaIm, ia, i;
-  const alpha = new import_lib4.default(1);
+  const alpha = new import_lib7.default(1);
   if (M5 <= 0 || N <= 0) {
     return Y;
   }
@@ -8599,8 +8563,8 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
   const sa2 = strideA2 * 2;
   if (M5 >= N) {
     for (i = 0; i < nb; i++) {
-      base_default35(i, Y, strideY2, offsetY + i * strideY1);
-      base_default29(
+      base_default33(i, Y, strideY2, offsetY + i * strideY1);
+      base_default27(
         "no-transpose",
         M5 - i,
         i,
@@ -8617,8 +8581,8 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
         strideA1,
         offsetA + i * strideA1 + i * strideA2
       );
-      base_default35(i, Y, strideY2, offsetY + i * strideY1);
-      base_default29(
+      base_default33(i, Y, strideY2, offsetY + i * strideY1);
+      base_default27(
         "no-transpose",
         M5 - i,
         i,
@@ -8640,7 +8604,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
       alphaIm = Av[ia + 1];
       reinterpret(alpha, 0)[0] = alphaRe;
       reinterpret(alpha, 0)[1] = alphaIm;
-      base_default28(
+      base_default26(
         M5 - i,
         alpha,
         0,
@@ -8654,7 +8618,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
       if (i < N - 1) {
         Av[ia] = 1;
         Av[ia + 1] = 0;
-        base_default29(
+        base_default27(
           "conjugate-transpose",
           M5 - i,
           N - i - 1,
@@ -8671,7 +8635,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideY1,
           offsetY + (i + 1) * strideY1 + i * strideY2
         );
-        base_default29(
+        base_default27(
           "conjugate-transpose",
           M5 - i,
           i,
@@ -8688,7 +8652,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideY1,
           offsetY + i * strideY2
         );
-        base_default29(
+        base_default27(
           "no-transpose",
           N - i - 1,
           i,
@@ -8705,7 +8669,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideY1,
           offsetY + (i + 1) * strideY1 + i * strideY2
         );
-        base_default29(
+        base_default27(
           "conjugate-transpose",
           M5 - i,
           i,
@@ -8722,7 +8686,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideY1,
           offsetY + i * strideY2
         );
-        base_default29(
+        base_default27(
           "conjugate-transpose",
           i,
           N - i - 1,
@@ -8746,9 +8710,9 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideY1,
           offsetY + (i + 1) * strideY1 + i * strideY2
         );
-        base_default35(N - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
-        base_default35(i + 1, A, strideA2, offsetA + i * strideA1);
-        base_default29(
+        base_default33(N - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
+        base_default33(i + 1, A, strideA2, offsetA + i * strideA1);
+        base_default27(
           "no-transpose",
           N - i - 1,
           i + 1,
@@ -8765,9 +8729,9 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideA2,
           offsetA + i * strideA1 + (i + 1) * strideA2
         );
-        base_default35(i + 1, A, strideA2, offsetA + i * strideA1);
-        base_default35(i, X, strideX2, offsetX + i * strideX1);
-        base_default29(
+        base_default33(i + 1, A, strideA2, offsetA + i * strideA1);
+        base_default33(i, X, strideX2, offsetX + i * strideX1);
+        base_default27(
           "conjugate-transpose",
           i,
           N - i - 1,
@@ -8784,8 +8748,8 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideA2,
           offsetA + i * strideA1 + (i + 1) * strideA2
         );
-        base_default35(i, X, strideX2, offsetX + i * strideX1);
-        base_default28(
+        base_default33(i, X, strideX2, offsetX + i * strideX1);
+        base_default26(
           N - i - 1,
           A,
           offsetA + i * strideA1 + (i + 1) * strideA2,
@@ -8798,7 +8762,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
         e[offsetE + i * strideE] = Av[offsetA * 2 + i * sa1 + (i + 1) * sa2];
         Av[offsetA * 2 + i * sa1 + (i + 1) * sa2] = 1;
         Av[offsetA * 2 + i * sa1 + (i + 1) * sa2 + 1] = 0;
-        base_default29(
+        base_default27(
           "no-transpose",
           M5 - i - 1,
           N - i - 1,
@@ -8815,7 +8779,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideX1,
           offsetX + (i + 1) * strideX1 + i * strideX2
         );
-        base_default29(
+        base_default27(
           "conjugate-transpose",
           N - i - 1,
           i + 1,
@@ -8832,7 +8796,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideX1,
           offsetX + i * strideX2
         );
-        base_default29(
+        base_default27(
           "no-transpose",
           M5 - i - 1,
           i + 1,
@@ -8849,7 +8813,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideX1,
           offsetX + (i + 1) * strideX1 + i * strideX2
         );
-        base_default29(
+        base_default27(
           "no-transpose",
           i,
           N - i - 1,
@@ -8866,7 +8830,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideX1,
           offsetX + i * strideX2
         );
-        base_default29(
+        base_default27(
           "no-transpose",
           M5 - i - 1,
           i,
@@ -8890,14 +8854,14 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideX1,
           offsetX + (i + 1) * strideX1 + i * strideX2
         );
-        base_default35(N - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
+        base_default33(N - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
       }
     }
   } else {
     for (i = 0; i < nb; i++) {
-      base_default35(N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2);
-      base_default35(i, A, strideA2, offsetA + i * strideA1);
-      base_default29(
+      base_default33(N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2);
+      base_default33(i, A, strideA2, offsetA + i * strideA1);
+      base_default27(
         "no-transpose",
         N - i,
         i,
@@ -8914,9 +8878,9 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
         strideA2,
         offsetA + i * strideA1 + i * strideA2
       );
-      base_default35(i, A, strideA2, offsetA + i * strideA1);
-      base_default35(i, X, strideX2, offsetX + i * strideX1);
-      base_default29(
+      base_default33(i, A, strideA2, offsetA + i * strideA1);
+      base_default33(i, X, strideX2, offsetX + i * strideX1);
+      base_default27(
         "conjugate-transpose",
         i,
         N - i,
@@ -8933,13 +8897,13 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
         strideA2,
         offsetA + i * strideA1 + i * strideA2
       );
-      base_default35(i, X, strideX2, offsetX + i * strideX1);
+      base_default33(i, X, strideX2, offsetX + i * strideX1);
       ia = offsetA * 2 + i * sa1 + i * sa2;
       alphaRe = Av[ia];
       alphaIm = Av[ia + 1];
       reinterpret(alpha, 0)[0] = alphaRe;
       reinterpret(alpha, 0)[1] = alphaIm;
-      base_default28(
+      base_default26(
         N - i,
         alpha,
         0,
@@ -8953,7 +8917,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
       if (i < M5 - 1) {
         Av[ia] = 1;
         Av[ia + 1] = 0;
-        base_default29(
+        base_default27(
           "no-transpose",
           M5 - i - 1,
           N - i,
@@ -8970,7 +8934,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideX1,
           offsetX + (i + 1) * strideX1 + i * strideX2
         );
-        base_default29(
+        base_default27(
           "conjugate-transpose",
           N - i,
           i,
@@ -8987,7 +8951,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideX1,
           offsetX + i * strideX2
         );
-        base_default29(
+        base_default27(
           "no-transpose",
           M5 - i - 1,
           i,
@@ -9004,7 +8968,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideX1,
           offsetX + (i + 1) * strideX1 + i * strideX2
         );
-        base_default29(
+        base_default27(
           "no-transpose",
           i,
           N - i,
@@ -9021,7 +8985,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideX1,
           offsetX + i * strideX2
         );
-        base_default29(
+        base_default27(
           "no-transpose",
           M5 - i - 1,
           i,
@@ -9045,9 +9009,9 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideX1,
           offsetX + (i + 1) * strideX1 + i * strideX2
         );
-        base_default35(N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2);
-        base_default35(i, Y, strideY2, offsetY + i * strideY1);
-        base_default29(
+        base_default33(N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2);
+        base_default33(i, Y, strideY2, offsetY + i * strideY1);
+        base_default27(
           "no-transpose",
           M5 - i - 1,
           i,
@@ -9064,8 +9028,8 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideA1,
           offsetA + (i + 1) * strideA1 + i * strideA2
         );
-        base_default35(i, Y, strideY2, offsetY + i * strideY1);
-        base_default29(
+        base_default33(i, Y, strideY2, offsetY + i * strideY1);
+        base_default27(
           "no-transpose",
           M5 - i - 1,
           i + 1,
@@ -9082,7 +9046,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideA1,
           offsetA + (i + 1) * strideA1 + i * strideA2
         );
-        base_default28(
+        base_default26(
           M5 - i - 1,
           A,
           offsetA + (i + 1) * strideA1 + i * strideA2,
@@ -9095,7 +9059,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
         e[offsetE + i * strideE] = Av[offsetA * 2 + (i + 1) * sa1 + i * sa2];
         Av[offsetA * 2 + (i + 1) * sa1 + i * sa2] = 1;
         Av[offsetA * 2 + (i + 1) * sa1 + i * sa2 + 1] = 0;
-        base_default29(
+        base_default27(
           "conjugate-transpose",
           M5 - i - 1,
           N - i - 1,
@@ -9112,7 +9076,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideY1,
           offsetY + (i + 1) * strideY1 + i * strideY2
         );
-        base_default29(
+        base_default27(
           "conjugate-transpose",
           M5 - i - 1,
           i,
@@ -9129,7 +9093,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideY1,
           offsetY + i * strideY2
         );
-        base_default29(
+        base_default27(
           "no-transpose",
           N - i - 1,
           i,
@@ -9146,7 +9110,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideY1,
           offsetY + (i + 1) * strideY1 + i * strideY2
         );
-        base_default29(
+        base_default27(
           "conjugate-transpose",
           M5 - i - 1,
           i + 1,
@@ -9163,7 +9127,7 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           strideY1,
           offsetY + i * strideY2
         );
-        base_default29(
+        base_default27(
           "conjugate-transpose",
           i + 1,
           N - i - 1,
@@ -9188,17 +9152,17 @@ function zlabrd(M5, N, nb, A, strideA1, strideA2, offsetA, d, strideD, offsetD, 
           offsetY + (i + 1) * strideY1 + i * strideY2
         );
       } else {
-        base_default35(N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2);
+        base_default33(N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2);
       }
     }
   }
   return Y;
 }
-var base_default38 = zlabrd;
+var base_default36 = zlabrd;
 
-// lib/lapack/zgebrd/lib/base.js
-var ONE6 = new import_lib6.default(1, 0);
-var NEGONE3 = new import_lib6.default(-1, -0);
+// ../../../../blahpack/lib/lapack/zgebrd/lib/base.js
+var ONE6 = new import_lib9.default(1, 0);
+var NEGONE3 = new import_lib9.default(-1, 0);
 function zgebrd(M5, N, A, strideA1, strideA2, offsetA, d, strideD, offsetD, e, strideE, offsetE, TAUQ, strideTAUQ, offsetTAUQ, TAUP, strideTAUP, offsetTAUP, WORK, strideWork, offsetWork) {
   let nbmin, aii, aij, nb, nx, ws, i, j;
   const Av = reinterpret(A, 0);
@@ -9233,10 +9197,10 @@ function zgebrd(M5, N, A, strideA1, strideA2, offsetA, d, strideD, offsetD, e, s
   i = 0;
   if (nb >= 2 && nb < minmn && nx < minmn) {
     while (i < minmn - nx) {
-      base_default38(M5 - i, N - i, nb, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, d, strideD, offsetD + i * strideD, e, strideE, offsetE + i * strideE, TAUQ, strideTAUQ, offsetTAUQ + i * strideTAUQ, TAUP, strideTAUP, offsetTAUP + i * strideTAUP, WORK, 1, ldwrkx, offsetWork, WORK, 1, ldwrky, offsetWork + ldwrkx * nb);
+      base_default36(M5 - i, N - i, nb, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, d, strideD, offsetD + i * strideD, e, strideE, offsetE + i * strideE, TAUQ, strideTAUQ, offsetTAUQ + i * strideTAUQ, TAUP, strideTAUP, offsetTAUP + i * strideTAUP, WORK, 1, ldwrkx, offsetWork, WORK, 1, ldwrky, offsetWork + ldwrkx * nb);
       if (M5 - i - nb > 0 && N - i - nb > 0) {
-        base_default37("no-transpose", "conjugate-transpose", M5 - i - nb, N - i - nb, nb, NEGONE3, A, strideA1, strideA2, offsetA + (i + nb) * strideA1 + i * strideA2, WORK, 1, ldwrky, offsetWork + ldwrkx * nb + nb, ONE6, A, strideA1, strideA2, offsetA + (i + nb) * strideA1 + (i + nb) * strideA2);
-        base_default37("no-transpose", "no-transpose", M5 - i - nb, N - i - nb, nb, NEGONE3, WORK, 1, ldwrkx, offsetWork + nb, A, strideA1, strideA2, offsetA + i * strideA1 + (i + nb) * strideA2, ONE6, A, strideA1, strideA2, offsetA + (i + nb) * strideA1 + (i + nb) * strideA2);
+        base_default35("no-transpose", "conjugate-transpose", M5 - i - nb, N - i - nb, nb, NEGONE3, A, strideA1, strideA2, offsetA + (i + nb) * strideA1 + i * strideA2, WORK, 1, ldwrky, offsetWork + ldwrkx * nb + nb, ONE6, A, strideA1, strideA2, offsetA + (i + nb) * strideA1 + (i + nb) * strideA2);
+        base_default35("no-transpose", "no-transpose", M5 - i - nb, N - i - nb, nb, NEGONE3, WORK, 1, ldwrkx, offsetWork + nb, A, strideA1, strideA2, offsetA + i * strideA1 + (i + nb) * strideA2, ONE6, A, strideA1, strideA2, offsetA + (i + nb) * strideA1 + (i + nb) * strideA2);
       }
       if (M5 >= N) {
         for (j = i; j < i + nb; j++) {
@@ -9260,32 +9224,32 @@ function zgebrd(M5, N, A, strideA1, strideA2, offsetA, d, strideD, offsetD, e, s
       i += nb;
     }
   }
-  base_default36(M5 - i, N - i, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, d, strideD, offsetD + i * strideD, e, strideE, offsetE + i * strideE, TAUQ, strideTAUQ, offsetTAUQ + i * strideTAUQ, TAUP, strideTAUP, offsetTAUP + i * strideTAUP, WORK, strideWork, offsetWork);
+  base_default34(M5 - i, N - i, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, d, strideD, offsetD + i * strideD, e, strideE, offsetE + i * strideE, TAUQ, strideTAUQ, offsetTAUQ + i * strideTAUQ, TAUP, strideTAUP, offsetTAUP + i * strideTAUP, WORK, strideWork, offsetWork);
   return 0;
 }
-var base_default39 = zgebrd;
+var base_default37 = zgebrd;
 
-// lib/lapack/zgelq2/lib/base.js
+// ../../../../blahpack/lib/lapack/zgelq2/lib/base.js
 function zgelq2(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork) {
   let tau_off, i;
   const K = Math.min(M5, N);
   for (i = 0; i < K; i++) {
-    base_default35(N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2);
+    base_default33(N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2);
     tau_off = offsetTAU + i * strideTAU;
-    base_default28(N - i, A, offsetA + i * strideA1 + i * strideA2, A, strideA2, offsetA + i * strideA1 + Math.min(i + 1, N - 1) * strideA2, TAU, tau_off);
+    base_default26(N - i, A, offsetA + i * strideA1 + i * strideA2, A, strideA2, offsetA + i * strideA1 + Math.min(i + 1, N - 1) * strideA2, TAU, tau_off);
     if (i < M5 - 1) {
-      base_default34("right", M5 - i - 1, N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, tau_off, A, strideA1, strideA2, offsetA + (i + 1) * strideA1 + i * strideA2, WORK, strideWork, offsetWork);
+      base_default32("right", M5 - i - 1, N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, tau_off, A, strideA1, strideA2, offsetA + (i + 1) * strideA1 + i * strideA2, WORK, strideWork, offsetWork);
     }
-    base_default35(N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2);
+    base_default33(N - i, A, strideA2, offsetA + i * strideA1 + i * strideA2);
   }
   return 0;
 }
-var base_default40 = zgelq2;
+var base_default38 = zgelq2;
 
-// lib/lapack/zlarfb/lib/base.js
-var import_lib7 = __toESM(require_lib38(), 1);
+// ../../../../blahpack/lib/lapack/zlarfb/lib/base.js
+var import_lib10 = __toESM(require_lib38(), 1);
 
-// lib/blas/zcopy/lib/base.js
+// ../../../../blahpack/lib/blas/zcopy/lib/base.js
 function zcopy(N, x, strideX, offsetX, y, strideY, offsetY) {
   let ix, iy, i;
   if (N <= 0) {
@@ -9305,699 +9269,15 @@ function zcopy(N, x, strideX, offsetX, y, strideY, offsetY) {
   }
   return y;
 }
-var base_default41 = zcopy;
+var base_default39 = zcopy;
 
-// lib/blas/ztrmm/lib/base.js
-var KC = 256;
-var JC = 64;
-var PACK = new Float64Array(4 * KC);
-var PART = new Float64Array(4 * JC);
-var EX = new Float64Array(2);
-function referenceOrder(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB) {
-  const noconj = transa === "transpose";
-  const nounit = diag === "non-unit";
-  const upper = uplo === "upper";
-  const alphaR = real(alpha);
-  const alphaI = imag(alpha);
-  const Av = reinterpret(A, 0);
-  const Bv = reinterpret(B, 0);
-  const sa1 = strideA1 * 2;
-  const sa2 = strideA2 * 2;
-  const sb1 = strideB1 * 2;
-  const sb2 = strideB2 * 2;
-  const oA = offsetA * 2;
-  const oB = offsetB * 2;
-  let tempR;
-  let tempI;
-  let ia;
-  let ib;
-  let jb;
-  let kb;
-  let ar;
-  let ai;
-  let br;
-  let bi;
-  let tr;
-  let ti;
-  let i;
-  let j;
-  let k;
-  if (side === "left") {
-    if (transa === "no-transpose") {
-      if (upper) {
-        for (j = 0; j < N; j++) {
-          for (k = 0; k < M5; k++) {
-            kb = oB + k * sb1 + j * sb2;
-            br = Bv[kb];
-            bi = Bv[kb + 1];
-            if (br !== 0 || bi !== 0) {
-              tempR = alphaR * br - alphaI * bi;
-              tempI = alphaR * bi + alphaI * br;
-              for (i = 0; i < k; i++) {
-                ib = oB + i * sb1 + j * sb2;
-                ia = oA + i * sa1 + k * sa2;
-                ar = Av[ia];
-                ai = Av[ia + 1];
-                Bv[ib] += tempR * ar - tempI * ai;
-                Bv[ib + 1] += tempR * ai + tempI * ar;
-              }
-              if (nounit) {
-                ia = oA + k * sa1 + k * sa2;
-                ar = Av[ia];
-                ai = Av[ia + 1];
-                Bv[kb] = tempR * ar - tempI * ai;
-                Bv[kb + 1] = tempR * ai + tempI * ar;
-              } else {
-                Bv[kb] = tempR;
-                Bv[kb + 1] = tempI;
-              }
-            }
-          }
-        }
-      } else {
-        for (j = 0; j < N; j++) {
-          for (k = M5 - 1; k >= 0; k--) {
-            kb = oB + k * sb1 + j * sb2;
-            br = Bv[kb];
-            bi = Bv[kb + 1];
-            if (br !== 0 || bi !== 0) {
-              tempR = alphaR * br - alphaI * bi;
-              tempI = alphaR * bi + alphaI * br;
-              Bv[kb] = tempR;
-              Bv[kb + 1] = tempI;
-              if (nounit) {
-                ia = oA + k * sa1 + k * sa2;
-                ar = Av[ia];
-                ai = Av[ia + 1];
-                Bv[kb] = tempR * ar - tempI * ai;
-                Bv[kb + 1] = tempR * ai + tempI * ar;
-              }
-              for (i = k + 1; i < M5; i++) {
-                ib = oB + i * sb1 + j * sb2;
-                ia = oA + i * sa1 + k * sa2;
-                ar = Av[ia];
-                ai = Av[ia + 1];
-                Bv[ib] += tempR * ar - tempI * ai;
-                Bv[ib + 1] += tempR * ai + tempI * ar;
-              }
-            }
-          }
-        }
-      }
-    } else if (upper) {
-      for (j = 0; j < N; j++) {
-        for (i = M5 - 1; i >= 0; i--) {
-          ib = oB + i * sb1 + j * sb2;
-          tempR = Bv[ib];
-          tempI = Bv[ib + 1];
-          if (noconj) {
-            if (nounit) {
-              ia = oA + i * sa1 + i * sa2;
-              ar = Av[ia];
-              ai = Av[ia + 1];
-              tr = tempR * ar - tempI * ai;
-              ti = tempR * ai + tempI * ar;
-              tempR = tr;
-              tempI = ti;
-            }
-            for (k = 0; k < i; k++) {
-              ia = oA + k * sa1 + i * sa2;
-              kb = oB + k * sb1 + j * sb2;
-              ar = Av[ia];
-              ai = Av[ia + 1];
-              tempR += ar * Bv[kb] - ai * Bv[kb + 1];
-              tempI += ar * Bv[kb + 1] + ai * Bv[kb];
-            }
-          } else {
-            if (nounit) {
-              ia = oA + i * sa1 + i * sa2;
-              ar = Av[ia];
-              ai = -Av[ia + 1];
-              tr = tempR * ar - tempI * ai;
-              ti = tempR * ai + tempI * ar;
-              tempR = tr;
-              tempI = ti;
-            }
-            for (k = 0; k < i; k++) {
-              ia = oA + k * sa1 + i * sa2;
-              kb = oB + k * sb1 + j * sb2;
-              ar = Av[ia];
-              ai = -Av[ia + 1];
-              tempR += ar * Bv[kb] - ai * Bv[kb + 1];
-              tempI += ar * Bv[kb + 1] + ai * Bv[kb];
-            }
-          }
-          Bv[ib] = alphaR * tempR - alphaI * tempI;
-          Bv[ib + 1] = alphaR * tempI + alphaI * tempR;
-        }
-      }
-    } else {
-      for (j = 0; j < N; j++) {
-        for (i = 0; i < M5; i++) {
-          ib = oB + i * sb1 + j * sb2;
-          tempR = Bv[ib];
-          tempI = Bv[ib + 1];
-          if (noconj) {
-            if (nounit) {
-              ia = oA + i * sa1 + i * sa2;
-              ar = Av[ia];
-              ai = Av[ia + 1];
-              tr = tempR * ar - tempI * ai;
-              ti = tempR * ai + tempI * ar;
-              tempR = tr;
-              tempI = ti;
-            }
-            for (k = i + 1; k < M5; k++) {
-              ia = oA + k * sa1 + i * sa2;
-              kb = oB + k * sb1 + j * sb2;
-              ar = Av[ia];
-              ai = Av[ia + 1];
-              tempR += ar * Bv[kb] - ai * Bv[kb + 1];
-              tempI += ar * Bv[kb + 1] + ai * Bv[kb];
-            }
-          } else {
-            if (nounit) {
-              ia = oA + i * sa1 + i * sa2;
-              ar = Av[ia];
-              ai = -Av[ia + 1];
-              tr = tempR * ar - tempI * ai;
-              ti = tempR * ai + tempI * ar;
-              tempR = tr;
-              tempI = ti;
-            }
-            for (k = i + 1; k < M5; k++) {
-              ia = oA + k * sa1 + i * sa2;
-              kb = oB + k * sb1 + j * sb2;
-              ar = Av[ia];
-              ai = -Av[ia + 1];
-              tempR += ar * Bv[kb] - ai * Bv[kb + 1];
-              tempI += ar * Bv[kb + 1] + ai * Bv[kb];
-            }
-          }
-          Bv[ib] = alphaR * tempR - alphaI * tempI;
-          Bv[ib + 1] = alphaR * tempI + alphaI * tempR;
-        }
-      }
-    }
-  } else if (transa === "no-transpose") {
-    if (upper) {
-      for (j = N - 1; j >= 0; j--) {
-        tempR = alphaR;
-        tempI = alphaI;
-        if (nounit) {
-          ia = oA + j * sa1 + j * sa2;
-          ar = Av[ia];
-          ai = Av[ia + 1];
-          tr = tempR * ar - tempI * ai;
-          ti = tempR * ai + tempI * ar;
-          tempR = tr;
-          tempI = ti;
-        }
-        for (i = 0; i < M5; i++) {
-          ib = oB + i * sb1 + j * sb2;
-          br = Bv[ib];
-          bi = Bv[ib + 1];
-          Bv[ib] = tempR * br - tempI * bi;
-          Bv[ib + 1] = tempR * bi + tempI * br;
-        }
-        for (k = 0; k < j; k++) {
-          ia = oA + k * sa1 + j * sa2;
-          ar = Av[ia];
-          ai = Av[ia + 1];
-          if (ar !== 0 || ai !== 0) {
-            tr = alphaR * ar - alphaI * ai;
-            ti = alphaR * ai + alphaI * ar;
-            for (i = 0; i < M5; i++) {
-              ib = oB + i * sb1 + j * sb2;
-              kb = oB + i * sb1 + k * sb2;
-              Bv[ib] += tr * Bv[kb] - ti * Bv[kb + 1];
-              Bv[ib + 1] += tr * Bv[kb + 1] + ti * Bv[kb];
-            }
-          }
-        }
-      }
-    } else {
-      for (j = 0; j < N; j++) {
-        tempR = alphaR;
-        tempI = alphaI;
-        if (nounit) {
-          ia = oA + j * sa1 + j * sa2;
-          ar = Av[ia];
-          ai = Av[ia + 1];
-          tr = tempR * ar - tempI * ai;
-          ti = tempR * ai + tempI * ar;
-          tempR = tr;
-          tempI = ti;
-        }
-        for (i = 0; i < M5; i++) {
-          ib = oB + i * sb1 + j * sb2;
-          br = Bv[ib];
-          bi = Bv[ib + 1];
-          Bv[ib] = tempR * br - tempI * bi;
-          Bv[ib + 1] = tempR * bi + tempI * br;
-        }
-        for (k = j + 1; k < N; k++) {
-          ia = oA + k * sa1 + j * sa2;
-          ar = Av[ia];
-          ai = Av[ia + 1];
-          if (ar !== 0 || ai !== 0) {
-            tr = alphaR * ar - alphaI * ai;
-            ti = alphaR * ai + alphaI * ar;
-            for (i = 0; i < M5; i++) {
-              ib = oB + i * sb1 + j * sb2;
-              kb = oB + i * sb1 + k * sb2;
-              Bv[ib] += tr * Bv[kb] - ti * Bv[kb + 1];
-              Bv[ib + 1] += tr * Bv[kb + 1] + ti * Bv[kb];
-            }
-          }
-        }
-      }
-    }
-  } else if (upper) {
-    for (k = 0; k < N; k++) {
-      for (j = 0; j < k; j++) {
-        ia = oA + j * sa1 + k * sa2;
-        ar = Av[ia];
-        ai = Av[ia + 1];
-        if (ar !== 0 || ai !== 0) {
-          if (!noconj) {
-            ai = -ai;
-          }
-          tr = alphaR * ar - alphaI * ai;
-          ti = alphaR * ai + alphaI * ar;
-          for (i = 0; i < M5; i++) {
-            jb = oB + i * sb1 + j * sb2;
-            kb = oB + i * sb1 + k * sb2;
-            Bv[jb] += tr * Bv[kb] - ti * Bv[kb + 1];
-            Bv[jb + 1] += tr * Bv[kb + 1] + ti * Bv[kb];
-          }
-        }
-      }
-      tempR = alphaR;
-      tempI = alphaI;
-      if (nounit) {
-        ia = oA + k * sa1 + k * sa2;
-        ar = Av[ia];
-        ai = Av[ia + 1];
-        if (!noconj) {
-          ai = -ai;
-        }
-        tr = tempR * ar - tempI * ai;
-        ti = tempR * ai + tempI * ar;
-        tempR = tr;
-        tempI = ti;
-      }
-      if (tempR !== 1 || tempI !== 0) {
-        for (i = 0; i < M5; i++) {
-          kb = oB + i * sb1 + k * sb2;
-          br = Bv[kb];
-          bi = Bv[kb + 1];
-          Bv[kb] = tempR * br - tempI * bi;
-          Bv[kb + 1] = tempR * bi + tempI * br;
-        }
-      }
-    }
-  } else {
-    for (k = N - 1; k >= 0; k--) {
-      for (j = k + 1; j < N; j++) {
-        ia = oA + j * sa1 + k * sa2;
-        ar = Av[ia];
-        ai = Av[ia + 1];
-        if (ar !== 0 || ai !== 0) {
-          if (!noconj) {
-            ai = -ai;
-          }
-          tr = alphaR * ar - alphaI * ai;
-          ti = alphaR * ai + alphaI * ar;
-          for (i = 0; i < M5; i++) {
-            jb = oB + i * sb1 + j * sb2;
-            kb = oB + i * sb1 + k * sb2;
-            Bv[jb] += tr * Bv[kb] - ti * Bv[kb + 1];
-            Bv[jb + 1] += tr * Bv[kb + 1] + ti * Bv[kb];
-          }
-        }
-      }
-      tempR = alphaR;
-      tempI = alphaI;
-      if (nounit) {
-        ia = oA + k * sa1 + k * sa2;
-        ar = Av[ia];
-        ai = Av[ia + 1];
-        if (!noconj) {
-          ai = -ai;
-        }
-        tr = tempR * ar - tempI * ai;
-        ti = tempR * ai + tempI * ar;
-        tempR = tr;
-        tempI = ti;
-      }
-      if (tempR !== 1 || tempI !== 0) {
-        for (i = 0; i < M5; i++) {
-          kb = oB + i * sb1 + k * sb2;
-          br = Bv[kb];
-          bi = Bv[kb + 1];
-          Bv[kb] = tempR * br - tempI * bi;
-          Bv[kb + 1] = tempR * bi + tempI * br;
-        }
-      }
-    }
-  }
-}
-function scanTriangle(nr, nounit, zeros, Av, ea1, ea2, oa) {
-  const d = nounit ? 1 : 0;
-  let s0 = 0;
-  let s1 = 0;
-  let r0 = 0;
-  let ar;
-  let ai;
-  let n0;
-  let pa;
-  let st;
-  let i;
-  let k;
-  const bycol = Math.abs(ea1) <= Math.abs(ea2);
-  st = bycol ? ea1 : ea2;
-  for (k = 0; k < nr; k++) {
-    if (bycol) {
-      pa = oa + k * ea2;
-      n0 = k + d;
-    } else {
-      pa = oa + k * ea1 + (k + 1 - d) * ea2;
-      n0 = nr - k - 1 + d;
-    }
-    if (zeros) {
-      for (i = 0; i < n0; i++) {
-        ar = Av[pa];
-        ai = Av[pa + 1];
-        s0 += ar;
-        s1 += ai;
-        r0 += 1 / (Math.abs(ar) + Math.abs(ai));
-        pa += st;
-      }
-    } else {
-      for (i = 0; i < n0; i++) {
-        s0 += Av[pa];
-        s1 += Av[pa + 1];
-        pa += st;
-      }
-    }
-  }
-  s0 += s1;
-  if (s0 - s0 !== 0) {
-    return 2;
-  }
-  return r0 - r0 === 0 ? 0 : 1;
-}
-function hasNonFinite(M5, N, Xv, sx1, sx2, ox) {
-  let s0 = 0;
-  let s1 = 0;
-  let n0;
-  let n1;
-  let s;
-  let t;
-  let p;
-  let i;
-  let j;
-  if (Math.abs(sx1) <= Math.abs(sx2)) {
-    n0 = M5;
-    n1 = N;
-    s = sx1;
-    t = sx2;
-  } else {
-    n0 = N;
-    n1 = M5;
-    s = sx2;
-    t = sx1;
-  }
-  for (j = 0; j < n1; j++) {
-    p = ox + j * t;
-    for (i = 0; i < n0; i++) {
-      s0 += Xv[p] * 0;
-      s1 += Xv[p + 1] * 0;
-      p += s;
-    }
-  }
-  return s0 + s1 !== 0;
-}
-function skipsScaling(N, nounit, alphaR, alphaI, cs, Av, sd, oa) {
-  let pa;
-  let ar;
-  let ai;
-  let k;
-  if (!nounit) {
-    return alphaR === 1 && alphaI === 0;
-  }
-  pa = oa;
-  for (k = 0; k < N; k++) {
-    ar = Av[pa];
-    ai = cs * Av[pa + 1];
-    if (alphaR * ar - alphaI * ai === 1 && alphaR * ai + alphaI * ar === 0) {
-      return true;
-    }
-    pa += sd;
-  }
-  return false;
-}
-function leftColumn(upper, nounit, M5, i0, alphaR, alphaI, Av, sa1, sa2, oA, Bv, sb1, ob) {
-  let tempR;
-  let tempI;
-  let ia;
-  let ib;
-  let kb;
-  let ar;
-  let ai;
-  let br;
-  let bi;
-  let s;
-  let i;
-  let k;
-  for (s = 0; s < M5; s++) {
-    k = upper ? s : M5 - 1 - s;
-    kb = ob + k * sb1;
-    br = Bv[kb];
-    bi = Bv[kb + 1];
-    if (br === 0 && bi === 0) {
-      continue;
-    }
-    if (k < i0) {
-      tempR = br;
-      tempI = bi;
-    } else {
-      tempR = alphaR * br - alphaI * bi;
-      tempI = alphaR * bi + alphaI * br;
-    }
-    if (nounit) {
-      ia = oA + k * (sa1 + sa2);
-      ar = Av[ia];
-      ai = Av[ia + 1];
-      Bv[kb] = tempR * ar - tempI * ai;
-      Bv[kb + 1] = tempR * ai + tempI * ar;
-    } else {
-      Bv[kb] = tempR;
-      Bv[kb + 1] = tempI;
-    }
-    if (upper) {
-      for (i = 0; i < k; i++) {
-        ib = ob + i * sb1;
-        ia = oA + i * sa1 + k * sa2;
-        ar = Av[ia];
-        ai = Av[ia + 1];
-        Bv[ib] += tempR * ar - tempI * ai;
-        Bv[ib + 1] += tempR * ai + tempI * ar;
-      }
-    } else {
-      for (i = k + 1; i < M5; i++) {
-        ib = ob + i * sb1;
-        ia = oA + i * sa1 + k * sa2;
-        ar = Av[ia];
-        ai = Av[ia + 1];
-        Bv[ib] += tempR * ar - tempI * ai;
-        Bv[ib + 1] += tempR * ai + tempI * ar;
-      }
-    }
-  }
-}
-function exactElem(i, j, nr, eup, desc, nounit, right, notrans, alphaR, alphaI, Av, ea1, ea2, oA, cs, Bv, eb1, eb2, oB) {
-  let pa;
-  let pb;
-  let ar;
-  let ai;
-  let br;
-  let bi;
-  let dr;
-  let di;
-  let tr;
-  let ti;
-  let sa;
-  let sb;
-  let l0;
-  let l1;
-  let l;
-  pa = oA + i * (ea1 + ea2);
-  pb = oB + i * eb1 + j * eb2;
-  br = Bv[pb];
-  bi = Bv[pb + 1];
-  dr = alphaR;
-  di = alphaI;
-  if (nounit) {
-    ar = Av[pa];
-    ai = cs * Av[pa + 1];
-    dr = ar;
-    di = ai;
-    if (right) {
-      dr = alphaR * ar - alphaI * ai;
-      di = alphaR * ai + alphaI * ar;
-    }
-  }
-  tr = br;
-  ti = bi;
-  if (right) {
-    if (notrans || dr !== 1 || di !== 0) {
-      tr = dr * br - di * bi;
-      ti = dr * bi + di * br;
-    }
-  } else if (nounit && (br !== 0 || bi !== 0)) {
-    tr = dr * br - di * bi;
-    ti = dr * bi + di * br;
-  }
-  l0 = 0;
-  l1 = i;
-  sa = ea2;
-  sb = eb1;
-  if (eup) {
-    l0 = i + 1;
-    l1 = nr - i - 1;
-  } else if (desc) {
-    l0 = i - 1;
-    sa = -ea2;
-    sb = -eb1;
-  }
-  pa = oA + i * ea1 + l0 * ea2;
-  pb = oB + l0 * eb1 + j * eb2;
-  for (l = 0; l < l1; l++) {
-    ar = Av[pa];
-    ai = cs * Av[pa + 1];
-    br = Bv[pb];
-    bi = Bv[pb + 1];
-    pa += sa;
-    pb += sb;
-    if (right) {
-      if (ar === 0 && ai === 0) {
-        continue;
-      }
-      dr = alphaR * ar - alphaI * ai;
-      ai = alphaR * ai + alphaI * ar;
-      ar = dr;
-    } else if (br === 0 && bi === 0) {
-      continue;
-    }
-    tr += ar * br - ai * bi;
-    ti += ar * bi + ai * br;
-  }
-  EX[0] = tr;
-  EX[1] = ti;
-}
-function singleRow(i, nr, nc, eup, desc, nounit, right, notrans, zs, alphaR, alphaI, Av, ea1, ea2, oA, cs, Bv, eb1, eb2, oB) {
-  let d0r;
-  let d0i;
-  let pa0;
-  let pb0;
-  let pl;
-  let sa;
-  let sb;
-  let nl;
-  let pa;
-  let pb;
-  let ar;
-  let ai;
-  let br;
-  let bi;
-  let er;
-  let ei;
-  let dm;
-  let tr;
-  let ti;
-  let j;
-  let l;
-  pa = oA + i * (ea1 + ea2);
-  d0r = 1;
-  d0i = 0;
-  if (nounit) {
-    ar = Av[pa];
-    ai = cs * Av[pa + 1];
-    if (right) {
-      d0r = alphaR * ar - alphaI * ai;
-      d0i = alphaR * ai + alphaI * ar;
-    } else {
-      d0r = ar;
-      d0i = ai;
-    }
-  } else if (right) {
-    d0r = alphaR;
-    d0i = alphaI;
-  }
-  dm = (nounit || right) && !(right && !notrans && d0r === 1 && d0i === 0);
-  nl = eup ? 0 : i;
-  if (desc) {
-    pa0 = pa - ea2;
-    pb0 = oB + (i - 1) * eb1;
-    sa = -ea2;
-    sb = -eb1;
-  } else {
-    pa0 = oA + i * ea1;
-    pb0 = oB;
-    sa = ea2;
-    sb = eb1;
-  }
-  for (j = 0; j < nc; j++) {
-    pb = oB + i * eb1 + j * eb2;
-    br = Bv[pb];
-    bi = Bv[pb + 1];
-    if (dm) {
-      tr = d0r * br - d0i * bi;
-      ti = d0r * bi + d0i * br;
-    } else {
-      tr = br;
-      ti = bi;
-    }
-    pa = pa0;
-    pl = pb0 + j * eb2;
-    for (l = 0; l < nl; l++) {
-      ar = Av[pa];
-      ai = cs * Av[pa + 1];
-      if (right) {
-        er = alphaR * ar - alphaI * ai;
-        ai = alphaR * ai + alphaI * ar;
-        ar = er;
-      }
-      er = Bv[pl];
-      ei = Bv[pl + 1];
-      tr += ar * er - ai * ei;
-      ti += ar * ei + ai * er;
-      pa += sa;
-      pl += sb;
-    }
-    if (zs && (tr === 0 || ti === 0)) {
-      exactElem(i, j, nr, eup, desc, nounit, right, notrans, alphaR, alphaI, Av, ea1, ea2, oA, cs, Bv, eb1, eb2, oB);
-      tr = EX[0];
-      ti = EX[1];
-    }
-    if (!right && !notrans) {
-      Bv[pb] = alphaR * tr - alphaI * ti;
-      Bv[pb + 1] = alphaR * ti + alphaI * tr;
-    } else {
-      Bv[pb] = tr;
-      Bv[pb + 1] = ti;
-    }
-  }
-}
+// ../../../../blahpack/lib/blas/ztrmm/lib/base.js
 function ztrmm(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB) {
   let c00r, c00i, c01r, c01i, c10r, c10i, c11r, c11i;
   let b00r, b00i, b01r, b01i, b10r, b10i, b11r, b11i;
   let t01r, t01i, d0r, d0i, d1r, d1i, a0r, a0i, a1r, a1i, e0r, e0i, e1r, e1i;
-  let eup, ea1, ea2, eb1, eb2, nr, nc, pd, pa, pa0, pa1, pb, pb0, pb1;
-  let pw, ar, ai, br, bi, tr, i0, i, j, l, t;
-  let nl, qa, lb, sa, sb, X, dq, sq, xcs, kc, nch, jw, jb, je, ch, ln, pac, pbc, pbn, q, q0, two, m0, m1, zs;
+  let eup, ea1, ea2, eb1, eb2, nr, nc, pd, pdd, pa, pa0, pa1, pb, pb0, pb1;
+  let pw, ar, ai, br, bi, er, ei, tr, ti, i0, i, j, l;
   if (M5 === 0 || N === 0) {
     return B;
   }
@@ -10043,340 +9323,316 @@ function ztrmm(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, of
     ea2 = tr;
     eup = !eup;
   }
+  const mb = nr - nr % 2;
+  const nb2 = nc - nc % 2;
   if (eup) {
-    l = scanTriangle(nr, nounit, side !== "left", Av, ea1, ea2, oA);
-  } else {
-    l = scanTriangle(nr, nounit, side !== "left", Av, ea2, ea1, oA);
-  }
-  zs = l === 1 && side !== "left";
-  if (l !== 2 && side !== "left" && (l === 1 || transa !== "no-transpose" && skipsScaling(N, nounit, alphaR, alphaI, conjSign, Av, (strideA1 + strideA2) * 2, oA))) {
-    l = hasNonFinite(M5, N, Bv, strideB1 * 2, strideB2 * 2, oB) ? 2 : 0;
-  }
-  if (alphaR - alphaR !== 0 || alphaI - alphaI !== 0 || l === 2) {
-    referenceOrder(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB);
-    return B;
-  }
-  const left = side === "left";
-  const right = !left;
-  const f2 = left && transa !== "no-transpose";
-  const desc = left === (transa === "no-transpose");
-  const cornerFirst = eup || desc;
-  const notrans = transa === "no-transpose";
-  const dmul = nounit || right;
-  if (left && notrans) {
-    for (j = 0; j < N; j++) {
-      pb = oB + j * eb2;
-      for (i = 0; i < M5; i++) {
+    for (i0 = 0; i0 < mb; i0 += 2) {
+      pd = oA + i0 * ea1 + i0 * ea2;
+      t01r = Av[pd + ea2];
+      t01i = conjSign * Av[pd + ea2 + 1];
+      if (nounit) {
+        d0r = Av[pd];
+        d0i = conjSign * Av[pd + 1];
+        d1r = Av[pd + ea1 + ea2];
+        d1i = conjSign * Av[pd + ea1 + ea2 + 1];
+      } else {
+        d0r = 1;
+        d0i = 0;
+        d1r = 1;
+        d1i = 0;
+      }
+      for (j = 0; j < nb2; j += 2) {
+        pb = oB + i0 * eb1 + j * eb2;
+        pw = pb;
+        b00r = Bv[pw];
+        b00i = Bv[pw + 1];
+        b10r = Bv[pw + eb1];
+        b10i = Bv[pw + eb1 + 1];
+        pw += eb2;
+        b01r = Bv[pw];
+        b01i = Bv[pw + 1];
+        b11r = Bv[pw + eb1];
+        b11i = Bv[pw + eb1 + 1];
+        c00r = 0;
+        c00i = 0;
+        c01r = 0;
+        c01i = 0;
+        c10r = 0;
+        c10i = 0;
+        c11r = 0;
+        c11i = 0;
+        pa0 = pd + 2 * ea2;
+        pa1 = pa0 + ea1;
+        pb0 = oB + (i0 + 2) * eb1 + j * eb2;
+        pb1 = pb0 + eb2;
+        for (l = i0 + 2; l < nr; l++) {
+          a0r = Av[pa0];
+          a0i = conjSign * Av[pa0 + 1];
+          a1r = Av[pa1];
+          a1i = conjSign * Av[pa1 + 1];
+          e0r = Bv[pb0];
+          e0i = Bv[pb0 + 1];
+          e1r = Bv[pb1];
+          e1i = Bv[pb1 + 1];
+          c00r += a0r * e0r - a0i * e0i;
+          c00i += a0r * e0i + a0i * e0r;
+          c01r += a0r * e1r - a0i * e1i;
+          c01i += a0r * e1i + a0i * e1r;
+          c10r += a1r * e0r - a1i * e0i;
+          c10i += a1r * e0i + a1i * e0r;
+          c11r += a1r * e1r - a1i * e1i;
+          c11i += a1r * e1i + a1i * e1r;
+          pa0 += ea2;
+          pa1 += ea2;
+          pb0 += eb1;
+          pb1 += eb1;
+        }
+        c00r += d0r * b00r - d0i * b00i + t01r * b10r - t01i * b10i;
+        c00i += d0r * b00i + d0i * b00r + t01r * b10i + t01i * b10r;
+        c01r += d0r * b01r - d0i * b01i + t01r * b11r - t01i * b11i;
+        c01i += d0r * b01i + d0i * b01r + t01r * b11i + t01i * b11r;
+        c10r += d1r * b10r - d1i * b10i;
+        c10i += d1r * b10i + d1i * b10r;
+        c11r += d1r * b11r - d1i * b11i;
+        c11i += d1r * b11i + d1i * b11r;
+        pw = pb;
+        Bv[pw] = alphaR * c00r - alphaI * c00i;
+        Bv[pw + 1] = alphaR * c00i + alphaI * c00r;
+        Bv[pw + eb1] = alphaR * c10r - alphaI * c10i;
+        Bv[pw + eb1 + 1] = alphaR * c10i + alphaI * c10r;
+        pw += eb2;
+        Bv[pw] = alphaR * c01r - alphaI * c01i;
+        Bv[pw + 1] = alphaR * c01i + alphaI * c01r;
+        Bv[pw + eb1] = alphaR * c11r - alphaI * c11i;
+        Bv[pw + eb1 + 1] = alphaR * c11i + alphaI * c11r;
+      }
+      for (j = nb2; j < nc; j++) {
+        pb = oB + i0 * eb1 + j * eb2;
+        b00r = Bv[pb];
+        b00i = Bv[pb + 1];
+        b10r = Bv[pb + eb1];
+        b10i = Bv[pb + eb1 + 1];
+        c00r = 0;
+        c00i = 0;
+        c10r = 0;
+        c10i = 0;
+        pa0 = pd + 2 * ea2;
+        pa1 = pa0 + ea1;
+        pb0 = oB + (i0 + 2) * eb1 + j * eb2;
+        for (l = i0 + 2; l < nr; l++) {
+          a0r = Av[pa0];
+          a0i = conjSign * Av[pa0 + 1];
+          a1r = Av[pa1];
+          a1i = conjSign * Av[pa1 + 1];
+          e0r = Bv[pb0];
+          e0i = Bv[pb0 + 1];
+          c00r += a0r * e0r - a0i * e0i;
+          c00i += a0r * e0i + a0i * e0r;
+          c10r += a1r * e0r - a1i * e0i;
+          c10i += a1r * e0i + a1i * e0r;
+          pa0 += ea2;
+          pa1 += ea2;
+          pb0 += eb1;
+        }
+        c00r += d0r * b00r - d0i * b00i + t01r * b10r - t01i * b10i;
+        c00i += d0r * b00i + d0i * b00r + t01r * b10i + t01i * b10r;
+        c10r += d1r * b10r - d1i * b10i;
+        c10i += d1r * b10i + d1i * b10r;
+        Bv[pb] = alphaR * c00r - alphaI * c00i;
+        Bv[pb + 1] = alphaR * c00i + alphaI * c00r;
+        Bv[pb + eb1] = alphaR * c10r - alphaI * c10i;
+        Bv[pb + eb1 + 1] = alphaR * c10i + alphaI * c10r;
+      }
+    }
+    for (i = mb; i < nr; i++) {
+      for (j = 0; j < nc; j++) {
+        pb = oB + i * eb1 + j * eb2;
         br = Bv[pb];
         bi = Bv[pb + 1];
-        ar = alphaR * br - alphaI * bi;
-        ai = alphaR * bi + alphaI * br;
-        if (ar === 0 && ai === 0) {
-          if (br !== 0 || bi !== 0) {
-            leftColumn(eup, nounit, M5, i, alphaR, alphaI, Av, ea1, ea2, oA, Bv, eb1, oB + j * eb2);
-            referenceOrder(side, uplo, transa, diag, M5, N - j - 1, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB + (j + 1) * strideB2);
-            nc = j;
-            j = N;
-            break;
-          }
-          zs = true;
+        if (nounit) {
+          pdd = oA + i * (ea1 + ea2);
+          ar = Av[pdd];
+          ai = conjSign * Av[pdd + 1];
+          tr = ar * br - ai * bi;
+          ti = ar * bi + ai * br;
         } else {
-          Bv[pb] = ar;
-          Bv[pb + 1] = ai;
+          tr = br;
+          ti = bi;
         }
-        pb += eb1;
+        pa = oA + i * ea1 + (i + 1) * ea2;
+        pb0 = pb + eb1;
+        for (l = i + 1; l < nr; l++) {
+          ar = Av[pa];
+          ai = conjSign * Av[pa + 1];
+          er = Bv[pb0];
+          ei = Bv[pb0 + 1];
+          tr += ar * er - ai * ei;
+          ti += ar * ei + ai * er;
+          pa += ea2;
+          pb0 += eb1;
+        }
+        Bv[pb] = alphaR * tr - alphaI * ti;
+        Bv[pb + 1] = alphaR * ti + alphaI * tr;
       }
     }
-  }
-  const mb = nr - nr % 2;
-  const nt = mb / 2;
-  b01r = 0;
-  b01i = 0;
-  b11r = 0;
-  b11i = 0;
-  if (!eup && mb < nr) {
-    singleRow(mb, nr, nc, eup, desc, nounit, right, notrans, zs, alphaR, alphaI, Av, ea1, ea2, oA, conjSign, Bv, eb1, eb2, oB);
-  }
-  for (t = 0; t < nt; t++) {
-    i0 = eup ? 2 * t : mb - 2 - 2 * t;
-    pd = oA + i0 * (ea1 + ea2);
-    pa = eup ? pd + ea2 : pd + ea1;
-    ar = Av[pa];
-    ai = conjSign * Av[pa + 1];
-    if (nounit) {
-      d0r = Av[pd];
-      d0i = conjSign * Av[pd + 1];
-      d1r = Av[pd + ea1 + ea2];
-      d1i = conjSign * Av[pd + ea1 + ea2 + 1];
-      if (right) {
-        tr = d0r;
-        d0r = alphaR * tr - alphaI * d0i;
-        d0i = alphaR * d0i + alphaI * tr;
-        tr = d1r;
-        d1r = alphaR * tr - alphaI * d1i;
-        d1i = alphaR * d1i + alphaI * tr;
-      }
-    } else {
-      d0r = alphaR;
-      d0i = alphaI;
-      d1r = alphaR;
-      d1i = alphaI;
-    }
-    if (right) {
-      t01r = alphaR * ar - alphaI * ai;
-      t01i = alphaR * ai + alphaI * ar;
-    } else {
-      t01r = ar;
-      t01i = ai;
-    }
-    m0 = dmul && !(right && !notrans && d0r === 1 && d0i === 0);
-    m1 = dmul && !(right && !notrans && d1r === 1 && d1i === 0);
-    if (eup) {
-      nl = nr - i0 - 2;
-      qa = pd + 2 * ea2;
-      lb = i0 + 2;
-      sa = ea2;
-      sb = eb1;
-    } else if (desc) {
-      nl = i0;
-      qa = pd - ea2;
-      lb = i0 - 1;
-      sa = -ea2;
-      sb = -eb1;
-    } else {
-      nl = i0;
-      qa = oA + i0 * ea1;
-      lb = 0;
-      sa = ea2;
-      sb = eb1;
-    }
-    if (right) {
-      X = PACK;
-      dq = 2;
-      sq = 4;
-      xcs = 1;
-      kc = KC;
-      nch = Math.max(1, Math.ceil(nl / KC));
-    } else {
-      X = Av;
-      dq = ea1;
-      sq = sa;
-      xcs = conjSign;
-      kc = nl;
-      nch = 1;
-    }
-    jw = nch === 1 ? nc : JC;
-    for (jb = 0; jb < nc; jb += jw) {
-      je = Math.min(jb + jw, nc);
-      pac = qa;
-      pbc = oB + lb * eb1;
-      for (ch = 0; ch < nch; ch++) {
-        ln = Math.min(nl - ch * kc, kc);
-        pbn = pbc;
-        if (right) {
-          pa = pac;
-          for (q = 0; q < 4 * ln; q += 4) {
-            ar = Av[pa];
-            ai = conjSign * Av[pa + 1];
-            PACK[q] = alphaR * ar - alphaI * ai;
-            PACK[q + 1] = alphaR * ai + alphaI * ar;
-            ar = Av[pa + ea1];
-            ai = conjSign * Av[pa + ea1 + 1];
-            PACK[q + 2] = alphaR * ar - alphaI * ai;
-            PACK[q + 3] = alphaR * ai + alphaI * ar;
-            pa += sa;
-            pbn += sb;
-          }
-          q0 = 0;
+  } else {
+    for (i = nr - 1; i >= mb; i--) {
+      for (j = 0; j < nc; j++) {
+        pb = oB + i * eb1 + j * eb2;
+        br = Bv[pb];
+        bi = Bv[pb + 1];
+        if (nounit) {
+          pdd = oA + i * (ea1 + ea2);
+          ar = Av[pdd];
+          ai = conjSign * Av[pdd + 1];
+          tr = ar * br - ai * bi;
+          ti = ar * bi + ai * br;
         } else {
-          q0 = pac;
+          tr = br;
+          ti = bi;
         }
-        for (j = jb; j < je; j += 2) {
-          two = j + 1 < je;
-          pb = oB + i0 * eb1 + j * eb2;
-          if (ch === 0) {
-            b00r = Bv[pb];
-            b00i = Bv[pb + 1];
-            b10r = Bv[pb + eb1];
-            b10i = Bv[pb + eb1 + 1];
-            if (two) {
-              b01r = Bv[pb + eb2];
-              b01i = Bv[pb + eb2 + 1];
-              b11r = Bv[pb + eb2 + eb1];
-              b11i = Bv[pb + eb2 + eb1 + 1];
-            }
-            c00r = b00r;
-            c00i = b00i;
-            c01r = b01r;
-            c01i = b01i;
-            c10r = b10r;
-            c10i = b10i;
-            c11r = b11r;
-            c11i = b11i;
-            if (m0) {
-              c00r = d0r * b00r - d0i * b00i;
-              c00i = d0r * b00i + d0i * b00r;
-              c01r = d0r * b01r - d0i * b01i;
-              c01i = d0r * b01i + d0i * b01r;
-            }
-            if (m1) {
-              c10r = d1r * b10r - d1i * b10i;
-              c10i = d1r * b10i + d1i * b10r;
-              c11r = d1r * b11r - d1i * b11i;
-              c11i = d1r * b11i + d1i * b11r;
-            }
-            if (eup) {
-              c00r += t01r * b10r - t01i * b10i;
-              c00i += t01r * b10i + t01i * b10r;
-              c01r += t01r * b11r - t01i * b11i;
-              c01i += t01r * b11i + t01i * b11r;
-            } else if (desc) {
-              c10r += t01r * b00r - t01i * b00i;
-              c10i += t01r * b00i + t01i * b00r;
-              c11r += t01r * b01r - t01i * b01i;
-              c11i += t01r * b01i + t01i * b01r;
-            }
-          } else {
-            pw = 4 * (j - jb);
-            c00r = PART[pw];
-            c00i = PART[pw + 1];
-            c10r = PART[pw + 2];
-            c10i = PART[pw + 3];
-            c01r = PART[pw + 4];
-            c01i = PART[pw + 5];
-            c11r = PART[pw + 6];
-            c11i = PART[pw + 7];
-          }
-          pa0 = q0;
-          pa1 = q0 + dq;
-          pb0 = pbc + j * eb2;
-          if (two) {
-            pb1 = pb0 + eb2;
-            for (l = 0; l < ln; l++) {
-              a0r = X[pa0];
-              a0i = xcs * X[pa0 + 1];
-              a1r = X[pa1];
-              a1i = xcs * X[pa1 + 1];
-              e0r = Bv[pb0];
-              e0i = Bv[pb0 + 1];
-              e1r = Bv[pb1];
-              e1i = Bv[pb1 + 1];
-              c00r += a0r * e0r - a0i * e0i;
-              c00i += a0r * e0i + a0i * e0r;
-              c01r += a0r * e1r - a0i * e1i;
-              c01i += a0r * e1i + a0i * e1r;
-              c10r += a1r * e0r - a1i * e0i;
-              c10i += a1r * e0i + a1i * e0r;
-              c11r += a1r * e1r - a1i * e1i;
-              c11i += a1r * e1i + a1i * e1r;
-              pa0 += sq;
-              pa1 += sq;
-              pb0 += sb;
-              pb1 += sb;
-            }
-          } else {
-            for (l = 0; l < ln; l++) {
-              a0r = X[pa0];
-              a0i = xcs * X[pa0 + 1];
-              a1r = X[pa1];
-              a1i = xcs * X[pa1 + 1];
-              e0r = Bv[pb0];
-              e0i = Bv[pb0 + 1];
-              c00r += a0r * e0r - a0i * e0i;
-              c00i += a0r * e0i + a0i * e0r;
-              c10r += a1r * e0r - a1i * e0i;
-              c10i += a1r * e0i + a1i * e0r;
-              pa0 += sq;
-              pa1 += sq;
-              pb0 += sb;
-            }
-          }
-          if (ch < nch - 1) {
-            pw = 4 * (j - jb);
-            PART[pw] = c00r;
-            PART[pw + 1] = c00i;
-            PART[pw + 2] = c10r;
-            PART[pw + 3] = c10i;
-            PART[pw + 4] = c01r;
-            PART[pw + 5] = c01i;
-            PART[pw + 6] = c11r;
-            PART[pw + 7] = c11i;
-            continue;
-          }
-          if (!cornerFirst) {
-            b00r = Bv[pb];
-            b00i = Bv[pb + 1];
-            c10r += t01r * b00r - t01i * b00i;
-            c10i += t01r * b00i + t01i * b00r;
-            if (two) {
-              b01r = Bv[pb + eb2];
-              b01i = Bv[pb + eb2 + 1];
-              c11r += t01r * b01r - t01i * b01i;
-              c11i += t01r * b01i + t01i * b01r;
-            }
-          }
-          if (zs) {
-            if (c00r === 0 || c00i === 0) {
-              exactElem(i0, j, nr, eup, desc, nounit, right, notrans, alphaR, alphaI, Av, ea1, ea2, oA, conjSign, Bv, eb1, eb2, oB);
-              c00r = EX[0];
-              c00i = EX[1];
-            }
-            if (c10r === 0 || c10i === 0) {
-              exactElem(i0 + 1, j, nr, eup, desc, nounit, right, notrans, alphaR, alphaI, Av, ea1, ea2, oA, conjSign, Bv, eb1, eb2, oB);
-              c10r = EX[0];
-              c10i = EX[1];
-            }
-            if (two && (c01r === 0 || c01i === 0)) {
-              exactElem(i0, j + 1, nr, eup, desc, nounit, right, notrans, alphaR, alphaI, Av, ea1, ea2, oA, conjSign, Bv, eb1, eb2, oB);
-              c01r = EX[0];
-              c01i = EX[1];
-            }
-            if (two && (c11r === 0 || c11i === 0)) {
-              exactElem(i0 + 1, j + 1, nr, eup, desc, nounit, right, notrans, alphaR, alphaI, Av, ea1, ea2, oA, conjSign, Bv, eb1, eb2, oB);
-              c11r = EX[0];
-              c11i = EX[1];
-            }
-          }
-          if (f2) {
-            tr = c00r;
-            c00r = alphaR * tr - alphaI * c00i;
-            c00i = alphaR * c00i + alphaI * tr;
-            tr = c10r;
-            c10r = alphaR * tr - alphaI * c10i;
-            c10i = alphaR * c10i + alphaI * tr;
-            tr = c01r;
-            c01r = alphaR * tr - alphaI * c01i;
-            c01i = alphaR * c01i + alphaI * tr;
-            tr = c11r;
-            c11r = alphaR * tr - alphaI * c11i;
-            c11i = alphaR * c11i + alphaI * tr;
-          }
-          Bv[pb] = c00r;
-          Bv[pb + 1] = c00i;
-          Bv[pb + eb1] = c10r;
-          Bv[pb + eb1 + 1] = c10i;
-          if (two) {
-            Bv[pb + eb2] = c01r;
-            Bv[pb + eb2 + 1] = c01i;
-            Bv[pb + eb2 + eb1] = c11r;
-            Bv[pb + eb2 + eb1 + 1] = c11i;
-          }
+        pa = oA + i * ea1;
+        pb0 = oB + j * eb2;
+        for (l = 0; l < i; l++) {
+          ar = Av[pa];
+          ai = conjSign * Av[pa + 1];
+          er = Bv[pb0];
+          ei = Bv[pb0 + 1];
+          tr += ar * er - ai * ei;
+          ti += ar * ei + ai * er;
+          pa += ea2;
+          pb0 += eb1;
         }
-        pac = pa;
-        pbc = pbn;
+        Bv[pb] = alphaR * tr - alphaI * ti;
+        Bv[pb + 1] = alphaR * ti + alphaI * tr;
       }
     }
-  }
-  if (eup && mb < nr) {
-    singleRow(mb, nr, nc, eup, desc, nounit, right, notrans, zs, alphaR, alphaI, Av, ea1, ea2, oA, conjSign, Bv, eb1, eb2, oB);
+    for (i0 = mb - 2; i0 >= 0; i0 -= 2) {
+      pd = oA + i0 * ea1 + i0 * ea2;
+      t01r = Av[pd + ea1];
+      t01i = conjSign * Av[pd + ea1 + 1];
+      if (nounit) {
+        d0r = Av[pd];
+        d0i = conjSign * Av[pd + 1];
+        d1r = Av[pd + ea1 + ea2];
+        d1i = conjSign * Av[pd + ea1 + ea2 + 1];
+      } else {
+        d0r = 1;
+        d0i = 0;
+        d1r = 1;
+        d1i = 0;
+      }
+      for (j = 0; j < nb2; j += 2) {
+        pb = oB + i0 * eb1 + j * eb2;
+        pw = pb;
+        b00r = Bv[pw];
+        b00i = Bv[pw + 1];
+        b10r = Bv[pw + eb1];
+        b10i = Bv[pw + eb1 + 1];
+        pw += eb2;
+        b01r = Bv[pw];
+        b01i = Bv[pw + 1];
+        b11r = Bv[pw + eb1];
+        b11i = Bv[pw + eb1 + 1];
+        c00r = 0;
+        c00i = 0;
+        c01r = 0;
+        c01i = 0;
+        c10r = 0;
+        c10i = 0;
+        c11r = 0;
+        c11i = 0;
+        pa0 = oA + i0 * ea1;
+        pa1 = pa0 + ea1;
+        pb0 = oB + j * eb2;
+        pb1 = pb0 + eb2;
+        for (l = 0; l < i0; l++) {
+          a0r = Av[pa0];
+          a0i = conjSign * Av[pa0 + 1];
+          a1r = Av[pa1];
+          a1i = conjSign * Av[pa1 + 1];
+          e0r = Bv[pb0];
+          e0i = Bv[pb0 + 1];
+          e1r = Bv[pb1];
+          e1i = Bv[pb1 + 1];
+          c00r += a0r * e0r - a0i * e0i;
+          c00i += a0r * e0i + a0i * e0r;
+          c01r += a0r * e1r - a0i * e1i;
+          c01i += a0r * e1i + a0i * e1r;
+          c10r += a1r * e0r - a1i * e0i;
+          c10i += a1r * e0i + a1i * e0r;
+          c11r += a1r * e1r - a1i * e1i;
+          c11i += a1r * e1i + a1i * e1r;
+          pa0 += ea2;
+          pa1 += ea2;
+          pb0 += eb1;
+          pb1 += eb1;
+        }
+        c00r += d0r * b00r - d0i * b00i;
+        c00i += d0r * b00i + d0i * b00r;
+        c01r += d0r * b01r - d0i * b01i;
+        c01i += d0r * b01i + d0i * b01r;
+        c10r += t01r * b00r - t01i * b00i + d1r * b10r - d1i * b10i;
+        c10i += t01r * b00i + t01i * b00r + d1r * b10i + d1i * b10r;
+        c11r += t01r * b01r - t01i * b01i + d1r * b11r - d1i * b11i;
+        c11i += t01r * b01i + t01i * b01r + d1r * b11i + d1i * b11r;
+        pw = pb;
+        Bv[pw] = alphaR * c00r - alphaI * c00i;
+        Bv[pw + 1] = alphaR * c00i + alphaI * c00r;
+        Bv[pw + eb1] = alphaR * c10r - alphaI * c10i;
+        Bv[pw + eb1 + 1] = alphaR * c10i + alphaI * c10r;
+        pw += eb2;
+        Bv[pw] = alphaR * c01r - alphaI * c01i;
+        Bv[pw + 1] = alphaR * c01i + alphaI * c01r;
+        Bv[pw + eb1] = alphaR * c11r - alphaI * c11i;
+        Bv[pw + eb1 + 1] = alphaR * c11i + alphaI * c11r;
+      }
+      for (j = nb2; j < nc; j++) {
+        pb = oB + i0 * eb1 + j * eb2;
+        b00r = Bv[pb];
+        b00i = Bv[pb + 1];
+        b10r = Bv[pb + eb1];
+        b10i = Bv[pb + eb1 + 1];
+        c00r = 0;
+        c00i = 0;
+        c10r = 0;
+        c10i = 0;
+        pa0 = oA + i0 * ea1;
+        pa1 = pa0 + ea1;
+        pb0 = oB + j * eb2;
+        for (l = 0; l < i0; l++) {
+          a0r = Av[pa0];
+          a0i = conjSign * Av[pa0 + 1];
+          a1r = Av[pa1];
+          a1i = conjSign * Av[pa1 + 1];
+          e0r = Bv[pb0];
+          e0i = Bv[pb0 + 1];
+          c00r += a0r * e0r - a0i * e0i;
+          c00i += a0r * e0i + a0i * e0r;
+          c10r += a1r * e0r - a1i * e0i;
+          c10i += a1r * e0i + a1i * e0r;
+          pa0 += ea2;
+          pa1 += ea2;
+          pb0 += eb1;
+        }
+        c00r += d0r * b00r - d0i * b00i;
+        c00i += d0r * b00i + d0i * b00r;
+        c10r += t01r * b00r - t01i * b00i + d1r * b10r - d1i * b10i;
+        c10i += t01r * b00i + t01i * b00r + d1r * b10i + d1i * b10r;
+        Bv[pb] = alphaR * c00r - alphaI * c00i;
+        Bv[pb + 1] = alphaR * c00i + alphaI * c00r;
+        Bv[pb + eb1] = alphaR * c10r - alphaI * c10i;
+        Bv[pb + eb1 + 1] = alphaR * c10i + alphaI * c10r;
+      }
+    }
   }
   return B;
 }
-var base_default42 = ztrmm;
+var base_default40 = ztrmm;
 
-// lib/lapack/zlarfb/lib/base.js
-var ONE7 = new import_lib7.default(1, 0);
-var NEGONE4 = new import_lib7.default(-1, -0);
+// ../../../../blahpack/lib/lapack/zlarfb/lib/base.js
+var ONE7 = new import_lib10.default(1, 0);
+var NEGONE4 = new import_lib10.default(-1, 0);
 function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, offsetV, T, strideT1, strideT2, offsetT, C, strideC1, strideC2, offsetC, WORK, strideWork1, strideWork2, offsetWork) {
   let iw, ic, i, j;
   let transt;
@@ -10400,12 +9656,12 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
     if (direct === "forward") {
       if (side === "left") {
         for (j = 0; j < K; j++) {
-          base_default41(N, C, strideC2, offsetC + j * strideC1, WORK, strideWork1, offsetWork + j * strideWork2);
-          base_default35(N, WORK, strideWork1, offsetWork + j * strideWork2);
+          base_default39(N, C, strideC2, offsetC + j * strideC1, WORK, strideWork1, offsetWork + j * strideWork2);
+          base_default33(N, WORK, strideWork1, offsetWork + j * strideWork2);
         }
-        base_default42("right", "lower", "no-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
+        base_default40("right", "lower", "no-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
         if (M5 > K) {
-          base_default37(
+          base_default35(
             "conjugate-transpose",
             "no-transpose",
             N,
@@ -10427,9 +9683,9 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
             offsetWork
           );
         }
-        base_default42("right", "upper", transt, "non-unit", N, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
+        base_default40("right", "upper", transt, "non-unit", N, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
         if (M5 > K) {
-          base_default37(
+          base_default35(
             "no-transpose",
             "conjugate-transpose",
             M5 - K,
@@ -10451,7 +9707,7 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
             offsetC + K * strideC1
           );
         }
-        base_default42("right", "lower", "conjugate-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
+        base_default40("right", "lower", "conjugate-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
         for (j = 0; j < K; j++) {
           for (i = 0; i < N; i++) {
             ic = oC + j * sc1 + i * sc2;
@@ -10462,11 +9718,11 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
         }
       } else if (side === "right") {
         for (j = 0; j < K; j++) {
-          base_default41(M5, C, strideC1, offsetC + j * strideC2, WORK, strideWork1, offsetWork + j * strideWork2);
+          base_default39(M5, C, strideC1, offsetC + j * strideC2, WORK, strideWork1, offsetWork + j * strideWork2);
         }
-        base_default42("right", "lower", "no-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
+        base_default40("right", "lower", "no-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
         if (N > K) {
-          base_default37(
+          base_default35(
             "no-transpose",
             "no-transpose",
             M5,
@@ -10488,9 +9744,9 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
             offsetWork
           );
         }
-        base_default42("right", "upper", trans, "non-unit", M5, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
+        base_default40("right", "upper", trans, "non-unit", M5, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
         if (N > K) {
-          base_default37(
+          base_default35(
             "no-transpose",
             "conjugate-transpose",
             M5,
@@ -10512,7 +9768,7 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
             offsetC + K * strideC2
           );
         }
-        base_default42("right", "lower", "conjugate-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
+        base_default40("right", "lower", "conjugate-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
         for (j = 0; j < K; j++) {
           for (i = 0; i < M5; i++) {
             ic = oC + i * sc1 + j * sc2;
@@ -10524,12 +9780,12 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
       }
     } else if (side === "left") {
       for (j = 0; j < K; j++) {
-        base_default41(N, C, strideC2, offsetC + (M5 - K + j) * strideC1, WORK, strideWork1, offsetWork + j * strideWork2);
-        base_default35(N, WORK, strideWork1, offsetWork + j * strideWork2);
+        base_default39(N, C, strideC2, offsetC + (M5 - K + j) * strideC1, WORK, strideWork1, offsetWork + j * strideWork2);
+        base_default33(N, WORK, strideWork1, offsetWork + j * strideWork2);
       }
-      base_default42("right", "upper", "no-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV + (M5 - K) * strideV1, WORK, strideWork1, strideWork2, offsetWork);
+      base_default40("right", "upper", "no-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV + (M5 - K) * strideV1, WORK, strideWork1, strideWork2, offsetWork);
       if (M5 > K) {
-        base_default37(
+        base_default35(
           "conjugate-transpose",
           "no-transpose",
           N,
@@ -10551,9 +9807,9 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
           offsetWork
         );
       }
-      base_default42("right", "lower", transt, "non-unit", N, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
+      base_default40("right", "lower", transt, "non-unit", N, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
       if (M5 > K) {
-        base_default37(
+        base_default35(
           "no-transpose",
           "conjugate-transpose",
           M5 - K,
@@ -10575,7 +9831,7 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
           offsetC
         );
       }
-      base_default42("right", "upper", "conjugate-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV + (M5 - K) * strideV1, WORK, strideWork1, strideWork2, offsetWork);
+      base_default40("right", "upper", "conjugate-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV + (M5 - K) * strideV1, WORK, strideWork1, strideWork2, offsetWork);
       for (j = 0; j < K; j++) {
         for (i = 0; i < N; i++) {
           ic = oC + (M5 - K + j) * sc1 + i * sc2;
@@ -10586,11 +9842,11 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
       }
     } else if (side === "right") {
       for (j = 0; j < K; j++) {
-        base_default41(M5, C, strideC1, offsetC + (N - K + j) * strideC2, WORK, strideWork1, offsetWork + j * strideWork2);
+        base_default39(M5, C, strideC1, offsetC + (N - K + j) * strideC2, WORK, strideWork1, offsetWork + j * strideWork2);
       }
-      base_default42("right", "upper", "no-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV + (N - K) * strideV1, WORK, strideWork1, strideWork2, offsetWork);
+      base_default40("right", "upper", "no-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV + (N - K) * strideV1, WORK, strideWork1, strideWork2, offsetWork);
       if (N > K) {
-        base_default37(
+        base_default35(
           "no-transpose",
           "no-transpose",
           M5,
@@ -10612,9 +9868,9 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
           offsetWork
         );
       }
-      base_default42("right", "lower", trans, "non-unit", M5, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
+      base_default40("right", "lower", trans, "non-unit", M5, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
       if (N > K) {
-        base_default37(
+        base_default35(
           "no-transpose",
           "conjugate-transpose",
           M5,
@@ -10636,7 +9892,7 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
           offsetC
         );
       }
-      base_default42("right", "upper", "conjugate-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV + (N - K) * strideV1, WORK, strideWork1, strideWork2, offsetWork);
+      base_default40("right", "upper", "conjugate-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV + (N - K) * strideV1, WORK, strideWork1, strideWork2, offsetWork);
       for (j = 0; j < K; j++) {
         for (i = 0; i < M5; i++) {
           ic = oC + i * sc1 + (N - K + j) * sc2;
@@ -10649,12 +9905,12 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
   } else if (direct === "forward") {
     if (side === "left") {
       for (j = 0; j < K; j++) {
-        base_default41(N, C, strideC2, offsetC + j * strideC1, WORK, strideWork1, offsetWork + j * strideWork2);
-        base_default35(N, WORK, strideWork1, offsetWork + j * strideWork2);
+        base_default39(N, C, strideC2, offsetC + j * strideC1, WORK, strideWork1, offsetWork + j * strideWork2);
+        base_default33(N, WORK, strideWork1, offsetWork + j * strideWork2);
       }
-      base_default42("right", "upper", "conjugate-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
+      base_default40("right", "upper", "conjugate-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
       if (M5 > K) {
-        base_default37(
+        base_default35(
           "conjugate-transpose",
           "conjugate-transpose",
           N,
@@ -10676,9 +9932,9 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
           offsetWork
         );
       }
-      base_default42("right", "upper", transt, "non-unit", N, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
+      base_default40("right", "upper", transt, "non-unit", N, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
       if (M5 > K) {
-        base_default37(
+        base_default35(
           "conjugate-transpose",
           "conjugate-transpose",
           M5 - K,
@@ -10700,7 +9956,7 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
           offsetC + K * strideC1
         );
       }
-      base_default42("right", "upper", "no-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
+      base_default40("right", "upper", "no-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
       for (j = 0; j < K; j++) {
         for (i = 0; i < N; i++) {
           ic = oC + j * sc1 + i * sc2;
@@ -10711,11 +9967,11 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
       }
     } else if (side === "right") {
       for (j = 0; j < K; j++) {
-        base_default41(M5, C, strideC1, offsetC + j * strideC2, WORK, strideWork1, offsetWork + j * strideWork2);
+        base_default39(M5, C, strideC1, offsetC + j * strideC2, WORK, strideWork1, offsetWork + j * strideWork2);
       }
-      base_default42("right", "upper", "conjugate-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
+      base_default40("right", "upper", "conjugate-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
       if (N > K) {
-        base_default37(
+        base_default35(
           "no-transpose",
           "conjugate-transpose",
           M5,
@@ -10737,9 +9993,9 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
           offsetWork
         );
       }
-      base_default42("right", "upper", trans, "non-unit", M5, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
+      base_default40("right", "upper", trans, "non-unit", M5, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
       if (N > K) {
-        base_default37(
+        base_default35(
           "no-transpose",
           "no-transpose",
           M5,
@@ -10761,7 +10017,7 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
           offsetC + K * strideC2
         );
       }
-      base_default42("right", "upper", "no-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
+      base_default40("right", "upper", "no-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV, WORK, strideWork1, strideWork2, offsetWork);
       for (j = 0; j < K; j++) {
         for (i = 0; i < M5; i++) {
           ic = oC + i * sc1 + j * sc2;
@@ -10773,12 +10029,12 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
     }
   } else if (side === "left") {
     for (j = 0; j < K; j++) {
-      base_default41(N, C, strideC2, offsetC + (M5 - K + j) * strideC1, WORK, strideWork1, offsetWork + j * strideWork2);
-      base_default35(N, WORK, strideWork1, offsetWork + j * strideWork2);
+      base_default39(N, C, strideC2, offsetC + (M5 - K + j) * strideC1, WORK, strideWork1, offsetWork + j * strideWork2);
+      base_default33(N, WORK, strideWork1, offsetWork + j * strideWork2);
     }
-    base_default42("right", "lower", "conjugate-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV + (M5 - K) * strideV2, WORK, strideWork1, strideWork2, offsetWork);
+    base_default40("right", "lower", "conjugate-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV + (M5 - K) * strideV2, WORK, strideWork1, strideWork2, offsetWork);
     if (M5 > K) {
-      base_default37(
+      base_default35(
         "conjugate-transpose",
         "conjugate-transpose",
         N,
@@ -10800,9 +10056,9 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
         offsetWork
       );
     }
-    base_default42("right", "lower", transt, "non-unit", N, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
+    base_default40("right", "lower", transt, "non-unit", N, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
     if (M5 > K) {
-      base_default37(
+      base_default35(
         "conjugate-transpose",
         "conjugate-transpose",
         M5 - K,
@@ -10824,7 +10080,7 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
         offsetC
       );
     }
-    base_default42("right", "lower", "no-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV + (M5 - K) * strideV2, WORK, strideWork1, strideWork2, offsetWork);
+    base_default40("right", "lower", "no-transpose", "unit", N, K, ONE7, V, strideV1, strideV2, offsetV + (M5 - K) * strideV2, WORK, strideWork1, strideWork2, offsetWork);
     for (j = 0; j < K; j++) {
       for (i = 0; i < N; i++) {
         ic = oC + (M5 - K + j) * sc1 + i * sc2;
@@ -10835,11 +10091,11 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
     }
   } else if (side === "right") {
     for (j = 0; j < K; j++) {
-      base_default41(M5, C, strideC1, offsetC + (N - K + j) * strideC2, WORK, strideWork1, offsetWork + j * strideWork2);
+      base_default39(M5, C, strideC1, offsetC + (N - K + j) * strideC2, WORK, strideWork1, offsetWork + j * strideWork2);
     }
-    base_default42("right", "lower", "conjugate-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV + (N - K) * strideV2, WORK, strideWork1, strideWork2, offsetWork);
+    base_default40("right", "lower", "conjugate-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV + (N - K) * strideV2, WORK, strideWork1, strideWork2, offsetWork);
     if (N > K) {
-      base_default37(
+      base_default35(
         "no-transpose",
         "conjugate-transpose",
         M5,
@@ -10861,9 +10117,9 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
         offsetWork
       );
     }
-    base_default42("right", "lower", trans, "non-unit", M5, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
+    base_default40("right", "lower", trans, "non-unit", M5, K, ONE7, T, strideT1, strideT2, offsetT, WORK, strideWork1, strideWork2, offsetWork);
     if (N > K) {
-      base_default37(
+      base_default35(
         "no-transpose",
         "no-transpose",
         M5,
@@ -10885,7 +10141,7 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
         offsetC
       );
     }
-    base_default42("right", "lower", "no-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV + (N - K) * strideV2, WORK, strideWork1, strideWork2, offsetWork);
+    base_default40("right", "lower", "no-transpose", "unit", M5, K, ONE7, V, strideV1, strideV2, offsetV + (N - K) * strideV2, WORK, strideWork1, strideWork2, offsetWork);
     for (j = 0; j < K; j++) {
       for (i = 0; i < M5; i++) {
         ic = oC + i * sc1 + (N - K + j) * sc2;
@@ -10897,12 +10153,12 @@ function zlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
   }
   return C;
 }
-var base_default43 = zlarfb;
+var base_default41 = zlarfb;
 
-// lib/lapack/zlarft/lib/base.js
-var import_lib8 = __toESM(require_lib38(), 1);
+// ../../../../blahpack/lib/lapack/zlarft/lib/base.js
+var import_lib11 = __toESM(require_lib38(), 1);
 
-// lib/lapack/zlacpy/lib/base.js
+// ../../../../blahpack/lib/lapack/zlacpy/lib/base.js
 function zlacpy(uplo, M5, N, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB) {
   let ia, ib, i, j;
   const Av = reinterpret(A, 0);
@@ -10943,11 +10199,11 @@ function zlacpy(uplo, M5, N, A, strideA1, strideA2, offsetA, B, strideB1, stride
   }
   return B;
 }
-var base_default44 = zlacpy;
+var base_default42 = zlacpy;
 
-// lib/lapack/zlarft/lib/base.js
-var ONE8 = new import_lib8.default(1, 0);
-var NEG_ONE = new import_lib8.default(-1, 0);
+// ../../../../blahpack/lib/lapack/zlarft/lib/base.js
+var ONE8 = new import_lib11.default(1, 0);
+var NEG_ONE = new import_lib11.default(-1, 0);
 function zlarft(direct, storev, N, K, V, strideV1, strideV2, offsetV, TAU, strideTAU, offsetTAU, T, strideT1, strideT2, offsetT) {
   let TAUv, dirf, colv, KL, Vv, Tv, iv, it, L, i, j;
   if (N === 0 || K === 0) {
@@ -10977,18 +10233,18 @@ function zlarft(direct, storev, N, K, V, strideV1, strideV2, offsetV, TAU, strid
         Tv[it + 1] = -Vv[iv + 1];
       }
     }
-    base_default42("right", "lower", "no-transpose", "unit", L, KL, ONE8, V, strideV1, strideV2, offsetV + L * strideV1 + L * strideV2, T, strideT1, strideT2, offsetT + L * strideT2);
-    base_default37("conjugate-transpose", "no-transpose", L, KL, N - K, ONE8, V, strideV1, strideV2, offsetV + K * strideV1, V, strideV1, strideV2, offsetV + K * strideV1 + L * strideV2, ONE8, T, strideT1, strideT2, offsetT + L * strideT2);
-    base_default42("left", "upper", "no-transpose", "non-unit", L, KL, NEG_ONE, T, strideT1, strideT2, offsetT, T, strideT1, strideT2, offsetT + L * strideT2);
-    base_default42("right", "upper", "no-transpose", "non-unit", L, KL, ONE8, T, strideT1, strideT2, offsetT + L * strideT1 + L * strideT2, T, strideT1, strideT2, offsetT + L * strideT2);
+    base_default40("right", "lower", "no-transpose", "unit", L, KL, ONE8, V, strideV1, strideV2, offsetV + L * strideV1 + L * strideV2, T, strideT1, strideT2, offsetT + L * strideT2);
+    base_default35("conjugate-transpose", "no-transpose", L, KL, N - K, ONE8, V, strideV1, strideV2, offsetV + K * strideV1, V, strideV1, strideV2, offsetV + K * strideV1 + L * strideV2, ONE8, T, strideT1, strideT2, offsetT + L * strideT2);
+    base_default40("left", "upper", "no-transpose", "non-unit", L, KL, NEG_ONE, T, strideT1, strideT2, offsetT, T, strideT1, strideT2, offsetT + L * strideT2);
+    base_default40("right", "upper", "no-transpose", "non-unit", L, KL, ONE8, T, strideT1, strideT2, offsetT + L * strideT1 + L * strideT2, T, strideT1, strideT2, offsetT + L * strideT2);
   } else if (dirf) {
     zlarft(direct, storev, N, L, V, strideV1, strideV2, offsetV, TAU, strideTAU, offsetTAU, T, strideT1, strideT2, offsetT);
     zlarft(direct, storev, N - L, KL, V, strideV1, strideV2, offsetV + L * strideV1 + L * strideV2, TAU, strideTAU, offsetTAU + L * strideTAU, T, strideT1, strideT2, offsetT + L * strideT1 + L * strideT2);
-    base_default44("all", L, KL, V, strideV1, strideV2, offsetV + L * strideV2, T, strideT1, strideT2, offsetT + L * strideT2);
-    base_default42("right", "upper", "conjugate-transpose", "unit", L, KL, ONE8, V, strideV1, strideV2, offsetV + L * strideV1 + L * strideV2, T, strideT1, strideT2, offsetT + L * strideT2);
-    base_default37("no-transpose", "conjugate-transpose", L, KL, N - K, ONE8, V, strideV1, strideV2, offsetV + K * strideV2, V, strideV1, strideV2, offsetV + L * strideV1 + K * strideV2, ONE8, T, strideT1, strideT2, offsetT + L * strideT2);
-    base_default42("left", "upper", "no-transpose", "non-unit", L, KL, NEG_ONE, T, strideT1, strideT2, offsetT, T, strideT1, strideT2, offsetT + L * strideT2);
-    base_default42("right", "upper", "no-transpose", "non-unit", L, KL, ONE8, T, strideT1, strideT2, offsetT + L * strideT1 + L * strideT2, T, strideT1, strideT2, offsetT + L * strideT2);
+    base_default42("all", L, KL, V, strideV1, strideV2, offsetV + L * strideV2, T, strideT1, strideT2, offsetT + L * strideT2);
+    base_default40("right", "upper", "conjugate-transpose", "unit", L, KL, ONE8, V, strideV1, strideV2, offsetV + L * strideV1 + L * strideV2, T, strideT1, strideT2, offsetT + L * strideT2);
+    base_default35("no-transpose", "conjugate-transpose", L, KL, N - K, ONE8, V, strideV1, strideV2, offsetV + K * strideV2, V, strideV1, strideV2, offsetV + L * strideV1 + K * strideV2, ONE8, T, strideT1, strideT2, offsetT + L * strideT2);
+    base_default40("left", "upper", "no-transpose", "non-unit", L, KL, NEG_ONE, T, strideT1, strideT2, offsetT, T, strideT1, strideT2, offsetT + L * strideT2);
+    base_default40("right", "upper", "no-transpose", "non-unit", L, KL, ONE8, T, strideT1, strideT2, offsetT + L * strideT1 + L * strideT2, T, strideT1, strideT2, offsetT + L * strideT2);
   } else if (colv) {
     zlarft(direct, storev, N - L, KL, V, strideV1, strideV2, offsetV, TAU, strideTAU, offsetTAU, T, strideT1, strideT2, offsetT);
     zlarft(direct, storev, N, L, V, strideV1, strideV2, offsetV + KL * strideV2, TAU, strideTAU, offsetTAU + KL * strideTAU, T, strideT1, strideT2, offsetT + KL * strideT1 + KL * strideT2);
@@ -11002,24 +10258,24 @@ function zlarft(direct, storev, N, K, V, strideV1, strideV2, offsetV, TAU, strid
         Tv[it + 1] = -Vv[iv + 1];
       }
     }
-    base_default42("right", "upper", "no-transpose", "unit", L, KL, ONE8, V, strideV1, strideV2, offsetV + (N - K) * strideV1, T, strideT1, strideT2, offsetT + KL * strideT1);
-    base_default37("conjugate-transpose", "no-transpose", L, KL, N - K, ONE8, V, strideV1, strideV2, offsetV + KL * strideV2, V, strideV1, strideV2, offsetV, ONE8, T, strideT1, strideT2, offsetT + KL * strideT1);
-    base_default42("left", "lower", "no-transpose", "non-unit", L, KL, NEG_ONE, T, strideT1, strideT2, offsetT + KL * strideT1 + KL * strideT2, T, strideT1, strideT2, offsetT + KL * strideT1);
-    base_default42("right", "lower", "no-transpose", "non-unit", L, KL, ONE8, T, strideT1, strideT2, offsetT, T, strideT1, strideT2, offsetT + KL * strideT1);
+    base_default40("right", "upper", "no-transpose", "unit", L, KL, ONE8, V, strideV1, strideV2, offsetV + (N - K) * strideV1, T, strideT1, strideT2, offsetT + KL * strideT1);
+    base_default35("conjugate-transpose", "no-transpose", L, KL, N - K, ONE8, V, strideV1, strideV2, offsetV + KL * strideV2, V, strideV1, strideV2, offsetV, ONE8, T, strideT1, strideT2, offsetT + KL * strideT1);
+    base_default40("left", "lower", "no-transpose", "non-unit", L, KL, NEG_ONE, T, strideT1, strideT2, offsetT + KL * strideT1 + KL * strideT2, T, strideT1, strideT2, offsetT + KL * strideT1);
+    base_default40("right", "lower", "no-transpose", "non-unit", L, KL, ONE8, T, strideT1, strideT2, offsetT, T, strideT1, strideT2, offsetT + KL * strideT1);
   } else {
     zlarft(direct, storev, N - L, KL, V, strideV1, strideV2, offsetV, TAU, strideTAU, offsetTAU, T, strideT1, strideT2, offsetT);
     zlarft(direct, storev, N, L, V, strideV1, strideV2, offsetV + KL * strideV1, TAU, strideTAU, offsetTAU + KL * strideTAU, T, strideT1, strideT2, offsetT + KL * strideT1 + KL * strideT2);
-    base_default44("all", L, KL, V, strideV1, strideV2, offsetV + KL * strideV1 + (N - K) * strideV2, T, strideT1, strideT2, offsetT + KL * strideT1);
-    base_default42("right", "lower", "conjugate-transpose", "unit", L, KL, ONE8, V, strideV1, strideV2, offsetV + (N - K) * strideV2, T, strideT1, strideT2, offsetT + KL * strideT1);
-    base_default37("no-transpose", "conjugate-transpose", L, KL, N - K, ONE8, V, strideV1, strideV2, offsetV + KL * strideV1, V, strideV1, strideV2, offsetV, ONE8, T, strideT1, strideT2, offsetT + KL * strideT1);
-    base_default42("left", "lower", "no-transpose", "non-unit", L, KL, NEG_ONE, T, strideT1, strideT2, offsetT + KL * strideT1 + KL * strideT2, T, strideT1, strideT2, offsetT + KL * strideT1);
-    base_default42("right", "lower", "no-transpose", "non-unit", L, KL, ONE8, T, strideT1, strideT2, offsetT, T, strideT1, strideT2, offsetT + KL * strideT1);
+    base_default42("all", L, KL, V, strideV1, strideV2, offsetV + KL * strideV1 + (N - K) * strideV2, T, strideT1, strideT2, offsetT + KL * strideT1);
+    base_default40("right", "lower", "conjugate-transpose", "unit", L, KL, ONE8, V, strideV1, strideV2, offsetV + (N - K) * strideV2, T, strideT1, strideT2, offsetT + KL * strideT1);
+    base_default35("no-transpose", "conjugate-transpose", L, KL, N - K, ONE8, V, strideV1, strideV2, offsetV + KL * strideV1, V, strideV1, strideV2, offsetV, ONE8, T, strideT1, strideT2, offsetT + KL * strideT1);
+    base_default40("left", "lower", "no-transpose", "non-unit", L, KL, NEG_ONE, T, strideT1, strideT2, offsetT + KL * strideT1 + KL * strideT2, T, strideT1, strideT2, offsetT + KL * strideT1);
+    base_default40("right", "lower", "no-transpose", "non-unit", L, KL, ONE8, T, strideT1, strideT2, offsetT, T, strideT1, strideT2, offsetT + KL * strideT1);
   }
   return T;
 }
-var base_default45 = zlarft;
+var base_default43 = zlarft;
 
-// lib/lapack/zgelqf/lib/base.js
+// ../../../../blahpack/lib/lapack/zgelqf/lib/base.js
 function zgelqf(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork) {
   let nx, ldwork, nbmin, iws, nb, ib, i;
   const K = Math.min(M5, N);
@@ -11046,10 +10302,10 @@ function zgelqf(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU
     i = 0;
     while (i <= K - 1 - nx) {
       ib = Math.min(K - i, nb);
-      base_default40(ib, N - i, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, WORK, strideWork, offsetWork);
+      base_default38(ib, N - i, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, WORK, strideWork, offsetWork);
       if (i + ib < M5) {
-        base_default45("forward", "rowwise", N - i, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, WORK, strideWork, strideWork * ldwork, offsetWork);
-        base_default43("right", "no-transpose", "forward", "rowwise", M5 - i - ib, N - i, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, WORK, strideWork, strideWork * ldwork, offsetWork, A, strideA1, strideA2, offsetA + (i + ib) * strideA1 + i * strideA2, WORK, strideWork, strideWork * ldwork, offsetWork + ib * strideWork);
+        base_default43("forward", "rowwise", N - i, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, WORK, strideWork, strideWork * ldwork, offsetWork);
+        base_default41("right", "no-transpose", "forward", "rowwise", M5 - i - ib, N - i, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, WORK, strideWork, strideWork * ldwork, offsetWork, A, strideA1, strideA2, offsetA + (i + ib) * strideA1 + i * strideA2, WORK, strideWork, strideWork * ldwork, offsetWork + ib * strideWork);
       }
       i += nb;
     }
@@ -11057,34 +10313,34 @@ function zgelqf(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU
     i = 0;
   }
   if (i <= K - 1) {
-    base_default40(M5 - i, N - i, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, WORK, strideWork, offsetWork);
+    base_default38(M5 - i, N - i, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, WORK, strideWork, offsetWork);
   }
   return 0;
 }
-var base_default46 = zgelqf;
+var base_default44 = zgelqf;
 
-// lib/lapack/zgeqr2/lib/base.js
-var import_lib9 = __toESM(require_lib60(), 1);
+// ../../../../blahpack/lib/lapack/zgeqr2/lib/base.js
+var import_lib12 = __toESM(require_lib60(), 1);
 function zgeqr2(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork) {
   let i;
   const tau_f64 = reinterpret(TAU, 0);
   const oT = offsetTAU * 2;
   const K = Math.min(M5, N);
-  const conj_tau = new import_lib9.default(1);
+  const conj_tau = new import_lib12.default(1);
   const conj_f64 = reinterpret(conj_tau, 0);
   for (i = 0; i < K; i++) {
-    base_default28(M5 - i, A, offsetA + i * strideA1 + i * strideA2, A, strideA1, offsetA + Math.min(i + 1, M5 - 1) * strideA1 + i * strideA2, TAU, offsetTAU + i * strideTAU);
+    base_default26(M5 - i, A, offsetA + i * strideA1 + i * strideA2, A, strideA1, offsetA + Math.min(i + 1, M5 - 1) * strideA1 + i * strideA2, TAU, offsetTAU + i * strideTAU);
     if (i < N - 1) {
       conj_f64[0] = tau_f64[oT + i * strideTAU * 2];
       conj_f64[1] = -tau_f64[oT + i * strideTAU * 2 + 1];
-      base_default34("left", M5 - i, N - i - 1, A, strideA1, offsetA + i * strideA1 + i * strideA2, conj_tau, 0, A, strideA1, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2, WORK, strideWork, offsetWork);
+      base_default32("left", M5 - i, N - i - 1, A, strideA1, offsetA + i * strideA1 + i * strideA2, conj_tau, 0, A, strideA1, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2, WORK, strideWork, offsetWork);
     }
   }
   return 0;
 }
-var base_default47 = zgeqr2;
+var base_default45 = zgeqr2;
 
-// lib/lapack/zgeqrf/lib/base.js
+// ../../../../blahpack/lib/lapack/zgeqrf/lib/base.js
 function zgeqrf(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork) {
   let nx, ldwork, nbmin, iws, nb, ib, i;
   const K = Math.min(M5, N);
@@ -11111,10 +10367,10 @@ function zgeqrf(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU
     i = 0;
     while (i <= K - 1 - nx) {
       ib = Math.min(K - i, nb);
-      base_default47(M5 - i, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, WORK, strideWork, offsetWork);
+      base_default45(M5 - i, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, WORK, strideWork, offsetWork);
       if (i + ib < N) {
-        base_default45("forward", "columnwise", M5 - i, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, WORK, strideWork, strideWork * ldwork, offsetWork);
-        base_default43("left", "conjugate-transpose", "forward", "columnwise", M5 - i, N - i - ib, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, WORK, strideWork, strideWork * ldwork, offsetWork, A, strideA1, strideA2, offsetA + i * strideA1 + (i + ib) * strideA2, WORK, strideWork, strideWork * ldwork, offsetWork + ib * strideWork);
+        base_default43("forward", "columnwise", M5 - i, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, WORK, strideWork, strideWork * ldwork, offsetWork);
+        base_default41("left", "conjugate-transpose", "forward", "columnwise", M5 - i, N - i - ib, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, WORK, strideWork, strideWork * ldwork, offsetWork, A, strideA1, strideA2, offsetA + i * strideA1 + (i + ib) * strideA2, WORK, strideWork, strideWork * ldwork, offsetWork + ib * strideWork);
       }
       i += nb;
     }
@@ -11122,27 +10378,27 @@ function zgeqrf(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU
     i = 0;
   }
   if (i <= K - 1) {
-    base_default47(M5 - i, N - i, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, WORK, strideWork, offsetWork);
+    base_default45(M5 - i, N - i, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, WORK, strideWork, offsetWork);
   }
   return 0;
 }
-var base_default48 = zgeqrf;
+var base_default46 = zgeqrf;
 
-// lib/lapack/zlassq/lib/base.js
+// ../../../../blahpack/lib/lapack/zlassq/lib/base.js
 var TSML2 = Math.pow(2, -511);
 var TBIG2 = Math.pow(2, 486);
 var SSML2 = Math.pow(2, 537);
 var SBIG2 = Math.pow(2, -538);
-function zlassq(N, x, strideX, offsetX, scale2, sumsq) {
+function zlassq(N, x, strideX, offsetX, scale, sumsq) {
   let notbig, abig, amed, asml, ymax, ymin, ax, ix, i;
-  if (scale2[0] !== scale2[0] || sumsq[0] !== sumsq[0]) {
+  if (scale[0] !== scale[0] || sumsq[0] !== sumsq[0]) {
     return;
   }
   if (sumsq[0] === 0) {
-    scale2[0] = 1;
+    scale[0] = 1;
   }
-  if (scale2[0] === 0) {
-    scale2[0] = 1;
+  if (scale[0] === 0) {
+    scale[0] = 1;
     sumsq[0] = 0;
   }
   if (N <= 0) {
@@ -11155,6 +10411,9 @@ function zlassq(N, x, strideX, offsetX, scale2, sumsq) {
   abig = 0;
   const sx = strideX * 2;
   ix = offsetX * 2;
+  if (strideX < 0) {
+    ix = offsetX * 2 - (N - 1) * sx;
+  }
   for (i = 0; i < N; i++) {
     ax = Math.abs(xv[ix]);
     if (ax > TBIG2) {
@@ -11181,32 +10440,32 @@ function zlassq(N, x, strideX, offsetX, scale2, sumsq) {
     ix += sx;
   }
   if (sumsq[0] > 0) {
-    ax = scale2[0] * Math.sqrt(sumsq[0]);
+    ax = scale[0] * Math.sqrt(sumsq[0]);
     if (ax > TBIG2) {
-      if (scale2[0] > 1) {
-        scale2[0] *= SBIG2;
-        abig += scale2[0] * (scale2[0] * sumsq[0]);
+      if (scale[0] > 1) {
+        scale[0] *= SBIG2;
+        abig += scale[0] * (scale[0] * sumsq[0]);
       } else {
-        abig += scale2[0] * (scale2[0] * (SBIG2 * (SBIG2 * sumsq[0])));
+        abig += scale[0] * (scale[0] * (SBIG2 * (SBIG2 * sumsq[0])));
       }
     } else if (ax < TSML2) {
       if (notbig) {
-        if (scale2[0] < 1) {
-          scale2[0] *= SSML2;
-          asml += scale2[0] * (scale2[0] * sumsq[0]);
+        if (scale[0] < 1) {
+          scale[0] *= SSML2;
+          asml += scale[0] * (scale[0] * sumsq[0]);
         } else {
-          asml += scale2[0] * (scale2[0] * (SSML2 * (SSML2 * sumsq[0])));
+          asml += scale[0] * (scale[0] * (SSML2 * (SSML2 * sumsq[0])));
         }
       }
     } else {
-      amed += scale2[0] * (scale2[0] * sumsq[0]);
+      amed += scale[0] * (scale[0] * sumsq[0]);
     }
   }
   if (abig > 0) {
     if (amed > 0 || amed !== amed) {
       abig += amed * SBIG2 * SBIG2;
     }
-    scale2[0] = 1 / SBIG2;
+    scale[0] = 1 / SBIG2;
     sumsq[0] = abig;
   } else if (asml > 0) {
     if (amed > 0 || amed !== amed) {
@@ -11219,24 +10478,24 @@ function zlassq(N, x, strideX, offsetX, scale2, sumsq) {
         ymin = asml;
         ymax = amed;
       }
-      scale2[0] = 1;
+      scale[0] = 1;
       sumsq[0] = ymax * ymax * (1 + ymin / ymax * (ymin / ymax));
     } else {
-      scale2[0] = 1 / SSML2;
+      scale[0] = 1 / SSML2;
       sumsq[0] = asml;
     }
   } else {
-    scale2[0] = 1;
+    scale[0] = 1;
     sumsq[0] = amed;
   }
 }
-var base_default49 = zlassq;
+var base_default47 = zlassq;
 
-// lib/lapack/zlange/lib/base.js
+// ../../../../blahpack/lib/lapack/zlange/lib/base.js
 function zlange(norm, M5, N, A, strideA1, strideA2, offsetA, WORK, strideWork, offsetWork) {
   const scaleOut = new Float64Array(1);
   const sumsq = new Float64Array(1);
-  let value, scale2, temp, sum, ai, wi, i, j;
+  let value, scale, temp, sum, ai, wi, i, j;
   if (M5 === 0 || N === 0) {
     return 0;
   }
@@ -11249,7 +10508,7 @@ function zlange(norm, M5, N, A, strideA1, strideA2, offsetA, WORK, strideWork, o
     for (j = 0; j < N; j++) {
       ai = oA + j * sa2;
       for (i = 0; i < M5; i++) {
-        temp = hypot(Av[ai], Av[ai + 1]);
+        temp = cmplx_default.absAt(Av, ai);
         if (value < temp || temp !== temp) {
           value = temp;
         }
@@ -11262,7 +10521,7 @@ function zlange(norm, M5, N, A, strideA1, strideA2, offsetA, WORK, strideWork, o
       sum = 0;
       ai = oA + j * sa2;
       for (i = 0; i < M5; i++) {
-        sum += hypot(Av[ai], Av[ai + 1]);
+        sum += cmplx_default.absAt(Av, ai);
         ai += sa1;
       }
       if (value < sum || sum !== sum) {
@@ -11278,7 +10537,7 @@ function zlange(norm, M5, N, A, strideA1, strideA2, offsetA, WORK, strideWork, o
       ai = oA + j * sa2;
       wi = offsetWork;
       for (i = 0; i < M5; i++) {
-        WORK[wi] += hypot(Av[ai], Av[ai + 1]);
+        WORK[wi] += cmplx_default.absAt(Av, ai);
         ai += sa1;
         wi += strideWork;
       }
@@ -11292,27 +10551,26 @@ function zlange(norm, M5, N, A, strideA1, strideA2, offsetA, WORK, strideWork, o
       }
     }
   } else if (norm === "frobenius") {
-    scale2 = 0;
+    scale = 0;
     sum = 1;
     for (j = 0; j < N; j++) {
-      scaleOut[0] = scale2;
+      scaleOut[0] = scale;
       sumsq[0] = sum;
-      base_default49(M5, A, strideA1, offsetA + j * strideA2, scaleOut, sumsq);
-      scale2 = scaleOut[0];
+      base_default47(M5, A, strideA1, offsetA + j * strideA2, scaleOut, sumsq);
+      scale = scaleOut[0];
       sum = sumsq[0];
     }
-    value = scale2 * Math.sqrt(sum);
+    value = scale * Math.sqrt(sum);
   } else {
     value = 0;
   }
   return value;
 }
-var base_default50 = zlange;
+var base_default48 = zlange;
 
-// lib/lapack/zlascl/lib/base.js
+// ../../../../blahpack/lib/lapack/zlascl/lib/base.js
 function zlascl(type, kl, ku, cfrom, cto, M5, N, A, strideA1, strideA2, offsetA) {
   let cfromc, cfrom1, itype, ctoc, cto1, done, iMax, iMin, mul, ai, k1, k2;
-  let xr, xi;
   let k3, k4, i, j;
   if (type === "general") {
     itype = 0;
@@ -11374,20 +10632,16 @@ function zlascl(type, kl, ku, cfrom, cto, M5, N, A, strideA1, strideA2, offsetA)
       for (j = 0; j < N; j++) {
         for (i = 0; i < M5; i++) {
           ai = oA + i * sa1 + j * sa2;
-          xr = Av[ai];
-          xi = Av[ai + 1];
-          Av[ai] = mixed_default.rmulRe(mul, xr, xi);
-          Av[ai + 1] = mixed_default.rmulIm(mul, xr, xi);
+          Av[ai] *= mul;
+          Av[ai + 1] *= mul;
         }
       }
     } else if (itype === 1) {
       for (j = 0; j < N; j++) {
         for (i = j; i < M5; i++) {
           ai = oA + i * sa1 + j * sa2;
-          xr = Av[ai];
-          xi = Av[ai + 1];
-          Av[ai] = mixed_default.rmulRe(mul, xr, xi);
-          Av[ai + 1] = mixed_default.rmulIm(mul, xr, xi);
+          Av[ai] *= mul;
+          Av[ai + 1] *= mul;
         }
       }
     } else if (itype === 2) {
@@ -11395,10 +10649,8 @@ function zlascl(type, kl, ku, cfrom, cto, M5, N, A, strideA1, strideA2, offsetA)
         iMax = Math.min(j + 1, M5);
         for (i = 0; i < iMax; i++) {
           ai = oA + i * sa1 + j * sa2;
-          xr = Av[ai];
-          xi = Av[ai + 1];
-          Av[ai] = mixed_default.rmulRe(mul, xr, xi);
-          Av[ai + 1] = mixed_default.rmulIm(mul, xr, xi);
+          Av[ai] *= mul;
+          Av[ai + 1] *= mul;
         }
       }
     } else if (itype === 3) {
@@ -11406,10 +10658,8 @@ function zlascl(type, kl, ku, cfrom, cto, M5, N, A, strideA1, strideA2, offsetA)
         iMax = Math.min(j + 2, M5);
         for (i = 0; i < iMax; i++) {
           ai = oA + i * sa1 + j * sa2;
-          xr = Av[ai];
-          xi = Av[ai + 1];
-          Av[ai] = mixed_default.rmulRe(mul, xr, xi);
-          Av[ai + 1] = mixed_default.rmulIm(mul, xr, xi);
+          Av[ai] *= mul;
+          Av[ai + 1] *= mul;
         }
       }
     } else if (itype === 4) {
@@ -11419,10 +10669,8 @@ function zlascl(type, kl, ku, cfrom, cto, M5, N, A, strideA1, strideA2, offsetA)
         iMax = Math.min(k3, k4 - j - 1);
         for (i = 0; i < iMax; i++) {
           ai = oA + i * sa1 + j * sa2;
-          xr = Av[ai];
-          xi = Av[ai + 1];
-          Av[ai] = mixed_default.rmulRe(mul, xr, xi);
-          Av[ai + 1] = mixed_default.rmulIm(mul, xr, xi);
+          Av[ai] *= mul;
+          Av[ai + 1] *= mul;
         }
       }
     } else if (itype === 5) {
@@ -11432,10 +10680,8 @@ function zlascl(type, kl, ku, cfrom, cto, M5, N, A, strideA1, strideA2, offsetA)
         iMin = Math.max(k1 - j - 2, 0);
         for (i = iMin; i < k3; i++) {
           ai = oA + i * sa1 + j * sa2;
-          xr = Av[ai];
-          xi = Av[ai + 1];
-          Av[ai] = mixed_default.rmulRe(mul, xr, xi);
-          Av[ai + 1] = mixed_default.rmulIm(mul, xr, xi);
+          Av[ai] *= mul;
+          Av[ai + 1] *= mul;
         }
       }
     } else if (itype === 6) {
@@ -11448,19 +10694,17 @@ function zlascl(type, kl, ku, cfrom, cto, M5, N, A, strideA1, strideA2, offsetA)
         iMax = Math.min(k3, k4 - j - 1);
         for (i = iMin; i < iMax; i++) {
           ai = oA + i * sa1 + j * sa2;
-          xr = Av[ai];
-          xi = Av[ai + 1];
-          Av[ai] = mixed_default.rmulRe(mul, xr, xi);
-          Av[ai + 1] = mixed_default.rmulIm(mul, xr, xi);
+          Av[ai] *= mul;
+          Av[ai + 1] *= mul;
         }
       }
     }
   }
   return 0;
 }
-var base_default51 = zlascl;
+var base_default49 = zlascl;
 
-// lib/lapack/zlaset/lib/base.js
+// ../../../../blahpack/lib/lapack/zlaset/lib/base.js
 function zlaset(uplo, M5, N, alpha, beta, A, strideA1, strideA2, offsetA) {
   let idx, i, j;
   const alphaRe = real(alpha);
@@ -11520,10 +10764,10 @@ function zlaset(uplo, M5, N, alpha, beta, A, strideA1, strideA2, offsetA) {
   }
   return A;
 }
-var base_default52 = zlaset;
+var base_default50 = zlaset;
 
-// lib/lapack/zung2r/lib/base.js
-var import_lib10 = __toESM(require_lib38(), 1);
+// ../../../../blahpack/lib/lapack/zung2r/lib/base.js
+var import_lib13 = __toESM(require_lib38(), 1);
 function zung2r(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork) {
   let negTau, ia, it, i, j, l;
   if (N <= 0) {
@@ -11548,7 +10792,7 @@ function zung2r(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
   for (i = K - 1; i >= 0; i--) {
     it = offsetTAU * 2 + i * st;
     if (i < N - 1) {
-      base_default34(
+      base_default32(
         "left",
         M5 - i,
         N - i - 1,
@@ -11567,7 +10811,7 @@ function zung2r(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
       );
     }
     if (i < M5 - 1) {
-      negTau = new import_lib10.default(-tauv[it], -tauv[it + 1]);
+      negTau = new import_lib13.default(-tauv[it], -tauv[it + 1]);
       base_default24(
         M5 - i - 1,
         negTau,
@@ -11578,7 +10822,7 @@ function zung2r(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
     }
     ia = oA + i * sa1 + i * sa2;
     Av[ia] = 1 - tauv[it];
-    Av[ia + 1] = 0 - tauv[it + 1];
+    Av[ia + 1] = -tauv[it + 1];
     for (l = 0; l < i; l++) {
       ia = oA + l * sa1 + i * sa2;
       Av[ia] = 0;
@@ -11587,9 +10831,9 @@ function zung2r(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
   }
   return 0;
 }
-var base_default53 = zung2r;
+var base_default51 = zung2r;
 
-// lib/lapack/zungqr/lib/base.js
+// ../../../../blahpack/lib/lapack/zungqr/lib/base.js
 function zungqr(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork) {
   let nbmin, nb, nx, kk = NaN, ki = NaN, ib = NaN, ia = NaN, i = NaN, j = NaN, l = NaN;
   if (N <= 0) {
@@ -11627,7 +10871,7 @@ function zungqr(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
     kk = 0;
   }
   if (kk < N) {
-    base_default53(
+    base_default51(
       M5 - kk,
       N - kk,
       K - kk,
@@ -11647,7 +10891,7 @@ function zungqr(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
     for (i = ki; i >= 0; i -= nb) {
       ib = Math.min(nb, K - i);
       if (i + ib < N) {
-        base_default45(
+        base_default43(
           "forward",
           "columnwise",
           M5 - i,
@@ -11664,7 +10908,7 @@ function zungqr(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
           ldwork,
           offsetWork
         );
-        base_default43(
+        base_default41(
           "left",
           "no-transpose",
           "forward",
@@ -11690,7 +10934,7 @@ function zungqr(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
           offsetWork + ib
         );
       }
-      base_default53(
+      base_default51(
         M5 - i,
         ib,
         ib,
@@ -11716,11 +10960,11 @@ function zungqr(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
   }
   return 0;
 }
-var base_default54 = zungqr;
+var base_default52 = zungqr;
 
-// lib/lapack/zungl2/lib/base.js
-var import_lib11 = __toESM(require_lib38(), 1);
-var import_lib12 = __toESM(require_lib60(), 1);
+// ../../../../blahpack/lib/lapack/zungl2/lib/base.js
+var import_lib14 = __toESM(require_lib38(), 1);
+var import_lib15 = __toESM(require_lib60(), 1);
 function zungl2(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork) {
   let negTau, ia, it, i, j, l;
   if (M5 <= 0) {
@@ -11749,16 +10993,16 @@ function zungl2(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
   for (i = K - 1; i >= 0; i--) {
     it = offsetTAU * 2 + i * st;
     if (i < N - 1) {
-      base_default35(N - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
+      base_default33(N - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
       if (i < M5 - 1) {
-        base_default34(
+        base_default32(
           "right",
           M5 - i - 1,
           N - i,
           A,
           strideA2,
           offsetA + i * strideA1 + i * strideA2,
-          new import_lib12.default([tauv[it], -tauv[it + 1]]),
+          new import_lib15.default([tauv[it], -tauv[it + 1]]),
           0,
           A,
           strideA1,
@@ -11769,7 +11013,7 @@ function zungl2(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
           offsetWork
         );
       }
-      negTau = new import_lib11.default(-tauv[it], -tauv[it + 1]);
+      negTau = new import_lib14.default(-tauv[it], -tauv[it + 1]);
       base_default24(
         N - i - 1,
         negTau,
@@ -11777,11 +11021,11 @@ function zungl2(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
         strideA2,
         offsetA + i * strideA1 + (i + 1) * strideA2
       );
-      base_default35(N - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
+      base_default33(N - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
     }
     ia = oA + i * sa1 + i * sa2;
     Av[ia] = 1 - tauv[it];
-    Av[ia + 1] = 0 + tauv[it + 1];
+    Av[ia + 1] = tauv[it + 1];
     for (l = 0; l < i; l++) {
       ia = oA + i * sa1 + l * sa2;
       Av[ia] = 0;
@@ -11790,9 +11034,9 @@ function zungl2(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
   }
   return 0;
 }
-var base_default55 = zungl2;
+var base_default53 = zungl2;
 
-// lib/lapack/zunglq/lib/base.js
+// ../../../../blahpack/lib/lapack/zunglq/lib/base.js
 function zunglq(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork) {
   let nbmin, nb, nx, kk = NaN, ki = NaN, ib = NaN, ia = NaN, i = NaN, j = NaN, l = NaN;
   if (M5 <= 0) {
@@ -11830,7 +11074,7 @@ function zunglq(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
     kk = 0;
   }
   if (kk < M5) {
-    base_default55(
+    base_default53(
       M5 - kk,
       N - kk,
       K - kk,
@@ -11850,7 +11094,7 @@ function zunglq(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
     for (i = ki; i >= 0; i -= nb) {
       ib = Math.min(nb, K - i);
       if (i + ib < M5) {
-        base_default45(
+        base_default43(
           "forward",
           "rowwise",
           N - i,
@@ -11867,7 +11111,7 @@ function zunglq(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
           ldwork,
           offsetWork
         );
-        base_default43(
+        base_default41(
           "right",
           "conjugate-transpose",
           "forward",
@@ -11893,7 +11137,7 @@ function zunglq(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
           offsetWork + ib
         );
       }
-      base_default55(
+      base_default53(
         ib,
         N - i,
         ib,
@@ -11919,9 +11163,9 @@ function zunglq(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offset
   }
   return 0;
 }
-var base_default56 = zunglq;
+var base_default54 = zunglq;
 
-// lib/lapack/zungbr/lib/base.js
+// ../../../../blahpack/lib/lapack/zungbr/lib/base.js
 function zungbr(vect, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork) {
   let idx, i, j;
   if (M5 === 0 || N === 0) {
@@ -11934,7 +11178,7 @@ function zungbr(vect, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, 
   const oA = offsetA * 2;
   if (wantq) {
     if (M5 >= K) {
-      base_default54(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork);
+      base_default52(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork);
     } else {
       for (j = M5 - 1; j >= 1; j--) {
         idx = oA + j * sA2;
@@ -11954,11 +11198,11 @@ function zungbr(vect, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, 
         Av[idx + 1] = 0;
       }
       if (M5 > 1) {
-        base_default54(M5 - 1, M5 - 1, M5 - 1, A, strideA1, strideA2, offsetA + strideA1 + strideA2, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork);
+        base_default52(M5 - 1, M5 - 1, M5 - 1, A, strideA1, strideA2, offsetA + strideA1 + strideA2, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork);
       }
     }
   } else if (K < N) {
-    base_default56(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork);
+    base_default54(M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork);
   } else {
     Av[oA] = 1;
     Av[oA + 1] = 0;
@@ -11978,15 +11222,15 @@ function zungbr(vect, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, 
       Av[idx + 1] = 0;
     }
     if (N > 1) {
-      base_default56(N - 1, N - 1, N - 1, A, strideA1, strideA2, offsetA + strideA1 + strideA2, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork);
+      base_default54(N - 1, N - 1, N - 1, A, strideA1, strideA2, offsetA + strideA1 + strideA2, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork);
     }
   }
   return 0;
 }
-var base_default57 = zungbr;
+var base_default55 = zungbr;
 
-// lib/lapack/zunm2r/lib/base.js
-var import_lib13 = __toESM(require_lib60(), 1);
+// ../../../../blahpack/lib/lapack/zunm2r/lib/base.js
+var import_lib16 = __toESM(require_lib60(), 1);
 function zunm2r(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork) {
   let mi = NaN, ni = NaN, ic = NaN, jc = NaN, i1, i2, i3, i;
   if (M5 === 0 || N === 0 || K === 0) {
@@ -12011,7 +11255,7 @@ function zunm2r(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
     mi = M5;
     ic = 0;
   }
-  const taui = new import_lib13.default(1);
+  const taui = new import_lib16.default(1);
   const tauiv = reinterpret(taui, 0);
   for (i = i1; i !== i2; i += i3) {
     if (left) {
@@ -12028,7 +11272,7 @@ function zunm2r(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
       tauiv[0] = TAUv[(offsetTAU + i * strideTAU) * 2];
       tauiv[1] = -TAUv[(offsetTAU + i * strideTAU) * 2 + 1];
     }
-    base_default34(
+    base_default32(
       side,
       mi,
       ni,
@@ -12048,9 +11292,9 @@ function zunm2r(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
   }
   return 0;
 }
-var base_default58 = zunm2r;
+var base_default56 = zunm2r;
 
-// lib/lapack/zunmqr/lib/base.js
+// ../../../../blahpack/lib/lapack/zunmqr/lib/base.js
 var NBMAX = 64;
 var LDT = NBMAX + 1;
 var TSIZE = LDT * NBMAX;
@@ -12079,7 +11323,7 @@ function zunmqr(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
     nbmin = Math.max(2, base_default14(2, "ZUNMQR", opts, M5, N, K, -1));
   }
   if (nb < nbmin || nb >= K) {
-    return base_default58(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork);
+    return base_default56(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork);
   }
   const T = WORK;
   const offsetT = offsetWork + nw * nb;
@@ -12102,7 +11346,7 @@ function zunmqr(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
   }
   for (i = i1; i3 > 0 ? i < i2 : i > i2; i += i3) {
     ib = Math.min(nb, K - i);
-    base_default45("forward", "columnwise", nq - i, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, T, 1, ldt, offsetT);
+    base_default43("forward", "columnwise", nq - i, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, T, 1, ldt, offsetT);
     if (left) {
       mi = M5 - i;
       ic = i;
@@ -12110,13 +11354,13 @@ function zunmqr(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
       ni = N - i;
       jc = i;
     }
-    base_default43(side, trans, "forward", "columnwise", mi, ni, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, T, 1, ldt, offsetT, C, strideC1, strideC2, offsetC + ic * strideC1 + jc * strideC2, WORK, 1, ldwork, offsetWork);
+    base_default41(side, trans, "forward", "columnwise", mi, ni, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, T, 1, ldt, offsetT, C, strideC1, strideC2, offsetC + ic * strideC1 + jc * strideC2, WORK, 1, ldwork, offsetWork);
   }
   return 0;
 }
-var base_default59 = zunmqr;
+var base_default57 = zunmqr;
 
-// lib/lapack/zunml2/lib/base.js
+// ../../../../blahpack/lib/lapack/zunml2/lib/base.js
 function zunml2(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork) {
   let tauIdx, tauR, tauI, nq, mi = NaN, ni = NaN, ic = NaN, jc = NaN, i1, i2, i3, i;
   if (M5 === 0 || N === 0 || K === 0) {
@@ -12165,11 +11409,11 @@ function zunml2(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
       tauI = TAUv[tauIdx + 1];
     }
     if (i < nq - 1) {
-      base_default35(nq - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
+      base_default33(nq - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
     }
     TAUv[tauIdx] = tauR;
     TAUv[tauIdx + 1] = tauI;
-    base_default34(
+    base_default32(
       side,
       mi,
       ni,
@@ -12191,14 +11435,14 @@ function zunml2(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
       TAUv[tauIdx + 1] = -TAUv[tauIdx + 1];
     }
     if (i < nq - 1) {
-      base_default35(nq - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
+      base_default33(nq - i - 1, A, strideA2, offsetA + i * strideA1 + (i + 1) * strideA2);
     }
   }
   return 0;
 }
-var base_default60 = zunml2;
+var base_default58 = zunml2;
 
-// lib/lapack/zunmlq/lib/base.js
+// ../../../../blahpack/lib/lapack/zunmlq/lib/base.js
 var NBMAX2 = 64;
 var LDT2 = NBMAX2 + 1;
 var TSIZE2 = LDT2 * NBMAX2;
@@ -12228,7 +11472,7 @@ function zunmlq(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
     nbmin = Math.max(2, base_default14(2, "ZUNMLQ", opts, M5, N, K, -1));
   }
   if (nb < nbmin || nb >= K) {
-    return base_default60(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork);
+    return base_default58(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork);
   }
   const T = WORK;
   const offsetT = offsetWork + nw * nb;
@@ -12256,7 +11500,7 @@ function zunmlq(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
   }
   for (i = i1; i3 > 0 ? i < i2 : i > i2; i += i3) {
     ib = Math.min(nb, K - i);
-    base_default45("forward", "rowwise", nq - i, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, T, 1, ldt, offsetT);
+    base_default43("forward", "rowwise", nq - i, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, TAU, strideTAU, offsetTAU + i * strideTAU, T, 1, ldt, offsetT);
     if (left) {
       mi = M5 - i;
       ic = i;
@@ -12264,13 +11508,13 @@ function zunmlq(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
       ni = N - i;
       jc = i;
     }
-    base_default43(side, transt, "forward", "rowwise", mi, ni, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, T, 1, ldt, offsetT, C, strideC1, strideC2, offsetC + ic * strideC1 + jc * strideC2, WORK, 1, ldwork, offsetWork);
+    base_default41(side, transt, "forward", "rowwise", mi, ni, ib, A, strideA1, strideA2, offsetA + i * strideA1 + i * strideA2, T, 1, ldt, offsetT, C, strideC1, strideC2, offsetC + ic * strideC1 + jc * strideC2, WORK, 1, ldwork, offsetWork);
   }
   return 0;
 }
-var base_default61 = zunmlq;
+var base_default59 = zunmlq;
 
-// lib/lapack/zunmbr/lib/base.js
+// ../../../../blahpack/lib/lapack/zunmbr/lib/base.js
 function zunmbr(vect, side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork) {
   let nq, mi, ni, i1, i2;
   let transt;
@@ -12287,7 +11531,7 @@ function zunmbr(vect, side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU
   }
   if (applyq) {
     if (nq >= K) {
-      base_default59(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork);
+      base_default57(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork);
     } else if (nq > 1) {
       if (left) {
         mi = M5 - 1;
@@ -12300,7 +11544,7 @@ function zunmbr(vect, side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU
         i1 = 0;
         i2 = 1;
       }
-      base_default59(side, trans, mi, ni, nq - 1, A, strideA1, strideA2, offsetA + strideA1, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC + i1 * strideC1 + i2 * strideC2, WORK, strideWork, offsetWork);
+      base_default57(side, trans, mi, ni, nq - 1, A, strideA1, strideA2, offsetA + strideA1, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC + i1 * strideC1 + i2 * strideC2, WORK, strideWork, offsetWork);
     }
   } else {
     if (notran) {
@@ -12309,7 +11553,7 @@ function zunmbr(vect, side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU
       transt = "no-transpose";
     }
     if (nq > K) {
-      base_default61(side, transt, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork);
+      base_default59(side, transt, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork);
     } else if (nq > 1) {
       if (left) {
         mi = M5 - 1;
@@ -12322,14 +11566,14 @@ function zunmbr(vect, side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU
         i1 = 0;
         i2 = 1;
       }
-      base_default61(side, transt, mi, ni, nq - 1, A, strideA1, strideA2, offsetA + strideA2, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC + i1 * strideC1 + i2 * strideC2, WORK, strideWork, offsetWork);
+      base_default59(side, transt, mi, ni, nq - 1, A, strideA1, strideA2, offsetA + strideA2, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC + i1 * strideC1 + i2 * strideC2, WORK, strideWork, offsetWork);
     }
   }
   return 0;
 }
-var base_default62 = zunmbr;
+var base_default60 = zunmbr;
 
-// lib/lapack/zgesvd/lib/base.js
+// ../../../../blahpack/lib/lapack/zgesvd/lib/base.js
 var JOBUVT = {
   "all-columns": {
     "all-rows": "AA",
@@ -12356,8 +11600,8 @@ var JOBUVT = {
     "none": "NN"
   }
 };
-var CZERO = new import_lib14.default(0, 0);
-var CONE = new import_lib14.default(1, 0);
+var CZERO = new import_lib17.default(0, 0);
+var CONE = new import_lib17.default(1, 0);
 function lworkGeqrf(M5, N) {
   if (Math.min(M5, N) === 0) {
     return 1;
@@ -12660,42 +11904,42 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
   const wrkbl = ws.wrkbl;
   const lda = Math.max(1, M5);
   const DUM = new Float64Array(1);
-  const CDUM = new import_lib15.default(1);
+  const CDUM = new import_lib18.default(1);
   const eps = base_default("precision");
   const smlnum = Math.sqrt(base_default("safe-minimum")) / eps;
   const bignum = 1 / smlnum;
-  const anrm = base_default50("max", M5, N, A, sa1, sa2, offsetA, DUM, 1, 0);
+  const anrm = base_default48("max", M5, N, A, sa1, sa2, offsetA, DUM, 1, 0);
   iscl = 0;
   if (anrm > 0 && anrm < smlnum) {
     iscl = 1;
-    base_default51("general", 0, 0, anrm, smlnum, M5, N, A, sa1, sa2, offsetA);
+    base_default49("general", 0, 0, anrm, smlnum, M5, N, A, sa1, sa2, offsetA);
   } else if (anrm > bignum) {
     iscl = 1;
-    base_default51("general", 0, 0, anrm, bignum, M5, N, A, sa1, sa2, offsetA);
+    base_default49("general", 0, 0, anrm, bignum, M5, N, A, sa1, sa2, offsetA);
   }
   if (M5 >= N) {
     if (M5 >= mnthr) {
       if (wntun) {
         itau = 0;
         iwork = itau + N;
-        base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+        base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
         if (N > 1) {
-          base_default52("lower", N - 1, N - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa1);
+          base_default50("lower", N - 1, N - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa1);
         }
         ie = 0;
         itauq = 0;
         itaup = itauq + N;
         iwork = itaup + N;
-        base_default39(N, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+        base_default37(N, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
         ncvt = 0;
         if (wntvo || wntvas) {
-          base_default57("apply-P", N, N, N, A, sa1, sa2, offsetA, WORK, 1, itaup, WORK, 1, iwork);
+          base_default55("apply-P", N, N, N, A, sa1, sa2, offsetA, WORK, 1, itaup, WORK, 1, iwork);
           ncvt = N;
         }
         irwork = ie + N;
         info = base_default22("upper", N, ncvt, 0, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, A, sa1, sa2, offsetA, CDUM, 1, 1, 0, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
         if (wntvas) {
-          base_default44("all", N, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+          base_default42("all", N, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
         }
       } else if (wntuo && wntvn) {
         if (lwork >= N * N + 3 * N) {
@@ -12712,31 +11956,31 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
           }
           itau = ir + ldwrkr * N;
           iwork = itau + N;
-          base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-          base_default44("upper", N, N, A, sa1, sa2, offsetA, WORK, 1, ldwrkr, ir);
-          base_default52("lower", N - 1, N - 1, CZERO, CZERO, WORK, 1, ldwrkr, ir + 1);
-          base_default54(M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+          base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+          base_default42("upper", N, N, A, sa1, sa2, offsetA, WORK, 1, ldwrkr, ir);
+          base_default50("lower", N - 1, N - 1, CZERO, CZERO, WORK, 1, ldwrkr, ir + 1);
+          base_default52(M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
           ie = 0;
           itauq = itau;
           itaup = itauq + N;
           iwork = itaup + N;
-          base_default39(N, N, WORK, 1, ldwrkr, ir, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-          base_default57("apply-Q", N, N, N, WORK, 1, ldwrkr, ir, WORK, 1, itauq, WORK, 1, iwork);
+          base_default37(N, N, WORK, 1, ldwrkr, ir, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+          base_default55("apply-Q", N, N, N, WORK, 1, ldwrkr, ir, WORK, 1, itauq, WORK, 1, iwork);
           irwork = ie + N;
           info = base_default22("upper", N, 0, N, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, CDUM, 1, 1, 0, WORK, 1, ldwrkr, ir, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           iu = itauq;
           for (i = 0; i < M5; i += ldwrku) {
             chunk = Math.min(M5 - i, ldwrku);
-            base_default37("no-transpose", "no-transpose", chunk, N, N, CONE, A, sa1, sa2, offsetA + i * sa1, WORK, 1, ldwrkr, ir, CZERO, WORK, 1, ldwrku, iu);
-            base_default44("all", chunk, N, WORK, 1, ldwrku, iu, A, sa1, sa2, offsetA + i * sa1);
+            base_default35("no-transpose", "no-transpose", chunk, N, N, CONE, A, sa1, sa2, offsetA + i * sa1, WORK, 1, ldwrkr, ir, CZERO, WORK, 1, ldwrku, iu);
+            base_default42("all", chunk, N, WORK, 1, ldwrku, iu, A, sa1, sa2, offsetA + i * sa1);
           }
         } else {
           ie = 0;
           itauq = 0;
           itaup = itauq + N;
           iwork = itaup + N;
-          base_default39(M5, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-          base_default57("apply-Q", M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itauq, WORK, 1, iwork);
+          base_default37(M5, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+          base_default55("apply-Q", M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itauq, WORK, 1, iwork);
           irwork = ie + N;
           info = base_default22("upper", N, 0, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, CDUM, 1, 1, 0, A, sa1, sa2, offsetA, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
         }
@@ -12755,44 +11999,44 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
           }
           itau = ir + ldwrkr * N;
           iwork = itau + N;
-          base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-          base_default44("upper", N, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+          base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+          base_default42("upper", N, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
           if (N > 1) {
-            base_default52("lower", N - 1, N - 1, CZERO, CZERO, VT, svt1, svt2, offsetVT + svt1);
+            base_default50("lower", N - 1, N - 1, CZERO, CZERO, VT, svt1, svt2, offsetVT + svt1);
           }
-          base_default54(M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+          base_default52(M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
           ie = 0;
           itauq = itau;
           itaup = itauq + N;
           iwork = itaup + N;
-          base_default39(N, N, VT, svt1, svt2, offsetVT, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-          base_default44("lower", N, N, VT, svt1, svt2, offsetVT, WORK, 1, ldwrkr, ir);
-          base_default57("apply-Q", N, N, N, WORK, 1, ldwrkr, ir, WORK, 1, itauq, WORK, 1, iwork);
-          base_default57("apply-P", N, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
+          base_default37(N, N, VT, svt1, svt2, offsetVT, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+          base_default42("lower", N, N, VT, svt1, svt2, offsetVT, WORK, 1, ldwrkr, ir);
+          base_default55("apply-Q", N, N, N, WORK, 1, ldwrkr, ir, WORK, 1, itauq, WORK, 1, iwork);
+          base_default55("apply-P", N, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
           irwork = ie + N;
           info = base_default22("upper", N, N, N, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, VT, svt1, svt2, offsetVT, WORK, 1, ldwrkr, ir, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           iu = itauq;
           for (i = 0; i < M5; i += ldwrku) {
             chunk = Math.min(M5 - i, ldwrku);
-            base_default37("no-transpose", "no-transpose", chunk, N, N, CONE, A, sa1, sa2, offsetA + i * sa1, WORK, 1, ldwrkr, ir, CZERO, WORK, 1, ldwrku, iu);
-            base_default44("all", chunk, N, WORK, 1, ldwrku, iu, A, sa1, sa2, offsetA + i * sa1);
+            base_default35("no-transpose", "no-transpose", chunk, N, N, CONE, A, sa1, sa2, offsetA + i * sa1, WORK, 1, ldwrkr, ir, CZERO, WORK, 1, ldwrku, iu);
+            base_default42("all", chunk, N, WORK, 1, ldwrku, iu, A, sa1, sa2, offsetA + i * sa1);
           }
         } else {
           itau = 0;
           iwork = itau + N;
-          base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-          base_default44("upper", N, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+          base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+          base_default42("upper", N, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
           if (N > 1) {
-            base_default52("lower", N - 1, N - 1, CZERO, CZERO, VT, svt1, svt2, offsetVT + svt1);
+            base_default50("lower", N - 1, N - 1, CZERO, CZERO, VT, svt1, svt2, offsetVT + svt1);
           }
-          base_default54(M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+          base_default52(M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
           ie = 0;
           itauq = itau;
           itaup = itauq + N;
           iwork = itaup + N;
-          base_default39(N, N, VT, svt1, svt2, offsetVT, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-          base_default62("apply-Q", "right", "no-transpose", M5, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itauq, A, sa1, sa2, offsetA, WORK, 1, iwork);
-          base_default57("apply-P", N, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
+          base_default37(N, N, VT, svt1, svt2, offsetVT, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+          base_default60("apply-Q", "right", "no-transpose", M5, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itauq, A, sa1, sa2, offsetA, WORK, 1, iwork);
+          base_default55("apply-P", N, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
           irwork = ie + N;
           info = base_default22("upper", N, N, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, VT, svt1, svt2, offsetVT, A, sa1, sa2, offsetA, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
         }
@@ -12807,34 +12051,34 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
             }
             itau = ir + ldwrkr * N;
             iwork = itau + N;
-            base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", N, N, A, sa1, sa2, offsetA, WORK, 1, ldwrkr, ir);
-            base_default52("lower", N - 1, N - 1, CZERO, CZERO, WORK, 1, ldwrkr, ir + 1);
-            base_default54(M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", N, N, A, sa1, sa2, offsetA, WORK, 1, ldwrkr, ir);
+            base_default50("lower", N - 1, N - 1, CZERO, CZERO, WORK, 1, ldwrkr, ir + 1);
+            base_default52(M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + N;
             iwork = itaup + N;
-            base_default39(N, N, WORK, 1, ldwrkr, ir, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default57("apply-Q", N, N, N, WORK, 1, ldwrkr, ir, WORK, 1, itauq, WORK, 1, iwork);
+            base_default37(N, N, WORK, 1, ldwrkr, ir, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default55("apply-Q", N, N, N, WORK, 1, ldwrkr, ir, WORK, 1, itauq, WORK, 1, iwork);
             irwork = ie + N;
             info = base_default22("upper", N, 0, N, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, CDUM, 1, 1, 0, WORK, 1, ldwrkr, ir, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
-            base_default37("no-transpose", "no-transpose", M5, N, N, CONE, A, sa1, sa2, offsetA, WORK, 1, ldwrkr, ir, CZERO, U, su1, su2, offsetU);
+            base_default35("no-transpose", "no-transpose", M5, N, N, CONE, A, sa1, sa2, offsetA, WORK, 1, ldwrkr, ir, CZERO, U, su1, su2, offsetU);
           } else {
             itau = 0;
             iwork = itau + N;
-            base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-            base_default54(M5, N, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
+            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+            base_default52(M5, N, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + N;
             iwork = itaup + N;
             if (N > 1) {
-              base_default52("lower", N - 1, N - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa1);
+              base_default50("lower", N - 1, N - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa1);
             }
-            base_default39(N, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default62("apply-Q", "right", "no-transpose", M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itauq, U, su1, su2, offsetU, WORK, 1, iwork);
+            base_default37(N, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default60("apply-Q", "right", "no-transpose", M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itauq, U, su1, su2, offsetU, WORK, 1, iwork);
             irwork = ie + N;
             info = base_default22("upper", N, 0, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, CDUM, 1, 1, 0, U, su1, su2, offsetU, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           }
@@ -12856,38 +12100,38 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
             }
             itau = ir + ldwrkr * N;
             iwork = itau + N;
-            base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", N, N, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
-            base_default52("lower", N - 1, N - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + 1);
-            base_default54(M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", N, N, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
+            base_default50("lower", N - 1, N - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + 1);
+            base_default52(M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + N;
             iwork = itaup + N;
-            base_default39(N, N, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default44("upper", N, N, WORK, 1, ldwrku, iu, WORK, 1, ldwrkr, ir);
-            base_default57("apply-Q", N, N, N, WORK, 1, ldwrku, iu, WORK, 1, itauq, WORK, 1, iwork);
-            base_default57("apply-P", N, N, N, WORK, 1, ldwrkr, ir, WORK, 1, itaup, WORK, 1, iwork);
+            base_default37(N, N, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default42("upper", N, N, WORK, 1, ldwrku, iu, WORK, 1, ldwrkr, ir);
+            base_default55("apply-Q", N, N, N, WORK, 1, ldwrku, iu, WORK, 1, itauq, WORK, 1, iwork);
+            base_default55("apply-P", N, N, N, WORK, 1, ldwrkr, ir, WORK, 1, itaup, WORK, 1, iwork);
             irwork = ie + N;
             info = base_default22("upper", N, N, N, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, ldwrkr, ir, WORK, 1, ldwrku, iu, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
-            base_default37("no-transpose", "no-transpose", M5, N, N, CONE, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu, CZERO, U, su1, su2, offsetU);
-            base_default44("all", N, N, WORK, 1, ldwrkr, ir, A, sa1, sa2, offsetA);
+            base_default35("no-transpose", "no-transpose", M5, N, N, CONE, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu, CZERO, U, su1, su2, offsetU);
+            base_default42("all", N, N, WORK, 1, ldwrkr, ir, A, sa1, sa2, offsetA);
           } else {
             itau = 0;
             iwork = itau + N;
-            base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-            base_default54(M5, N, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
+            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+            base_default52(M5, N, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + N;
             iwork = itaup + N;
             if (N > 1) {
-              base_default52("lower", N - 1, N - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa1);
+              base_default50("lower", N - 1, N - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa1);
             }
-            base_default39(N, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default62("apply-Q", "right", "no-transpose", M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itauq, U, su1, su2, offsetU, WORK, 1, iwork);
-            base_default57("apply-P", N, N, N, A, sa1, sa2, offsetA, WORK, 1, itaup, WORK, 1, iwork);
+            base_default37(N, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default60("apply-Q", "right", "no-transpose", M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itauq, U, su1, su2, offsetU, WORK, 1, iwork);
+            base_default55("apply-P", N, N, N, A, sa1, sa2, offsetA, WORK, 1, itaup, WORK, 1, iwork);
             irwork = ie + N;
             info = base_default22("upper", N, N, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, A, sa1, sa2, offsetA, U, su1, su2, offsetU, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           }
@@ -12901,38 +12145,38 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
             }
             itau = iu + ldwrku * N;
             iwork = itau + N;
-            base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", N, N, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
-            base_default52("lower", N - 1, N - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + 1);
-            base_default54(M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", N, N, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
+            base_default50("lower", N - 1, N - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + 1);
+            base_default52(M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + N;
             iwork = itaup + N;
-            base_default39(N, N, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default44("upper", N, N, WORK, 1, ldwrku, iu, VT, svt1, svt2, offsetVT);
-            base_default57("apply-Q", N, N, N, WORK, 1, ldwrku, iu, WORK, 1, itauq, WORK, 1, iwork);
-            base_default57("apply-P", N, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
+            base_default37(N, N, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default42("upper", N, N, WORK, 1, ldwrku, iu, VT, svt1, svt2, offsetVT);
+            base_default55("apply-Q", N, N, N, WORK, 1, ldwrku, iu, WORK, 1, itauq, WORK, 1, iwork);
+            base_default55("apply-P", N, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
             irwork = ie + N;
             info = base_default22("upper", N, N, N, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, VT, svt1, svt2, offsetVT, WORK, 1, ldwrku, iu, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
-            base_default37("no-transpose", "no-transpose", M5, N, N, CONE, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu, CZERO, U, su1, su2, offsetU);
+            base_default35("no-transpose", "no-transpose", M5, N, N, CONE, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu, CZERO, U, su1, su2, offsetU);
           } else {
             itau = 0;
             iwork = itau + N;
-            base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-            base_default54(M5, N, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", N, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+            base_default52(M5, N, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", N, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
             if (N > 1) {
-              base_default52("lower", N - 1, N - 1, CZERO, CZERO, VT, svt1, svt2, offsetVT + svt1);
+              base_default50("lower", N - 1, N - 1, CZERO, CZERO, VT, svt1, svt2, offsetVT + svt1);
             }
             ie = 0;
             itauq = itau;
             itaup = itauq + N;
             iwork = itaup + N;
-            base_default39(N, N, VT, svt1, svt2, offsetVT, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default62("apply-Q", "right", "no-transpose", M5, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itauq, U, su1, su2, offsetU, WORK, 1, iwork);
-            base_default57("apply-P", N, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
+            base_default37(N, N, VT, svt1, svt2, offsetVT, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default60("apply-Q", "right", "no-transpose", M5, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itauq, U, su1, su2, offsetU, WORK, 1, iwork);
+            base_default55("apply-P", N, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
             irwork = ie + N;
             info = base_default22("upper", N, N, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, VT, svt1, svt2, offsetVT, U, su1, su2, offsetU, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           }
@@ -12948,36 +12192,36 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
             }
             itau = ir + ldwrkr * N;
             iwork = itau + N;
-            base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-            base_default44("upper", N, N, A, sa1, sa2, offsetA, WORK, 1, ldwrkr, ir);
-            base_default52("lower", N - 1, N - 1, CZERO, CZERO, WORK, 1, ldwrkr, ir + 1);
-            base_default54(M5, M5, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
+            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+            base_default42("upper", N, N, A, sa1, sa2, offsetA, WORK, 1, ldwrkr, ir);
+            base_default50("lower", N - 1, N - 1, CZERO, CZERO, WORK, 1, ldwrkr, ir + 1);
+            base_default52(M5, M5, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + N;
             iwork = itaup + N;
-            base_default39(N, N, WORK, 1, ldwrkr, ir, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default57("apply-Q", N, N, N, WORK, 1, ldwrkr, ir, WORK, 1, itauq, WORK, 1, iwork);
+            base_default37(N, N, WORK, 1, ldwrkr, ir, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default55("apply-Q", N, N, N, WORK, 1, ldwrkr, ir, WORK, 1, itauq, WORK, 1, iwork);
             irwork = ie + N;
             info = base_default22("upper", N, 0, N, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, CDUM, 1, 1, 0, WORK, 1, ldwrkr, ir, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
-            base_default37("no-transpose", "no-transpose", M5, N, N, CONE, U, su1, su2, offsetU, WORK, 1, ldwrkr, ir, CZERO, A, sa1, sa2, offsetA);
-            base_default44("all", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+            base_default35("no-transpose", "no-transpose", M5, N, N, CONE, U, su1, su2, offsetU, WORK, 1, ldwrkr, ir, CZERO, A, sa1, sa2, offsetA);
+            base_default42("all", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
           } else {
             itau = 0;
             iwork = itau + N;
-            base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-            base_default54(M5, M5, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
+            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+            base_default52(M5, M5, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + N;
             iwork = itaup + N;
             if (N > 1) {
-              base_default52("lower", N - 1, N - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa1);
+              base_default50("lower", N - 1, N - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa1);
             }
-            base_default39(N, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default62("apply-Q", "right", "no-transpose", M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itauq, U, su1, su2, offsetU, WORK, 1, iwork);
+            base_default37(N, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default60("apply-Q", "right", "no-transpose", M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itauq, U, su1, su2, offsetU, WORK, 1, iwork);
             irwork = ie + N;
             info = base_default22("upper", N, 0, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, CDUM, 1, 1, 0, U, su1, su2, offsetU, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           }
@@ -12999,40 +12243,40 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
             }
             itau = ir + ldwrkr * N;
             iwork = itau + N;
-            base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-            base_default54(M5, M5, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", N, N, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
-            base_default52("lower", N - 1, N - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + 1);
+            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+            base_default52(M5, M5, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", N, N, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
+            base_default50("lower", N - 1, N - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + 1);
             ie = 0;
             itauq = itau;
             itaup = itauq + N;
             iwork = itaup + N;
-            base_default39(N, N, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default44("upper", N, N, WORK, 1, ldwrku, iu, WORK, 1, ldwrkr, ir);
-            base_default57("apply-Q", N, N, N, WORK, 1, ldwrku, iu, WORK, 1, itauq, WORK, 1, iwork);
-            base_default57("apply-P", N, N, N, WORK, 1, ldwrkr, ir, WORK, 1, itaup, WORK, 1, iwork);
+            base_default37(N, N, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default42("upper", N, N, WORK, 1, ldwrku, iu, WORK, 1, ldwrkr, ir);
+            base_default55("apply-Q", N, N, N, WORK, 1, ldwrku, iu, WORK, 1, itauq, WORK, 1, iwork);
+            base_default55("apply-P", N, N, N, WORK, 1, ldwrkr, ir, WORK, 1, itaup, WORK, 1, iwork);
             irwork = ie + N;
             info = base_default22("upper", N, N, N, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, ldwrkr, ir, WORK, 1, ldwrku, iu, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
-            base_default37("no-transpose", "no-transpose", M5, N, N, CONE, U, su1, su2, offsetU, WORK, 1, ldwrku, iu, CZERO, A, sa1, sa2, offsetA);
-            base_default44("all", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-            base_default44("all", N, N, WORK, 1, ldwrkr, ir, A, sa1, sa2, offsetA);
+            base_default35("no-transpose", "no-transpose", M5, N, N, CONE, U, su1, su2, offsetU, WORK, 1, ldwrku, iu, CZERO, A, sa1, sa2, offsetA);
+            base_default42("all", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+            base_default42("all", N, N, WORK, 1, ldwrkr, ir, A, sa1, sa2, offsetA);
           } else {
             itau = 0;
             iwork = itau + N;
-            base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-            base_default54(M5, M5, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
+            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+            base_default52(M5, M5, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + N;
             iwork = itaup + N;
             if (N > 1) {
-              base_default52("lower", N - 1, N - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa1);
+              base_default50("lower", N - 1, N - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa1);
             }
-            base_default39(N, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default62("apply-Q", "right", "no-transpose", M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itauq, U, su1, su2, offsetU, WORK, 1, iwork);
-            base_default57("apply-P", N, N, N, A, sa1, sa2, offsetA, WORK, 1, itaup, WORK, 1, iwork);
+            base_default37(N, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default60("apply-Q", "right", "no-transpose", M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itauq, U, su1, su2, offsetU, WORK, 1, iwork);
+            base_default55("apply-P", N, N, N, A, sa1, sa2, offsetA, WORK, 1, itaup, WORK, 1, iwork);
             irwork = ie + N;
             info = base_default22("upper", N, N, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, A, sa1, sa2, offsetA, U, su1, su2, offsetU, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           }
@@ -13046,40 +12290,40 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
             }
             itau = iu + ldwrku * N;
             iwork = itau + N;
-            base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-            base_default54(M5, M5, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", N, N, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
-            base_default52("lower", N - 1, N - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + 1);
+            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+            base_default52(M5, M5, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", N, N, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
+            base_default50("lower", N - 1, N - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + 1);
             ie = 0;
             itauq = itau;
             itaup = itauq + N;
             iwork = itaup + N;
-            base_default39(N, N, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default44("upper", N, N, WORK, 1, ldwrku, iu, VT, svt1, svt2, offsetVT);
-            base_default57("apply-Q", N, N, N, WORK, 1, ldwrku, iu, WORK, 1, itauq, WORK, 1, iwork);
-            base_default57("apply-P", N, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
+            base_default37(N, N, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default42("upper", N, N, WORK, 1, ldwrku, iu, VT, svt1, svt2, offsetVT);
+            base_default55("apply-Q", N, N, N, WORK, 1, ldwrku, iu, WORK, 1, itauq, WORK, 1, iwork);
+            base_default55("apply-P", N, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
             irwork = ie + N;
             info = base_default22("upper", N, N, N, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, VT, svt1, svt2, offsetVT, WORK, 1, ldwrku, iu, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
-            base_default37("no-transpose", "no-transpose", M5, N, N, CONE, U, su1, su2, offsetU, WORK, 1, ldwrku, iu, CZERO, A, sa1, sa2, offsetA);
-            base_default44("all", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+            base_default35("no-transpose", "no-transpose", M5, N, N, CONE, U, su1, su2, offsetU, WORK, 1, ldwrku, iu, CZERO, A, sa1, sa2, offsetA);
+            base_default42("all", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
           } else {
             itau = 0;
             iwork = itau + N;
-            base_default48(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-            base_default54(M5, M5, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", N, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+            base_default52(M5, M5, N, U, su1, su2, offsetU, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", N, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
             if (N > 1) {
-              base_default52("lower", N - 1, N - 1, CZERO, CZERO, VT, svt1, svt2, offsetVT + svt1);
+              base_default50("lower", N - 1, N - 1, CZERO, CZERO, VT, svt1, svt2, offsetVT + svt1);
             }
             ie = 0;
             itauq = itau;
             itaup = itauq + N;
             iwork = itaup + N;
-            base_default39(N, N, VT, svt1, svt2, offsetVT, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default62("apply-Q", "right", "no-transpose", M5, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itauq, U, su1, su2, offsetU, WORK, 1, iwork);
-            base_default57("apply-P", N, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
+            base_default37(N, N, VT, svt1, svt2, offsetVT, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default60("apply-Q", "right", "no-transpose", M5, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itauq, U, su1, su2, offsetU, WORK, 1, iwork);
+            base_default55("apply-P", N, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
             irwork = ie + N;
             info = base_default22("upper", N, N, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, VT, svt1, svt2, offsetVT, U, su1, su2, offsetU, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           }
@@ -13090,26 +12334,26 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
       itauq = 0;
       itaup = itauq + N;
       iwork = itaup + N;
-      base_default39(M5, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+      base_default37(M5, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
       if (wntuas) {
-        base_default44("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+        base_default42("lower", M5, N, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
         if (wntus) {
           ncu = N;
         }
         if (wntua) {
           ncu = M5;
         }
-        base_default57("apply-Q", M5, ncu, N, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
+        base_default55("apply-Q", M5, ncu, N, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
       }
       if (wntvas) {
-        base_default44("upper", N, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
-        base_default57("apply-P", N, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
+        base_default42("upper", N, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+        base_default55("apply-P", N, N, N, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
       }
       if (wntuo) {
-        base_default57("apply-Q", M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itauq, WORK, 1, iwork);
+        base_default55("apply-Q", M5, N, N, A, sa1, sa2, offsetA, WORK, 1, itauq, WORK, 1, iwork);
       }
       if (wntvo) {
-        base_default57("apply-P", N, N, N, A, sa1, sa2, offsetA, WORK, 1, itaup, WORK, 1, iwork);
+        base_default55("apply-P", N, N, N, A, sa1, sa2, offsetA, WORK, 1, itaup, WORK, 1, iwork);
       }
       irwork = ie + N;
       if (wntuas || wntuo) {
@@ -13137,15 +12381,15 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
       if (wntvn) {
         itau = 0;
         iwork = itau + M5;
-        base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-        base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa2);
+        base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+        base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa2);
         ie = 0;
         itauq = 0;
         itaup = itauq + M5;
         iwork = itaup + M5;
-        base_default39(M5, M5, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+        base_default37(M5, M5, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
         if (wntuo || wntuas) {
-          base_default57("apply-Q", M5, M5, M5, A, sa1, sa2, offsetA, WORK, 1, itauq, WORK, 1, iwork);
+          base_default55("apply-Q", M5, M5, M5, A, sa1, sa2, offsetA, WORK, 1, itauq, WORK, 1, iwork);
         }
         irwork = ie + M5;
         nru = 0;
@@ -13154,7 +12398,7 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
         }
         info = base_default22("upper", M5, 0, nru, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, CDUM, 1, 1, 0, A, sa1, sa2, offsetA, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
         if (wntuas) {
-          base_default44("all", M5, M5, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+          base_default42("all", M5, M5, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
         }
       } else if (wntvo && wntun) {
         if (lwork >= M5 * M5 + 3 * M5) {
@@ -13174,31 +12418,31 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
           }
           itau = ir + ldwrkr * M5;
           iwork = itau + M5;
-          base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-          base_default44("lower", M5, M5, A, sa1, sa2, offsetA, WORK, 1, ldwrkr, ir);
-          base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, WORK, 1, ldwrkr, ir + ldwrkr);
-          base_default56(M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+          base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+          base_default42("lower", M5, M5, A, sa1, sa2, offsetA, WORK, 1, ldwrkr, ir);
+          base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, WORK, 1, ldwrkr, ir + ldwrkr);
+          base_default54(M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
           ie = 0;
           itauq = itau;
           itaup = itauq + M5;
           iwork = itaup + M5;
-          base_default39(M5, M5, WORK, 1, ldwrkr, ir, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-          base_default57("apply-P", M5, M5, M5, WORK, 1, ldwrkr, ir, WORK, 1, itaup, WORK, 1, iwork);
+          base_default37(M5, M5, WORK, 1, ldwrkr, ir, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+          base_default55("apply-P", M5, M5, M5, WORK, 1, ldwrkr, ir, WORK, 1, itaup, WORK, 1, iwork);
           irwork = ie + M5;
           info = base_default22("upper", M5, M5, 0, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, ldwrkr, ir, CDUM, 1, 1, 0, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           iu = itauq;
           for (i = 0; i < N; i += chunk) {
             blk = Math.min(N - i, chunk);
-            base_default37("no-transpose", "no-transpose", M5, blk, M5, CONE, WORK, 1, ldwrkr, ir, A, sa1, sa2, offsetA + i * sa2, CZERO, WORK, 1, ldwrku, iu);
-            base_default44("all", M5, blk, WORK, 1, ldwrku, iu, A, sa1, sa2, offsetA + i * sa2);
+            base_default35("no-transpose", "no-transpose", M5, blk, M5, CONE, WORK, 1, ldwrkr, ir, A, sa1, sa2, offsetA + i * sa2, CZERO, WORK, 1, ldwrku, iu);
+            base_default42("all", M5, blk, WORK, 1, ldwrku, iu, A, sa1, sa2, offsetA + i * sa2);
           }
         } else {
           ie = 0;
           itauq = 0;
           itaup = itauq + M5;
           iwork = itaup + M5;
-          base_default39(M5, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-          base_default57("apply-P", M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itaup, WORK, 1, iwork);
+          base_default37(M5, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+          base_default55("apply-P", M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itaup, WORK, 1, iwork);
           irwork = ie + M5;
           info = base_default22("lower", M5, N, 0, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, A, sa1, sa2, offsetA, CDUM, 1, 1, 0, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
         }
@@ -13220,40 +12464,40 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
           }
           itau = ir + ldwrkr * M5;
           iwork = itau + M5;
-          base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-          base_default44("lower", M5, M5, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-          base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, U, su1, su2, offsetU + su2);
-          base_default56(M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+          base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+          base_default42("lower", M5, M5, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+          base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, U, su1, su2, offsetU + su2);
+          base_default54(M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
           ie = 0;
           itauq = itau;
           itaup = itauq + M5;
           iwork = itaup + M5;
-          base_default39(M5, M5, U, su1, su2, offsetU, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-          base_default44("upper", M5, M5, U, su1, su2, offsetU, WORK, 1, ldwrkr, ir);
-          base_default57("apply-P", M5, M5, M5, WORK, 1, ldwrkr, ir, WORK, 1, itaup, WORK, 1, iwork);
-          base_default57("apply-Q", M5, M5, M5, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
+          base_default37(M5, M5, U, su1, su2, offsetU, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+          base_default42("upper", M5, M5, U, su1, su2, offsetU, WORK, 1, ldwrkr, ir);
+          base_default55("apply-P", M5, M5, M5, WORK, 1, ldwrkr, ir, WORK, 1, itaup, WORK, 1, iwork);
+          base_default55("apply-Q", M5, M5, M5, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
           irwork = ie + M5;
           info = base_default22("upper", M5, M5, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, ldwrkr, ir, U, su1, su2, offsetU, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           iu = itauq;
           for (i = 0; i < N; i += chunk) {
             blk = Math.min(N - i, chunk);
-            base_default37("no-transpose", "no-transpose", M5, blk, M5, CONE, WORK, 1, ldwrkr, ir, A, sa1, sa2, offsetA + i * sa2, CZERO, WORK, 1, ldwrku, iu);
-            base_default44("all", M5, blk, WORK, 1, ldwrku, iu, A, sa1, sa2, offsetA + i * sa2);
+            base_default35("no-transpose", "no-transpose", M5, blk, M5, CONE, WORK, 1, ldwrkr, ir, A, sa1, sa2, offsetA + i * sa2, CZERO, WORK, 1, ldwrku, iu);
+            base_default42("all", M5, blk, WORK, 1, ldwrku, iu, A, sa1, sa2, offsetA + i * sa2);
           }
         } else {
           itau = 0;
           iwork = itau + M5;
-          base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-          base_default44("lower", M5, M5, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-          base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, U, su1, su2, offsetU + su2);
-          base_default56(M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+          base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+          base_default42("lower", M5, M5, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+          base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, U, su1, su2, offsetU + su2);
+          base_default54(M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
           ie = 0;
           itauq = itau;
           itaup = itauq + M5;
           iwork = itaup + M5;
-          base_default39(M5, M5, U, su1, su2, offsetU, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-          base_default62("apply-P", "left", "conjugate-transpose", M5, N, M5, U, su1, su2, offsetU, WORK, 1, itaup, A, sa1, sa2, offsetA, WORK, 1, iwork);
-          base_default57("apply-Q", M5, M5, M5, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
+          base_default37(M5, M5, U, su1, su2, offsetU, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+          base_default60("apply-P", "left", "conjugate-transpose", M5, N, M5, U, su1, su2, offsetU, WORK, 1, itaup, A, sa1, sa2, offsetA, WORK, 1, iwork);
+          base_default55("apply-Q", M5, M5, M5, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
           irwork = ie + M5;
           info = base_default22("upper", M5, N, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, A, sa1, sa2, offsetA, U, su1, su2, offsetU, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
         }
@@ -13268,32 +12512,32 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
             }
             itau = ir + ldwrkr * M5;
             iwork = itau + M5;
-            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, M5, A, sa1, sa2, offsetA, WORK, 1, ldwrkr, ir);
-            base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, WORK, 1, ldwrkr, ir + ldwrkr);
-            base_default56(M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, M5, A, sa1, sa2, offsetA, WORK, 1, ldwrkr, ir);
+            base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, WORK, 1, ldwrkr, ir + ldwrkr);
+            base_default54(M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + M5;
             iwork = itaup + M5;
-            base_default39(M5, M5, WORK, 1, ldwrkr, ir, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default57("apply-P", M5, M5, M5, WORK, 1, ldwrkr, ir, WORK, 1, itaup, WORK, 1, iwork);
+            base_default37(M5, M5, WORK, 1, ldwrkr, ir, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default55("apply-P", M5, M5, M5, WORK, 1, ldwrkr, ir, WORK, 1, itaup, WORK, 1, iwork);
             irwork = ie + M5;
             info = base_default22("upper", M5, M5, 0, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, ldwrkr, ir, CDUM, 1, 1, 0, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
-            base_default37("no-transpose", "no-transpose", M5, N, M5, CONE, WORK, 1, ldwrkr, ir, A, sa1, sa2, offsetA, CZERO, VT, svt1, svt2, offsetVT);
+            base_default35("no-transpose", "no-transpose", M5, N, M5, CONE, WORK, 1, ldwrkr, ir, A, sa1, sa2, offsetA, CZERO, VT, svt1, svt2, offsetVT);
           } else {
             itau = 0;
             iwork = itau + M5;
-            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
-            base_default56(M5, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
+            base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+            base_default54(M5, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + M5;
             iwork = itaup + M5;
-            base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa2);
-            base_default39(M5, M5, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default62("apply-P", "left", "conjugate-transpose", M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itaup, VT, svt1, svt2, offsetVT, WORK, 1, iwork);
+            base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa2);
+            base_default37(M5, M5, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default60("apply-P", "left", "conjugate-transpose", M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itaup, VT, svt1, svt2, offsetVT, WORK, 1, iwork);
             irwork = ie + M5;
             info = base_default22("upper", M5, N, 0, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, VT, svt1, svt2, offsetVT, CDUM, 1, 1, 0, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           }
@@ -13315,36 +12559,36 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
             }
             itau = ir + ldwrkr * M5;
             iwork = itau + M5;
-            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, M5, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
-            base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + ldwrku);
-            base_default56(M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, M5, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
+            base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + ldwrku);
+            base_default54(M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + M5;
             iwork = itaup + M5;
-            base_default39(M5, M5, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default44("lower", M5, M5, WORK, 1, ldwrku, iu, WORK, 1, ldwrkr, ir);
-            base_default57("apply-P", M5, M5, M5, WORK, 1, ldwrku, iu, WORK, 1, itaup, WORK, 1, iwork);
-            base_default57("apply-Q", M5, M5, M5, WORK, 1, ldwrkr, ir, WORK, 1, itauq, WORK, 1, iwork);
+            base_default37(M5, M5, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default42("lower", M5, M5, WORK, 1, ldwrku, iu, WORK, 1, ldwrkr, ir);
+            base_default55("apply-P", M5, M5, M5, WORK, 1, ldwrku, iu, WORK, 1, itaup, WORK, 1, iwork);
+            base_default55("apply-Q", M5, M5, M5, WORK, 1, ldwrkr, ir, WORK, 1, itauq, WORK, 1, iwork);
             irwork = ie + M5;
             info = base_default22("upper", M5, M5, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, ldwrku, iu, WORK, 1, ldwrkr, ir, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
-            base_default37("no-transpose", "no-transpose", M5, N, M5, CONE, WORK, 1, ldwrku, iu, A, sa1, sa2, offsetA, CZERO, VT, svt1, svt2, offsetVT);
-            base_default44("all", M5, M5, WORK, 1, ldwrkr, ir, A, sa1, sa2, offsetA);
+            base_default35("no-transpose", "no-transpose", M5, N, M5, CONE, WORK, 1, ldwrku, iu, A, sa1, sa2, offsetA, CZERO, VT, svt1, svt2, offsetVT);
+            base_default42("all", M5, M5, WORK, 1, ldwrkr, ir, A, sa1, sa2, offsetA);
           } else {
             itau = 0;
             iwork = itau + M5;
-            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
-            base_default56(M5, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
+            base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+            base_default54(M5, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + M5;
             iwork = itaup + M5;
-            base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa2);
-            base_default39(M5, M5, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default62("apply-P", "left", "conjugate-transpose", M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itaup, VT, svt1, svt2, offsetVT, WORK, 1, iwork);
-            base_default57("apply-Q", M5, M5, M5, A, sa1, sa2, offsetA, WORK, 1, itauq, WORK, 1, iwork);
+            base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa2);
+            base_default37(M5, M5, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default60("apply-P", "left", "conjugate-transpose", M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itaup, VT, svt1, svt2, offsetVT, WORK, 1, iwork);
+            base_default55("apply-Q", M5, M5, M5, A, sa1, sa2, offsetA, WORK, 1, itauq, WORK, 1, iwork);
             irwork = ie + M5;
             info = base_default22("upper", M5, N, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, VT, svt1, svt2, offsetVT, A, sa1, sa2, offsetA, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           }
@@ -13358,36 +12602,36 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
             }
             itau = iu + ldwrku * M5;
             iwork = itau + M5;
-            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, M5, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
-            base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + ldwrku);
-            base_default56(M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, M5, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
+            base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + ldwrku);
+            base_default54(M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + M5;
             iwork = itaup + M5;
-            base_default39(M5, M5, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default44("lower", M5, M5, WORK, 1, ldwrku, iu, U, su1, su2, offsetU);
-            base_default57("apply-P", M5, M5, M5, WORK, 1, ldwrku, iu, WORK, 1, itaup, WORK, 1, iwork);
-            base_default57("apply-Q", M5, M5, M5, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
+            base_default37(M5, M5, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default42("lower", M5, M5, WORK, 1, ldwrku, iu, U, su1, su2, offsetU);
+            base_default55("apply-P", M5, M5, M5, WORK, 1, ldwrku, iu, WORK, 1, itaup, WORK, 1, iwork);
+            base_default55("apply-Q", M5, M5, M5, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
             irwork = ie + M5;
             info = base_default22("upper", M5, M5, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, ldwrku, iu, U, su1, su2, offsetU, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
-            base_default37("no-transpose", "no-transpose", M5, N, M5, CONE, WORK, 1, ldwrku, iu, A, sa1, sa2, offsetA, CZERO, VT, svt1, svt2, offsetVT);
+            base_default35("no-transpose", "no-transpose", M5, N, M5, CONE, WORK, 1, ldwrku, iu, A, sa1, sa2, offsetA, CZERO, VT, svt1, svt2, offsetVT);
           } else {
             itau = 0;
             iwork = itau + M5;
-            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
-            base_default56(M5, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, M5, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-            base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, U, su1, su2, offsetU + su2);
+            base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+            base_default54(M5, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, M5, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+            base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, U, su1, su2, offsetU + su2);
             ie = 0;
             itauq = itau;
             itaup = itauq + M5;
             iwork = itaup + M5;
-            base_default39(M5, M5, U, su1, su2, offsetU, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default62("apply-P", "left", "conjugate-transpose", M5, N, M5, U, su1, su2, offsetU, WORK, 1, itaup, VT, svt1, svt2, offsetVT, WORK, 1, iwork);
-            base_default57("apply-Q", M5, M5, M5, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
+            base_default37(M5, M5, U, su1, su2, offsetU, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default60("apply-P", "left", "conjugate-transpose", M5, N, M5, U, su1, su2, offsetU, WORK, 1, itaup, VT, svt1, svt2, offsetVT, WORK, 1, iwork);
+            base_default55("apply-Q", M5, M5, M5, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
             irwork = ie + M5;
             info = base_default22("upper", M5, N, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, VT, svt1, svt2, offsetVT, U, su1, su2, offsetU, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           }
@@ -13403,34 +12647,34 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
             }
             itau = ir + ldwrkr * M5;
             iwork = itau + M5;
-            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
-            base_default44("lower", M5, M5, A, sa1, sa2, offsetA, WORK, 1, ldwrkr, ir);
-            base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, WORK, 1, ldwrkr, ir + ldwrkr);
-            base_default56(N, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
+            base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+            base_default42("lower", M5, M5, A, sa1, sa2, offsetA, WORK, 1, ldwrkr, ir);
+            base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, WORK, 1, ldwrkr, ir + ldwrkr);
+            base_default54(N, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + M5;
             iwork = itaup + M5;
-            base_default39(M5, M5, WORK, 1, ldwrkr, ir, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default57("apply-P", M5, M5, M5, WORK, 1, ldwrkr, ir, WORK, 1, itaup, WORK, 1, iwork);
+            base_default37(M5, M5, WORK, 1, ldwrkr, ir, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default55("apply-P", M5, M5, M5, WORK, 1, ldwrkr, ir, WORK, 1, itaup, WORK, 1, iwork);
             irwork = ie + M5;
             info = base_default22("upper", M5, M5, 0, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, ldwrkr, ir, CDUM, 1, 1, 0, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
-            base_default37("no-transpose", "no-transpose", M5, N, M5, CONE, WORK, 1, ldwrkr, ir, VT, svt1, svt2, offsetVT, CZERO, A, sa1, sa2, offsetA);
-            base_default44("all", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+            base_default35("no-transpose", "no-transpose", M5, N, M5, CONE, WORK, 1, ldwrkr, ir, VT, svt1, svt2, offsetVT, CZERO, A, sa1, sa2, offsetA);
+            base_default42("all", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
           } else {
             itau = 0;
             iwork = itau + M5;
-            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
-            base_default56(N, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
+            base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+            base_default54(N, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + M5;
             iwork = itaup + M5;
-            base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa2);
-            base_default39(M5, M5, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default62("apply-P", "left", "conjugate-transpose", M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itaup, VT, svt1, svt2, offsetVT, WORK, 1, iwork);
+            base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa2);
+            base_default37(M5, M5, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default60("apply-P", "left", "conjugate-transpose", M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itaup, VT, svt1, svt2, offsetVT, WORK, 1, iwork);
             irwork = ie + M5;
             info = base_default22("upper", M5, N, 0, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, VT, svt1, svt2, offsetVT, CDUM, 1, 1, 0, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           }
@@ -13452,38 +12696,38 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
             }
             itau = ir + ldwrkr * M5;
             iwork = itau + M5;
-            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
-            base_default56(N, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, M5, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
-            base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + ldwrku);
+            base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+            base_default54(N, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, M5, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
+            base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + ldwrku);
             ie = 0;
             itauq = itau;
             itaup = itauq + M5;
             iwork = itaup + M5;
-            base_default39(M5, M5, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default44("lower", M5, M5, WORK, 1, ldwrku, iu, WORK, 1, ldwrkr, ir);
-            base_default57("apply-P", M5, M5, M5, WORK, 1, ldwrku, iu, WORK, 1, itaup, WORK, 1, iwork);
-            base_default57("apply-Q", M5, M5, M5, WORK, 1, ldwrkr, ir, WORK, 1, itauq, WORK, 1, iwork);
+            base_default37(M5, M5, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default42("lower", M5, M5, WORK, 1, ldwrku, iu, WORK, 1, ldwrkr, ir);
+            base_default55("apply-P", M5, M5, M5, WORK, 1, ldwrku, iu, WORK, 1, itaup, WORK, 1, iwork);
+            base_default55("apply-Q", M5, M5, M5, WORK, 1, ldwrkr, ir, WORK, 1, itauq, WORK, 1, iwork);
             irwork = ie + M5;
             info = base_default22("upper", M5, M5, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, ldwrku, iu, WORK, 1, ldwrkr, ir, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
-            base_default37("no-transpose", "no-transpose", M5, N, M5, CONE, WORK, 1, ldwrku, iu, VT, svt1, svt2, offsetVT, CZERO, A, sa1, sa2, offsetA);
-            base_default44("all", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
-            base_default44("all", M5, M5, WORK, 1, ldwrkr, ir, A, sa1, sa2, offsetA);
+            base_default35("no-transpose", "no-transpose", M5, N, M5, CONE, WORK, 1, ldwrku, iu, VT, svt1, svt2, offsetVT, CZERO, A, sa1, sa2, offsetA);
+            base_default42("all", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+            base_default42("all", M5, M5, WORK, 1, ldwrkr, ir, A, sa1, sa2, offsetA);
           } else {
             itau = 0;
             iwork = itau + M5;
-            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
-            base_default56(N, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
+            base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+            base_default54(N, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
             ie = 0;
             itauq = itau;
             itaup = itauq + M5;
             iwork = itaup + M5;
-            base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa2);
-            base_default39(M5, M5, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default62("apply-P", "left", "conjugate-transpose", M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itaup, VT, svt1, svt2, offsetVT, WORK, 1, iwork);
-            base_default57("apply-Q", M5, M5, M5, A, sa1, sa2, offsetA, WORK, 1, itauq, WORK, 1, iwork);
+            base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, A, sa1, sa2, offsetA + sa2);
+            base_default37(M5, M5, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default60("apply-P", "left", "conjugate-transpose", M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itaup, VT, svt1, svt2, offsetVT, WORK, 1, iwork);
+            base_default55("apply-Q", M5, M5, M5, A, sa1, sa2, offsetA, WORK, 1, itauq, WORK, 1, iwork);
             irwork = ie + M5;
             info = base_default22("upper", M5, N, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, VT, svt1, svt2, offsetVT, A, sa1, sa2, offsetA, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           }
@@ -13497,38 +12741,38 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
             }
             itau = iu + ldwrku * M5;
             iwork = itau + M5;
-            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
-            base_default56(N, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, M5, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
-            base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + ldwrku);
+            base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+            base_default54(N, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, M5, A, sa1, sa2, offsetA, WORK, 1, ldwrku, iu);
+            base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, WORK, 1, ldwrku, iu + ldwrku);
             ie = 0;
             itauq = itau;
             itaup = itauq + M5;
             iwork = itaup + M5;
-            base_default39(M5, M5, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default44("lower", M5, M5, WORK, 1, ldwrku, iu, U, su1, su2, offsetU);
-            base_default57("apply-P", M5, M5, M5, WORK, 1, ldwrku, iu, WORK, 1, itaup, WORK, 1, iwork);
-            base_default57("apply-Q", M5, M5, M5, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
+            base_default37(M5, M5, WORK, 1, ldwrku, iu, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default42("lower", M5, M5, WORK, 1, ldwrku, iu, U, su1, su2, offsetU);
+            base_default55("apply-P", M5, M5, M5, WORK, 1, ldwrku, iu, WORK, 1, itaup, WORK, 1, iwork);
+            base_default55("apply-Q", M5, M5, M5, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
             irwork = ie + M5;
             info = base_default22("upper", M5, M5, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, ldwrku, iu, U, su1, su2, offsetU, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
-            base_default37("no-transpose", "no-transpose", M5, N, M5, CONE, WORK, 1, ldwrku, iu, VT, svt1, svt2, offsetVT, CZERO, A, sa1, sa2, offsetA);
-            base_default44("all", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+            base_default35("no-transpose", "no-transpose", M5, N, M5, CONE, WORK, 1, ldwrku, iu, VT, svt1, svt2, offsetVT, CZERO, A, sa1, sa2, offsetA);
+            base_default42("all", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
           } else {
             itau = 0;
             iwork = itau + M5;
-            base_default46(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
-            base_default56(N, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
-            base_default44("lower", M5, M5, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-            base_default52("upper", M5 - 1, M5 - 1, CZERO, CZERO, U, su1, su2, offsetU + su2);
+            base_default44(M5, N, A, sa1, sa2, offsetA, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+            base_default54(N, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itau, WORK, 1, iwork);
+            base_default42("lower", M5, M5, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+            base_default50("upper", M5 - 1, M5 - 1, CZERO, CZERO, U, su1, su2, offsetU + su2);
             ie = 0;
             itauq = itau;
             itaup = itauq + M5;
             iwork = itaup + M5;
-            base_default39(M5, M5, U, su1, su2, offsetU, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
-            base_default62("apply-P", "left", "conjugate-transpose", M5, N, M5, U, su1, su2, offsetU, WORK, 1, itaup, VT, svt1, svt2, offsetVT, WORK, 1, iwork);
-            base_default57("apply-Q", M5, M5, M5, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
+            base_default37(M5, M5, U, su1, su2, offsetU, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+            base_default60("apply-P", "left", "conjugate-transpose", M5, N, M5, U, su1, su2, offsetU, WORK, 1, itaup, VT, svt1, svt2, offsetVT, WORK, 1, iwork);
+            base_default55("apply-Q", M5, M5, M5, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
             irwork = ie + M5;
             info = base_default22("upper", M5, N, M5, 0, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, VT, svt1, svt2, offsetVT, U, su1, su2, offsetU, CDUM, 1, 1, 0, RWORK, strideRWork, offsetRWork + irwork * strideRWork);
           }
@@ -13539,26 +12783,26 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
       itauq = 0;
       itaup = itauq + M5;
       iwork = itaup + M5;
-      base_default39(M5, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
+      base_default37(M5, N, A, sa1, sa2, offsetA, s, strideS, offsetS, RWORK, strideRWork, offsetRWork + ie * strideRWork, WORK, 1, itauq, WORK, 1, itaup, WORK, 1, iwork);
       if (wntuas) {
-        base_default44("lower", M5, M5, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
-        base_default57("apply-Q", M5, M5, N, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
+        base_default42("lower", M5, M5, A, sa1, sa2, offsetA, U, su1, su2, offsetU);
+        base_default55("apply-Q", M5, M5, N, U, su1, su2, offsetU, WORK, 1, itauq, WORK, 1, iwork);
       }
       if (wntvas) {
-        base_default44("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
+        base_default42("upper", M5, N, A, sa1, sa2, offsetA, VT, svt1, svt2, offsetVT);
         if (wntva) {
           nrvt = N;
         }
         if (wntvs) {
           nrvt = M5;
         }
-        base_default57("apply-P", nrvt, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
+        base_default55("apply-P", nrvt, N, M5, VT, svt1, svt2, offsetVT, WORK, 1, itaup, WORK, 1, iwork);
       }
       if (wntuo) {
-        base_default57("apply-Q", M5, M5, N, A, sa1, sa2, offsetA, WORK, 1, itauq, WORK, 1, iwork);
+        base_default55("apply-Q", M5, M5, N, A, sa1, sa2, offsetA, WORK, 1, itauq, WORK, 1, iwork);
       }
       if (wntvo) {
-        base_default57("apply-P", M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itaup, WORK, 1, iwork);
+        base_default55("apply-P", M5, N, M5, A, sa1, sa2, offsetA, WORK, 1, itaup, WORK, 1, iwork);
       }
       irwork = ie + M5;
       if (wntuas || wntuo) {
@@ -13598,9 +12842,9 @@ function zgesvd(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, 
   }
   return info;
 }
-var base_default63 = zgesvd;
+var base_default61 = zgesvd;
 
-// lib/lapack/zgesvd/lib/strided.js
+// ../../../../blahpack/lib/lapack/zgesvd/lib/strided.js
 function zgesvd2(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, offsetS, U, strideU1, strideU2, offsetU, VT, strideVT1, strideVT2, offsetVT, WORK, strideWork, offsetWork, RWORK, strideRWork, offsetRWork) {
   if (jobu !== "all-columns" && jobu !== "none" && jobu !== "overwrite" && jobu !== "economy") {
     throw new TypeError(format('invalid argument. First argument must be one of the following: "all-columns", "none", "overwrite", "economy". Value: `%s`.', jobu));
@@ -13631,14 +12875,14 @@ function zgesvd2(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS,
   if (!RWORK || RWORK.length - offsetRWork < minRWork) {
     throw new RangeError(format("invalid argument. RWORK array must have at least %d elements from offset %d. Provided length: %d.", minRWork, offsetRWork, RWORK ? RWORK.length : 0));
   }
-  return base_default63(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, offsetS, U, strideU1, strideU2, offsetU, VT, strideVT1, strideVT2, offsetVT, WORK, strideWork, offsetWork, RWORK, strideRWork, offsetRWork);
+  return base_default61(jobu, jobvt, M5, N, A, strideA1, strideA2, offsetA, s, strideS, offsetS, U, strideU1, strideU2, offsetU, VT, strideVT1, strideVT2, offsetVT, WORK, strideWork, offsetWork, RWORK, strideRWork, offsetRWork);
 }
 var strided_default = zgesvd2;
 
-// lib/lapack/zggev/lib/base.js
-var import_lib23 = __toESM(require_lib38(), 1);
+// ../../../../blahpack/lib/lapack/zggev/lib/base.js
+var import_lib25 = __toESM(require_lib38(), 1);
 
-// lib/blas/ddot/lib/base.js
+// ../../../../blahpack/lib/blas/ddot/lib/base.js
 var M2 = 5;
 function ddot(N, x, strideX, offsetX, y, strideY, offsetY) {
   let dtemp, ix, iy, m, i;
@@ -13674,9 +12918,9 @@ function ddot(N, x, strideX, offsetX, y, strideY, offsetY) {
   }
   return dtemp;
 }
-var base_default64 = ddot;
+var base_default62 = ddot;
 
-// lib/blas/daxpy/lib/base.js
+// ../../../../blahpack/lib/blas/daxpy/lib/base.js
 var M3 = 4;
 function daxpy(N, alpha, x, strideX, offsetX, y, strideY, offsetY) {
   let ix, iy, m, i;
@@ -13717,9 +12961,9 @@ function daxpy(N, alpha, x, strideX, offsetX, y, strideY, offsetY) {
   }
   return y;
 }
-var base_default65 = daxpy;
+var base_default63 = daxpy;
 
-// lib/blas/dscal/lib/base.js
+// ../../../../blahpack/lib/blas/dscal/lib/base.js
 var M4 = 5;
 function dscal(N, alpha, x, strideX, offsetX) {
   let ix, m, i;
@@ -13754,12 +12998,12 @@ function dscal(N, alpha, x, strideX, offsetX) {
   }
   return x;
 }
-var base_default66 = dscal;
+var base_default64 = dscal;
 
-// lib/blas/izamax/lib/base.js
+// ../../../../blahpack/lib/blas/izamax/lib/base.js
 function izamax(N, x, strideX, offsetX) {
   let dmax, imax, val, ix, i;
-  if (N < 1) {
+  if (N < 1 || strideX <= 0) {
     return -1;
   }
   if (N === 1) {
@@ -13781,11 +13025,11 @@ function izamax(N, x, strideX, offsetX) {
   }
   return imax;
 }
-var base_default67 = izamax;
+var base_default65 = izamax;
 
-// lib/lapack/zggbal/lib/base.js
+// ../../../../blahpack/lib/lapack/zggbal/lib/base.js
 var ZERO7 = 0;
-var HALF5 = 0.5;
+var HALF4 = 0.5;
 var ONE9 = 1;
 var THREE = 3;
 var SCLFAC = 10;
@@ -13795,7 +13039,7 @@ function cabs1(arr, idx) {
 function czero(arr, idx) {
   return arr[idx] === 0 && arr[idx + 1] === 0;
 }
-function cabs(arr, idx) {
+function cabs3(arr, idx) {
   const re = arr[idx];
   const im = arr[idx + 1];
   return hypot(re, im);
@@ -14028,12 +13272,12 @@ function zggbal(job, N, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, o
     }
     coef = ONE9 / (2 * nr);
     coef2 = coef * coef;
-    coef5 = HALF5 * coef2;
+    coef5 = HALF4 * coef2;
     nrp2 = nr + 2;
     beta = ZERO7;
     it = 1;
     while (true) {
-      gamma = base_default64(nr, WORK, sW, oW + (ilo[0] - 1 + 4 * N) * sW, WORK, sW, oW + (ilo[0] - 1 + 4 * N) * sW) + base_default64(nr, WORK, sW, oW + (ilo[0] - 1 + 5 * N) * sW, WORK, sW, oW + (ilo[0] - 1 + 5 * N) * sW);
+      gamma = base_default62(nr, WORK, sW, oW + (ilo[0] - 1 + 4 * N) * sW, WORK, sW, oW + (ilo[0] - 1 + 4 * N) * sW) + base_default62(nr, WORK, sW, oW + (ilo[0] - 1 + 5 * N) * sW, WORK, sW, oW + (ilo[0] - 1 + 5 * N) * sW);
       ew = ZERO7;
       ewc = ZERO7;
       for (i = ilo[0] - 1; i < ihi[0]; i++) {
@@ -14049,10 +13293,10 @@ function zggbal(job, N, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, o
       }
       t = coef5 * (ewc - THREE * ew);
       tc = coef5 * (ew - THREE * ewc);
-      base_default66(nr, beta, WORK, sW, oW + (ilo[0] - 1) * sW);
-      base_default66(nr, beta, WORK, sW, oW + (ilo[0] - 1 + N) * sW);
-      base_default65(nr, coef, WORK, sW, oW + (ilo[0] - 1 + 4 * N) * sW, WORK, sW, oW + (ilo[0] - 1 + N) * sW);
-      base_default65(nr, coef, WORK, sW, oW + (ilo[0] - 1 + 5 * N) * sW, WORK, sW, oW + (ilo[0] - 1) * sW);
+      base_default64(nr, beta, WORK, sW, oW + (ilo[0] - 1) * sW);
+      base_default64(nr, beta, WORK, sW, oW + (ilo[0] - 1 + N) * sW);
+      base_default63(nr, coef, WORK, sW, oW + (ilo[0] - 1 + 4 * N) * sW, WORK, sW, oW + (ilo[0] - 1 + N) * sW);
+      base_default63(nr, coef, WORK, sW, oW + (ilo[0] - 1 + 5 * N) * sW, WORK, sW, oW + (ilo[0] - 1) * sW);
       for (i = ilo[0] - 1; i < ihi[0]; i++) {
         WORK[oW + i * sW] += tc;
         WORK[oW + (i + N) * sW] += t;
@@ -14091,7 +13335,7 @@ function zggbal(job, N, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, o
         }
         WORK[oW + (j + 3 * N) * sW] = kount * WORK[oW + j * sW] + sum;
       }
-      sum = base_default64(nr, WORK, sW, oW + (ilo[0] - 1 + N) * sW, WORK, sW, oW + (ilo[0] - 1 + 2 * N) * sW) + base_default64(nr, WORK, sW, oW + (ilo[0] - 1) * sW, WORK, sW, oW + (ilo[0] - 1 + 3 * N) * sW);
+      sum = base_default62(nr, WORK, sW, oW + (ilo[0] - 1 + N) * sW, WORK, sW, oW + (ilo[0] - 1 + 2 * N) * sW) + base_default62(nr, WORK, sW, oW + (ilo[0] - 1) * sW, WORK, sW, oW + (ilo[0] - 1 + 3 * N) * sW);
       alpha = gamma / sum;
       cmax = ZERO7;
       for (i = ilo[0] - 1; i < ihi[0]; i++) {
@@ -14106,11 +13350,11 @@ function zggbal(job, N, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, o
         }
         RSCALE[oR + i * sR] += cor;
       }
-      if (cmax < HALF5) {
+      if (cmax < HALF4) {
         break;
       }
-      base_default65(nr, -alpha, WORK, sW, oW + (ilo[0] - 1 + 2 * N) * sW, WORK, sW, oW + (ilo[0] - 1 + 4 * N) * sW);
-      base_default65(nr, -alpha, WORK, sW, oW + (ilo[0] - 1 + 3 * N) * sW, WORK, sW, oW + (ilo[0] - 1 + 5 * N) * sW);
+      base_default63(nr, -alpha, WORK, sW, oW + (ilo[0] - 1 + 2 * N) * sW, WORK, sW, oW + (ilo[0] - 1 + 4 * N) * sW);
+      base_default63(nr, -alpha, WORK, sW, oW + (ilo[0] - 1 + 3 * N) * sW, WORK, sW, oW + (ilo[0] - 1 + 5 * N) * sW);
       pgamma = gamma;
       it += 1;
       if (it > nrp2) {
@@ -14122,20 +13366,20 @@ function zggbal(job, N, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, o
     lsfmin = Math.trunc(Math.log10(sfmin) / basl + ONE9);
     lsfmax = Math.trunc(Math.log10(sfmax) / basl);
     for (i = ilo[0] - 1; i < ihi[0]; i++) {
-      irab = base_default67(N - ilo[0] + 1, A, strideA2, offsetA + i * strideA1 + (ilo[0] - 1) * strideA2);
-      rab = cabs(Av, oA + i * sA1 + (irab + ilo[0] - 1) * sA2);
-      irab = base_default67(N - ilo[0] + 1, B, strideB2, offsetB + i * strideB1 + (ilo[0] - 1) * strideB2);
-      rab = Math.max(rab, cabs(Bv, oB + i * sB1 + (irab + ilo[0] - 1) * sB2));
+      irab = base_default65(N - ilo[0] + 1, A, strideA2, offsetA + i * strideA1 + (ilo[0] - 1) * strideA2);
+      rab = cabs3(Av, oA + i * sA1 + (irab + ilo[0] - 1) * sA2);
+      irab = base_default65(N - ilo[0] + 1, B, strideB2, offsetB + i * strideB1 + (ilo[0] - 1) * strideB2);
+      rab = Math.max(rab, cabs3(Bv, oB + i * sB1 + (irab + ilo[0] - 1) * sB2));
       lrab = Math.trunc(Math.log10(rab + sfmin) / basl + ONE9);
-      ir = Math.trunc(LSCALE[oL + i * sL] + copysign(HALF5, LSCALE[oL + i * sL]));
+      ir = Math.trunc(LSCALE[oL + i * sL] + Math.sign(LSCALE[oL + i * sL]) * HALF4);
       ir = Math.min(Math.max(ir, lsfmin), lsfmax, lsfmax - lrab);
       LSCALE[oL + i * sL] = Math.pow(SCLFAC, ir);
-      icab = base_default67(ihi[0], A, strideA1, offsetA + i * strideA2);
-      cab = cabs(Av, oA + icab * sA1 + i * sA2);
-      icab = base_default67(ihi[0], B, strideB1, offsetB + i * strideB2);
-      cab = Math.max(cab, cabs(Bv, oB + icab * sB1 + i * sB2));
+      icab = base_default65(ihi[0], A, strideA1, offsetA + i * strideA2);
+      cab = cabs3(Av, oA + icab * sA1 + i * sA2);
+      icab = base_default65(ihi[0], B, strideB1, offsetB + i * strideB2);
+      cab = Math.max(cab, cabs3(Bv, oB + icab * sB1 + i * sB2));
       lcab = Math.trunc(Math.log10(cab + sfmin) / basl + ONE9);
-      jc = Math.trunc(RSCALE[oR + i * sR] + copysign(HALF5, RSCALE[oR + i * sR]));
+      jc = Math.trunc(RSCALE[oR + i * sR] + Math.sign(RSCALE[oR + i * sR]) * HALF4);
       jc = Math.min(Math.max(jc, lsfmin), lsfmax, lsfmax - lcab);
       RSCALE[oR + i * sR] = Math.pow(SCLFAC, jc);
     }
@@ -14154,13 +13398,13 @@ function zggbal(job, N, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, o
     };
   }
 }
-var base_default68 = zggbal;
+var base_default66 = zggbal;
 
-// lib/lapack/zgghrd/lib/base.js
-var import_lib16 = __toESM(require_lib60(), 1);
-var import_lib17 = __toESM(require_lib38(), 1);
+// ../../../../blahpack/lib/lapack/zgghrd/lib/base.js
+var import_lib19 = __toESM(require_lib60(), 1);
+var import_lib20 = __toESM(require_lib38(), 1);
 
-// lib/lapack/zlartg/lib/base.js
+// ../../../../blahpack/lib/lapack/zlartg/lib/base.js
 var SAFMIN2 = 22250738585072014e-324;
 var SAFMAX2 = 449423283715579e293;
 var RTMIN2 = Math.sqrt(SAFMIN2);
@@ -14171,7 +13415,7 @@ function abssq(re, im) {
 }
 function zlartg(f, offsetF, g, offsetG, c, offsetC, s, offsetS, r, offsetR) {
   let fsr, fsi, gsr, gsi, f2, g1, g2, h2, sr, si, rr, ri, t0, t1, t2, cc, d;
-  let u, v, w, ngsi;
+  let u, v, w;
   const Fv = reinterpret(f, 0);
   const oF = offsetF * 2;
   const Gv = reinterpret(g, 0);
@@ -14184,7 +13428,6 @@ function zlartg(f, offsetF, g, offsetG, c, offsetC, s, offsetS, r, offsetR) {
   const fi = Fv[oF + 1];
   const gr = Gv[oG];
   const gi = Gv[oG + 1];
-  const ngi = -gi;
   if (gr === 0 && gi === 0) {
     c[offsetC] = 1;
     Sv[oS] = 0;
@@ -14199,31 +13442,31 @@ function zlartg(f, offsetF, g, offsetG, c, offsetC, s, offsetS, r, offsetR) {
       d = Math.abs(gi);
       rr = d;
       ri = 0;
-      sr = mixed_default.rdivRe(gr, -gi, d);
-      si = mixed_default.rdivIm(gr, -gi, d);
+      sr = gr / d;
+      si = -(gi / d);
     } else if (gi === 0) {
       d = Math.abs(gr);
       rr = d;
       ri = 0;
-      sr = mixed_default.rdivRe(gr, -gi, d);
-      si = mixed_default.rdivIm(gr, -gi, d);
+      sr = gr / d;
+      si = -(gi / d);
     } else {
       g1 = Math.max(Math.abs(gr), Math.abs(gi));
       if (g1 > RTMIN2 && g1 < RTMAX_HALF) {
         g2 = abssq(gr, gi);
         d = Math.sqrt(g2);
-        sr = mixed_default.rdivRe(gr, -gi, d);
-        si = mixed_default.rdivIm(gr, -gi, d);
+        sr = gr / d;
+        si = -(gi / d);
         rr = d;
         ri = 0;
       } else {
         u = Math.min(SAFMAX2, Math.max(SAFMIN2, g1));
-        gsr = mixed_default.rdivRe(gr, gi, u);
-        gsi = mixed_default.rdivIm(gr, gi, u);
+        gsr = gr / u;
+        gsi = gi / u;
         g2 = abssq(gsr, gsi);
         d = Math.sqrt(g2);
-        sr = mixed_default.rdivRe(gsr, -gsi, d);
-        si = mixed_default.rdivIm(gsr, -gsi, d);
+        sr = gsr / d;
+        si = -(gsi / d);
         rr = d * u;
         ri = 0;
       }
@@ -14243,92 +13486,90 @@ function zlartg(f, offsetF, g, offsetG, c, offsetC, s, offsetS, r, offsetR) {
     h2 = f2 + g2;
     if (f2 >= h2 * SAFMIN2) {
       cc = Math.sqrt(f2 / h2);
-      rr = mixed_default.rdivRe(fr, fi, cc);
-      ri = mixed_default.rdivIm(fr, fi, cc);
+      rr = fr / cc;
+      ri = fi / cc;
       if (f2 > RTMIN2 && h2 < RTMAX_QTR * 2) {
         t0 = Math.sqrt(f2 * h2);
-        t1 = mixed_default.rdivRe(fr, fi, t0);
-        t2 = mixed_default.rdivIm(fr, fi, t0);
-        sr = gr * t1 - ngi * t2;
-        si = gr * t2 + ngi * t1;
+        t1 = fr / t0;
+        t2 = fi / t0;
+        sr = gr * t1 + gi * t2;
+        si = gr * t2 - gi * t1;
       } else {
-        t0 = mixed_default.rdivRe(rr, ri, h2);
-        t1 = mixed_default.rdivIm(rr, ri, h2);
-        sr = gr * t0 - ngi * t1;
-        si = gr * t1 + ngi * t0;
+        t0 = rr / h2;
+        t1 = ri / h2;
+        sr = gr * t0 + gi * t1;
+        si = gr * t1 - gi * t0;
       }
     } else {
       d = Math.sqrt(f2 * h2);
       cc = f2 / d;
       if (cc >= SAFMIN2) {
-        rr = mixed_default.rdivRe(fr, fi, cc);
-        ri = mixed_default.rdivIm(fr, fi, cc);
+        rr = fr / cc;
+        ri = fi / cc;
       } else {
         t0 = h2 / d;
-        rr = mixed_default.rmulRe(t0, fr, fi);
-        ri = mixed_default.rmulIm(t0, fr, fi);
+        rr = fr * t0;
+        ri = fi * t0;
       }
-      t0 = mixed_default.rdivRe(fr, fi, d);
-      t1 = mixed_default.rdivIm(fr, fi, d);
-      sr = gr * t0 - ngi * t1;
-      si = gr * t1 + ngi * t0;
+      t0 = fr / d;
+      t1 = fi / d;
+      sr = gr * t0 + gi * t1;
+      si = gr * t1 - gi * t0;
     }
   } else {
     u = Math.min(SAFMAX2, Math.max(SAFMIN2, f1, g1));
-    gsr = mixed_default.rdivRe(gr, gi, u);
-    gsi = mixed_default.rdivIm(gr, gi, u);
-    ngsi = -gsi;
+    gsr = gr / u;
+    gsi = gi / u;
     g2 = abssq(gsr, gsi);
     if (f1 / u < RTMIN2) {
       v = Math.min(SAFMAX2, Math.max(SAFMIN2, f1));
       w = v / u;
-      fsr = mixed_default.rdivRe(fr, fi, v);
-      fsi = mixed_default.rdivIm(fr, fi, v);
+      fsr = fr / v;
+      fsi = fi / v;
       f2 = abssq(fsr, fsi);
       h2 = f2 * (w * w) + g2;
     } else {
       w = 1;
-      fsr = mixed_default.rdivRe(fr, fi, u);
-      fsi = mixed_default.rdivIm(fr, fi, u);
+      fsr = fr / u;
+      fsi = fi / u;
       f2 = abssq(fsr, fsi);
       h2 = f2 + g2;
     }
     if (f2 >= h2 * SAFMIN2) {
       cc = Math.sqrt(f2 / h2);
-      rr = mixed_default.rdivRe(fsr, fsi, cc);
-      ri = mixed_default.rdivIm(fsr, fsi, cc);
+      rr = fsr / cc;
+      ri = fsi / cc;
       if (f2 > RTMIN2 && h2 < RTMAX_QTR * 2) {
         t0 = Math.sqrt(f2 * h2);
-        t1 = mixed_default.rdivRe(fsr, fsi, t0);
-        t2 = mixed_default.rdivIm(fsr, fsi, t0);
-        sr = gsr * t1 - ngsi * t2;
-        si = gsr * t2 + ngsi * t1;
+        t1 = fsr / t0;
+        t2 = fsi / t0;
+        sr = gsr * t1 + gsi * t2;
+        si = gsr * t2 - gsi * t1;
       } else {
-        t0 = mixed_default.rdivRe(rr, ri, h2);
-        t1 = mixed_default.rdivIm(rr, ri, h2);
-        sr = gsr * t0 - ngsi * t1;
-        si = gsr * t1 + ngsi * t0;
+        t0 = rr / h2;
+        t1 = ri / h2;
+        sr = gsr * t0 + gsi * t1;
+        si = gsr * t1 - gsi * t0;
       }
     } else {
       d = Math.sqrt(f2 * h2);
       cc = f2 / d;
       if (cc >= SAFMIN2) {
-        rr = mixed_default.rdivRe(fsr, fsi, cc);
-        ri = mixed_default.rdivIm(fsr, fsi, cc);
+        rr = fsr / cc;
+        ri = fsi / cc;
       } else {
         t0 = h2 / d;
-        rr = mixed_default.rmulRe(t0, fsr, fsi);
-        ri = mixed_default.rmulIm(t0, fsr, fsi);
+        rr = fsr * t0;
+        ri = fsi * t0;
       }
-      t0 = mixed_default.rdivRe(fsr, fsi, d);
-      t1 = mixed_default.rdivIm(fsr, fsi, d);
-      sr = gsr * t0 - ngsi * t1;
-      si = gsr * t1 + ngsi * t0;
+      t0 = fsr / d;
+      t1 = fsi / d;
+      sr = gsr * t0 + gsi * t1;
+      si = gsr * t1 - gsi * t0;
     }
     cc *= w;
-    t0 = rr;
-    rr = mixed_default.rmulRe(u, t0, ri);
-    ri = mixed_default.rmulIm(u, t0, ri);
+    rr *= u;
+    ri *= u;
   }
   c[offsetC] = cc;
   Sv[oS] = sr;
@@ -14336,9 +13577,9 @@ function zlartg(f, offsetF, g, offsetG, c, offsetC, s, offsetS, r, offsetR) {
   Rv[oR] = rr;
   Rv[oR + 1] = ri;
 }
-var base_default69 = zlartg;
+var base_default67 = zlartg;
 
-// lib/lapack/zrot/lib/base.js
+// ../../../../blahpack/lib/lapack/zrot/lib/base.js
 function zrot(N, x, strideX, offsetX, y, strideY, offsetY, c, s) {
   let stemp_r, stemp_i, cxr, cxi, cyr, cyi, ix, iy, i;
   if (N <= 0) {
@@ -14346,7 +13587,6 @@ function zrot(N, x, strideX, offsetX, y, strideY, offsetY, c, s) {
   }
   const sr = s[0];
   const si = s[1];
-  const nsi = -si;
   const cxv = reinterpret(x, 0);
   const cyv = y === x ? cxv : reinterpret(y, 0);
   const sx = strideX * 2;
@@ -14358,10 +13598,10 @@ function zrot(N, x, strideX, offsetX, y, strideY, offsetY, c, s) {
     cxi = cxv[ix + 1];
     cyr = cyv[iy];
     cyi = cyv[iy + 1];
-    stemp_r = mixed_default.rmulRe(c, cxr, cxi) + (sr * cyr - si * cyi);
-    stemp_i = mixed_default.rmulIm(c, cxr, cxi) + (sr * cyi + si * cyr);
-    cyv[iy] = mixed_default.rmulRe(c, cyr, cyi) - (sr * cxr - nsi * cxi);
-    cyv[iy + 1] = mixed_default.rmulIm(c, cyr, cyi) - (sr * cxi + nsi * cxr);
+    stemp_r = c * cxr + (sr * cyr - si * cyi);
+    stemp_i = c * cxi + (sr * cyi + si * cyr);
+    cyv[iy] = c * cyr - (sr * cxr + si * cxi);
+    cyv[iy + 1] = c * cyi - (-(si * cxr) + sr * cxi);
     cxv[ix] = stemp_r;
     cxv[ix + 1] = stemp_i;
     ix += sx;
@@ -14369,10 +13609,10 @@ function zrot(N, x, strideX, offsetX, y, strideY, offsetY, c, s) {
   }
   return y;
 }
-var base_default70 = zrot;
+var base_default68 = zrot;
 
-// lib/lapack/zgghrd/lib/base.js
-function zgghrd(compq, compz, N, ilo, ihi, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB, Q2, strideQ1, strideQ2, offsetQ, Z, strideZ1, strideZ2, offsetZ) {
+// ../../../../blahpack/lib/lapack/zgghrd/lib/base.js
+function zgghrd(compq, compz, N, ilo, ihi, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB, Q, strideQ1, strideQ2, offsetQ, Z, strideZ1, strideZ2, offsetZ) {
   let icompq, icompz, jcol, jrow, ilq, ilz, idx, sr, si, c;
   if (compq === "none") {
     ilq = false;
@@ -14415,13 +13655,13 @@ function zgghrd(compq, compz, N, ilo, ihi, A, strideA1, strideA2, offsetA, B, st
   const sb2 = strideB2 * 2;
   const oA = offsetA * 2;
   const oB = offsetB * 2;
-  const alpha = new import_lib17.default(0, 0);
-  const beta = new import_lib17.default(1, 0);
+  const alpha = new import_lib20.default(0, 0);
+  const beta = new import_lib20.default(1, 0);
   if (icompq === 3) {
-    base_default52("all", N, N, alpha, beta, Q2, strideQ1, strideQ2, offsetQ);
+    base_default50("all", N, N, alpha, beta, Q, strideQ1, strideQ2, offsetQ);
   }
   if (icompz === 3) {
-    base_default52("all", N, N, alpha, beta, Z, strideZ1, strideZ2, offsetZ);
+    base_default50("all", N, N, alpha, beta, Z, strideZ1, strideZ2, offsetZ);
   }
   if (N <= 1) {
     return 0;
@@ -14433,14 +13673,14 @@ function zgghrd(compq, compz, N, ilo, ihi, A, strideA1, strideA2, offsetA, B, st
       Bv[idx + 1] = 0;
     }
   }
-  const f = new import_lib16.default(1);
+  const f = new import_lib19.default(1);
   const fv = reinterpret(f, 0);
-  const g = new import_lib16.default(1);
+  const g = new import_lib19.default(1);
   const gv = reinterpret(g, 0);
   const cArr = new Float64Array(1);
-  const sArr = new import_lib16.default(1);
+  const sArr = new import_lib19.default(1);
   const sv = reinterpret(sArr, 0);
-  const rArr = new import_lib16.default(1);
+  const rArr = new import_lib19.default(1);
   const rv = reinterpret(rArr, 0);
   const s = new Float64Array(2);
   for (jcol = ilo - 1; jcol <= ihi - 3; jcol++) {
@@ -14451,7 +13691,7 @@ function zgghrd(compq, compz, N, ilo, ihi, A, strideA1, strideA2, offsetA, B, st
       idx = oA + jrow * sa1 + jcol * sa2;
       gv[0] = Av[idx];
       gv[1] = Av[idx + 1];
-      base_default69(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
+      base_default67(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
       c = cArr[0];
       sr = sv[0];
       si = sv[1];
@@ -14463,12 +13703,12 @@ function zgghrd(compq, compz, N, ilo, ihi, A, strideA1, strideA2, offsetA, B, st
       Av[idx + 1] = 0;
       s[0] = sr;
       s[1] = si;
-      base_default70(N - (jcol + 1), A, strideA2, offsetA + (jrow - 1) * strideA1 + (jcol + 1) * strideA2, A, strideA2, offsetA + jrow * strideA1 + (jcol + 1) * strideA2, c, s);
-      base_default70(N + 1 - jrow, B, strideB2, offsetB + (jrow - 1) * strideB1 + (jrow - 1) * strideB2, B, strideB2, offsetB + jrow * strideB1 + (jrow - 1) * strideB2, c, s);
+      base_default68(N - (jcol + 1), A, strideA2, offsetA + (jrow - 1) * strideA1 + (jcol + 1) * strideA2, A, strideA2, offsetA + jrow * strideA1 + (jcol + 1) * strideA2, c, s);
+      base_default68(N + 1 - jrow, B, strideB2, offsetB + (jrow - 1) * strideB1 + (jrow - 1) * strideB2, B, strideB2, offsetB + jrow * strideB1 + (jrow - 1) * strideB2, c, s);
       if (ilq) {
         s[0] = sr;
         s[1] = -si;
-        base_default70(N, Q2, strideQ1, offsetQ + (jrow - 1) * strideQ2, Q2, strideQ1, offsetQ + jrow * strideQ2, c, s);
+        base_default68(N, Q, strideQ1, offsetQ + (jrow - 1) * strideQ2, Q, strideQ1, offsetQ + jrow * strideQ2, c, s);
       }
       idx = oB + jrow * sb1 + jrow * sb2;
       fv[0] = Bv[idx];
@@ -14476,7 +13716,7 @@ function zgghrd(compq, compz, N, ilo, ihi, A, strideA1, strideA2, offsetA, B, st
       idx = oB + jrow * sb1 + (jrow - 1) * sb2;
       gv[0] = Bv[idx];
       gv[1] = Bv[idx + 1];
-      base_default69(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
+      base_default67(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
       c = cArr[0];
       sr = sv[0];
       si = sv[1];
@@ -14488,26 +13728,26 @@ function zgghrd(compq, compz, N, ilo, ihi, A, strideA1, strideA2, offsetA, B, st
       Bv[idx + 1] = 0;
       s[0] = sr;
       s[1] = si;
-      base_default70(ihi, A, strideA1, offsetA + jrow * strideA2, A, strideA1, offsetA + (jrow - 1) * strideA2, c, s);
-      base_default70(jrow, B, strideB1, offsetB + jrow * strideB2, B, strideB1, offsetB + (jrow - 1) * strideB2, c, s);
+      base_default68(ihi, A, strideA1, offsetA + jrow * strideA2, A, strideA1, offsetA + (jrow - 1) * strideA2, c, s);
+      base_default68(jrow, B, strideB1, offsetB + jrow * strideB2, B, strideB1, offsetB + (jrow - 1) * strideB2, c, s);
       if (ilz) {
-        base_default70(N, Z, strideZ1, offsetZ + jrow * strideZ2, Z, strideZ1, offsetZ + (jrow - 1) * strideZ2, c, s);
+        base_default68(N, Z, strideZ1, offsetZ + jrow * strideZ2, Z, strideZ1, offsetZ + (jrow - 1) * strideZ2, c, s);
       }
     }
   }
   return 0;
 }
-var base_default71 = zgghrd;
+var base_default69 = zgghrd;
 
-// lib/lapack/zhgeqz/lib/base.js
-var import_lib19 = __toESM(require_lib60(), 1);
-var import_lib20 = __toESM(require_lib38(), 1);
+// ../../../../blahpack/lib/lapack/zhgeqz/lib/base.js
+var import_lib21 = __toESM(require_lib60(), 1);
+var import_lib22 = __toESM(require_lib38(), 1);
 
-// lib/lapack/zlanhs/lib/base.js
+// ../../../../blahpack/lib/lapack/zlanhs/lib/base.js
 function zlanhs(norm, N, A, strideA1, strideA2, offsetA, WORK, strideWork, offsetWork) {
   const scaleOut = new Float64Array(1);
   const sumsq = new Float64Array(1);
-  let value, scale2, sum, lim, aij, wi, i, j;
+  let value, scale, sum, lim, aij, wi, i, j;
   const Av = reinterpret(A, 0);
   const sa1 = strideA1 * 2;
   const sa2 = strideA2 * 2;
@@ -14518,7 +13758,7 @@ function zlanhs(norm, N, A, strideA1, strideA2, offsetA, WORK, strideWork, offse
       lim = Math.min(N, j + 2);
       aij = oA + j * sa2;
       for (i = 0; i < lim; i++) {
-        sum = hypot(Av[aij], Av[aij + 1]);
+        sum = cmplx_default.absAt(Av, aij);
         if (value < sum || sum !== sum) {
           value = sum;
         }
@@ -14532,7 +13772,7 @@ function zlanhs(norm, N, A, strideA1, strideA2, offsetA, WORK, strideWork, offse
       lim = Math.min(N, j + 2);
       aij = oA + j * sa2;
       for (i = 0; i < lim; i++) {
-        sum += hypot(Av[aij], Av[aij + 1]);
+        sum += cmplx_default.absAt(Av, aij);
         aij += sa1;
       }
       if (value < sum || sum !== sum) {
@@ -14548,7 +13788,7 @@ function zlanhs(norm, N, A, strideA1, strideA2, offsetA, WORK, strideWork, offse
       aij = oA + j * sa2;
       wi = offsetWork;
       for (i = 0; i < lim; i++) {
-        WORK[wi] += hypot(Av[aij], Av[aij + 1]);
+        WORK[wi] += cmplx_default.absAt(Av, aij);
         aij += sa1;
         wi += strideWork;
       }
@@ -14561,186 +13801,122 @@ function zlanhs(norm, N, A, strideA1, strideA2, offsetA, WORK, strideWork, offse
       }
     }
   } else if (norm === "frobenius") {
-    scale2 = 0;
+    scale = 0;
     sum = 1;
     for (j = 0; j < N; j++) {
       lim = Math.min(N, j + 2);
-      scaleOut[0] = scale2;
+      scaleOut[0] = scale;
       sumsq[0] = sum;
-      base_default49(lim, A, strideA1, offsetA + j * strideA2, scaleOut, sumsq);
-      scale2 = scaleOut[0];
+      base_default47(lim, A, strideA1, offsetA + j * strideA2, scaleOut, sumsq);
+      scale = scaleOut[0];
       sum = sumsq[0];
     }
-    value = scale2 * Math.sqrt(sum);
+    value = scale * Math.sqrt(sum);
   } else {
     value = 0;
   }
   return value;
 }
-var base_default72 = zlanhs;
+var base_default70 = zlanhs;
 
-// lib/cmplx.js
-var import_lib18 = __toESM(require_lib38(), 1);
-var DIV_SCRATCH = new Float64Array(2);
-var SQRT_SMALL = 4909093465297727e-106;
-var SQRT_BIG = 3273390607896142e135;
-var SQRT_UP = 4149515568880993e165;
-var SQRT_DOWN = 2409919865102884e-196;
-var SQRT_UP_ROOT = 2037035976334486e75;
-var SQRT_DOWN_ROOT = 4909093465297727e-106;
-function cabsAt(arr, idx) {
-  return hypot(arr[idx], arr[idx + 1]);
-}
-function cabs2(z) {
-  return hypot(real(z), imag(z));
-}
-function cabs1At(arr, idx) {
-  return Math.abs(arr[idx]) + Math.abs(arr[idx + 1]);
-}
-function cmulAt(out, oi, a, ai, b, bi) {
-  const ar = a[ai];
-  const aim = a[ai + 1];
-  const br = b[bi];
-  const bim = b[bi + 1];
-  out[oi] = ar * br - aim * bim;
-  out[oi + 1] = ar * bim + aim * br;
-}
-function cdivTo(out, oo, ar, ai, br, bi) {
-  let r;
-  let d;
-  if (Math.abs(bi) <= Math.abs(br)) {
-    r = bi / br;
-    d = br + bi * r;
-    out[oo] = (ar + ai * r) / d;
-    out[oo + 1] = (ai - ar * r) / d;
-  } else {
-    r = br / bi;
-    d = bi + br * r;
-    out[oo] = (ar * r + ai) / d;
-    out[oo + 1] = (ai * r - ar) / d;
-  }
-  return out;
-}
-function cdivAt(out, oi, a, ai, b, bi) {
-  return cdivTo(out, oi, a[ai], a[ai + 1], b[bi], b[bi + 1]);
-}
-function csqrtStore(out, oo, re, im, t) {
-  const o = Math.abs(im) / (2 * t);
-  const negIm = im < 0 || im === 0 && 1 / im < 0;
-  if (re > 0 || re === 0 && 1 / re > 0) {
-    out[oo] = t;
-    out[oo + 1] = negIm ? -o : o;
-  } else {
-    out[oo] = o;
-    out[oo + 1] = negIm ? -t : t;
-  }
-  return out;
-}
-function csqrtSpecial(out, oo, re, im) {
-  const ax = Math.abs(re);
-  const ay = Math.abs(im);
-  const negIm = im < 0 || im === 0 && 1 / im < 0;
-  if (ay === Infinity) {
-    out[oo] = Infinity;
-    out[oo + 1] = im;
-    return out;
-  }
-  if (re !== re) {
-    out[oo] = NaN;
-    out[oo + 1] = NaN;
-    return out;
-  }
-  if (ax === Infinity) {
-    if (re > 0) {
-      out[oo] = Infinity;
-      out[oo + 1] = im === im ? negIm ? -0 : 0 : im;
-    } else {
-      out[oo] = im === im ? 0 : NaN;
-      out[oo + 1] = negIm ? -Infinity : Infinity;
+// ../../../../blahpack/lib/lapack/dladiv/lib/base.js
+var OUT = new Float64Array(2);
+var BS = 2;
+var HALF5 = 0.5;
+var TWO3 = 2;
+var OV = base_default("overflow");
+var UN = base_default("underflow");
+var EPS3 = base_default("epsilon");
+var BE = BS / (EPS3 * EPS3);
+var HALF_OV = HALF5 * OV;
+var SCALE_THRESH = UN * BS / EPS3;
+function dladiv2(a, b, c, d, r, t) {
+  let br;
+  if (r !== 0) {
+    br = b * r;
+    if (br !== 0) {
+      return (a + br) * t;
     }
-    return out;
+    return a * t + b * t * r;
   }
-  if (im !== im) {
-    out[oo] = NaN;
-    out[oo + 1] = NaN;
-    return out;
+  return (a + d * (b / c)) * t;
+}
+function dladiv1(a, b, c, d, out) {
+  const r = d / c;
+  const t = 1 / (c + d * r);
+  out[0] = dladiv2(a, b, c, d, r, t);
+  out[1] = dladiv2(b, -a, c, d, r, t);
+}
+function dladiv(a, b, c, d, p, q) {
+  let aa, bb, cc, dd, s;
+  aa = a;
+  bb = b;
+  cc = c;
+  dd = d;
+  const ab = Math.max(Math.abs(a), Math.abs(b));
+  const cd = Math.max(Math.abs(c), Math.abs(d));
+  s = 1;
+  if (ab >= HALF_OV) {
+    aa *= HALF5;
+    bb *= HALF5;
+    s *= TWO3;
   }
-  if (ax === 0 && ay === 0) {
-    out[oo] = 0;
-    out[oo + 1] = im;
-    return out;
+  if (cd >= HALF_OV) {
+    cc *= HALF5;
+    dd *= HALF5;
+    s *= HALF5;
   }
-  let k = SQRT_UP;
-  let kr = SQRT_DOWN_ROOT;
-  if (Math.max(ax, ay) > SQRT_BIG) {
-    k = SQRT_DOWN;
-    kr = SQRT_UP_ROOT;
+  if (ab <= SCALE_THRESH) {
+    aa *= BE;
+    bb *= BE;
+    s /= BE;
   }
-  const xs = re * k;
-  const ys = im * k;
-  return csqrtStore(out, oo, re, im, Math.sqrt((Math.abs(xs) + Math.sqrt(fmaSquare(xs, ys * ys))) * 0.5) * kr);
-}
-function csqrtTo(out, oo, re, im) {
-  const ax = Math.abs(re);
-  const m = Math.max(ax, Math.abs(im));
-  if (!(m >= SQRT_SMALL && m <= SQRT_BIG)) {
-    return csqrtSpecial(out, oo, re, im);
+  if (cd <= SCALE_THRESH) {
+    cc *= BE;
+    dd *= BE;
+    s *= BE;
   }
-  return csqrtStore(out, oo, re, im, Math.sqrt((ax + Math.sqrt(fmaSquare(re, im * im))) * 0.5));
+  if (Math.abs(dd) <= Math.abs(cc)) {
+    dladiv1(aa, bb, cc, dd, OUT);
+  } else {
+    dladiv1(bb, aa, dd, cc, OUT);
+    OUT[1] = -OUT[1];
+  }
+  OUT[0] *= s;
+  OUT[1] *= s;
+  q[0] = OUT[1];
+  p[0] = OUT[0];
 }
-function cdiv(a, b) {
-  const q = cdivTo(DIV_SCRATCH, 0, real(a), imag(a), real(b), imag(b));
-  return new import_lib18.default(q[0], q[1]);
-}
-function cmul(z1, z2) {
-  return new import_lib18.default(z1.re * z2.re - z1.im * z2.im, z1.re * z2.im + z1.im * z2.re);
-}
-function cadd(z1, z2) {
-  return new import_lib18.default(z1.re + z2.re, z1.im + z2.im);
-}
-function csub(z1, z2) {
-  return new import_lib18.default(z1.re - z2.re, z1.im - z2.im);
-}
-function cneg(z) {
-  return new import_lib18.default(-z.re, -z.im);
-}
-function conj(z) {
-  return new import_lib18.default(z.re, -z.im);
-}
-function cabs22(z) {
-  return z.re * z.re + z.im * z.im;
-}
-var cmplx_default = {
-  "mul": cmul,
-  "add": cadd,
-  "div": cdiv,
-  "sub": csub,
-  "neg": cneg,
-  "abs": cabs2,
-  "abs2": cabs22,
-  "conj": conj,
-  "real": real,
-  "imag": imag,
-  "absAt": cabsAt,
-  "abs1At": cabs1At,
-  "mulAt": cmulAt,
-  "divAt": cdivAt,
-  "divTo": cdivTo,
-  "sqrtTo": csqrtTo
-};
+var base_default71 = dladiv;
 
-// lib/lapack/zhgeqz/lib/base.js
+// ../../../../blahpack/lib/lapack/zladiv/lib/base.js
+function zladiv(x, offsetX, y, offsetY, out, offsetOut) {
+  const p = new Float64Array(1);
+  const q = new Float64Array(1);
+  const xv = reinterpret(x, 0);
+  const yv = reinterpret(y, 0);
+  const ov = reinterpret(out, 0);
+  const ox = offsetX * 2;
+  const oy = offsetY * 2;
+  const oo = offsetOut * 2;
+  base_default71(xv[ox], xv[ox + 1], yv[oy], yv[oy + 1], p, q);
+  ov[oo] = p[0];
+  ov[oo + 1] = q[0];
+  return out;
+}
+var base_default72 = zladiv;
+
+// ../../../../blahpack/lib/lapack/zhgeqz/lib/base.js
 var ZERO8 = 0;
 var ONE10 = 1;
 var HALF6 = 0.5;
-var CDIV = new Float64Array(2);
-var ZLADIV_X = new import_lib19.default(1);
-var ZLADIV_Y = new import_lib19.default(1);
-var ZLADIV_OUT = new import_lib19.default(1);
+var ZLADIV_X = new import_lib21.default(1);
+var ZLADIV_Y = new import_lib21.default(1);
+var ZLADIV_OUT = new import_lib21.default(1);
 var ZLADIV_Xv = reinterpret(ZLADIV_X, 0);
 var ZLADIV_Yv = reinterpret(ZLADIV_Y, 0);
 var ZLADIV_OUTv = reinterpret(ZLADIV_OUT, 0);
-function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, T, strideT1, strideT2, offsetT, ALPHA, strideALPHA, offsetALPHA, BETA, strideBETA, offsetBETA, Q2, strideQ1, strideQ2, offsetQ, Z, strideZ1, strideZ2, offsetZ, WORK, strideWork, offsetWork, RWORK, strideRWork, offsetRWork) {
+function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, T, strideT1, strideT2, offsetT, ALPHA, strideALPHA, offsetALPHA, BETA, strideBETA, offsetBETA, Q, strideQ1, strideQ2, offsetQ, Z, strideZ1, strideZ2, offsetZ, WORK, strideWork, offsetWork, RWORK, strideRWork, offsetRWork) {
   let ilazro;
   let ifrstm;
   let ilastm;
@@ -14797,7 +13973,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
   const sBE = strideBETA * 2;
   const Hv = reinterpret(H, 0);
   const Tv = reinterpret(T, 0);
-  const Qv = reinterpret(Q2, 0);
+  const Qv = reinterpret(Q, 0);
   const Zv = reinterpret(Z, 0);
   const oH = offsetH * 2;
   const oT = offsetT * 2;
@@ -14821,14 +13997,14 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
   ilz = compz === "update" || compz === "initialize";
   rq1 = strideQ1;
   rz1 = strideZ1;
-  f = new import_lib19.default(1);
+  f = new import_lib21.default(1);
   fv = reinterpret(f, 0);
-  g = new import_lib19.default(1);
+  g = new import_lib21.default(1);
   gv = reinterpret(g, 0);
   cArr = new Float64Array(1);
-  sArr = new import_lib19.default(1);
+  sArr = new import_lib21.default(1);
   sv = reinterpret(sArr, 0);
-  rArr = new import_lib19.default(1);
+  rArr = new import_lib21.default(1);
   rv = reinterpret(rArr, 0);
   s = new Float64Array(2);
   signbc = new Float64Array(2);
@@ -14847,25 +14023,25 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
   x = new Float64Array(2);
   y = new Float64Array(2);
   if (compq === "initialize") {
-    base_default52(
+    base_default50(
       "all",
       N,
       N,
-      new import_lib20.default(0, 0),
-      new import_lib20.default(1, 0),
-      Q2,
+      new import_lib22.default(0, 0),
+      new import_lib22.default(1, 0),
+      Q,
       strideQ1,
       strideQ2,
       offsetQ
     );
   }
   if (compz === "initialize") {
-    base_default52(
+    base_default50(
       "all",
       N,
       N,
-      new import_lib20.default(0, 0),
-      new import_lib20.default(1, 0),
+      new import_lib22.default(0, 0),
+      new import_lib22.default(1, 0),
       Z,
       strideZ1,
       strideZ2,
@@ -14875,27 +14051,26 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
   const in0 = ihi + 1 - ilo;
   safmin = base_default("safe-minimum");
   ulp = base_default("epsilon") * base_default("base");
-  const anorm = base_default72("frobenius", in0, H, strideH1, strideH2, offsetH + (ilo - 1) * strideH1 + (ilo - 1) * strideH2, RWORK, strideRWork, offsetRWork);
-  const bnorm = base_default72("frobenius", in0, T, strideT1, strideT2, offsetT + (ilo - 1) * strideT1 + (ilo - 1) * strideT2, RWORK, strideRWork, offsetRWork);
+  const anorm = base_default70("frobenius", in0, H, strideH1, strideH2, offsetH + (ilo - 1) * strideH1 + (ilo - 1) * strideH2, RWORK, strideRWork, offsetRWork);
+  const bnorm = base_default70("frobenius", in0, T, strideT1, strideT2, offsetT + (ilo - 1) * strideT1 + (ilo - 1) * strideT2, RWORK, strideRWork, offsetRWork);
   atol = Math.max(safmin, ulp * anorm);
   btol = Math.max(safmin, ulp * bnorm);
   ascale = ONE10 / Math.max(safmin, anorm);
   bscale = ONE10 / Math.max(safmin, bnorm);
   for (j = ihi; j < N; j++) {
-    absb = cabs3(Tv, oT + j * st1 + j * st2);
+    absb = cabs4(Tv, oT + j * st1 + j * st2);
     if (absb > safmin) {
-      cmplx_default.divTo(signbc, 0, Tv[oT + j * st1 + j * st2], Tv[oT + j * st1 + j * st2 + 1], absb, 0);
-      signbc[1] = -signbc[1];
+      cscaleConj(signbc, Tv, oT + j * st1 + j * st2, absb);
       Tv[oT + j * st1 + j * st2] = absb;
       Tv[oT + j * st1 + j * st2 + 1] = ZERO8;
       if (ilschr) {
-        base_default24(j, new import_lib20.default(signbc[0], signbc[1]), T, strideT1, offsetT + j * strideT2);
-        base_default24(j + 1, new import_lib20.default(signbc[0], signbc[1]), H, strideH1, offsetH + j * strideH2);
+        base_default24(j, new import_lib22.default(signbc[0], signbc[1]), T, strideT1, offsetT + j * strideT2);
+        base_default24(j + 1, new import_lib22.default(signbc[0], signbc[1]), H, strideH1, offsetH + j * strideH2);
       } else {
-        base_default24(1, new import_lib20.default(signbc[0], signbc[1]), H, strideH1, offsetH + j * strideH1 + j * strideH2);
+        base_default24(1, new import_lib22.default(signbc[0], signbc[1]), H, strideH1, offsetH + j * strideH1 + j * strideH2);
       }
       if (ilz) {
-        base_default24(N, new import_lib20.default(signbc[0], signbc[1]), Z, strideZ1, offsetZ + j * strideZ2);
+        base_default24(N, new import_lib22.default(signbc[0], signbc[1]), Z, strideZ1, offsetZ + j * strideZ2);
       }
     } else {
       Tv[oT + j * st1 + j * st2] = ZERO8;
@@ -14939,7 +14114,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       }
       continue;
     }
-    if (cabs3(Tv, oT + ilast * st1 + ilast * st2) <= btol) {
+    if (cabs4(Tv, oT + ilast * st1 + ilast * st2) <= btol) {
       Tv[oT + ilast * st1 + ilast * st2] = ZERO8;
       Tv[oT + ilast * st1 + ilast * st2 + 1] = ZERO8;
       handleZeroTdiag();
@@ -14961,20 +14136,19 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
   function setEigenvaluesBelow() {
     let jj, ab;
     for (jj = 0; jj < ilo - 1; jj++) {
-      ab = cabs3(Tv, oT + jj * st1 + jj * st2);
+      ab = cabs4(Tv, oT + jj * st1 + jj * st2);
       if (ab > safmin) {
-        cmplx_default.divTo(signbc, 0, Tv[oT + jj * st1 + jj * st2], Tv[oT + jj * st1 + jj * st2 + 1], ab, 0);
-        signbc[1] = -signbc[1];
+        cscaleConj(signbc, Tv, oT + jj * st1 + jj * st2, ab);
         Tv[oT + jj * st1 + jj * st2] = ab;
         Tv[oT + jj * st1 + jj * st2 + 1] = ZERO8;
         if (ilschr) {
-          base_default24(jj, new import_lib20.default(signbc[0], signbc[1]), T, strideT1, offsetT + jj * strideT2);
-          base_default24(jj + 1, new import_lib20.default(signbc[0], signbc[1]), H, strideH1, offsetH + jj * strideH2);
+          base_default24(jj, new import_lib22.default(signbc[0], signbc[1]), T, strideT1, offsetT + jj * strideT2);
+          base_default24(jj + 1, new import_lib22.default(signbc[0], signbc[1]), H, strideH1, offsetH + jj * strideH2);
         } else {
-          base_default24(1, new import_lib20.default(signbc[0], signbc[1]), H, strideH1, offsetH + jj * strideH1 + jj * strideH2);
+          base_default24(1, new import_lib22.default(signbc[0], signbc[1]), H, strideH1, offsetH + jj * strideH1 + jj * strideH2);
         }
         if (ilz) {
-          base_default24(N, new import_lib20.default(signbc[0], signbc[1]), Z, strideZ1, offsetZ + jj * strideZ2);
+          base_default24(N, new import_lib22.default(signbc[0], signbc[1]), Z, strideZ1, offsetZ + jj * strideZ2);
         }
       } else {
         Tv[oT + jj * st1 + jj * st2] = ZERO8;
@@ -14994,7 +14168,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
     const idx2 = oH + ilast * sh1 + (ilast - 1) * sh2;
     gv[0] = Hv[idx2];
     gv[1] = Hv[idx2 + 1];
-    base_default69(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
+    base_default67(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
     c = cArr[0];
     s[0] = sv[0];
     s[1] = sv[1];
@@ -15002,7 +14176,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
     Hv[idx1 + 1] = rv[1];
     Hv[idx2] = ZERO8;
     Hv[idx2 + 1] = ZERO8;
-    base_default70(
+    base_default68(
       ilast - ifrstm,
       H,
       strideH1,
@@ -15013,7 +14187,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       c,
       s
     );
-    base_default70(
+    base_default68(
       ilast - ifrstm,
       T,
       strideT1,
@@ -15025,7 +14199,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       s
     );
     if (ilz) {
-      base_default70(
+      base_default68(
         N,
         Z,
         rz1,
@@ -15041,20 +14215,19 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
   }
   function deflateAndExtract() {
     let idx;
-    const ab = cabs3(Tv, oT + ilast * st1 + ilast * st2);
+    const ab = cabs4(Tv, oT + ilast * st1 + ilast * st2);
     if (ab > safmin) {
-      cmplx_default.divTo(signbc, 0, Tv[oT + ilast * st1 + ilast * st2], Tv[oT + ilast * st1 + ilast * st2 + 1], ab, 0);
-      signbc[1] = -signbc[1];
+      cscaleConj(signbc, Tv, oT + ilast * st1 + ilast * st2, ab);
       Tv[oT + ilast * st1 + ilast * st2] = ab;
       Tv[oT + ilast * st1 + ilast * st2 + 1] = ZERO8;
       if (ilschr) {
-        base_default24(ilast - ifrstm, new import_lib20.default(signbc[0], signbc[1]), T, strideT1, offsetT + ifrstm * strideT1 + ilast * strideT2);
-        base_default24(ilast + 1 - ifrstm, new import_lib20.default(signbc[0], signbc[1]), H, strideH1, offsetH + ifrstm * strideH1 + ilast * strideH2);
+        base_default24(ilast - ifrstm, new import_lib22.default(signbc[0], signbc[1]), T, strideT1, offsetT + ifrstm * strideT1 + ilast * strideT2);
+        base_default24(ilast + 1 - ifrstm, new import_lib22.default(signbc[0], signbc[1]), H, strideH1, offsetH + ifrstm * strideH1 + ilast * strideH2);
       } else {
-        base_default24(1, new import_lib20.default(signbc[0], signbc[1]), H, strideH1, offsetH + ilast * strideH1 + ilast * strideH2);
+        base_default24(1, new import_lib22.default(signbc[0], signbc[1]), H, strideH1, offsetH + ilast * strideH1 + ilast * strideH2);
       }
       if (ilz) {
-        base_default24(N, new import_lib20.default(signbc[0], signbc[1]), Z, strideZ1, offsetZ + ilast * strideZ2);
+        base_default24(N, new import_lib22.default(signbc[0], signbc[1]), Z, strideZ1, offsetZ + ilast * strideZ2);
       }
     } else {
       Tv[oT + ilast * st1 + ilast * st2] = ZERO8;
@@ -15095,7 +14268,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       } else {
         ilazro = false;
       }
-      if (cabs3(Tv, oT + jj * st1 + jj * st2) < btol) {
+      if (cabs4(Tv, oT + jj * st1 + jj * st2) < btol) {
         Tv[oT + jj * st1 + jj * st2] = ZERO8;
         Tv[oT + jj * st1 + jj * st2 + 1] = ZERO8;
         ilazr2 = false;
@@ -15125,7 +14298,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
     return false;
   }
   function handleBothTestsPass(jj) {
-    let idx1, idx2, t1r, t1i, kk;
+    let idx1, idx2, kk;
     for (kk = jj; kk <= ilast - 1; kk++) {
       idx1 = oH + kk * sh1 + kk * sh2;
       fv[0] = Hv[idx1];
@@ -15133,7 +14306,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       idx2 = oH + (kk + 1) * sh1 + kk * sh2;
       gv[0] = Hv[idx2];
       gv[1] = Hv[idx2 + 1];
-      base_default69(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
+      base_default67(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
       c = cArr[0];
       s[0] = sv[0];
       s[1] = sv[1];
@@ -15141,7 +14314,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       Hv[idx1 + 1] = rv[1];
       Hv[idx2] = ZERO8;
       Hv[idx2 + 1] = ZERO8;
-      base_default70(
+      base_default68(
         ilastm - kk,
         H,
         strideH2,
@@ -15152,7 +14325,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
         c,
         s
       );
-      base_default70(
+      base_default68(
         ilastm - kk,
         T,
         strideT2,
@@ -15165,12 +14338,12 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       );
       if (ilq) {
         s[1] = -s[1];
-        base_default70(
+        base_default68(
           N,
-          Q2,
+          Q,
           rq1,
           offsetQ + kk * strideQ2,
-          Q2,
+          Q,
           rq1,
           offsetQ + (kk + 1) * strideQ2,
           c,
@@ -15180,10 +14353,8 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       }
       if (ilazr2) {
         idx1 = oH + kk * sh1 + (kk - 1) * sh2;
-        t1r = Hv[idx1];
-        t1i = Hv[idx1 + 1];
-        Hv[idx1] = mixed_default.rmulRe(c, t1r, t1i);
-        Hv[idx1 + 1] = mixed_default.rmulIm(c, t1r, t1i);
+        Hv[idx1] *= c;
+        Hv[idx1 + 1] = Hv[idx1 + 1] * c;
       }
       ilazr2 = false;
       if (cabs1At2(Tv, oT + (kk + 1) * st1 + (kk + 1) * st2) >= btol) {
@@ -15209,7 +14380,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       idx2 = oT + (kk + 1) * st1 + (kk + 1) * st2;
       gv[0] = Tv[idx2];
       gv[1] = Tv[idx2 + 1];
-      base_default69(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
+      base_default67(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
       c = cArr[0];
       s[0] = sv[0];
       s[1] = sv[1];
@@ -15218,7 +14389,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       Tv[idx2] = ZERO8;
       Tv[idx2 + 1] = ZERO8;
       if (kk < ilastm - 1) {
-        base_default70(
+        base_default68(
           ilastm - kk - 1,
           T,
           strideT2,
@@ -15230,7 +14401,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
           s
         );
       }
-      base_default70(
+      base_default68(
         ilastm - kk + 2,
         H,
         strideH2,
@@ -15243,12 +14414,12 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       );
       if (ilq) {
         s[1] = -s[1];
-        base_default70(
+        base_default68(
           N,
-          Q2,
+          Q,
           rq1,
           offsetQ + kk * strideQ2,
-          Q2,
+          Q,
           rq1,
           offsetQ + (kk + 1) * strideQ2,
           c,
@@ -15262,7 +14433,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       idx2 = oH + (kk + 1) * sh1 + (kk - 1) * sh2;
       gv[0] = Hv[idx2];
       gv[1] = Hv[idx2 + 1];
-      base_default69(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
+      base_default67(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
       c = cArr[0];
       s[0] = sv[0];
       s[1] = sv[1];
@@ -15270,7 +14441,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       Hv[idx1 + 1] = rv[1];
       Hv[idx2] = ZERO8;
       Hv[idx2 + 1] = ZERO8;
-      base_default70(
+      base_default68(
         kk + 1 - ifrstm,
         H,
         strideH1,
@@ -15281,7 +14452,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
         c,
         s
       );
-      base_default70(
+      base_default68(
         kk - ifrstm,
         T,
         strideT1,
@@ -15293,7 +14464,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
         s
       );
       if (ilz) {
-        base_default70(
+        base_default68(
           N,
           Z,
           rz1,
@@ -15308,28 +14479,26 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
     }
   }
   function doQZStep() {
-    let divi, divr, t1r, t1i, btr, bti, idx, jj;
+    let divi, divr, t1r, t1i, idx, jj;
     iiter += 1;
     if (!ilschr) {
       ifrstm = ifirst;
     }
     if (iiter % 10 === 0) {
       if (iiter % 20 === 0 && bscale * cabs1At2(Tv, oT + ilast * st1 + ilast * st2) > safmin) {
-        divr = mixed_default.rmulRe(bscale, Tv[oT + ilast * st1 + ilast * st2], Tv[oT + ilast * st1 + ilast * st2 + 1]);
-        divi = mixed_default.rmulIm(bscale, Tv[oT + ilast * st1 + ilast * st2], Tv[oT + ilast * st1 + ilast * st2 + 1]);
-        t1r = mixed_default.rmulRe(ascale, Hv[oH + ilast * sh1 + ilast * sh2], Hv[oH + ilast * sh1 + ilast * sh2 + 1]);
-        t1i = mixed_default.rmulIm(ascale, Hv[oH + ilast * sh1 + ilast * sh2], Hv[oH + ilast * sh1 + ilast * sh2 + 1]);
-        cmplx_default.divTo(ctemp, 0, t1r, t1i, divr, divi);
+        divr = bscale * Tv[oT + ilast * st1 + ilast * st2];
+        divi = bscale * Tv[oT + ilast * st1 + ilast * st2 + 1];
+        t1r = ascale * Hv[oH + ilast * sh1 + ilast * sh2];
+        t1i = ascale * Hv[oH + ilast * sh1 + ilast * sh2 + 1];
+        cdivInline(ctemp, t1r, t1i, divr, divi);
         eshift[0] += ctemp[0];
         eshift[1] += ctemp[1];
       } else {
-        idx = oT + (ilast - 1) * st1 + (ilast - 1) * st2;
-        divr = mixed_default.rmulRe(bscale, Tv[idx], Tv[idx + 1]);
-        divi = mixed_default.rmulIm(bscale, Tv[idx], Tv[idx + 1]);
-        idx = oH + ilast * sh1 + (ilast - 1) * sh2;
-        t1r = mixed_default.rmulRe(ascale, Hv[idx], Hv[idx + 1]);
-        t1i = mixed_default.rmulIm(ascale, Hv[idx], Hv[idx + 1]);
-        cmplx_default.divTo(ctemp, 0, t1r, t1i, divr, divi);
+        divr = bscale * Tv[oT + (ilast - 1) * st1 + (ilast - 1) * st2];
+        divi = bscale * Tv[oT + (ilast - 1) * st1 + (ilast - 1) * st2 + 1];
+        t1r = ascale * Hv[oH + ilast * sh1 + (ilast - 1) * sh2];
+        t1i = ascale * Hv[oH + ilast * sh1 + (ilast - 1) * sh2 + 1];
+        cdivInline(ctemp, t1r, t1i, divr, divi);
         eshift[0] += ctemp[0];
         eshift[1] += ctemp[1];
       }
@@ -15342,10 +14511,8 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
     for (jj = ilast - 1; jj >= ifirst + 1; jj--) {
       istart = jj;
       idx = oH + jj * sh1 + jj * sh2;
-      btr = mixed_default.rmulRe(bscale, Tv[oT + jj * st1 + jj * st2], Tv[oT + jj * st1 + jj * st2 + 1]);
-      bti = mixed_default.rmulIm(bscale, Tv[oT + jj * st1 + jj * st2], Tv[oT + jj * st1 + jj * st2 + 1]);
-      t1r = mixed_default.rmulRe(ascale, Hv[idx], Hv[idx + 1]) - (shift[0] * btr - shift[1] * bti);
-      t1i = mixed_default.rmulIm(ascale, Hv[idx], Hv[idx + 1]) - (shift[0] * bti + shift[1] * btr);
+      t1r = ascale * Hv[idx] - shift[0] * (bscale * Tv[oT + jj * st1 + jj * st2]) + shift[1] * (bscale * Tv[oT + jj * st1 + jj * st2 + 1]);
+      t1i = ascale * Hv[idx + 1] - shift[0] * (bscale * Tv[oT + jj * st1 + jj * st2 + 1]) - shift[1] * (bscale * Tv[oT + jj * st1 + jj * st2]);
       temp = Math.abs(t1r) + Math.abs(t1i);
       temp2 = ascale * cabs1At2(Hv, oH + (jj + 1) * sh1 + jj * sh2);
       tempr = Math.max(temp, temp2);
@@ -15361,18 +14528,16 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       istart = ifirst;
     }
     idx = oH + istart * sh1 + istart * sh2;
-    btr = mixed_default.rmulRe(bscale, Tv[oT + istart * st1 + istart * st2], Tv[oT + istart * st1 + istart * st2 + 1]);
-    bti = mixed_default.rmulIm(bscale, Tv[oT + istart * st1 + istart * st2], Tv[oT + istart * st1 + istart * st2 + 1]);
-    ctemp[0] = mixed_default.rmulRe(ascale, Hv[idx], Hv[idx + 1]) - (shift[0] * btr - shift[1] * bti);
-    ctemp[1] = mixed_default.rmulIm(ascale, Hv[idx], Hv[idx + 1]) - (shift[0] * bti + shift[1] * btr);
+    ctemp[0] = ascale * Hv[idx] - shift[0] * (bscale * Tv[oT + istart * st1 + istart * st2]) + shift[1] * (bscale * Tv[oT + istart * st1 + istart * st2 + 1]);
+    ctemp[1] = ascale * Hv[idx + 1] - shift[0] * (bscale * Tv[oT + istart * st1 + istart * st2 + 1]) - shift[1] * (bscale * Tv[oT + istart * st1 + istart * st2]);
     idx = oH + (istart + 1) * sh1 + istart * sh2;
-    ctemp2[0] = mixed_default.rmulRe(ascale, Hv[idx], Hv[idx + 1]);
-    ctemp2[1] = mixed_default.rmulIm(ascale, Hv[idx], Hv[idx + 1]);
+    ctemp2[0] = ascale * Hv[idx];
+    ctemp2[1] = ascale * Hv[idx + 1];
     fv[0] = ctemp[0];
     fv[1] = ctemp[1];
     gv[0] = ctemp2[0];
     gv[1] = ctemp2[1];
-    base_default69(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
+    base_default67(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
     c = cArr[0];
     s[0] = sv[0];
     s[1] = sv[1];
@@ -15381,73 +14546,68 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
   function computeWilkinsonShift() {
     let divr, divi, idx, t1r, t1i, t2r, t2i, tr, ti;
     idx = oT + (ilast - 1) * st1 + ilast * st2;
-    t1r = mixed_default.rmulRe(bscale, Tv[idx], Tv[idx + 1]);
-    t1i = mixed_default.rmulIm(bscale, Tv[idx], Tv[idx + 1]);
+    t1r = bscale * Tv[idx];
+    t1i = bscale * Tv[idx + 1];
     idx = oT + ilast * st1 + ilast * st2;
-    divr = mixed_default.rmulRe(bscale, Tv[idx], Tv[idx + 1]);
-    divi = mixed_default.rmulIm(bscale, Tv[idx], Tv[idx + 1]);
-    cmplx_default.divTo(u12, 0, t1r, t1i, divr, divi);
+    divr = bscale * Tv[idx];
+    divi = bscale * Tv[idx + 1];
+    cdivInline(u12, t1r, t1i, divr, divi);
     idx = oH + (ilast - 1) * sh1 + (ilast - 1) * sh2;
-    t1r = mixed_default.rmulRe(ascale, Hv[idx], Hv[idx + 1]);
-    t1i = mixed_default.rmulIm(ascale, Hv[idx], Hv[idx + 1]);
+    t1r = ascale * Hv[idx];
+    t1i = ascale * Hv[idx + 1];
     idx = oT + (ilast - 1) * st1 + (ilast - 1) * st2;
-    divr = mixed_default.rmulRe(bscale, Tv[idx], Tv[idx + 1]);
-    divi = mixed_default.rmulIm(bscale, Tv[idx], Tv[idx + 1]);
-    cmplx_default.divTo(ad11, 0, t1r, t1i, divr, divi);
+    divr = bscale * Tv[idx];
+    divi = bscale * Tv[idx + 1];
+    cdivInline(ad11, t1r, t1i, divr, divi);
     idx = oH + ilast * sh1 + (ilast - 1) * sh2;
-    t1r = mixed_default.rmulRe(ascale, Hv[idx], Hv[idx + 1]);
-    t1i = mixed_default.rmulIm(ascale, Hv[idx], Hv[idx + 1]);
-    cmplx_default.divTo(ad21, 0, t1r, t1i, divr, divi);
+    t1r = ascale * Hv[idx];
+    t1i = ascale * Hv[idx + 1];
+    cdivInline(ad21, t1r, t1i, divr, divi);
     idx = oH + (ilast - 1) * sh1 + ilast * sh2;
-    t1r = mixed_default.rmulRe(ascale, Hv[idx], Hv[idx + 1]);
-    t1i = mixed_default.rmulIm(ascale, Hv[idx], Hv[idx + 1]);
+    t1r = ascale * Hv[idx];
+    t1i = ascale * Hv[idx + 1];
     idx = oT + ilast * st1 + ilast * st2;
-    divr = mixed_default.rmulRe(bscale, Tv[idx], Tv[idx + 1]);
-    divi = mixed_default.rmulIm(bscale, Tv[idx], Tv[idx + 1]);
-    cmplx_default.divTo(ad12, 0, t1r, t1i, divr, divi);
+    divr = bscale * Tv[idx];
+    divi = bscale * Tv[idx + 1];
+    cdivInline(ad12, t1r, t1i, divr, divi);
     idx = oH + ilast * sh1 + ilast * sh2;
-    t1r = mixed_default.rmulRe(ascale, Hv[idx], Hv[idx + 1]);
-    t1i = mixed_default.rmulIm(ascale, Hv[idx], Hv[idx + 1]);
-    cmplx_default.divTo(ad22, 0, t1r, t1i, divr, divi);
+    t1r = ascale * Hv[idx];
+    t1i = ascale * Hv[idx + 1];
+    cdivInline(ad22, t1r, t1i, divr, divi);
     abi22[0] = ad22[0] - (u12[0] * ad21[0] - u12[1] * ad21[1]);
     abi22[1] = ad22[1] - (u12[0] * ad21[1] + u12[1] * ad21[0]);
     abi12[0] = ad12[0] - (u12[0] * ad11[0] - u12[1] * ad11[1]);
     abi12[1] = ad12[1] - (u12[0] * ad11[1] + u12[1] * ad11[0]);
     shift[0] = abi22[0];
     shift[1] = abi22[1];
-    cmplx_default.sqrtTo(ctemp, 0, abi12[0], abi12[1]);
-    cmplx_default.sqrtTo(ctemp2, 0, ad21[0], ad21[1]);
+    csqrt(ctemp, abi12);
+    csqrt(ctemp2, ad21);
     ctemp3[0] = ctemp[0] * ctemp2[0] - ctemp[1] * ctemp2[1];
     ctemp3[1] = ctemp[0] * ctemp2[1] + ctemp[1] * ctemp2[0];
     temp = Math.abs(ctemp3[0]) + Math.abs(ctemp3[1]);
     if (ctemp3[0] !== ZERO8 || ctemp3[1] !== ZERO8) {
-      t1r = ad11[0] - shift[0];
-      t1i = ad11[1] - shift[1];
-      x[0] = mixed_default.rmulRe(HALF6, t1r, t1i);
-      x[1] = mixed_default.rmulIm(HALF6, t1r, t1i);
+      x[0] = HALF6 * (ad11[0] - shift[0]);
+      x[1] = HALF6 * (ad11[1] - shift[1]);
       temp2 = Math.abs(x[0]) + Math.abs(x[1]);
       temp = Math.max(temp, temp2);
-      cmplx_default.divTo(CDIV, 0, x[0], x[1], temp, 0);
-      t1r = CDIV[0];
-      t1i = CDIV[1];
+      t1r = x[0] / temp;
+      t1i = x[1] / temp;
       tr = t1r * t1r - t1i * t1i;
-      ti = t1r * t1i + t1i * t1r;
-      cmplx_default.divTo(CDIV, 0, ctemp3[0], ctemp3[1], temp, 0);
-      t2r = CDIV[0];
-      t2i = CDIV[1];
+      ti = 2 * t1r * t1i;
+      t2r = ctemp3[0] / temp;
+      t2i = ctemp3[1] / temp;
       divr = t2r * t2r - t2i * t2i;
-      divi = t2r * t2i + t2i * t2r;
+      divi = 2 * t2r * t2i;
       tr += divr;
       ti += divi;
-      cmplx_default.sqrtTo(y, 0, tr, ti);
-      t1r = y[0];
-      t1i = y[1];
-      y[0] = mixed_default.rmulRe(temp, t1r, t1i);
-      y[1] = mixed_default.rmulIm(temp, t1r, t1i);
+      ctemp[0] = tr;
+      ctemp[1] = ti;
+      csqrt(y, ctemp);
+      y[0] *= temp;
+      y[1] *= temp;
       if (temp2 > ZERO8) {
-        cmplx_default.divTo(CDIV, 0, x[0], x[1], temp2, 0);
-        t1r = CDIV[0];
-        t1i = CDIV[1];
+        t1r = x[0] / temp2;
+        t1i = x[1] / temp2;
         if (t1r * y[0] + t1i * y[1] < ZERO8) {
           y[0] = -y[0];
           y[1] = -y[1];
@@ -15459,13 +14619,13 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       ZLADIV_Xv[1] = ctemp3[1];
       ZLADIV_Yv[0] = t1r;
       ZLADIV_Yv[1] = t1i;
-      base_default27(ZLADIV_X, 0, ZLADIV_Y, 0, ZLADIV_OUT, 0);
+      base_default72(ZLADIV_X, 0, ZLADIV_Y, 0, ZLADIV_OUT, 0);
       shift[0] -= ctemp3[0] * ZLADIV_OUTv[0] - ctemp3[1] * ZLADIV_OUTv[1];
       shift[1] -= ctemp3[0] * ZLADIV_OUTv[1] + ctemp3[1] * ZLADIV_OUTv[0];
     }
   }
   function doQZSweep() {
-    let idx1, idx2, sr, si, p1, p2, p3, p4, jj, kk, mn;
+    let idx1, idx2, v1r, v1i, v2r, v2i, sr, si, p1, p2, p3, p4, jj, kk, mn;
     for (jj = istart; jj <= ilast - 1; jj++) {
       if (jj > istart) {
         idx1 = oH + jj * sh1 + (jj - 1) * sh2;
@@ -15474,7 +14634,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
         idx2 = oH + (jj + 1) * sh1 + (jj - 1) * sh2;
         gv[0] = Hv[idx2];
         gv[1] = Hv[idx2 + 1];
-        base_default69(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
+        base_default67(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
         c = cArr[0];
         s[0] = sv[0];
         s[1] = sv[1];
@@ -15490,8 +14650,22 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       p3 = oT + jj * st1 + jj * st2;
       p4 = p3 + st1;
       for (kk = jj; kk <= ilastm; kk++) {
-        rotPair(Hv, p1, p2, c, sr, si, sr, -si);
-        rotPair(Tv, p3, p4, c, sr, si, sr, -si);
+        v1r = Hv[p1];
+        v1i = Hv[p1 + 1];
+        v2r = Hv[p2];
+        v2i = Hv[p2 + 1];
+        Hv[p1] = c * v1r + sr * v2r - si * v2i;
+        Hv[p1 + 1] = c * v1i + sr * v2i + si * v2r;
+        Hv[p2] = c * v2r - sr * v1r - si * v1i;
+        Hv[p2 + 1] = c * v2i - sr * v1i + si * v1r;
+        v1r = Tv[p3];
+        v1i = Tv[p3 + 1];
+        v2r = Tv[p4];
+        v2i = Tv[p4 + 1];
+        Tv[p3] = c * v1r + sr * v2r - si * v2i;
+        Tv[p3 + 1] = c * v1i + sr * v2i + si * v2r;
+        Tv[p4] = c * v2r - sr * v1r - si * v1i;
+        Tv[p4 + 1] = c * v2i - sr * v1i + si * v1r;
         p1 += sh2;
         p2 += sh2;
         p3 += st2;
@@ -15501,7 +14675,14 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
         p1 = offsetQ * 2 + jj * sq2;
         p2 = p1 + sq2;
         for (kk = 0; kk < N; kk++) {
-          rotPair(Qv, p1, p2, c, sr, -si, sr, si);
+          v1r = Qv[p1];
+          v1i = Qv[p1 + 1];
+          v2r = Qv[p2];
+          v2i = Qv[p2 + 1];
+          Qv[p1] = c * v1r + sr * v2r + si * v2i;
+          Qv[p1 + 1] = c * v1i + sr * v2i - si * v2r;
+          Qv[p2] = c * v2r - sr * v1r + si * v1i;
+          Qv[p2 + 1] = c * v2i - sr * v1i - si * v1r;
           p1 += sq1;
           p2 += sq1;
         }
@@ -15512,7 +14693,7 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       idx2 = oT + (jj + 1) * st1 + jj * st2;
       gv[0] = Tv[idx2];
       gv[1] = Tv[idx2 + 1];
-      base_default69(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
+      base_default67(f, 0, g, 0, cArr, 0, sArr, 0, rArr, 0);
       c = cArr[0];
       s[0] = sv[0];
       s[1] = sv[1];
@@ -15526,14 +14707,28 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
       p1 = oH + ifrstm * sh1 + (jj + 1) * sh2;
       p2 = p1 - sh2;
       for (kk = ifrstm; kk <= mn; kk++) {
-        rotPair(Hv, p1, p2, c, sr, si, sr, -si);
+        v1r = Hv[p1];
+        v1i = Hv[p1 + 1];
+        v2r = Hv[p2];
+        v2i = Hv[p2 + 1];
+        Hv[p1] = c * v1r + sr * v2r - si * v2i;
+        Hv[p1 + 1] = c * v1i + sr * v2i + si * v2r;
+        Hv[p2] = c * v2r - sr * v1r - si * v1i;
+        Hv[p2 + 1] = c * v2i - sr * v1i + si * v1r;
         p1 += sh1;
         p2 += sh1;
       }
       p1 = oT + ifrstm * st1 + (jj + 1) * st2;
       p2 = p1 - st2;
       for (kk = ifrstm; kk <= jj; kk++) {
-        rotPair(Tv, p1, p2, c, sr, si, sr, -si);
+        v1r = Tv[p1];
+        v1i = Tv[p1 + 1];
+        v2r = Tv[p2];
+        v2i = Tv[p2 + 1];
+        Tv[p1] = c * v1r + sr * v2r - si * v2i;
+        Tv[p1 + 1] = c * v1i + sr * v2i + si * v2r;
+        Tv[p2] = c * v2r - sr * v1r - si * v1i;
+        Tv[p2 + 1] = c * v2i - sr * v1i + si * v1r;
         p1 += st1;
         p2 += st1;
       }
@@ -15541,7 +14736,14 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
         p1 = offsetZ * 2 + (jj + 1) * sz2;
         p2 = p1 - sz2;
         for (kk = 0; kk < N; kk++) {
-          rotPair(Zv, p1, p2, c, sr, si, sr, -si);
+          v1r = Zv[p1];
+          v1i = Zv[p1 + 1];
+          v2r = Zv[p2];
+          v2i = Zv[p2 + 1];
+          Zv[p1] = c * v1r + sr * v2r - si * v2i;
+          Zv[p1 + 1] = c * v1i + sr * v2i + si * v2r;
+          Zv[p2] = c * v2r - sr * v1r - si * v1i;
+          Zv[p2 + 1] = c * v2i - sr * v1i + si * v1r;
           p1 += sz1;
           p2 += sz1;
         }
@@ -15549,27 +14751,53 @@ function zhgeqz(job, compq, compz, N, ilo, ihi, H, strideH1, strideH2, offsetH, 
     }
   }
 }
-function rotPair(v, p1, p2, c, ar, ai, br, bi) {
-  const v1r = v[p1];
-  const v1i = v[p1 + 1];
-  const v2r = v[p2];
-  const v2i = v[p2 + 1];
-  v[p1] = mixed_default.rmulRe(c, v1r, v1i) + (ar * v2r - ai * v2i);
-  v[p1 + 1] = mixed_default.rmulIm(c, v1r, v1i) + (ar * v2i + ai * v2r);
-  v[p2] = -(br * v1r - bi * v1i) + mixed_default.rmulRe(c, v2r, v2i);
-  v[p2 + 1] = -(br * v1i + bi * v1r) + mixed_default.rmulIm(c, v2r, v2i);
-}
 function cabs1At2(arr, idx) {
   return Math.abs(arr[idx]) + Math.abs(arr[idx + 1]);
 }
-function cabs3(arr, idx) {
+function cabs4(arr, idx) {
   const re = arr[idx];
   const im = arr[idx + 1];
   return hypot(re, im);
 }
+function cscaleConj(out, arr, idx, absval) {
+  out[0] = arr[idx] / absval;
+  out[1] = -(arr[idx + 1] / absval);
+}
+function cdivInline(out, ar, ai, br, bi) {
+  let r, d;
+  if (Math.abs(bi) <= Math.abs(br)) {
+    r = bi / br;
+    d = br + bi * r;
+    out[0] = (ar + ai * r) / d;
+    out[1] = (ai - ar * r) / d;
+  } else {
+    r = br / bi;
+    d = bi + br * r;
+    out[0] = (ar * r + ai) / d;
+    out[1] = (ai * r - ar) / d;
+  }
+}
+function csqrt(out, z) {
+  const re = z[0];
+  const im = z[1];
+  if (re === 0 && im === 0) {
+    out[0] = 0;
+    out[1] = 0;
+    return;
+  }
+  const r = hypot(re, im);
+  const w = Math.sqrt((Math.abs(re) + r) * 0.5);
+  if (re >= 0) {
+    out[0] = w;
+    out[1] = im / (2 * w);
+  } else {
+    out[0] = Math.abs(im) / (2 * w);
+    out[1] = im >= 0 ? w : -w;
+  }
+}
 var base_default73 = zhgeqz;
 
-// lib/lapack/zggbak/lib/base.js
+// ../../../../blahpack/lib/lapack/zggbak/lib/base.js
 function zggbak(job, side, N, ilo, ihi, LSCALE, strideLSCALE, offsetLSCALE, RSCALE, strideRSCALE, offsetRSCALE, M5, V, strideV1, strideV2, offsetV) {
   let i, k;
   const rightv = side === "right";
@@ -15650,27 +14878,27 @@ function zggbak(job, side, N, ilo, ihi, LSCALE, strideLSCALE, offsetLSCALE, RSCA
 }
 var base_default74 = zggbak;
 
-// lib/lapack/ztgevc/lib/base.js
-var import_lib21 = __toESM(require_lib60(), 1);
-var import_lib22 = __toESM(require_lib38(), 1);
+// ../../../../blahpack/lib/lapack/ztgevc/lib/base.js
+var import_lib23 = __toESM(require_lib60(), 1);
+var import_lib24 = __toESM(require_lib38(), 1);
 var ZERO9 = 0;
 var ONE11 = 1;
-var CZERO2 = new import_lib22.default(0, 0);
-var CONE2 = new import_lib22.default(1, 0);
-var ZLADIV_X2 = new import_lib21.default(1);
-var ZLADIV_Y2 = new import_lib21.default(1);
-var ZLADIV_OUT2 = new import_lib21.default(1);
+var CZERO2 = new import_lib24.default(0, 0);
+var CONE2 = new import_lib24.default(1, 0);
+var ZLADIV_X2 = new import_lib23.default(1);
+var ZLADIV_Y2 = new import_lib23.default(1);
+var ZLADIV_OUT2 = new import_lib23.default(1);
 var ZLADIV_Xv2 = reinterpret(ZLADIV_X2, 0);
 var ZLADIV_Yv2 = reinterpret(ZLADIV_Y2, 0);
 var ZLADIV_OUTv2 = reinterpret(ZLADIV_OUT2, 0);
 function abs1(arr, idx) {
   return Math.abs(arr[idx]) + Math.abs(arr[idx + 1]);
 }
-function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS1, strideS2, offsetS, P2, strideP1, strideP2, offsetP, VL, strideVL1, strideVL2, offsetVL, VR, strideVR1, strideVR2, offsetVR, mm, M5, WORK, strideWork, offsetWork, RWORK, strideRWork, offsetRWork) {
+function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S2, strideS1, strideS2, offsetS, P, strideP1, strideP2, offsetP, VL, strideVL1, strideVL2, offsetVL, VR, strideVR1, strideVR2, offsetVR, mm, M5, WORK, strideWork, offsetWork, RWORK, strideRWork, offsetRWork) {
   let acoefa, acoeff, bcoefa, sumaRe, sumaIm, sumbRe, sumbIm, ilcomp, anorm;
-  let bnorm, scale2, sbeta, dmin, temp, xmax, ieig, isrc, ibeg, iend, idx2;
+  let bnorm, scale, sbeta, dmin, temp, xmax, ieig, isrc, ibeg, iend, idx2;
   let sjjr, sjji, pjjr, pjji, big, lsa, lsb, idx, srr, sri, prr, pri, je, jr;
-  let im, sr, si, pr, pi, dr, di, tr, ti, wr, wi, j, i;
+  let im, sr, si, pr, pi, dr, di, j, i;
   const compl = side === "left" || side === "both";
   const compr = side === "right" || side === "both";
   const ilback = howmny === "backtransform";
@@ -15690,8 +14918,8 @@ function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS
     }
   }
   M5[0] = im;
-  const Sv = reinterpret(S, 0);
-  const Pv = reinterpret(P2, 0);
+  const Sv = reinterpret(S2, 0);
+  const Pv = reinterpret(P, 0);
   const VLv = reinterpret(VL, 0);
   const VRv = reinterpret(VR, 0);
   const WORKv = reinterpret(WORK, 0);
@@ -15765,40 +14993,34 @@ function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS
         Math.abs(Pv[idx2]) * bscale,
         safmin
       );
-      tr = mixed_default.rmulRe(temp, Sv[idx], Sv[idx + 1]);
-      ti = mixed_default.rmulIm(temp, Sv[idx], Sv[idx + 1]);
-      salpha[0] = mixed_default.rmulRe(ascale, tr, ti);
-      salpha[1] = mixed_default.rmulIm(ascale, tr, ti);
+      salpha[0] = temp * Sv[idx] * ascale;
+      salpha[1] = temp * Sv[idx + 1] * ascale;
       sbeta = temp * Pv[idx2] * bscale;
       acoeff = sbeta * ascale;
-      bcoeff[0] = mixed_default.rmulRe(bscale, salpha[0], salpha[1]);
-      bcoeff[1] = mixed_default.rmulIm(bscale, salpha[0], salpha[1]);
+      bcoeff[0] = salpha[0] * bscale;
+      bcoeff[1] = salpha[1] * bscale;
       lsa = Math.abs(sbeta) >= safmin && Math.abs(acoeff) < small;
       lsb = abs1(salpha, 0) >= safmin && abs1(bcoeff, 0) < small;
-      scale2 = ONE11;
+      scale = ONE11;
       if (lsa) {
-        scale2 = small / Math.abs(sbeta) * Math.min(anorm, big);
+        scale = small / Math.abs(sbeta) * Math.min(anorm, big);
       }
       if (lsb) {
-        scale2 = Math.max(scale2, small / abs1(salpha, 0) * Math.min(bnorm, big));
+        scale = Math.max(scale, small / abs1(salpha, 0) * Math.min(bnorm, big));
       }
       if (lsa || lsb) {
-        scale2 = Math.min(scale2, ONE11 / (safmin * Math.max(ONE11, Math.abs(acoeff), abs1(bcoeff, 0))));
+        scale = Math.min(scale, ONE11 / (safmin * Math.max(ONE11, Math.abs(acoeff), abs1(bcoeff, 0))));
         if (lsa) {
-          acoeff = ascale * (scale2 * sbeta);
+          acoeff = ascale * (scale * sbeta);
         } else {
-          acoeff *= scale2;
+          acoeff *= scale;
         }
         if (lsb) {
-          tr = mixed_default.rmulRe(scale2, salpha[0], salpha[1]);
-          ti = mixed_default.rmulIm(scale2, salpha[0], salpha[1]);
-          bcoeff[0] = mixed_default.rmulRe(bscale, tr, ti);
-          bcoeff[1] = mixed_default.rmulIm(bscale, tr, ti);
+          bcoeff[0] = bscale * (scale * salpha[0]);
+          bcoeff[1] = bscale * (scale * salpha[1]);
         } else {
-          tr = bcoeff[0];
-          ti = bcoeff[1];
-          bcoeff[0] = mixed_default.rmulRe(scale2, tr, ti);
-          bcoeff[1] = mixed_default.rmulIm(scale2, tr, ti);
+          bcoeff[0] *= scale;
+          bcoeff[1] *= scale;
         }
       }
       acoefa = Math.abs(acoeff);
@@ -15815,10 +15037,8 @@ function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS
         temp = ONE11 / xmax;
         if (acoefa * RWORK[offsetRWork + j * strideRWork] + bcoefa * RWORK[offsetRWork + (N + j) * strideRWork] > bignum * temp) {
           for (jr = je; jr < j; jr++) {
-            wr = WORKv[oW + jr * sW];
-            wi = WORKv[oW + jr * sW + 1];
-            WORKv[oW + jr * sW] = mixed_default.rmulRe(temp, wr, wi);
-            WORKv[oW + jr * sW + 1] = mixed_default.rmulIm(temp, wr, wi);
+            WORKv[oW + jr * sW] *= temp;
+            WORKv[oW + jr * sW + 1] *= temp;
           }
           xmax = ONE11;
         }
@@ -15836,14 +15056,14 @@ function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS
           sumbRe += pr * WORKv[oW + jr * sW] - pi * WORKv[oW + jr * sW + 1];
           sumbIm += pr * WORKv[oW + jr * sW + 1] + pi * WORKv[oW + jr * sW];
         }
-        sum[0] = mixed_default.rmulRe(acoeff, sumaRe, sumaIm) - (bcoeff[0] * sumbRe + bcoeff[1] * sumbIm);
-        sum[1] = mixed_default.rmulIm(acoeff, sumaRe, sumaIm) - (bcoeff[0] * sumbIm - bcoeff[1] * sumbRe);
+        sum[0] = acoeff * sumaRe - (bcoeff[0] * sumbRe + bcoeff[1] * sumbIm);
+        sum[1] = acoeff * sumaIm - (bcoeff[0] * sumbIm - bcoeff[1] * sumbRe);
         sjjr = Sv[oS + j * sS1 + j * sS2];
         sjji = Sv[oS + j * sS1 + j * sS2 + 1];
         pjjr = Pv[oP + j * sP1 + j * sP2];
         pjji = Pv[oP + j * sP1 + j * sP2 + 1];
-        dr = mixed_default.rmulRe(acoeff, sjjr, sjji) - (bcoeff[0] * pjjr - bcoeff[1] * pjji);
-        di = mixed_default.rmulIm(acoeff, sjjr, sjji) - (bcoeff[0] * pjji + bcoeff[1] * pjjr);
+        dr = acoeff * sjjr - (bcoeff[0] * pjjr - bcoeff[1] * pjji);
+        di = acoeff * sjji - (bcoeff[0] * pjji + bcoeff[1] * pjjr);
         d[0] = dr;
         d[1] = -di;
         if (abs1(d, 0) <= dmin) {
@@ -15854,29 +15074,25 @@ function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS
           if (abs1(sum, 0) >= bignum * abs1(d, 0)) {
             temp = ONE11 / abs1(sum, 0);
             for (jr = je; jr < j; jr++) {
-              wr = WORKv[oW + jr * sW];
-              wi = WORKv[oW + jr * sW + 1];
-              WORKv[oW + jr * sW] = mixed_default.rmulRe(temp, wr, wi);
-              WORKv[oW + jr * sW + 1] = mixed_default.rmulIm(temp, wr, wi);
+              WORKv[oW + jr * sW] *= temp;
+              WORKv[oW + jr * sW + 1] *= temp;
             }
             xmax *= temp;
-            tr = sum[0];
-            ti = sum[1];
-            sum[0] = mixed_default.rmulRe(temp, tr, ti);
-            sum[1] = mixed_default.rmulIm(temp, tr, ti);
+            sum[0] *= temp;
+            sum[1] *= temp;
           }
         }
         ZLADIV_Xv2[0] = -sum[0];
         ZLADIV_Xv2[1] = -sum[1];
         ZLADIV_Yv2[0] = d[0];
         ZLADIV_Yv2[1] = d[1];
-        base_default27(ZLADIV_X2, 0, ZLADIV_Y2, 0, ZLADIV_OUT2, 0);
+        base_default72(ZLADIV_X2, 0, ZLADIV_Y2, 0, ZLADIV_OUT2, 0);
         WORKv[oW + j * sW] = ZLADIV_OUTv2[0];
         WORKv[oW + j * sW + 1] = ZLADIV_OUTv2[1];
         xmax = Math.max(xmax, abs1(WORKv, oW + j * sW));
       }
       if (ilback) {
-        base_default29(
+        base_default27(
           "no-transpose",
           N,
           N - je,
@@ -15906,8 +15122,8 @@ function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS
       if (xmax > safmin) {
         temp = ONE11 / xmax;
         for (jr = ibeg; jr < N; jr++) {
-          VLv[oVL + jr * sVL1 + (ieig - 1) * sVL2] = mixed_default.rmulRe(temp, WORKv[oW + (isrc * N + jr) * sW], WORKv[oW + (isrc * N + jr) * sW + 1]);
-          VLv[oVL + jr * sVL1 + (ieig - 1) * sVL2 + 1] = mixed_default.rmulIm(temp, WORKv[oW + (isrc * N + jr) * sW], WORKv[oW + (isrc * N + jr) * sW + 1]);
+          VLv[oVL + jr * sVL1 + (ieig - 1) * sVL2] = temp * WORKv[oW + (isrc * N + jr) * sW];
+          VLv[oVL + jr * sVL1 + (ieig - 1) * sVL2 + 1] = temp * WORKv[oW + (isrc * N + jr) * sW + 1];
         }
       } else {
         ibeg = N;
@@ -15946,40 +15162,34 @@ function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS
         Math.abs(Pv[idx2]) * bscale,
         safmin
       );
-      tr = mixed_default.rmulRe(temp, Sv[idx], Sv[idx + 1]);
-      ti = mixed_default.rmulIm(temp, Sv[idx], Sv[idx + 1]);
-      salpha[0] = mixed_default.rmulRe(ascale, tr, ti);
-      salpha[1] = mixed_default.rmulIm(ascale, tr, ti);
+      salpha[0] = temp * Sv[idx] * ascale;
+      salpha[1] = temp * Sv[idx + 1] * ascale;
       sbeta = temp * Pv[idx2] * bscale;
       acoeff = sbeta * ascale;
-      bcoeff[0] = mixed_default.rmulRe(bscale, salpha[0], salpha[1]);
-      bcoeff[1] = mixed_default.rmulIm(bscale, salpha[0], salpha[1]);
+      bcoeff[0] = salpha[0] * bscale;
+      bcoeff[1] = salpha[1] * bscale;
       lsa = Math.abs(sbeta) >= safmin && Math.abs(acoeff) < small;
       lsb = abs1(salpha, 0) >= safmin && abs1(bcoeff, 0) < small;
-      scale2 = ONE11;
+      scale = ONE11;
       if (lsa) {
-        scale2 = small / Math.abs(sbeta) * Math.min(anorm, big);
+        scale = small / Math.abs(sbeta) * Math.min(anorm, big);
       }
       if (lsb) {
-        scale2 = Math.max(scale2, small / abs1(salpha, 0) * Math.min(bnorm, big));
+        scale = Math.max(scale, small / abs1(salpha, 0) * Math.min(bnorm, big));
       }
       if (lsa || lsb) {
-        scale2 = Math.min(scale2, ONE11 / (safmin * Math.max(ONE11, Math.abs(acoeff), abs1(bcoeff, 0))));
+        scale = Math.min(scale, ONE11 / (safmin * Math.max(ONE11, Math.abs(acoeff), abs1(bcoeff, 0))));
         if (lsa) {
-          acoeff = ascale * (scale2 * sbeta);
+          acoeff = ascale * (scale * sbeta);
         } else {
-          acoeff *= scale2;
+          acoeff *= scale;
         }
         if (lsb) {
-          tr = mixed_default.rmulRe(scale2, salpha[0], salpha[1]);
-          ti = mixed_default.rmulIm(scale2, salpha[0], salpha[1]);
-          bcoeff[0] = mixed_default.rmulRe(bscale, tr, ti);
-          bcoeff[1] = mixed_default.rmulIm(bscale, tr, ti);
+          bcoeff[0] = bscale * (scale * salpha[0]);
+          bcoeff[1] = bscale * (scale * salpha[1]);
         } else {
-          tr = bcoeff[0];
-          ti = bcoeff[1];
-          bcoeff[0] = mixed_default.rmulRe(scale2, tr, ti);
-          bcoeff[1] = mixed_default.rmulIm(scale2, tr, ti);
+          bcoeff[0] *= scale;
+          bcoeff[1] *= scale;
         }
       }
       acoefa = Math.abs(acoeff);
@@ -15997,16 +15207,16 @@ function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS
         sri = Sv[oS + jr * sS1 + je * sS2 + 1];
         prr = Pv[oP + jr * sP1 + je * sP2];
         pri = Pv[oP + jr * sP1 + je * sP2 + 1];
-        WORKv[oW + jr * sW] = mixed_default.rmulRe(acoeff, srr, sri) - (bcoeff[0] * prr - bcoeff[1] * pri);
-        WORKv[oW + jr * sW + 1] = mixed_default.rmulIm(acoeff, srr, sri) - (bcoeff[0] * pri + bcoeff[1] * prr);
+        WORKv[oW + jr * sW] = acoeff * srr - (bcoeff[0] * prr - bcoeff[1] * pri);
+        WORKv[oW + jr * sW + 1] = acoeff * sri - (bcoeff[0] * pri + bcoeff[1] * prr);
       }
       for (j = je - 1; j >= 0; j--) {
         sjjr = Sv[oS + j * sS1 + j * sS2];
         sjji = Sv[oS + j * sS1 + j * sS2 + 1];
         pjjr = Pv[oP + j * sP1 + j * sP2];
         pjji = Pv[oP + j * sP1 + j * sP2 + 1];
-        d[0] = mixed_default.rmulRe(acoeff, sjjr, sjji) - (bcoeff[0] * pjjr - bcoeff[1] * pjji);
-        d[1] = mixed_default.rmulIm(acoeff, sjjr, sjji) - (bcoeff[0] * pjji + bcoeff[1] * pjjr);
+        d[0] = acoeff * sjjr - (bcoeff[0] * pjjr - bcoeff[1] * pjji);
+        d[1] = acoeff * sjji - (bcoeff[0] * pjji + bcoeff[1] * pjjr);
         if (abs1(d, 0) <= dmin) {
           d[0] = dmin;
           d[1] = 0;
@@ -16015,10 +15225,8 @@ function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS
           if (abs1(WORKv, oW + j * sW) >= bignum * abs1(d, 0)) {
             temp = ONE11 / abs1(WORKv, oW + j * sW);
             for (jr = 0; jr <= je; jr++) {
-              wr = WORKv[oW + jr * sW];
-              wi = WORKv[oW + jr * sW + 1];
-              WORKv[oW + jr * sW] = mixed_default.rmulRe(temp, wr, wi);
-              WORKv[oW + jr * sW + 1] = mixed_default.rmulIm(temp, wr, wi);
+              WORKv[oW + jr * sW] *= temp;
+              WORKv[oW + jr * sW + 1] *= temp;
             }
           }
         }
@@ -16026,7 +15234,7 @@ function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS
         ZLADIV_Xv2[1] = -WORKv[oW + j * sW + 1];
         ZLADIV_Yv2[0] = d[0];
         ZLADIV_Yv2[1] = d[1];
-        base_default27(ZLADIV_X2, 0, ZLADIV_Y2, 0, ZLADIV_OUT2, 0);
+        base_default72(ZLADIV_X2, 0, ZLADIV_Y2, 0, ZLADIV_OUT2, 0);
         WORKv[oW + j * sW] = ZLADIV_OUTv2[0];
         WORKv[oW + j * sW + 1] = ZLADIV_OUTv2[1];
         if (j > 0) {
@@ -16034,15 +15242,13 @@ function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS
             temp = ONE11 / abs1(WORKv, oW + j * sW);
             if (acoefa * RWORK[offsetRWork + j * strideRWork] + bcoefa * RWORK[offsetRWork + (N + j) * strideRWork] >= bignum * temp) {
               for (jr = 0; jr <= je; jr++) {
-                wr = WORKv[oW + jr * sW];
-                wi = WORKv[oW + jr * sW + 1];
-                WORKv[oW + jr * sW] = mixed_default.rmulRe(temp, wr, wi);
-                WORKv[oW + jr * sW + 1] = mixed_default.rmulIm(temp, wr, wi);
+                WORKv[oW + jr * sW] *= temp;
+                WORKv[oW + jr * sW + 1] *= temp;
               }
             }
           }
-          ca[0] = mixed_default.rmulRe(acoeff, WORKv[oW + j * sW], WORKv[oW + j * sW + 1]);
-          ca[1] = mixed_default.rmulIm(acoeff, WORKv[oW + j * sW], WORKv[oW + j * sW + 1]);
+          ca[0] = acoeff * WORKv[oW + j * sW];
+          ca[1] = acoeff * WORKv[oW + j * sW + 1];
           cb[0] = bcoeff[0] * WORKv[oW + j * sW] - bcoeff[1] * WORKv[oW + j * sW + 1];
           cb[1] = bcoeff[0] * WORKv[oW + j * sW + 1] + bcoeff[1] * WORKv[oW + j * sW];
           for (jr = 0; jr < j; jr++) {
@@ -16050,13 +15256,13 @@ function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS
             si = Sv[oS + jr * sS1 + j * sS2 + 1];
             pr = Pv[oP + jr * sP1 + j * sP2];
             pi = Pv[oP + jr * sP1 + j * sP2 + 1];
-            WORKv[oW + jr * sW] = WORKv[oW + jr * sW] + (ca[0] * sr - ca[1] * si) - (cb[0] * pr - cb[1] * pi);
-            WORKv[oW + jr * sW + 1] = WORKv[oW + jr * sW + 1] + (ca[0] * si + ca[1] * sr) - (cb[0] * pi + cb[1] * pr);
+            WORKv[oW + jr * sW] += ca[0] * sr - ca[1] * si - (cb[0] * pr - cb[1] * pi);
+            WORKv[oW + jr * sW + 1] += ca[0] * si + ca[1] * sr - (cb[0] * pi + cb[1] * pr);
           }
         }
       }
       if (ilback) {
-        base_default29(
+        base_default27(
           "no-transpose",
           N,
           je + 1,
@@ -16086,8 +15292,8 @@ function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS
       if (xmax > safmin) {
         temp = ONE11 / xmax;
         for (jr = 0; jr < iend; jr++) {
-          VRv[oVR + jr * sVR1 + (ieig - 1) * sVR2] = mixed_default.rmulRe(temp, WORKv[oW + (isrc * N + jr) * sW], WORKv[oW + (isrc * N + jr) * sW + 1]);
-          VRv[oVR + jr * sVR1 + (ieig - 1) * sVR2 + 1] = mixed_default.rmulIm(temp, WORKv[oW + (isrc * N + jr) * sW], WORKv[oW + (isrc * N + jr) * sW + 1]);
+          VRv[oVR + jr * sVR1 + (ieig - 1) * sVR2] = temp * WORKv[oW + (isrc * N + jr) * sW];
+          VRv[oVR + jr * sVR1 + (ieig - 1) * sVR2 + 1] = temp * WORKv[oW + (isrc * N + jr) * sW + 1];
         }
       } else {
         iend = 0;
@@ -16103,12 +15309,12 @@ function ztgevc(side, howmny, SELECT2, strideSELECT, offsetSELECT, N, S, strideS
 }
 var base_default75 = ztgevc;
 
-// lib/lapack/zggev/lib/base.js
+// ../../../../blahpack/lib/lapack/zggev/lib/base.js
 var UNUSED_SELECT = new Uint8Array(1);
 var ZERO10 = 0;
 var ONE12 = 1;
-var CZERO3 = new import_lib23.default(0, 0);
-var CONE3 = new import_lib23.default(1, 0);
+var CZERO3 = new import_lib25.default(0, 0);
+var CONE3 = new import_lib25.default(1, 0);
 function abs12(arr, idx) {
   return Math.abs(arr[idx]) + Math.abs(arr[idx + 1]);
 }
@@ -16127,7 +15333,7 @@ function zggev(jobvl, jobvr, N, A, strideA1, strideA2, offsetA, B, strideB1, str
   let ierr = NaN, temp, sVL1, sVL2, sVR1, sVR2, VLv, VRv, oVL, oVR, jc;
   let bnrm;
   let info;
-  let jr, xr, xi, k;
+  let jr;
   const ilvl = jobvl === "compute-vectors";
   const ilvr = jobvr === "compute-vectors";
   const ilv = ilvl || ilvr;
@@ -16144,7 +15350,7 @@ function zggev(jobvl, jobvr, N, A, strideA1, strideA2, offsetA, B, strideB1, str
   bignum = ONE12 / smlnum;
   smlnum = Math.sqrt(smlnum) / eps;
   bignum = ONE12 / smlnum;
-  anrm = base_default50("max", N, N, A, strideA1, strideA2, offsetA, RWORK, strideRWork, irwrk);
+  anrm = base_default48("max", N, N, A, strideA1, strideA2, offsetA, RWORK, strideRWork, irwrk);
   ilascl = false;
   anrmto = 0;
   if (anrm > ZERO10 && anrm < smlnum) {
@@ -16155,9 +15361,9 @@ function zggev(jobvl, jobvr, N, A, strideA1, strideA2, offsetA, B, strideB1, str
     ilascl = true;
   }
   if (ilascl) {
-    base_default51("general", 0, 0, anrm, anrmto, N, N, A, strideA1, strideA2, offsetA);
+    base_default49("general", 0, 0, anrm, anrmto, N, N, A, strideA1, strideA2, offsetA);
   }
-  bnrm = base_default50("max", N, N, B, strideB1, strideB2, offsetB, RWORK, strideRWork, irwrk);
+  bnrm = base_default48("max", N, N, B, strideB1, strideB2, offsetB, RWORK, strideRWork, irwrk);
   ilbscl = false;
   bnrmto = 0;
   if (bnrm > ZERO10 && bnrm < smlnum) {
@@ -16168,9 +15374,9 @@ function zggev(jobvl, jobvr, N, A, strideA1, strideA2, offsetA, B, strideB1, str
     ilbscl = true;
   }
   if (ilbscl) {
-    base_default51("general", 0, 0, bnrm, bnrmto, N, N, B, strideB1, strideB2, offsetB);
+    base_default49("general", 0, 0, bnrm, bnrmto, N, N, B, strideB1, strideB2, offsetB);
   }
-  base_default68("permute", N, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB, iloOut, ihiOut, RWORK, strideRWork, ileft, RWORK, strideRWork, iright, RWORK, strideRWork, irwrk);
+  base_default66("permute", N, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB, iloOut, ihiOut, RWORK, strideRWork, ileft, RWORK, strideRWork, iright, RWORK, strideRWork, irwrk);
   const ilo = iloOut[0];
   const ihi = ihiOut[0];
   const irows = ihi - ilo + 1;
@@ -16180,22 +15386,22 @@ function zggev(jobvl, jobvr, N, A, strideA1, strideA2, offsetA, B, strideB1, str
     icols = irows;
   }
   const oWRK = oTAU + irows * strideWork;
-  base_default48(irows, icols, B, strideB1, strideB2, offsetB + (ilo - 1) * strideB1 + (ilo - 1) * strideB2, WORK, strideWork, oTAU, WORK, strideWork, oWRK);
-  base_default59("left", "conjugate-transpose", irows, icols, irows, B, strideB1, strideB2, offsetB + (ilo - 1) * strideB1 + (ilo - 1) * strideB2, WORK, strideWork, oTAU, A, strideA1, strideA2, offsetA + (ilo - 1) * strideA1 + (ilo - 1) * strideA2, WORK, strideWork, oWRK);
+  base_default46(irows, icols, B, strideB1, strideB2, offsetB + (ilo - 1) * strideB1 + (ilo - 1) * strideB2, WORK, strideWork, oTAU, WORK, strideWork, oWRK);
+  base_default57("left", "conjugate-transpose", irows, icols, irows, B, strideB1, strideB2, offsetB + (ilo - 1) * strideB1 + (ilo - 1) * strideB2, WORK, strideWork, oTAU, A, strideA1, strideA2, offsetA + (ilo - 1) * strideA1 + (ilo - 1) * strideA2, WORK, strideWork, oWRK);
   if (ilvl) {
-    base_default52("all", N, N, CZERO3, CONE3, VL, strideVL1, strideVL2, offsetVL);
+    base_default50("all", N, N, CZERO3, CONE3, VL, strideVL1, strideVL2, offsetVL);
     if (irows > 1) {
-      base_default44("lower", irows - 1, irows - 1, B, strideB1, strideB2, offsetB + ilo * strideB1 + (ilo - 1) * strideB2, VL, strideVL1, strideVL2, offsetVL + ilo * strideVL1 + (ilo - 1) * strideVL2);
+      base_default42("lower", irows - 1, irows - 1, B, strideB1, strideB2, offsetB + ilo * strideB1 + (ilo - 1) * strideB2, VL, strideVL1, strideVL2, offsetVL + ilo * strideVL1 + (ilo - 1) * strideVL2);
     }
-    base_default54(irows, irows, irows, VL, strideVL1, strideVL2, offsetVL + (ilo - 1) * strideVL1 + (ilo - 1) * strideVL2, WORK, strideWork, oTAU, WORK, strideWork, oWRK);
+    base_default52(irows, irows, irows, VL, strideVL1, strideVL2, offsetVL + (ilo - 1) * strideVL1 + (ilo - 1) * strideVL2, WORK, strideWork, oTAU, WORK, strideWork, oWRK);
   }
   if (ilvr) {
-    base_default52("all", N, N, CZERO3, CONE3, VR, strideVR1, strideVR2, offsetVR);
+    base_default50("all", N, N, CZERO3, CONE3, VR, strideVR1, strideVR2, offsetVR);
   }
   if (ilv) {
-    base_default71(ilvl ? "update" : "none", ilvr ? "update" : "none", N, ilo, ihi, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB, VL, strideVL1, strideVL2, offsetVL, VR, strideVR1, strideVR2, offsetVR);
+    base_default69(ilvl ? "update" : "none", ilvr ? "update" : "none", N, ilo, ihi, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB, VL, strideVL1, strideVL2, offsetVL, VR, strideVR1, strideVR2, offsetVR);
   } else {
-    base_default71("none", "none", irows, 1, irows, A, strideA1, strideA2, offsetA + (ilo - 1) * strideA1 + (ilo - 1) * strideA2, B, strideB1, strideB2, offsetB + (ilo - 1) * strideB1 + (ilo - 1) * strideB2, VL, strideVL1, strideVL2, offsetVL, VR, strideVR1, strideVR2, offsetVR);
+    base_default69("none", "none", irows, 1, irows, A, strideA1, strideA2, offsetA + (ilo - 1) * strideA1 + (ilo - 1) * strideA2, B, strideB1, strideB2, offsetB + (ilo - 1) * strideB1 + (ilo - 1) * strideB2, VL, strideVL1, strideVL2, offsetVL, VR, strideVR1, strideVR2, offsetVR);
   }
   if (ilv) {
     chtemp = "schur";
@@ -16244,11 +15450,8 @@ function zggev(jobvl, jobvr, N, A, strideA1, strideA2, offsetA, B, strideB1, str
         }
         temp = ONE12 / temp;
         for (jr = 0; jr < N; jr++) {
-          k = oVL + jr * sVL1 + jc * sVL2;
-          xr = VLv[k];
-          xi = VLv[k + 1];
-          VLv[k] = mixed_default.rmulRe(temp, xr, xi);
-          VLv[k + 1] = mixed_default.rmulIm(temp, xr, xi);
+          VLv[oVL + jr * sVL1 + jc * sVL2] *= temp;
+          VLv[oVL + jr * sVL1 + jc * sVL2 + 1] *= temp;
         }
       }
     }
@@ -16268,11 +15471,8 @@ function zggev(jobvl, jobvr, N, A, strideA1, strideA2, offsetA, B, strideB1, str
         }
         temp = ONE12 / temp;
         for (jr = 0; jr < N; jr++) {
-          k = oVR + jr * sVR1 + jc * sVR2;
-          xr = VRv[k];
-          xi = VRv[k + 1];
-          VRv[k] = mixed_default.rmulRe(temp, xr, xi);
-          VRv[k + 1] = mixed_default.rmulIm(temp, xr, xi);
+          VRv[oVR + jr * sVR1 + jc * sVR2] *= temp;
+          VRv[oVR + jr * sVR1 + jc * sVR2 + 1] *= temp;
         }
       }
     }
@@ -16280,17 +15480,17 @@ function zggev(jobvl, jobvr, N, A, strideA1, strideA2, offsetA, B, strideB1, str
   return finalize();
   function finalize() {
     if (ilascl) {
-      base_default51("general", 0, 0, anrmto, anrm, N, 1, ALPHA, strideALPHA, strideALPHA, offsetALPHA);
+      base_default49("general", 0, 0, anrmto, anrm, N, 1, ALPHA, strideALPHA, strideALPHA, offsetALPHA);
     }
     if (ilbscl) {
-      base_default51("general", 0, 0, bnrmto, bnrm, N, 1, BETA, strideBETA, strideBETA, offsetBETA);
+      base_default49("general", 0, 0, bnrmto, bnrm, N, 1, BETA, strideBETA, strideBETA, offsetBETA);
     }
     return info;
   }
 }
 var base_default76 = zggev;
 
-// lib/lapack/zggev/lib/strided.js
+// ../../../../blahpack/lib/lapack/zggev/lib/strided.js
 function zggev2(jobvl, jobvr, N, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB, ALPHA, strideALPHA, offsetALPHA, BETA, strideBETA, offsetBETA, VL, strideVL1, strideVL2, offsetVL, VR, strideVR1, strideVR2, offsetVR, WORK, strideWork, offsetWork, RWORK, strideRWork, offsetRWork) {
   if (jobvl !== "no-vectors" && jobvl !== "compute-vectors") {
     throw new TypeError(format('invalid argument. First argument must be one of the following: "no-vectors", "compute-vectors". Value: `%s`.', jobvl));
@@ -16322,19 +15522,19 @@ function zggev2(jobvl, jobvr, N, A, strideA1, strideA2, offsetA, B, strideB1, st
 }
 var strided_default2 = zggev2;
 
-// lib/lapack/zladiv/lib/strided.js
+// ../../../../blahpack/lib/lapack/zladiv/lib/strided.js
 function zladiv2(x, offsetX, y, offsetY, out, offsetOut) {
-  return base_default27(x, offsetX, y, offsetY, out, offsetOut);
+  return base_default72(x, offsetX, y, offsetY, out, offsetOut);
 }
 var strided_default3 = zladiv2;
 
-// lib/lapack/zlartg/lib/strided.js
+// ../../../../blahpack/lib/lapack/zlartg/lib/strided.js
 function zlartg2(f, offsetF, g, offsetG, c, offsetC, s, offsetS, r, offsetR) {
-  return base_default69(f, offsetF, g, offsetG, c, offsetC, s, offsetS, r, offsetR);
+  return base_default67(f, offsetF, g, offsetG, c, offsetC, s, offsetS, r, offsetR);
 }
 var strided_default4 = zlartg2;
 
-// lib/lapack/zlacgv/lib/strided.js
+// ../../../../blahpack/lib/lapack/zlacgv/lib/strided.js
 function zlacgv2(N, x, strideX, offsetX) {
   if (N < 0) {
     throw new RangeError(format("invalid argument. First argument must be a nonnegative integer. Value: `%d`.", N));
@@ -16342,11 +15542,11 @@ function zlacgv2(N, x, strideX, offsetX) {
   if (N === 0) {
     return x;
   }
-  return base_default35(N, x, strideX, offsetX);
+  return base_default33(N, x, strideX, offsetX);
 }
 var strided_default5 = zlacgv2;
 
-// lib/lapack/zlacpy/lib/strided.js
+// ../../../../blahpack/lib/lapack/zlacpy/lib/strided.js
 function zlacpy2(uplo, M5, N, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB) {
   if (uplo !== "upper" && uplo !== "lower" && uplo !== "all") {
     throw new TypeError(format('invalid argument. First argument must be one of the following: "upper", "lower", "all". Value: `%s`.', uplo));
@@ -16360,11 +15560,11 @@ function zlacpy2(uplo, M5, N, A, strideA1, strideA2, offsetA, B, strideB1, strid
   if (M5 === 0 || N === 0) {
     return B;
   }
-  return base_default44(uplo, M5, N, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB);
+  return base_default42(uplo, M5, N, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB);
 }
 var strided_default6 = zlacpy2;
 
-// lib/lapack/zlaset/lib/strided.js
+// ../../../../blahpack/lib/lapack/zlaset/lib/strided.js
 function zlaset2(uplo, M5, N, alpha, beta, A, strideA1, strideA2, offsetA) {
   if (uplo !== "upper" && uplo !== "lower" && uplo !== "all") {
     throw new TypeError(format('invalid argument. First argument must be one of the following: "upper", "lower", "all". Value: `%s`.', uplo));
@@ -16378,11 +15578,12 @@ function zlaset2(uplo, M5, N, alpha, beta, A, strideA1, strideA2, offsetA) {
   if (M5 === 0 || N === 0) {
     return A;
   }
-  return base_default52(uplo, M5, N, alpha, beta, A, strideA1, strideA2, offsetA);
+  return base_default50(uplo, M5, N, alpha, beta, A, strideA1, strideA2, offsetA);
 }
 var strided_default7 = zlaset2;
 
-// lib/lapack/zrot/lib/strided.js
+// ../../../../blahpack/lib/lapack/zrot/lib/strided.js
+var S = new Float64Array(2);
 function zrot2(N, x, strideX, offsetX, y, strideY, offsetY, c, s) {
   if (N < 0) {
     throw new RangeError(format("invalid argument. First argument must be a nonnegative integer. Value: `%d`.", N));
@@ -16390,11 +15591,13 @@ function zrot2(N, x, strideX, offsetX, y, strideY, offsetY, c, s) {
   if (N === 0) {
     return y;
   }
-  return base_default70(N, x, strideX, offsetX, y, strideY, offsetY, c, new Float64Array([real(s), imag(s)]));
+  S[0] = real(s);
+  S[1] = imag(s);
+  return base_default68(N, x, strideX, offsetX, y, strideY, offsetY, c, S);
 }
 var strided_default8 = zrot2;
 
-// lib/blas/zgemv/lib/strided.js
+// ../../../../blahpack/lib/blas/zgemv/lib/strided.js
 function zgemv2(trans, M5, N, alpha, A, strideA1, strideA2, offsetA, x, strideX, offsetX, beta, y, strideY, offsetY) {
   if (!isTransposeOperation(trans)) {
     throw new TypeError(format("invalid argument. First argument must be a valid transpose operation. Value: `%s`.", trans));
@@ -16420,11 +15623,11 @@ function zgemv2(trans, M5, N, alpha, A, strideA1, strideA2, offsetA, x, strideX,
   if (strideA2 === 0) {
     throw new RangeError(format("invalid argument. Seventh argument must be non-zero. Value: `%d`.", strideA2));
   }
-  return base_default29(trans, M5, N, alpha, A, strideA1, strideA2, offsetA, x, strideX, offsetX, beta, y, strideY, offsetY);
+  return base_default27(trans, M5, N, alpha, A, strideA1, strideA2, offsetA, x, strideX, offsetX, beta, y, strideY, offsetY);
 }
 var strided_default9 = zgemv2;
 
-// lib/blas/zaxpy/lib/strided.js
+// ../../../../blahpack/lib/blas/zaxpy/lib/strided.js
 function zaxpy2(N, alpha, x, strideX, offsetX, y, strideY, offsetY) {
   if (N < 0) {
     throw new RangeError(format("invalid argument. First argument must be a nonnegative integer. Value: `%d`.", N));
@@ -16432,11 +15635,11 @@ function zaxpy2(N, alpha, x, strideX, offsetX, y, strideY, offsetY) {
   if (N === 0) {
     return y;
   }
-  return base_default31(N, alpha, x, strideX, offsetX, y, strideY, offsetY);
+  return base_default29(N, alpha, x, strideX, offsetX, y, strideY, offsetY);
 }
 var strided_default10 = zaxpy2;
 
-// lib/blas/zcopy/lib/strided.js
+// ../../../../blahpack/lib/blas/zcopy/lib/strided.js
 function zcopy2(N, x, strideX, offsetX, y, strideY, offsetY) {
   if (N < 0) {
     throw new RangeError(format("invalid argument. First argument must be a nonnegative integer. Value: `%d`.", N));
@@ -16444,11 +15647,11 @@ function zcopy2(N, x, strideX, offsetX, y, strideY, offsetY) {
   if (N === 0) {
     return y;
   }
-  return base_default41(N, x, strideX, offsetX, y, strideY, offsetY);
+  return base_default39(N, x, strideX, offsetX, y, strideY, offsetY);
 }
 var strided_default11 = zcopy2;
 
-// lib/blas/zdscal/lib/strided.js
+// ../../../../blahpack/lib/blas/zdscal/lib/strided.js
 function zdscal2(N, alpha, x, strideX, offsetX) {
   if (N < 0) {
     throw new RangeError(format("invalid argument. First argument must be a nonnegative integer. Value: `%d`.", N));
@@ -16460,7 +15663,7 @@ function zdscal2(N, alpha, x, strideX, offsetX) {
 }
 var strided_default12 = zdscal2;
 
-// lib/blas/dznrm2/lib/strided.js
+// ../../../../blahpack/lib/blas/dznrm2/lib/strided.js
 function dznrm22(N, x, strideX, offsetX) {
   if (N < 0) {
     throw new RangeError(format("invalid argument. First argument must be a nonnegative integer. Value: `%d`.", N));
@@ -16472,7 +15675,7 @@ function dznrm22(N, x, strideX, offsetX) {
 }
 var strided_default13 = dznrm22;
 
-// lib/blas/ztrsv/lib/base.js
+// ../../../../blahpack/lib/blas/ztrsv/lib/base.js
 function ztrsv(uplo, trans, diag, N, A, strideA1, strideA2, offsetA, x, strideX, offsetX) {
   let ix, jx, ia, tr, ti, ar, ai, xr, xi, i, j;
   if (N <= 0) {
@@ -16575,7 +15778,21 @@ function ztrsv(uplo, trans, diag, N, A, strideA1, strideA2, offsetA, x, strideX,
           ia = oA + j * sa1 + j * sa2;
           ar = Av[ia];
           ai = -Av[ia + 1];
-          cmplx_default.divTo(xv, jx, tr, ti, ar, ai);
+          xv[jx] = tr;
+          xv[jx + 1] = ti;
+          xr = tr;
+          xi = ti;
+          if (Math.abs(ai) <= Math.abs(ar)) {
+            ti = ai / ar;
+            tr = ar + ai * ti;
+            xv[jx] = (xr + xi * ti) / tr;
+            xv[jx + 1] = (xi - xr * ti) / tr;
+          } else {
+            ti = ar / ai;
+            tr = ai + ar * ti;
+            xv[jx] = (xr * ti + xi) / tr;
+            xv[jx + 1] = (xi * ti - xr) / tr;
+          }
           tr = xv[jx];
           ti = xv[jx + 1];
         }
@@ -16621,7 +15838,19 @@ function ztrsv(uplo, trans, diag, N, A, strideA1, strideA2, offsetA, x, strideX,
           ia = oA + j * sa1 + j * sa2;
           ar = Av[ia];
           ai = -Av[ia + 1];
-          cmplx_default.divTo(xv, jx, tr, ti, ar, ai);
+          xr = tr;
+          xi = ti;
+          if (Math.abs(ai) <= Math.abs(ar)) {
+            ti = ai / ar;
+            tr = ar + ai * ti;
+            xv[jx] = (xr + xi * ti) / tr;
+            xv[jx + 1] = (xi - xr * ti) / tr;
+          } else {
+            ti = ar / ai;
+            tr = ai + ar * ti;
+            xv[jx] = (xr * ti + xi) / tr;
+            xv[jx + 1] = (xi * ti - xr) / tr;
+          }
           tr = xv[jx];
           ti = xv[jx + 1];
         }
@@ -16635,7 +15864,7 @@ function ztrsv(uplo, trans, diag, N, A, strideA1, strideA2, offsetA, x, strideX,
 }
 var base_default77 = ztrsv;
 
-// lib/blas/ztrsv/lib/strided.js
+// ../../../../blahpack/lib/blas/ztrsv/lib/strided.js
 function ztrsv2(uplo, trans, diag, N, A, strideA1, strideA2, offsetA, x, strideX, offsetX) {
   if (!isMatrixTriangle(uplo)) {
     throw new TypeError(format("invalid argument. First argument must be a valid matrix triangle. Value: `%s`.", uplo));
@@ -16665,7 +15894,7 @@ function ztrsv2(uplo, trans, diag, N, A, strideA1, strideA2, offsetA, x, strideX
 }
 var strided_default14 = ztrsv2;
 
-// examples/aaa-pure.js
+// ../../../../blahpack/examples/aaa-pure.js
 var timings = {
   svd: 0,
   invit: 0,
@@ -16692,24 +15921,24 @@ var timings = {
     this.iters = 0;
   }
 };
-var ONE13 = new import_lib26.default(1, 0);
-var NEG_ONE2 = new import_lib26.default(-1, 0);
-var ZERO11 = new import_lib26.default(0, 0);
+var ONE13 = new import_lib28.default(1, 0);
+var NEG_ONE2 = new import_lib28.default(-1, 0);
+var ZERO11 = new import_lib28.default(0, 0);
 var DGKS_ETA = Math.SQRT1_2;
-function projectOut(Q2, M5, n, a, x, offsetX) {
-  strided_default9("conjugate-transpose", M5, n, ONE13, Q2, 1, M5, 0, a, 1, 0, ZERO11, x, 1, offsetX);
-  strided_default9("no-transpose", M5, n, NEG_ONE2, Q2, 1, M5, 0, x, 1, offsetX, ONE13, a, 1, 0);
+function projectOut(Q, M5, n, a, x, offsetX) {
+  strided_default9("conjugate-transpose", M5, n, ONE13, Q, 1, M5, 0, a, 1, 0, ZERO11, x, 1, offsetX);
+  strided_default9("no-transpose", M5, n, NEG_ONE2, Q, 1, M5, 0, x, 1, offsetX, ONE13, a, 1, 0);
 }
-function qrAppendColumn(Q2, R, M5, ldr, n, a, s) {
+function qrAppendColumn(Q, R, M5, ldr, n, a, s) {
   const rn = n * ldr;
   let rho = strided_default13(M5, a, 1, 0);
   if (n > 0) {
     timings.qrUpdates++;
     const before = rho;
-    projectOut(Q2, M5, n, a, R, rn);
+    projectOut(Q, M5, n, a, R, rn);
     rho = strided_default13(M5, a, 1, 0);
     if (!(rho > DGKS_ETA * before)) {
-      projectOut(Q2, M5, n, a, s, 0);
+      projectOut(Q, M5, n, a, s, 0);
       strided_default10(n, ONE13, s, 1, 0, R, 1, rn);
       rho = strided_default13(M5, a, 1, 0);
       timings.reorth++;
@@ -16717,41 +15946,41 @@ function qrAppendColumn(Q2, R, M5, ldr, n, a, s) {
   }
   if (!(rho > 0) || !Number.isFinite(rho)) return false;
   strided_default12(M5, 1 / rho, a, 1, 0);
-  strided_default11(M5, a, 1, 0, Q2, 1, n * M5);
-  const Rv = (0, import_lib25.default)(R, 0);
+  strided_default11(M5, a, 1, 0, Q, 1, n * M5);
+  const Rv = (0, import_lib27.default)(R, 0);
   Rv[2 * (rn + n)] = rho;
   Rv[2 * (rn + n) + 1] = 0;
   return true;
 }
-var ROT = new import_lib24.default(3);
-var ROTv = (0, import_lib25.default)(ROT, 0);
+var ROT = new import_lib26.default(3);
+var ROTv = (0, import_lib27.default)(ROT, 0);
 var ROTC = new Float64Array(1);
-function qrDeleteRow(Q2, R, M5, ldr, n, j, u, p, w) {
-  const uv = (0, import_lib25.default)(u, 0);
+function qrDeleteRow(Q, R, M5, ldr, n, j, u, p, w) {
+  const uv = (0, import_lib27.default)(u, 0);
   uv.fill(0);
   uv[2 * j] = 1;
-  const Qv = (0, import_lib25.default)(Q2, 0);
-  strided_default11(n, Q2, M5, j, p, 1, 0);
+  const Qv = (0, import_lib27.default)(Q, 0);
+  strided_default11(n, Q, M5, j, p, 1, 0);
   strided_default5(n, p, 1, 0);
-  strided_default9("no-transpose", M5, n, NEG_ONE2, Q2, 1, M5, 0, p, 1, 0, ONE13, u, 1, 0);
+  strided_default9("no-transpose", M5, n, NEG_ONE2, Q, 1, M5, 0, p, 1, 0, ONE13, u, 1, 0);
   let rho = strided_default13(M5, u, 1, 0);
   timings.qrUpdates++;
   if (!(rho > DGKS_ETA)) {
-    projectOut(Q2, M5, n, u, w, 0);
+    projectOut(Q, M5, n, u, w, 0);
     strided_default10(n, ONE13, w, 1, 0, p, 1, 0);
     rho = strided_default13(M5, u, 1, 0);
     timings.reorth++;
   }
   if (!(rho > 1e-8)) return false;
   strided_default12(M5, 1 / rho, u, 1, 0);
-  (0, import_lib25.default)(w, 0).fill(0, 0, 2 * n);
+  (0, import_lib27.default)(w, 0).fill(0, 0, 2 * n);
   ROTv[0] = rho;
   ROTv[1] = 0;
   for (let k = n - 1; k >= 0; k--) {
     strided_default4(ROT, 0, p, k, ROTC, 0, ROT, 1, ROT, 2);
     const c = ROTC[0], sr = ROTv[2], si = ROTv[3];
-    strided_default8(n - k, w, 1, k, R, ldr, k + k * ldr, c, new import_lib26.default(sr, si));
-    strided_default8(M5, u, 1, 0, Q2, 1, k * M5, c, new import_lib26.default(sr, -si));
+    strided_default8(n - k, w, 1, k, R, ldr, k + k * ldr, c, new import_lib28.default(sr, si));
+    strided_default8(M5, u, 1, 0, Q, 1, k * M5, c, new import_lib28.default(sr, -si));
     Qv[2 * (j + k * M5)] = 0;
     Qv[2 * (j + k * M5) + 1] = 0;
     ROTv[0] = ROTv[4];
@@ -16789,18 +16018,18 @@ function aaa(Z, F, tol = 1e-13, mmax = 100) {
   }
   const zr = new Float64Array(2 * mmax);
   const fr = new Float64Array(2 * mmax);
-  const wC = new import_lib24.default(mmax), wr = (0, import_lib25.default)(wC, 0);
+  const wC = new import_lib26.default(mmax), wr = (0, import_lib27.default)(wC, 0);
   const errvec = [];
   const Cr = new Float64Array(2 * M5 * mmax);
-  const Cc = new import_lib24.default(Cr.buffer);
-  const wfC = new import_lib24.default(mmax), wfv = (0, import_lib25.default)(wfC, 0);
-  const numC = new import_lib24.default(M5), numv = (0, import_lib25.default)(numC, 0);
-  const denC = new import_lib24.default(M5), denv = (0, import_lib25.default)(denC, 0);
+  const Cc = new import_lib26.default(Cr.buffer);
+  const wfC = new import_lib26.default(mmax), wfv = (0, import_lib27.default)(wfC, 0);
+  const numC = new import_lib26.default(M5), numv = (0, import_lib27.default)(numC, 0);
+  const denC = new import_lib26.default(M5), denv = (0, import_lib27.default)(denC, 0);
   const J = new Int32Array(M5);
   for (let i = 0; i < M5; i++) J[i] = i;
   let nJ = M5;
   const removed = new Int32Array(M5);
-  const RrC = new import_lib24.default(M5), Rr = (0, import_lib25.default)(RrC, 0);
+  const RrC = new import_lib26.default(M5), Rr = (0, import_lib27.default)(RrC, 0);
   let meanR = 0, meanI = 0;
   for (let i = 0; i < M5; i++) {
     meanR += Fr[2 * i];
@@ -16808,7 +16037,7 @@ function aaa(Z, F, tol = 1e-13, mmax = 100) {
   }
   meanR /= M5;
   meanI /= M5;
-  strided_default11(M5, new import_lib24.default([meanR, meanI]), 0, 0, RrC, 1, 0);
+  strided_default11(M5, new import_lib26.default([meanR, meanI]), 0, 0, RrC, 1, 0);
   let Fnorm = 0;
   for (let i = 0; i < M5; i++) {
     const a = Math.hypot(Fr[2 * i], Fr[2 * i + 1]);
@@ -16816,24 +16045,24 @@ function aaa(Z, F, tol = 1e-13, mmax = 100) {
   }
   const maxN = mmax;
   const maxM_svd = M5;
-  const Adata = new import_lib24.default(maxM_svd * maxN);
-  const Av = (0, import_lib25.default)(Adata, 0);
+  const Adata = new import_lib26.default(maxM_svd * maxN);
+  const Av = (0, import_lib27.default)(Adata, 0);
   const sData = new Float64Array(maxN);
-  const UData = new import_lib24.default(1);
-  const VTData = new import_lib24.default(maxN * maxN);
+  const UData = new import_lib26.default(1);
+  const VTData = new import_lib26.default(maxN * maxN);
   const minMN = Math.min(maxM_svd, maxN);
   const maxMN = Math.max(maxM_svd, maxN);
   const lworkMax = Math.max(1, 3 * minMN + maxMN + minMN * maxMN);
-  const WORK = new import_lib24.default(lworkMax);
+  const WORK = new import_lib26.default(lworkMax);
   const RWORK = new Float64Array(5 * maxN);
-  const Qq = new import_lib24.default(M5 * mmax);
-  const Rq = new import_lib24.default(mmax * mmax);
-  const colScratch = new import_lib24.default(M5);
-  const colv = (0, import_lib25.default)(colScratch, 0);
-  const rowScratch = new import_lib24.default(mmax);
-  const rowScratch2 = new import_lib24.default(mmax);
-  const invX = new import_lib24.default(mmax);
-  const invXv = (0, import_lib25.default)(invX, 0);
+  const Qq = new import_lib26.default(M5 * mmax);
+  const Rq = new import_lib26.default(mmax * mmax);
+  const colScratch = new import_lib26.default(M5);
+  const colv = (0, import_lib27.default)(colScratch, 0);
+  const rowScratch = new import_lib26.default(mmax);
+  const rowScratch2 = new import_lib26.default(mmax);
+  const invX = new import_lib26.default(mmax);
+  const invXv = (0, import_lib27.default)(invX, 0);
   let useQR = true;
   let converged = false;
   let m = 0;
@@ -17041,10 +16270,10 @@ function barycentricRoots(z, weights) {
   const m = z.length;
   if (m <= 1) return [];
   const n = m + 1;
-  const E = new import_lib24.default(n * n);
-  const B = new import_lib24.default(n * n);
-  const Ev = (0, import_lib25.default)(E, 0);
-  const Bv = (0, import_lib25.default)(B, 0);
+  const E = new import_lib26.default(n * n);
+  const B = new import_lib26.default(n * n);
+  const Ev = (0, import_lib27.default)(E, 0);
+  const Bv = (0, import_lib27.default)(B, 0);
   for (let j = 0; j < m; j++) {
     const row0 = 2 * (j + 1) * n;
     const diag = 2 * (j + 1) * (n + 1);
@@ -17055,10 +16284,10 @@ function barycentricRoots(z, weights) {
     Ev[diag + 1] = z[j][1];
     Bv[diag] = 1;
   }
-  const ALPHA = new import_lib24.default(n);
-  const BETA = new import_lib24.default(n);
-  const V = new import_lib24.default(1);
-  const WORK = new import_lib24.default(n + 32 * n + 4160);
+  const ALPHA = new import_lib26.default(n);
+  const BETA = new import_lib26.default(n);
+  const V = new import_lib26.default(1);
+  const WORK = new import_lib26.default(n + 32 * n + 4160);
   const RWORK = new Float64Array(8 * n);
   const info = strided_default2(
     "no-vectors",
@@ -17094,9 +16323,9 @@ function barycentricRoots(z, weights) {
     0
   );
   if (info !== 0) console.warn("zggev info =", info);
-  const bv = (0, import_lib25.default)(BETA, 0);
-  const q = new import_lib24.default(1);
-  const qv = (0, import_lib25.default)(q, 0);
+  const bv = (0, import_lib27.default)(BETA, 0);
+  const q = new import_lib26.default(1);
+  const qv = (0, import_lib27.default)(q, 0);
   const roots = [];
   for (let i = info > 0 && info <= n ? info : 0; i < n; i++) {
     if (Math.hypot(bv[2 * i], bv[2 * i + 1]) > SAFMIN3) {
@@ -17175,7 +16404,7 @@ function prz(z, f, w) {
   } };
 }
 
-// lib/blas/dnrm2/lib/base.js
+// ../../../../blahpack/lib/blas/dnrm2/lib/base.js
 var TSML3 = 14916681462400413e-170;
 var TBIG3 = 1997919072202235e131;
 var SSML3 = 44989137945431964e145;
@@ -17280,7 +16509,7 @@ function dnrm2(N, x, strideX, offsetX) {
 }
 var base_default78 = dnrm2;
 
-// lib/lapack/dlapy2/lib/base.js
+// ../../../../blahpack/lib/lapack/dlapy2/lib/base.js
 function dlapy2(x, y) {
   if (x !== x) {
     return x;
@@ -17299,9 +16528,9 @@ function dlapy2(x, y) {
 }
 var base_default79 = dlapy2;
 
-// lib/lapack/dlarfg/lib/base.js
+// ../../../../blahpack/lib/lapack/dlarfg/lib/base.js
 function dlarfg(N, alpha, offsetAlpha, x, strideX, offsetX, tau, offsetTau) {
-  let rsafmn, safmin, xnorm, beta, knt, j;
+  let rsafmn, safmin, xnorm, sign3, beta, knt, j;
   if (N <= 1) {
     tau[offsetTau] = 0;
     return x;
@@ -17310,22 +16539,24 @@ function dlarfg(N, alpha, offsetAlpha, x, strideX, offsetX, tau, offsetTau) {
   if (xnorm === 0) {
     tau[offsetTau] = 0;
   } else {
-    beta = -copysign(base_default79(alpha[offsetAlpha], xnorm), alpha[offsetAlpha]);
+    sign3 = Math.sign(alpha[offsetAlpha]) || 1;
+    beta = -sign3 * base_default79(alpha[offsetAlpha], xnorm);
     safmin = base_default("safe-minimum") / base_default("epsilon");
     knt = 0;
     if (Math.abs(beta) < safmin) {
       rsafmn = 1 / safmin;
       do {
         knt += 1;
-        base_default66(N - 1, rsafmn, x, strideX, offsetX);
+        base_default64(N - 1, rsafmn, x, strideX, offsetX);
         beta *= rsafmn;
         alpha[offsetAlpha] *= rsafmn;
       } while (Math.abs(beta) < safmin && knt < 20);
       xnorm = base_default78(N - 1, x, strideX, offsetX);
-      beta = -copysign(base_default79(alpha[offsetAlpha], xnorm), alpha[offsetAlpha]);
+      sign3 = Math.sign(alpha[offsetAlpha]) || 1;
+      beta = -sign3 * base_default79(alpha[offsetAlpha], xnorm);
     }
     tau[offsetTau] = (beta - alpha[offsetAlpha]) / beta;
-    base_default66(N - 1, 1 / (alpha[offsetAlpha] - beta), x, strideX, offsetX);
+    base_default64(N - 1, 1 / (alpha[offsetAlpha] - beta), x, strideX, offsetX);
     for (j = 0; j < knt; j++) {
       beta *= safmin;
     }
@@ -17335,13 +16566,10 @@ function dlarfg(N, alpha, offsetAlpha, x, strideX, offsetX, tau, offsetTau) {
 }
 var base_default80 = dlarfg;
 
-// lib/blas/dgemv/lib/base.js
-var NS2 = 4096;
-var STRIP2 = new Float64Array(NS2);
-var STRIP_MIN = 4096;
+// ../../../../blahpack/lib/blas/dgemv/lib/base.js
 function dgemv(trans, M5, N, alpha, A, strideA1, strideA2, offsetA, x, strideX, offsetX, beta, y, strideY, offsetY) {
   let leny, lenx, sb1, sb2, s0, s1, s2, s3, t0, t1, t2, t3, xv, m4, a0, a1;
-  let a2, a3, ix, iy, jx, jy, ic, nc, i, j, k;
+  let a2, a3, ix, iy, jx, jy, i, j;
   const noTrans = trans === "no-transpose";
   if (M5 === 0 || N === 0 || alpha === 0 && beta === 1) {
     return y;
@@ -17374,50 +16602,7 @@ function dgemv(trans, M5, N, alpha, A, strideA1, strideA2, offsetA, x, strideX, 
   if (alpha === 0) {
     return y;
   }
-  if (noTrans && Math.abs(sb2) <= Math.abs(sb1)) {
-    m4 = leny - leny % 4;
-    iy = offsetY;
-    for (i = 0; i < m4; i += 4) {
-      s0 = y[iy];
-      s1 = y[iy + strideY];
-      s2 = y[iy + 2 * strideY];
-      s3 = y[iy + 3 * strideY];
-      a0 = offsetA + i * sb1;
-      a1 = a0 + sb1;
-      a2 = a1 + sb1;
-      a3 = a2 + sb1;
-      ix = offsetX;
-      for (j = 0; j < lenx; j++) {
-        xv = alpha * x[ix];
-        s0 += xv * A[a0];
-        s1 += xv * A[a1];
-        s2 += xv * A[a2];
-        s3 += xv * A[a3];
-        a0 += sb2;
-        a1 += sb2;
-        a2 += sb2;
-        a3 += sb2;
-        ix += strideX;
-      }
-      y[iy] = s0;
-      y[iy + strideY] = s1;
-      y[iy + 2 * strideY] = s2;
-      y[iy + 3 * strideY] = s3;
-      iy += 4 * strideY;
-    }
-    for (; i < leny; i++) {
-      s0 = y[iy];
-      a0 = offsetA + i * sb1;
-      ix = offsetX;
-      for (j = 0; j < lenx; j++) {
-        s0 += alpha * x[ix] * A[a0];
-        a0 += sb2;
-        ix += strideX;
-      }
-      y[iy] = s0;
-      iy += strideY;
-    }
-  } else if (!noTrans && (Math.abs(sb2) <= Math.abs(sb1) || lenx * leny < STRIP_MIN)) {
+  if (Math.abs(sb2) <= Math.abs(sb1)) {
     m4 = leny - leny % 4;
     iy = offsetY;
     for (i = 0; i < m4; i += 4) {
@@ -17460,7 +16645,7 @@ function dgemv(trans, M5, N, alpha, A, strideA1, strideA2, offsetA, x, strideX, 
       y[iy] += alpha * s0;
       iy += strideY;
     }
-  } else if (noTrans) {
+  } else {
     m4 = lenx - lenx % 4;
     jx = offsetX;
     for (j = 0; j < m4; j += 4) {
@@ -17474,7 +16659,7 @@ function dgemv(trans, M5, N, alpha, A, strideA1, strideA2, offsetA, x, strideX, 
       a3 = a2 + sb2;
       jy = offsetY;
       for (i = 0; i < leny; i++) {
-        y[jy] = y[jy] + t0 * A[a0] + t1 * A[a1] + t2 * A[a2] + t3 * A[a3];
+        y[jy] += t0 * A[a0] + t1 * A[a1] + t2 * A[a2] + t3 * A[a3];
         a0 += sb1;
         a1 += sb1;
         a2 += sb1;
@@ -17494,53 +16679,12 @@ function dgemv(trans, M5, N, alpha, A, strideA1, strideA2, offsetA, x, strideX, 
       }
       jx += strideX;
     }
-  } else {
-    m4 = lenx - lenx % 4;
-    for (ic = 0; ic < leny; ic += NS2) {
-      nc = leny - ic < NS2 ? leny - ic : NS2;
-      for (k = 0; k < nc; k++) {
-        STRIP2[k] = 0;
-      }
-      jx = offsetX;
-      for (j = 0; j < m4; j += 4) {
-        t0 = x[jx];
-        t1 = x[jx + strideX];
-        t2 = x[jx + 2 * strideX];
-        t3 = x[jx + 3 * strideX];
-        a0 = offsetA + ic * sb1 + j * sb2;
-        a1 = a0 + sb2;
-        a2 = a1 + sb2;
-        a3 = a2 + sb2;
-        for (k = 0; k < nc; k++) {
-          STRIP2[k] = STRIP2[k] + A[a0] * t0 + A[a1] * t1 + A[a2] * t2 + A[a3] * t3;
-          a0 += sb1;
-          a1 += sb1;
-          a2 += sb1;
-          a3 += sb1;
-        }
-        jx += 4 * strideX;
-      }
-      for (; j < lenx; j++) {
-        t0 = x[jx];
-        a0 = offsetA + ic * sb1 + j * sb2;
-        for (k = 0; k < nc; k++) {
-          STRIP2[k] += A[a0] * t0;
-          a0 += sb1;
-        }
-        jx += strideX;
-      }
-      iy = offsetY + ic * strideY;
-      for (k = 0; k < nc; k++) {
-        y[iy] += alpha * STRIP2[k];
-        iy += strideY;
-      }
-    }
   }
   return y;
 }
 var base_default81 = dgemv;
 
-// lib/blas/dger/lib/base.js
+// ../../../../blahpack/lib/blas/dger/lib/base.js
 function dger(M5, N, alpha, x, strideX, offsetX, y, strideY, offsetY, A, strideA1, strideA2, offsetA) {
   let yv, x0, x1, x2, x3, t0, t1, t2, t3, a0, a1, a2, a3, m4, n4, ix, jy, jj;
   let aj, i, j, k;
@@ -17661,7 +16805,7 @@ function dger(M5, N, alpha, x, strideX, offsetX, y, strideY, offsetY, A, strideA
 }
 var base_default82 = dger;
 
-// lib/lapack/iladlr/lib/base.js
+// ../../../../blahpack/lib/lapack/iladlr/lib/base.js
 function iladlr(M5, N, A, strideA1, strideA2, offsetA) {
   let result, i, j;
   if (M5 === 0 || N === 0) {
@@ -17684,7 +16828,7 @@ function iladlr(M5, N, A, strideA1, strideA2, offsetA) {
 }
 var base_default83 = iladlr;
 
-// lib/lapack/iladlc/lib/base.js
+// ../../../../blahpack/lib/lapack/iladlc/lib/base.js
 function iladlc(M5, N, A, strideA1, strideA2, offsetA) {
   let i, j;
   if (N === 0) {
@@ -17704,7 +16848,7 @@ function iladlc(M5, N, A, strideA1, strideA2, offsetA) {
 }
 var base_default84 = iladlc;
 
-// lib/lapack/dlarf1f/lib/base.js
+// ../../../../blahpack/lib/lapack/dlarf1f/lib/base.js
 function dlarf1f(side, M5, N, v, strideV, offsetV, tau, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork) {
   let lastv, lastc, ix;
   if (M5 === 0 || N === 0) {
@@ -17735,26 +16879,26 @@ function dlarf1f(side, M5, N, v, strideV, offsetV, tau, C, strideC1, strideC2, o
   }
   if (applyLeft) {
     if (lastv === 1) {
-      base_default66(lastc, 1 - tau, C, strideC2, offsetC);
+      base_default64(lastc, 1 - tau, C, strideC2, offsetC);
     } else {
       base_default81("transpose", lastv - 1, lastc, 1, C, strideC1, strideC2, offsetC + strideC1, v, strideV, offsetV + strideV, 0, WORK, strideWork, offsetWork);
-      base_default65(lastc, 1, C, strideC2, offsetC, WORK, strideWork, offsetWork);
-      base_default65(lastc, -tau, WORK, strideWork, offsetWork, C, strideC2, offsetC);
+      base_default63(lastc, 1, C, strideC2, offsetC, WORK, strideWork, offsetWork);
+      base_default63(lastc, -tau, WORK, strideWork, offsetWork, C, strideC2, offsetC);
       base_default82(lastv - 1, lastc, -tau, v, strideV, offsetV + strideV, WORK, strideWork, offsetWork, C, strideC1, strideC2, offsetC + strideC1);
     }
   } else if (lastv === 1) {
-    base_default66(lastc, 1 - tau, C, strideC1, offsetC);
+    base_default64(lastc, 1 - tau, C, strideC1, offsetC);
   } else {
     base_default81("no-transpose", lastc, lastv - 1, 1, C, strideC1, strideC2, offsetC + strideC2, v, strideV, offsetV + strideV, 0, WORK, strideWork, offsetWork);
-    base_default65(lastc, 1, C, strideC1, offsetC, WORK, strideWork, offsetWork);
-    base_default65(lastc, -tau, WORK, strideWork, offsetWork, C, strideC1, offsetC);
+    base_default63(lastc, 1, C, strideC1, offsetC, WORK, strideWork, offsetWork);
+    base_default63(lastc, -tau, WORK, strideWork, offsetWork, C, strideC1, offsetC);
     base_default82(lastc, lastv - 1, -tau, WORK, strideWork, offsetWork, v, strideV, offsetV + strideV, C, strideC1, strideC2, offsetC + strideC2);
   }
   return C;
 }
 var base_default85 = dlarf1f;
 
-// lib/lapack/dgeqr2/lib/base.js
+// ../../../../blahpack/lib/lapack/dgeqr2/lib/base.js
 function dgeqr2(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork) {
   let aii, i;
   const K = Math.min(M5, N);
@@ -17769,391 +16913,96 @@ function dgeqr2(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU
 }
 var base_default86 = dgeqr2;
 
-// lib/blas/dgemm/lib/base.js
+// ../../../../blahpack/lib/blas/dgemm/lib/base.js
 var MC = 128;
 var NC = 64;
-var KC2 = 256;
-var SMALLM = 16;
-var PB2 = new Float64Array(4 * KC2);
-var PS = new Float64Array(MC * NC);
-function axpyForm2(M5, N, K, alpha, A, ar, ak, offsetA, B, bk, bn, offsetB, beta, C, strideC1, strideC2, offsetC) {
+var KC = 256;
+function dgemm(transa, transb, M5, N, K, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB, beta, C, strideC1, strideC2, offsetC) {
   let c00, c01, c02, c03, c10, c11, c12, c13, c20, c21, c22, c23, c30, c31;
   let c32, c33, a0, a1, a2, a3, b0, b1, b2, b3, pa0, pa1, pa2, pa3, pb0, pb1;
-  let pb2, pb3, pc, pak, pbk, jc, kc, ic, j, i, l, jcEnd, kcEnd, icEnd, kcLen;
-  let nb, mb, jj, ii, pa, pb, temp, q0, q1, q2, q3, first;
-  const s1 = strideC1;
-  const s2 = 2 * strideC1;
-  const s3 = 3 * strideC1;
+  let pb2, pb3, pc, pcc, pak, jc, kc, ic, j, i, l, jcEnd, kcEnd, icEnd, kcLen;
+  let nb, mb, bz, jj, ii, pa, pb, temp;
+  if (M5 === 0 || N === 0 || (alpha === 0 || K === 0) && beta === 1) {
+    return C;
+  }
+  const nota = transa === "no-transpose";
+  const notb = transb === "no-transpose";
+  const ar = nota ? strideA1 : strideA2;
+  const ak = nota ? strideA2 : strideA1;
+  const bk = notb ? strideB1 : strideB2;
+  const bn = notb ? strideB2 : strideB1;
+  if (alpha === 0 || K === 0) {
+    for (j = 0; j < N; j++) {
+      pc = offsetC + j * strideC2;
+      if (beta === 0) {
+        for (i = 0; i < M5; i++) {
+          C[pc] = 0;
+          pc += strideC1;
+        }
+      } else {
+        for (i = 0; i < M5; i++) {
+          C[pc] *= beta;
+          pc += strideC1;
+        }
+      }
+    }
+    return C;
+  }
   for (jc = 0; jc < N; jc += NC) {
     jcEnd = jc + NC;
     if (jcEnd > N) {
       jcEnd = N;
     }
     nb = jc + (jcEnd - jc - (jcEnd - jc) % 4);
-    for (kc = 0; kc < K; kc += KC2) {
-      kcEnd = kc + KC2;
+    for (kc = 0; kc < K; kc += KC) {
+      kcEnd = kc + KC;
       if (kcEnd > K) {
         kcEnd = K;
       }
       kcLen = kcEnd - kc;
-      first = kc === 0;
+      bz = kc === 0 ? beta : 1;
       for (ic = 0; ic < M5; ic += MC) {
         icEnd = ic + MC;
         if (icEnd > M5) {
           icEnd = M5;
         }
         mb = ic + (icEnd - ic - (icEnd - ic) % 4);
-        if (mb - ic < SMALLM) {
-          for (j = jc; j < nb; j += 4) {
-            pb0 = offsetB + j * bn + kc * bk;
-            pb1 = pb0 + bn;
-            pb2 = pb1 + bn;
-            pb3 = pb2 + bn;
-            for (i = ic; i < mb; i += 4) {
-              pc = offsetC + i * strideC1 + j * strideC2;
-              q0 = pc;
-              q1 = pc + strideC2;
-              q2 = q1 + strideC2;
-              q3 = q2 + strideC2;
-              if (!first) {
-                c00 = C[q0];
-                c10 = C[q0 + s1];
-                c20 = C[q0 + s2];
-                c30 = C[q0 + s3];
-                c01 = C[q1];
-                c11 = C[q1 + s1];
-                c21 = C[q1 + s2];
-                c31 = C[q1 + s3];
-                c02 = C[q2];
-                c12 = C[q2 + s1];
-                c22 = C[q2 + s2];
-                c32 = C[q2 + s3];
-                c03 = C[q3];
-                c13 = C[q3 + s1];
-                c23 = C[q3 + s2];
-                c33 = C[q3 + s3];
-              } else if (beta === 0) {
-                c00 = 0;
-                c10 = 0;
-                c20 = 0;
-                c30 = 0;
-                c01 = 0;
-                c11 = 0;
-                c21 = 0;
-                c31 = 0;
-                c02 = 0;
-                c12 = 0;
-                c22 = 0;
-                c32 = 0;
-                c03 = 0;
-                c13 = 0;
-                c23 = 0;
-                c33 = 0;
-              } else {
-                c00 = beta * C[q0];
-                c10 = beta * C[q0 + s1];
-                c20 = beta * C[q0 + s2];
-                c30 = beta * C[q0 + s3];
-                c01 = beta * C[q1];
-                c11 = beta * C[q1 + s1];
-                c21 = beta * C[q1 + s2];
-                c31 = beta * C[q1 + s3];
-                c02 = beta * C[q2];
-                c12 = beta * C[q2 + s1];
-                c22 = beta * C[q2 + s2];
-                c32 = beta * C[q2 + s3];
-                c03 = beta * C[q3];
-                c13 = beta * C[q3 + s1];
-                c23 = beta * C[q3 + s2];
-                c33 = beta * C[q3 + s3];
-              }
-              pa0 = offsetA + i * ar + kc * ak;
-              pa1 = pa0 + ar;
-              pa2 = pa1 + ar;
-              pa3 = pa2 + ar;
-              for (l = 0; l < kcLen; l++) {
-                pak = l * ak;
-                pbk = l * bk;
-                a0 = A[pa0 + pak];
-                a1 = A[pa1 + pak];
-                a2 = A[pa2 + pak];
-                a3 = A[pa3 + pak];
-                b0 = alpha * B[pb0 + pbk];
-                b1 = alpha * B[pb1 + pbk];
-                b2 = alpha * B[pb2 + pbk];
-                b3 = alpha * B[pb3 + pbk];
-                c00 += b0 * a0;
-                c10 += b0 * a1;
-                c20 += b0 * a2;
-                c30 += b0 * a3;
-                c01 += b1 * a0;
-                c11 += b1 * a1;
-                c21 += b1 * a2;
-                c31 += b1 * a3;
-                c02 += b2 * a0;
-                c12 += b2 * a1;
-                c22 += b2 * a2;
-                c32 += b2 * a3;
-                c03 += b3 * a0;
-                c13 += b3 * a1;
-                c23 += b3 * a2;
-                c33 += b3 * a3;
-              }
-              C[q0] = c00;
-              C[q0 + s1] = c10;
-              C[q0 + s2] = c20;
-              C[q0 + s3] = c30;
-              C[q1] = c01;
-              C[q1 + s1] = c11;
-              C[q1 + s2] = c21;
-              C[q1 + s3] = c31;
-              C[q2] = c02;
-              C[q2 + s1] = c12;
-              C[q2 + s2] = c22;
-              C[q2 + s3] = c32;
-              C[q3] = c03;
-              C[q3 + s1] = c13;
-              C[q3 + s2] = c23;
-              C[q3 + s3] = c33;
-            }
-          }
-        } else {
-          for (j = jc; j < nb; j += 4) {
-            pb0 = offsetB + j * bn + kc * bk;
-            pb1 = pb0 + bn;
-            pb2 = pb1 + bn;
-            pb3 = pb2 + bn;
-            for (l = 0, pbk = 0; l < kcLen; l++, pbk += bk) {
-              PB2[4 * l] = alpha * B[pb0 + pbk];
-              PB2[4 * l + 1] = alpha * B[pb1 + pbk];
-              PB2[4 * l + 2] = alpha * B[pb2 + pbk];
-              PB2[4 * l + 3] = alpha * B[pb3 + pbk];
-            }
-            for (i = ic; i < mb; i += 4) {
-              pc = offsetC + i * strideC1 + j * strideC2;
-              q0 = pc;
-              q1 = pc + strideC2;
-              q2 = q1 + strideC2;
-              q3 = q2 + strideC2;
-              if (!first) {
-                c00 = C[q0];
-                c10 = C[q0 + s1];
-                c20 = C[q0 + s2];
-                c30 = C[q0 + s3];
-                c01 = C[q1];
-                c11 = C[q1 + s1];
-                c21 = C[q1 + s2];
-                c31 = C[q1 + s3];
-                c02 = C[q2];
-                c12 = C[q2 + s1];
-                c22 = C[q2 + s2];
-                c32 = C[q2 + s3];
-                c03 = C[q3];
-                c13 = C[q3 + s1];
-                c23 = C[q3 + s2];
-                c33 = C[q3 + s3];
-              } else if (beta === 0) {
-                c00 = 0;
-                c10 = 0;
-                c20 = 0;
-                c30 = 0;
-                c01 = 0;
-                c11 = 0;
-                c21 = 0;
-                c31 = 0;
-                c02 = 0;
-                c12 = 0;
-                c22 = 0;
-                c32 = 0;
-                c03 = 0;
-                c13 = 0;
-                c23 = 0;
-                c33 = 0;
-              } else {
-                c00 = beta * C[q0];
-                c10 = beta * C[q0 + s1];
-                c20 = beta * C[q0 + s2];
-                c30 = beta * C[q0 + s3];
-                c01 = beta * C[q1];
-                c11 = beta * C[q1 + s1];
-                c21 = beta * C[q1 + s2];
-                c31 = beta * C[q1 + s3];
-                c02 = beta * C[q2];
-                c12 = beta * C[q2 + s1];
-                c22 = beta * C[q2 + s2];
-                c32 = beta * C[q2 + s3];
-                c03 = beta * C[q3];
-                c13 = beta * C[q3 + s1];
-                c23 = beta * C[q3 + s2];
-                c33 = beta * C[q3 + s3];
-              }
-              pa0 = offsetA + i * ar + kc * ak;
-              pa1 = pa0 + ar;
-              pa2 = pa1 + ar;
-              pa3 = pa2 + ar;
-              for (l = 0; l < kcLen; l++) {
-                pak = l * ak;
-                pbk = 4 * l;
-                a0 = A[pa0 + pak];
-                a1 = A[pa1 + pak];
-                a2 = A[pa2 + pak];
-                a3 = A[pa3 + pak];
-                b0 = PB2[pbk];
-                b1 = PB2[pbk + 1];
-                b2 = PB2[pbk + 2];
-                b3 = PB2[pbk + 3];
-                c00 += b0 * a0;
-                c10 += b0 * a1;
-                c20 += b0 * a2;
-                c30 += b0 * a3;
-                c01 += b1 * a0;
-                c11 += b1 * a1;
-                c21 += b1 * a2;
-                c31 += b1 * a3;
-                c02 += b2 * a0;
-                c12 += b2 * a1;
-                c22 += b2 * a2;
-                c32 += b2 * a3;
-                c03 += b3 * a0;
-                c13 += b3 * a1;
-                c23 += b3 * a2;
-                c33 += b3 * a3;
-              }
-              C[q0] = c00;
-              C[q0 + s1] = c10;
-              C[q0 + s2] = c20;
-              C[q0 + s3] = c30;
-              C[q1] = c01;
-              C[q1 + s1] = c11;
-              C[q1 + s2] = c21;
-              C[q1 + s3] = c31;
-              C[q2] = c02;
-              C[q2 + s1] = c12;
-              C[q2 + s2] = c22;
-              C[q2 + s3] = c32;
-              C[q3] = c03;
-              C[q3 + s1] = c13;
-              C[q3 + s2] = c23;
-              C[q3 + s3] = c33;
-            }
-          }
-        }
-        for (jj = jc; jj < nb; jj++) {
-          pb = offsetB + jj * bn + kc * bk;
-          for (ii = mb; ii < icEnd; ii++) {
-            pc = offsetC + ii * strideC1 + jj * strideC2;
-            if (!first) {
-              temp = C[pc];
-            } else if (beta === 0) {
-              temp = 0;
-            } else {
-              temp = beta * C[pc];
-            }
-            pa = offsetA + ii * ar + kc * ak;
-            for (l = 0; l < kcLen; l++) {
-              temp += alpha * B[pb + l * bk] * A[pa + l * ak];
-            }
-            C[pc] = temp;
-          }
-        }
-      }
-    }
-    for (jj = nb; jj < jcEnd; jj++) {
-      pb = offsetB + jj * bn;
-      for (ii = 0; ii < M5; ii++) {
-        pc = offsetC + ii * strideC1 + jj * strideC2;
-        temp = beta === 0 ? 0 : beta * C[pc];
-        pa = offsetA + ii * ar;
-        for (l = 0; l < K; l++) {
-          temp += alpha * B[pb + l * bk] * A[pa + l * ak];
-        }
-        C[pc] = temp;
-      }
-    }
-  }
-}
-function dotForm2(M5, N, K, alpha, A, ar, ak, offsetA, B, bk, bn, offsetB, beta, C, strideC1, strideC2, offsetC) {
-  let c00, c01, c02, c03, c10, c11, c12, c13, c20, c21, c22, c23, c30, c31;
-  let c32, c33, a0, a1, a2, a3, b0, b1, b2, b3, pa0, pa1, pa2, pa3, pb0, pb1;
-  let pb2, pb3, pc, pcc, pak, pbk, jc, kc, ic, j, i, l, jcEnd, kcEnd, icEnd;
-  let kcLen, nb, mb, jj, ii, pa, pb, temp, ps, first, last;
-  for (jc = 0; jc < N; jc += NC) {
-    jcEnd = jc + NC;
-    if (jcEnd > N) {
-      jcEnd = N;
-    }
-    nb = jc + (jcEnd - jc - (jcEnd - jc) % 4);
-    for (ic = 0; ic < M5; ic += MC) {
-      icEnd = ic + MC;
-      if (icEnd > M5) {
-        icEnd = M5;
-      }
-      mb = ic + (icEnd - ic - (icEnd - ic) % 4);
-      for (kc = 0; kc < K; kc += KC2) {
-        kcEnd = kc + KC2;
-        if (kcEnd > K) {
-          kcEnd = K;
-        }
-        kcLen = kcEnd - kc;
-        first = kc === 0;
-        last = kcEnd === K;
         for (j = jc; j < nb; j += 4) {
           pb0 = offsetB + j * bn + kc * bk;
           pb1 = pb0 + bn;
           pb2 = pb1 + bn;
           pb3 = pb2 + bn;
           for (i = ic; i < mb; i += 4) {
-            ps = i - ic + (j - jc) * MC;
-            if (first) {
-              c00 = 0;
-              c10 = 0;
-              c20 = 0;
-              c30 = 0;
-              c01 = 0;
-              c11 = 0;
-              c21 = 0;
-              c31 = 0;
-              c02 = 0;
-              c12 = 0;
-              c22 = 0;
-              c32 = 0;
-              c03 = 0;
-              c13 = 0;
-              c23 = 0;
-              c33 = 0;
-            } else {
-              c00 = PS[ps];
-              c10 = PS[ps + 1];
-              c20 = PS[ps + 2];
-              c30 = PS[ps + 3];
-              c01 = PS[ps + MC];
-              c11 = PS[ps + MC + 1];
-              c21 = PS[ps + MC + 2];
-              c31 = PS[ps + MC + 3];
-              c02 = PS[ps + 2 * MC];
-              c12 = PS[ps + 2 * MC + 1];
-              c22 = PS[ps + 2 * MC + 2];
-              c32 = PS[ps + 2 * MC + 3];
-              c03 = PS[ps + 3 * MC];
-              c13 = PS[ps + 3 * MC + 1];
-              c23 = PS[ps + 3 * MC + 2];
-              c33 = PS[ps + 3 * MC + 3];
-            }
+            c00 = 0;
+            c10 = 0;
+            c20 = 0;
+            c30 = 0;
+            c01 = 0;
+            c11 = 0;
+            c21 = 0;
+            c31 = 0;
+            c02 = 0;
+            c12 = 0;
+            c22 = 0;
+            c32 = 0;
+            c03 = 0;
+            c13 = 0;
+            c23 = 0;
+            c33 = 0;
             pa0 = offsetA + i * ar + kc * ak;
             pa1 = pa0 + ar;
             pa2 = pa1 + ar;
             pa3 = pa2 + ar;
             for (l = 0; l < kcLen; l++) {
               pak = l * ak;
-              pbk = l * bk;
               a0 = A[pa0 + pak];
               a1 = A[pa1 + pak];
               a2 = A[pa2 + pak];
               a3 = A[pa3 + pak];
-              b0 = B[pb0 + pbk];
-              b1 = B[pb1 + pbk];
-              b2 = B[pb2 + pbk];
-              b3 = B[pb3 + pbk];
+              b0 = B[pb0 + l * bk];
+              b1 = B[pb1 + l * bk];
+              b2 = B[pb2 + l * bk];
+              b3 = B[pb3 + l * bk];
               c00 += a0 * b0;
               c10 += a1 * b0;
               c20 += a2 * b0;
@@ -18171,25 +17020,8 @@ function dotForm2(M5, N, K, alpha, A, ar, ak, offsetA, B, bk, bn, offsetB, beta,
               c23 += a2 * b3;
               c33 += a3 * b3;
             }
-            if (!last) {
-              PS[ps] = c00;
-              PS[ps + 1] = c10;
-              PS[ps + 2] = c20;
-              PS[ps + 3] = c30;
-              PS[ps + MC] = c01;
-              PS[ps + MC + 1] = c11;
-              PS[ps + MC + 2] = c21;
-              PS[ps + MC + 3] = c31;
-              PS[ps + 2 * MC] = c02;
-              PS[ps + 2 * MC + 1] = c12;
-              PS[ps + 2 * MC + 2] = c22;
-              PS[ps + 2 * MC + 3] = c32;
-              PS[ps + 3 * MC] = c03;
-              PS[ps + 3 * MC + 1] = c13;
-              PS[ps + 3 * MC + 2] = c23;
-              PS[ps + 3 * MC + 3] = c33;
-            } else if (beta === 0) {
-              pc = offsetC + i * strideC1 + j * strideC2;
+            pc = offsetC + i * strideC1 + j * strideC2;
+            if (bz === 0) {
               pcc = pc;
               C[pcc] = alpha * c00;
               C[pcc + strideC1] = alpha * c10;
@@ -18211,41 +17043,40 @@ function dotForm2(M5, N, K, alpha, A, ar, ak, offsetA, B, bk, bn, offsetB, beta,
               C[pcc + 2 * strideC1] = alpha * c23;
               C[pcc + 3 * strideC1] = alpha * c33;
             } else {
-              pc = offsetC + i * strideC1 + j * strideC2;
               pcc = pc;
-              C[pcc] = alpha * c00 + beta * C[pcc];
-              C[pcc + strideC1] = alpha * c10 + beta * C[pcc + strideC1];
-              C[pcc + 2 * strideC1] = alpha * c20 + beta * C[pcc + 2 * strideC1];
-              C[pcc + 3 * strideC1] = alpha * c30 + beta * C[pcc + 3 * strideC1];
+              C[pcc] = alpha * c00 + bz * C[pcc];
+              C[pcc + strideC1] = alpha * c10 + bz * C[pcc + strideC1];
+              C[pcc + 2 * strideC1] = alpha * c20 + bz * C[pcc + 2 * strideC1];
+              C[pcc + 3 * strideC1] = alpha * c30 + bz * C[pcc + 3 * strideC1];
               pcc = pc + strideC2;
-              C[pcc] = alpha * c01 + beta * C[pcc];
-              C[pcc + strideC1] = alpha * c11 + beta * C[pcc + strideC1];
-              C[pcc + 2 * strideC1] = alpha * c21 + beta * C[pcc + 2 * strideC1];
-              C[pcc + 3 * strideC1] = alpha * c31 + beta * C[pcc + 3 * strideC1];
+              C[pcc] = alpha * c01 + bz * C[pcc];
+              C[pcc + strideC1] = alpha * c11 + bz * C[pcc + strideC1];
+              C[pcc + 2 * strideC1] = alpha * c21 + bz * C[pcc + 2 * strideC1];
+              C[pcc + 3 * strideC1] = alpha * c31 + bz * C[pcc + 3 * strideC1];
               pcc = pc + 2 * strideC2;
-              C[pcc] = alpha * c02 + beta * C[pcc];
-              C[pcc + strideC1] = alpha * c12 + beta * C[pcc + strideC1];
-              C[pcc + 2 * strideC1] = alpha * c22 + beta * C[pcc + 2 * strideC1];
-              C[pcc + 3 * strideC1] = alpha * c32 + beta * C[pcc + 3 * strideC1];
+              C[pcc] = alpha * c02 + bz * C[pcc];
+              C[pcc + strideC1] = alpha * c12 + bz * C[pcc + strideC1];
+              C[pcc + 2 * strideC1] = alpha * c22 + bz * C[pcc + 2 * strideC1];
+              C[pcc + 3 * strideC1] = alpha * c32 + bz * C[pcc + 3 * strideC1];
               pcc = pc + 3 * strideC2;
-              C[pcc] = alpha * c03 + beta * C[pcc];
-              C[pcc + strideC1] = alpha * c13 + beta * C[pcc + strideC1];
-              C[pcc + 2 * strideC1] = alpha * c23 + beta * C[pcc + 2 * strideC1];
-              C[pcc + 3 * strideC1] = alpha * c33 + beta * C[pcc + 3 * strideC1];
+              C[pcc] = alpha * c03 + bz * C[pcc];
+              C[pcc + strideC1] = alpha * c13 + bz * C[pcc + strideC1];
+              C[pcc + 2 * strideC1] = alpha * c23 + bz * C[pcc + 2 * strideC1];
+              C[pcc + 3 * strideC1] = alpha * c33 + bz * C[pcc + 3 * strideC1];
             }
           }
         }
-      }
-      for (jj = jc; jj < nb; jj++) {
-        pb = offsetB + jj * bn;
-        for (ii = mb; ii < icEnd; ii++) {
-          temp = 0;
-          pa = offsetA + ii * ar;
-          for (l = 0; l < K; l++) {
-            temp += A[pa + l * ak] * B[pb + l * bk];
+        for (jj = jc; jj < nb; jj++) {
+          pb = offsetB + jj * bn + kc * bk;
+          for (ii = mb; ii < icEnd; ii++) {
+            temp = 0;
+            pa = offsetA + ii * ar + kc * ak;
+            for (l = 0; l < kcLen; l++) {
+              temp += A[pa + l * ak] * B[pb + l * bk];
+            }
+            pc = offsetC + ii * strideC1 + jj * strideC2;
+            C[pc] = bz === 0 ? alpha * temp : alpha * temp + bz * C[pc];
           }
-          pc = offsetC + ii * strideC1 + jj * strideC2;
-          C[pc] = beta === 0 ? alpha * temp : alpha * temp + beta * C[pc];
         }
       }
     }
@@ -18262,443 +17093,11 @@ function dotForm2(M5, N, K, alpha, A, ar, ak, offsetA, B, bk, bn, offsetB, beta,
       }
     }
   }
-}
-function dgemm(transa, transb, M5, N, K, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB, beta, C, strideC1, strideC2, offsetC) {
-  let pc, j, i;
-  if (M5 === 0 || N === 0 || (alpha === 0 || K === 0) && beta === 1) {
-    return C;
-  }
-  const nota = transa === "no-transpose";
-  const notb = transb === "no-transpose";
-  const ar = nota ? strideA1 : strideA2;
-  const ak = nota ? strideA2 : strideA1;
-  const bk = notb ? strideB1 : strideB2;
-  const bn = notb ? strideB2 : strideB1;
-  if (K === 0 && !nota && alpha !== 0) {
-    for (j = 0; j < N; j++) {
-      pc = offsetC + j * strideC2;
-      for (i = 0; i < M5; i++) {
-        C[pc] = beta === 0 ? alpha * 0 : alpha * 0 + beta * C[pc];
-        pc += strideC1;
-      }
-    }
-    return C;
-  }
-  if (alpha === 0 || K === 0) {
-    for (j = 0; j < N; j++) {
-      pc = offsetC + j * strideC2;
-      if (beta === 0) {
-        for (i = 0; i < M5; i++) {
-          C[pc] = 0;
-          pc += strideC1;
-        }
-      } else {
-        for (i = 0; i < M5; i++) {
-          C[pc] *= beta;
-          pc += strideC1;
-        }
-      }
-    }
-    return C;
-  }
-  if (nota) {
-    axpyForm2(M5, N, K, alpha, A, ar, ak, offsetA, B, bk, bn, offsetB, beta, C, strideC1, strideC2, offsetC);
-  } else {
-    dotForm2(M5, N, K, alpha, A, ar, ak, offsetA, B, bk, bn, offsetB, beta, C, strideC1, strideC2, offsetC);
-  }
   return C;
 }
 var base_default87 = dgemm;
 
-// lib/blas/dtrmm/lib/base.js
-var KS2 = 4096;
-var PS2 = new Float64Array(4 * KS2);
-var PRE = 128;
-function scanTriangle2(nr, nounit, zeros, A, ea1, ea2, oa) {
-  let s0 = 0;
-  let s1 = 0;
-  let s2 = 0;
-  let s3 = 0;
-  let r0 = 0;
-  let r1 = 0;
-  let r2 = 0;
-  let r3 = 0;
-  let a0;
-  let a1;
-  let a2;
-  let a3;
-  let n0;
-  let n1;
-  let pa;
-  let p0;
-  let st;
-  let i;
-  let k;
-  if (nounit) {
-    for (i = 0; i < nr; i++) {
-      s0 += A[oa + i * (ea1 + ea2)];
-    }
-  }
-  const bycol = Math.abs(ea1) <= Math.abs(ea2);
-  st = bycol ? ea1 : ea2;
-  for (k = 0; k < nr; k++) {
-    if (bycol) {
-      p0 = oa + k * ea2;
-      n0 = k;
-    } else {
-      p0 = oa + k * ea1 + (k + 1) * ea2;
-      n0 = nr - k - 1;
-    }
-    pa = p0;
-    if (zeros) {
-      for (n1 = 3; n1 < n0; n1 += 4) {
-        a0 = A[pa];
-        a1 = A[pa + st];
-        a2 = A[pa + 2 * st];
-        a3 = A[pa + 3 * st];
-        s0 += a0;
-        s1 += a1;
-        s2 += a2;
-        s3 += a3;
-        r0 += 1 / a0;
-        r1 += 1 / a1;
-        r2 += 1 / a2;
-        r3 += 1 / a3;
-        pa += 4 * st;
-      }
-      for (n1 -= 3; n1 < n0; n1++) {
-        a0 = A[pa];
-        s0 += a0;
-        r0 += 1 / a0;
-        pa += st;
-      }
-    } else {
-      for (n1 = 3; n1 < n0; n1 += 4) {
-        s0 += A[pa];
-        s1 += A[pa + st];
-        s2 += A[pa + 2 * st];
-        s3 += A[pa + 3 * st];
-        pa += 4 * st;
-      }
-      for (n1 -= 3; n1 < n0; n1++) {
-        s0 += A[pa];
-        pa += st;
-      }
-    }
-  }
-  s0 += s1 + s2 + s3;
-  if (s0 - s0 !== 0) {
-    return 2;
-  }
-  r0 += r1 + r2 + r3;
-  return r0 - r0 === 0 ? 0 : 1;
-}
-function stripScale(len, alpha, A, s1, s2, oa) {
-  let pa;
-  let q;
-  let m;
-  pa = oa;
-  q = 0;
-  for (m = 0; m < len; m++) {
-    PS2[q] = alpha * A[pa];
-    PS2[q + 1] = alpha * A[pa + s1];
-    PS2[q + 2] = alpha * A[pa + 2 * s1];
-    PS2[q + 3] = alpha * A[pa + 3 * s1];
-    pa += s2;
-    q += 4;
-  }
-}
-function refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, oa, B, eb1, eb2, ob, i, j) {
-  let temp;
-  let sta;
-  let stb;
-  let pa;
-  let pb;
-  let a;
-  let b;
-  let l;
-  let n;
-  b = B[ob + i * eb1 + j * eb2];
-  if (zmode === 1) {
-    if (b === 0) {
-      temp = flip ? -b : b;
-    } else {
-      temp = nounit ? A[oa + i * (ea1 + ea2)] * (sb * b) : sb * b;
-    }
-  } else {
-    temp = (nounit ? sa * A[oa + i * (ea1 + ea2)] : su) * b;
-  }
-  if (eup) {
-    l = i + 1;
-    n = nr - i - 1;
-    sta = ea2;
-    stb = eb1;
-  } else if (desc) {
-    l = i - 1;
-    n = i;
-    sta = -ea2;
-    stb = -eb1;
-  } else {
-    l = 0;
-    n = i;
-    sta = ea2;
-    stb = eb1;
-  }
-  pa = oa + i * ea1 + l * ea2;
-  pb = ob + l * eb1 + j * eb2;
-  for (l = 0; l < n; l++) {
-    if (zmode === 1) {
-      b = B[pb];
-      if (b !== 0) {
-        temp += A[pa] * (sb * b);
-      }
-    } else {
-      a = A[pa];
-      if (a !== 0) {
-        temp += sa * a * B[pb];
-      }
-    }
-    pa += sta;
-    pb += stb;
-  }
-  return temp;
-}
-function mixedColumn(nounit, upper, M5, alpha, flip, A, sa1, sa2, oa, B, sb1, ob, r0) {
-  let temp;
-  let pk;
-  let x;
-  let i;
-  let k;
-  for (k = upper ? 0 : M5 - 1; k >= 0 && k < M5; k += upper ? 1 : -1) {
-    pk = ob + k * sb1;
-    x = B[pk];
-    if (x === 0) {
-      if (k < r0 && flip) {
-        B[pk] = -x;
-      }
-    } else {
-      temp = k < r0 ? x : alpha * x;
-      if (upper) {
-        for (i = 0; i < k; i++) {
-          B[ob + i * sb1] += temp * A[oa + i * sa1 + k * sa2];
-        }
-        B[pk] = nounit ? temp * A[oa + k * (sa1 + sa2)] : temp;
-      } else {
-        B[pk] = nounit ? temp * A[oa + k * (sa1 + sa2)] : temp;
-        for (i = k + 1; i < M5; i++) {
-          B[ob + i * sb1] += temp * A[oa + i * sa1 + k * sa2];
-        }
-      }
-    }
-  }
-}
-function hasNonFinite2(M5, N, X, sx1, sx2, ox) {
-  let s0 = 0;
-  let s1 = 0;
-  let s2 = 0;
-  let s3 = 0;
-  let n0;
-  let n1;
-  let s;
-  let t;
-  let p;
-  let i;
-  let j;
-  if (Math.abs(sx1) <= Math.abs(sx2)) {
-    n0 = M5;
-    n1 = N;
-    s = sx1;
-    t = sx2;
-  } else {
-    n0 = N;
-    n1 = M5;
-    s = sx2;
-    t = sx1;
-  }
-  for (j = 0; j < n1; j++) {
-    p = ox + j * t;
-    for (i = 3; i < n0; i += 4) {
-      s0 += 0 * X[p];
-      s1 += 0 * X[p + s];
-      s2 += 0 * X[p + 2 * s];
-      s3 += 0 * X[p + 3 * s];
-      p += 4 * s;
-    }
-    for (i -= 3; i < n0; i++) {
-      s0 += 0 * X[p];
-      p += s;
-    }
-  }
-  s0 += s1 + s2 + s3;
-  return s0 - s0 !== 0;
-}
-function referenceOrder2(side, uplo, transa, diag, M5, N, alpha, A, sa1, sa2, offsetA, B, sb1, sb2, offsetB) {
-  const nounit = diag === "non-unit";
-  const upper = uplo === "upper";
-  let temp;
-  let ia;
-  let ib;
-  let i;
-  let j;
-  let k;
-  if (side === "left") {
-    if (transa === "no-transpose") {
-      if (upper) {
-        for (j = 0; j < N; j++) {
-          for (k = 0; k < M5; k++) {
-            ib = offsetB + k * sb1 + j * sb2;
-            if (B[ib] !== 0) {
-              temp = alpha * B[ib];
-              ia = offsetA + k * sa2;
-              for (i = 0; i < k; i++) {
-                B[offsetB + i * sb1 + j * sb2] += temp * A[ia];
-                ia += sa1;
-              }
-              if (nounit) {
-                B[ib] = temp * A[offsetA + k * sa1 + k * sa2];
-              } else {
-                B[ib] = temp;
-              }
-            }
-          }
-        }
-      } else {
-        for (j = 0; j < N; j++) {
-          for (k = M5 - 1; k >= 0; k--) {
-            ib = offsetB + k * sb1 + j * sb2;
-            if (B[ib] !== 0) {
-              temp = alpha * B[ib];
-              B[ib] = temp;
-              if (nounit) {
-                B[ib] = temp * A[offsetA + k * sa1 + k * sa2];
-              }
-              ia = offsetA + (k + 1) * sa1 + k * sa2;
-              for (i = k + 1; i < M5; i++) {
-                B[offsetB + i * sb1 + j * sb2] += temp * A[ia];
-                ia += sa1;
-              }
-            }
-          }
-        }
-      }
-    } else if (upper) {
-      for (j = 0; j < N; j++) {
-        for (i = M5 - 1; i >= 0; i--) {
-          temp = B[offsetB + i * sb1 + j * sb2];
-          if (nounit) {
-            temp *= A[offsetA + i * sa1 + i * sa2];
-          }
-          ia = offsetA + i * sa2;
-          for (k = 0; k < i; k++) {
-            temp += A[ia] * B[offsetB + k * sb1 + j * sb2];
-            ia += sa1;
-          }
-          B[offsetB + i * sb1 + j * sb2] = alpha * temp;
-        }
-      }
-    } else {
-      for (j = 0; j < N; j++) {
-        for (i = 0; i < M5; i++) {
-          temp = B[offsetB + i * sb1 + j * sb2];
-          if (nounit) {
-            temp *= A[offsetA + i * sa1 + i * sa2];
-          }
-          for (k = i + 1; k < M5; k++) {
-            temp += A[offsetA + k * sa1 + i * sa2] * B[offsetB + k * sb1 + j * sb2];
-          }
-          B[offsetB + i * sb1 + j * sb2] = alpha * temp;
-        }
-      }
-    }
-  } else if (transa === "no-transpose") {
-    if (upper) {
-      for (j = N - 1; j >= 0; j--) {
-        temp = alpha;
-        if (nounit) {
-          temp *= A[offsetA + j * sa1 + j * sa2];
-        }
-        ib = offsetB + j * sb2;
-        for (i = 0; i < M5; i++) {
-          B[ib] *= temp;
-          ib += sb1;
-        }
-        for (k = 0; k < j; k++) {
-          if (A[offsetA + k * sa1 + j * sa2] !== 0) {
-            temp = alpha * A[offsetA + k * sa1 + j * sa2];
-            for (i = 0; i < M5; i++) {
-              B[offsetB + i * sb1 + j * sb2] += temp * B[offsetB + i * sb1 + k * sb2];
-            }
-          }
-        }
-      }
-    } else {
-      for (j = 0; j < N; j++) {
-        temp = alpha;
-        if (nounit) {
-          temp *= A[offsetA + j * sa1 + j * sa2];
-        }
-        ib = offsetB + j * sb2;
-        for (i = 0; i < M5; i++) {
-          B[ib] *= temp;
-          ib += sb1;
-        }
-        for (k = j + 1; k < N; k++) {
-          if (A[offsetA + k * sa1 + j * sa2] !== 0) {
-            temp = alpha * A[offsetA + k * sa1 + j * sa2];
-            for (i = 0; i < M5; i++) {
-              B[offsetB + i * sb1 + j * sb2] += temp * B[offsetB + i * sb1 + k * sb2];
-            }
-          }
-        }
-      }
-    }
-  } else if (upper) {
-    for (k = 0; k < N; k++) {
-      for (j = 0; j < k; j++) {
-        if (A[offsetA + j * sa1 + k * sa2] !== 0) {
-          temp = alpha * A[offsetA + j * sa1 + k * sa2];
-          for (i = 0; i < M5; i++) {
-            B[offsetB + i * sb1 + j * sb2] += temp * B[offsetB + i * sb1 + k * sb2];
-          }
-        }
-      }
-      temp = alpha;
-      if (nounit) {
-        temp *= A[offsetA + k * sa1 + k * sa2];
-      }
-      if (temp !== 1) {
-        ib = offsetB + k * sb2;
-        for (i = 0; i < M5; i++) {
-          B[ib] *= temp;
-          ib += sb1;
-        }
-      }
-    }
-  } else {
-    for (k = N - 1; k >= 0; k--) {
-      for (j = k + 1; j < N; j++) {
-        if (A[offsetA + j * sa1 + k * sa2] !== 0) {
-          temp = alpha * A[offsetA + j * sa1 + k * sa2];
-          for (i = 0; i < M5; i++) {
-            B[offsetB + i * sb1 + j * sb2] += temp * B[offsetB + i * sb1 + k * sb2];
-          }
-        }
-      }
-      temp = alpha;
-      if (nounit) {
-        temp *= A[offsetA + k * sa1 + k * sa2];
-      }
-      if (temp !== 1) {
-        ib = offsetB + k * sb2;
-        for (i = 0; i < M5; i++) {
-          B[ib] *= temp;
-          ib += sb1;
-        }
-      }
-    }
-  }
-  return B;
-}
+// ../../../../blahpack/lib/blas/dtrmm/lib/base.js
 function dtrmm(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB) {
   let c00, c01, c02, c03, c10, c11, c12, c13, c20, c21, c22, c23, c30, c31;
   let c32, c33;
@@ -18706,8 +17105,7 @@ function dtrmm(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, of
   let b32, b33;
   let t01, t02, t03, t12, t13, t23, d0, d1, d2, d3, a0, a1, a2, a3, e0, e1;
   let e2, e3, pa0, pa1, pa2, pa3, pb0, pb1, pb2, pb3, temp, eup, ea1, ea2;
-  let eb1, eb2, tmp, pd, pb, pw, pa, nr, nc, i0, i, j, l, sa, sc, sx, sta, stb, n4, len, X, px, xs1;
-  let xs2, zmode, flip, zs, sb;
+  let eb1, eb2, tmp, pd, pb, pw, pa, nr, nc, i0, i, j, l;
   if (M5 === 0 || N === 0) {
     return B;
   }
@@ -18745,555 +17143,281 @@ function dtrmm(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, of
     ea2 = tmp;
     eup = !eup;
   }
-  if (eup) {
-    l = scanTriangle2(nr, nounit, side !== "left", A, ea1, ea2, offsetA);
-  } else {
-    l = scanTriangle2(nr, nounit, side !== "left", A, ea2, ea1, offsetA);
-  }
-  zs = l;
-  if (alpha - alpha !== 0 || l === 2 || l === 1 && hasNonFinite2(M5, N, B, strideB1, strideB2, offsetB)) {
-    return referenceOrder2(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB);
-  }
-  const left = side === "left";
-  const notrans = transa === "no-transpose";
-  sa = 1;
-  sc = 1;
-  zmode = 0;
-  sb = 1;
-  flip = false;
-  if (left && notrans) {
-    zmode = 1;
-    if (alpha !== 1 && nr < PRE) {
-      sb = alpha;
-    } else if (alpha !== 1) {
-      flip = alpha < 0;
-      for (j = 0; j < N; j++) {
-        pb = offsetB + j * strideB2;
-        for (i = 0; i < M5; i++) {
-          temp = alpha * B[pb];
-          if (temp === 0 && B[pb] !== 0) {
-            break;
-          }
-          B[pb] = temp;
-          pb += strideB1;
-        }
-        if (i < M5) {
-          mixedColumn(nounit, eup, M5, alpha, flip, A, strideA1, strideA2, offsetA, B, strideB1, offsetB + j * strideB2, i);
-          if (j + 1 < N) {
-            referenceOrder2(side, uplo, transa, diag, M5, N - j - 1, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB + (j + 1) * strideB2);
-          }
-          nc = j;
-          break;
-        }
-      }
-    }
-  } else if (left) {
-    sc = alpha;
-  } else {
-    sa = alpha;
-    zmode = zs === 1 ? 2 : 0;
-  }
-  const desc = left === notrans;
-  const su = sa;
   const mb = nr - nr % 4;
   const nb4 = nc - nc % 4;
   if (eup) {
     for (i0 = 0; i0 < mb; i0 += 4) {
       pd = offsetA + i0 * ea1 + i0 * ea2;
-      t01 = sa * A[pd + ea2];
-      t02 = sa * A[pd + 2 * ea2];
-      t03 = sa * A[pd + 3 * ea2];
-      t12 = sa * A[pd + ea1 + 2 * ea2];
-      t13 = sa * A[pd + ea1 + 3 * ea2];
-      t23 = sa * A[pd + 2 * ea1 + 3 * ea2];
+      t01 = A[pd + ea2];
+      t02 = A[pd + 2 * ea2];
+      t03 = A[pd + 3 * ea2];
+      t12 = A[pd + ea1 + 2 * ea2];
+      t13 = A[pd + ea1 + 3 * ea2];
+      t23 = A[pd + 2 * ea1 + 3 * ea2];
       if (nounit) {
-        d0 = sa * A[pd];
-        d1 = sa * A[pd + ea1 + ea2];
-        d2 = sa * A[pd + 2 * (ea1 + ea2)];
-        d3 = sa * A[pd + 3 * (ea1 + ea2)];
+        d0 = A[pd];
+        d1 = A[pd + ea1 + ea2];
+        d2 = A[pd + 2 * (ea1 + ea2)];
+        d3 = A[pd + 3 * (ea1 + ea2)];
       } else {
-        d0 = su;
-        d1 = su;
-        d2 = su;
-        d3 = su;
-      }
-      len = nr - i0 - 4;
-      X = A;
-      px = pd + 4 * ea2;
-      xs1 = ea1;
-      xs2 = ea2;
-      sx = 1;
-      if (sa !== 1) {
-        if (len <= KS2) {
-          stripScale(len, sa, A, ea1, ea2, px);
-          X = PS2;
-          px = 0;
-          xs1 = 1;
-          xs2 = 4;
-        } else {
-          sx = sa;
-        }
+        d0 = 1;
+        d1 = 1;
+        d2 = 1;
+        d3 = 1;
       }
       for (j = 0; j < nb4; j += 4) {
         pb = offsetB + i0 * eb1 + j * eb2;
         pw = pb;
-        b00 = sb * B[pw];
-        b10 = sb * B[pw + eb1];
-        b20 = sb * B[pw + 2 * eb1];
-        b30 = sb * B[pw + 3 * eb1];
+        b00 = B[pw];
+        b10 = B[pw + eb1];
+        b20 = B[pw + 2 * eb1];
+        b30 = B[pw + 3 * eb1];
         pw += eb2;
-        b01 = sb * B[pw];
-        b11 = sb * B[pw + eb1];
-        b21 = sb * B[pw + 2 * eb1];
-        b31 = sb * B[pw + 3 * eb1];
+        b01 = B[pw];
+        b11 = B[pw + eb1];
+        b21 = B[pw + 2 * eb1];
+        b31 = B[pw + 3 * eb1];
         pw += eb2;
-        b02 = sb * B[pw];
-        b12 = sb * B[pw + eb1];
-        b22 = sb * B[pw + 2 * eb1];
-        b32 = sb * B[pw + 3 * eb1];
+        b02 = B[pw];
+        b12 = B[pw + eb1];
+        b22 = B[pw + 2 * eb1];
+        b32 = B[pw + 3 * eb1];
         pw += eb2;
-        b03 = sb * B[pw];
-        b13 = sb * B[pw + eb1];
-        b23 = sb * B[pw + 2 * eb1];
-        b33 = sb * B[pw + 3 * eb1];
-        c00 = d0 * b00;
-        c00 += t01 * b10;
-        c00 += t02 * b20;
-        c00 += t03 * b30;
-        c01 = d0 * b01;
-        c01 += t01 * b11;
-        c01 += t02 * b21;
-        c01 += t03 * b31;
-        c02 = d0 * b02;
-        c02 += t01 * b12;
-        c02 += t02 * b22;
-        c02 += t03 * b32;
-        c03 = d0 * b03;
-        c03 += t01 * b13;
-        c03 += t02 * b23;
-        c03 += t03 * b33;
-        c10 = d1 * b10;
-        c10 += t12 * b20;
-        c10 += t13 * b30;
-        c11 = d1 * b11;
-        c11 += t12 * b21;
-        c11 += t13 * b31;
-        c12 = d1 * b12;
-        c12 += t12 * b22;
-        c12 += t13 * b32;
-        c13 = d1 * b13;
-        c13 += t12 * b23;
-        c13 += t13 * b33;
-        c20 = d2 * b20;
-        c20 += t23 * b30;
-        c21 = d2 * b21;
-        c21 += t23 * b31;
-        c22 = d2 * b22;
-        c22 += t23 * b32;
-        c23 = d2 * b23;
-        c23 += t23 * b33;
-        c30 = d3 * b30;
-        c31 = d3 * b31;
-        c32 = d3 * b32;
-        c33 = d3 * b33;
-        pa0 = px;
-        pa1 = pa0 + xs1;
-        pa2 = pa1 + xs1;
-        pa3 = pa2 + xs1;
+        b03 = B[pw];
+        b13 = B[pw + eb1];
+        b23 = B[pw + 2 * eb1];
+        b33 = B[pw + 3 * eb1];
+        c00 = 0;
+        c10 = 0;
+        c20 = 0;
+        c30 = 0;
+        c01 = 0;
+        c11 = 0;
+        c21 = 0;
+        c31 = 0;
+        c02 = 0;
+        c12 = 0;
+        c22 = 0;
+        c32 = 0;
+        c03 = 0;
+        c13 = 0;
+        c23 = 0;
+        c33 = 0;
+        pa0 = pd + 4 * ea2;
+        pa1 = pa0 + ea1;
+        pa2 = pa1 + ea1;
+        pa3 = pa2 + ea1;
         pb0 = offsetB + (i0 + 4) * eb1 + j * eb2;
         pb1 = pb0 + eb2;
         pb2 = pb1 + eb2;
         pb3 = pb2 + eb2;
-        if (sx === 1 && sb === 1) {
-          for (l = 0; l < len; l++) {
-            a0 = X[pa0];
-            a1 = X[pa1];
-            a2 = X[pa2];
-            a3 = X[pa3];
-            e0 = B[pb0];
-            e1 = B[pb1];
-            e2 = B[pb2];
-            e3 = B[pb3];
-            c00 += a0 * e0;
-            c10 += a1 * e0;
-            c20 += a2 * e0;
-            c30 += a3 * e0;
-            c01 += a0 * e1;
-            c11 += a1 * e1;
-            c21 += a2 * e1;
-            c31 += a3 * e1;
-            c02 += a0 * e2;
-            c12 += a1 * e2;
-            c22 += a2 * e2;
-            c32 += a3 * e2;
-            c03 += a0 * e3;
-            c13 += a1 * e3;
-            c23 += a2 * e3;
-            c33 += a3 * e3;
-            pa0 += xs2;
-            pa1 += xs2;
-            pa2 += xs2;
-            pa3 += xs2;
-            pb0 += eb1;
-            pb1 += eb1;
-            pb2 += eb1;
-            pb3 += eb1;
-          }
-        } else if (sx === 1) {
-          for (l = 0; l < len; l++) {
-            a0 = X[pa0];
-            a1 = X[pa1];
-            a2 = X[pa2];
-            a3 = X[pa3];
-            e0 = sb * B[pb0];
-            e1 = sb * B[pb1];
-            e2 = sb * B[pb2];
-            e3 = sb * B[pb3];
-            c00 += a0 * e0;
-            c10 += a1 * e0;
-            c20 += a2 * e0;
-            c30 += a3 * e0;
-            c01 += a0 * e1;
-            c11 += a1 * e1;
-            c21 += a2 * e1;
-            c31 += a3 * e1;
-            c02 += a0 * e2;
-            c12 += a1 * e2;
-            c22 += a2 * e2;
-            c32 += a3 * e2;
-            c03 += a0 * e3;
-            c13 += a1 * e3;
-            c23 += a2 * e3;
-            c33 += a3 * e3;
-            pa0 += xs2;
-            pa1 += xs2;
-            pa2 += xs2;
-            pa3 += xs2;
-            pb0 += eb1;
-            pb1 += eb1;
-            pb2 += eb1;
-            pb3 += eb1;
-          }
-        } else {
-          for (l = 0; l < len; l++) {
-            a0 = sx * X[pa0];
-            a1 = sx * X[pa1];
-            a2 = sx * X[pa2];
-            a3 = sx * X[pa3];
-            e0 = B[pb0];
-            e1 = B[pb1];
-            e2 = B[pb2];
-            e3 = B[pb3];
-            c00 += a0 * e0;
-            c10 += a1 * e0;
-            c20 += a2 * e0;
-            c30 += a3 * e0;
-            c01 += a0 * e1;
-            c11 += a1 * e1;
-            c21 += a2 * e1;
-            c31 += a3 * e1;
-            c02 += a0 * e2;
-            c12 += a1 * e2;
-            c22 += a2 * e2;
-            c32 += a3 * e2;
-            c03 += a0 * e3;
-            c13 += a1 * e3;
-            c23 += a2 * e3;
-            c33 += a3 * e3;
-            pa0 += xs2;
-            pa1 += xs2;
-            pa2 += xs2;
-            pa3 += xs2;
-            pb0 += eb1;
-            pb1 += eb1;
-            pb2 += eb1;
-            pb3 += eb1;
-          }
+        for (l = i0 + 4; l < nr; l++) {
+          a0 = A[pa0];
+          a1 = A[pa1];
+          a2 = A[pa2];
+          a3 = A[pa3];
+          e0 = B[pb0];
+          e1 = B[pb1];
+          e2 = B[pb2];
+          e3 = B[pb3];
+          c00 += a0 * e0;
+          c10 += a1 * e0;
+          c20 += a2 * e0;
+          c30 += a3 * e0;
+          c01 += a0 * e1;
+          c11 += a1 * e1;
+          c21 += a2 * e1;
+          c31 += a3 * e1;
+          c02 += a0 * e2;
+          c12 += a1 * e2;
+          c22 += a2 * e2;
+          c32 += a3 * e2;
+          c03 += a0 * e3;
+          c13 += a1 * e3;
+          c23 += a2 * e3;
+          c33 += a3 * e3;
+          pa0 += ea2;
+          pa1 += ea2;
+          pa2 += ea2;
+          pa3 += ea2;
+          pb0 += eb1;
+          pb1 += eb1;
+          pb2 += eb1;
+          pb3 += eb1;
         }
-        if (zmode !== 0) {
-          if (c00 === 0) {
-            c00 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0, j);
-          }
-          if (c10 === 0) {
-            c10 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 1, j);
-          }
-          if (c20 === 0) {
-            c20 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 2, j);
-          }
-          if (c30 === 0) {
-            c30 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 3, j);
-          }
-          if (c01 === 0) {
-            c01 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0, j + 1);
-          }
-          if (c11 === 0) {
-            c11 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 1, j + 1);
-          }
-          if (c21 === 0) {
-            c21 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 2, j + 1);
-          }
-          if (c31 === 0) {
-            c31 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 3, j + 1);
-          }
-          if (c02 === 0) {
-            c02 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0, j + 2);
-          }
-          if (c12 === 0) {
-            c12 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 1, j + 2);
-          }
-          if (c22 === 0) {
-            c22 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 2, j + 2);
-          }
-          if (c32 === 0) {
-            c32 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 3, j + 2);
-          }
-          if (c03 === 0) {
-            c03 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0, j + 3);
-          }
-          if (c13 === 0) {
-            c13 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 1, j + 3);
-          }
-          if (c23 === 0) {
-            c23 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 2, j + 3);
-          }
-          if (c33 === 0) {
-            c33 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 3, j + 3);
-          }
-        }
+        c00 += d0 * b00 + t01 * b10 + t02 * b20 + t03 * b30;
+        c01 += d0 * b01 + t01 * b11 + t02 * b21 + t03 * b31;
+        c02 += d0 * b02 + t01 * b12 + t02 * b22 + t03 * b32;
+        c03 += d0 * b03 + t01 * b13 + t02 * b23 + t03 * b33;
+        c10 += d1 * b10 + t12 * b20 + t13 * b30;
+        c11 += d1 * b11 + t12 * b21 + t13 * b31;
+        c12 += d1 * b12 + t12 * b22 + t13 * b32;
+        c13 += d1 * b13 + t12 * b23 + t13 * b33;
+        c20 += d2 * b20 + t23 * b30;
+        c21 += d2 * b21 + t23 * b31;
+        c22 += d2 * b22 + t23 * b32;
+        c23 += d2 * b23 + t23 * b33;
+        c30 += d3 * b30;
+        c31 += d3 * b31;
+        c32 += d3 * b32;
+        c33 += d3 * b33;
         pw = pb;
-        B[pw] = sc * c00;
-        B[pw + eb1] = sc * c10;
-        B[pw + 2 * eb1] = sc * c20;
-        B[pw + 3 * eb1] = sc * c30;
+        B[pw] = alpha * c00;
+        B[pw + eb1] = alpha * c10;
+        B[pw + 2 * eb1] = alpha * c20;
+        B[pw + 3 * eb1] = alpha * c30;
         pw += eb2;
-        B[pw] = sc * c01;
-        B[pw + eb1] = sc * c11;
-        B[pw + 2 * eb1] = sc * c21;
-        B[pw + 3 * eb1] = sc * c31;
+        B[pw] = alpha * c01;
+        B[pw + eb1] = alpha * c11;
+        B[pw + 2 * eb1] = alpha * c21;
+        B[pw + 3 * eb1] = alpha * c31;
         pw += eb2;
-        B[pw] = sc * c02;
-        B[pw + eb1] = sc * c12;
-        B[pw + 2 * eb1] = sc * c22;
-        B[pw + 3 * eb1] = sc * c32;
+        B[pw] = alpha * c02;
+        B[pw + eb1] = alpha * c12;
+        B[pw + 2 * eb1] = alpha * c22;
+        B[pw + 3 * eb1] = alpha * c32;
         pw += eb2;
-        B[pw] = sc * c03;
-        B[pw + eb1] = sc * c13;
-        B[pw + 2 * eb1] = sc * c23;
-        B[pw + 3 * eb1] = sc * c33;
+        B[pw] = alpha * c03;
+        B[pw + eb1] = alpha * c13;
+        B[pw + 2 * eb1] = alpha * c23;
+        B[pw + 3 * eb1] = alpha * c33;
       }
       for (j = nb4; j < nc; j++) {
         pb = offsetB + i0 * eb1 + j * eb2;
-        b00 = sb * B[pb];
-        b10 = sb * B[pb + eb1];
-        b20 = sb * B[pb + 2 * eb1];
-        b30 = sb * B[pb + 3 * eb1];
-        c00 = d0 * b00;
-        c00 += t01 * b10;
-        c00 += t02 * b20;
-        c00 += t03 * b30;
-        c10 = d1 * b10;
-        c10 += t12 * b20;
-        c10 += t13 * b30;
-        c20 = d2 * b20;
-        c20 += t23 * b30;
-        c30 = d3 * b30;
-        pa0 = px;
-        pa1 = pa0 + xs1;
-        pa2 = pa1 + xs1;
-        pa3 = pa2 + xs1;
+        b00 = B[pb];
+        b10 = B[pb + eb1];
+        b20 = B[pb + 2 * eb1];
+        b30 = B[pb + 3 * eb1];
+        c00 = 0;
+        c10 = 0;
+        c20 = 0;
+        c30 = 0;
+        pa0 = pd + 4 * ea2;
+        pa1 = pa0 + ea1;
+        pa2 = pa1 + ea1;
+        pa3 = pa2 + ea1;
         pb0 = offsetB + (i0 + 4) * eb1 + j * eb2;
-        for (l = 0; l < len; l++) {
-          e0 = sb * B[pb0];
-          c00 += sx * X[pa0] * e0;
-          c10 += sx * X[pa1] * e0;
-          c20 += sx * X[pa2] * e0;
-          c30 += sx * X[pa3] * e0;
-          pa0 += xs2;
-          pa1 += xs2;
-          pa2 += xs2;
-          pa3 += xs2;
+        for (l = i0 + 4; l < nr; l++) {
+          e0 = B[pb0];
+          c00 += A[pa0] * e0;
+          c10 += A[pa1] * e0;
+          c20 += A[pa2] * e0;
+          c30 += A[pa3] * e0;
+          pa0 += ea2;
+          pa1 += ea2;
+          pa2 += ea2;
+          pa3 += ea2;
           pb0 += eb1;
         }
-        if (zmode !== 0) {
-          if (c00 === 0) {
-            c00 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0, j);
-          }
-          if (c10 === 0) {
-            c10 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 1, j);
-          }
-          if (c20 === 0) {
-            c20 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 2, j);
-          }
-          if (c30 === 0) {
-            c30 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 3, j);
-          }
-        }
-        B[pb] = sc * c00;
-        B[pb + eb1] = sc * c10;
-        B[pb + 2 * eb1] = sc * c20;
-        B[pb + 3 * eb1] = sc * c30;
+        c00 += d0 * b00 + t01 * b10 + t02 * b20 + t03 * b30;
+        c10 += d1 * b10 + t12 * b20 + t13 * b30;
+        c20 += d2 * b20 + t23 * b30;
+        c30 += d3 * b30;
+        B[pb] = alpha * c00;
+        B[pb + eb1] = alpha * c10;
+        B[pb + 2 * eb1] = alpha * c20;
+        B[pb + 3 * eb1] = alpha * c30;
       }
     }
     for (i = mb; i < nr; i++) {
-      d0 = nounit ? sa * A[offsetA + i * (ea1 + ea2)] : su;
       for (j = 0; j < nc; j++) {
         pb = offsetB + i * eb1 + j * eb2;
-        temp = d0 * (sb * B[pb]);
+        temp = nounit ? A[offsetA + i * (ea1 + ea2)] * B[pb] : B[pb];
         pa = offsetA + i * ea1 + (i + 1) * ea2;
         pb0 = pb + eb1;
         for (l = i + 1; l < nr; l++) {
-          temp += sa * A[pa] * (sb * B[pb0]);
+          temp += A[pa] * B[pb0];
           pa += ea2;
           pb0 += eb1;
         }
-        if (zmode !== 0 && temp === 0) {
-          temp = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i, j);
-        }
-        B[pb] = sc * temp;
+        B[pb] = alpha * temp;
       }
     }
-    return B;
-  }
-  sta = desc ? -ea2 : ea2;
-  stb = desc ? -eb1 : eb1;
-  for (i = nr - 1; i >= mb; i--) {
-    d0 = nounit ? sa * A[offsetA + i * (ea1 + ea2)] : su;
-    for (j = 0; j < nc; j++) {
-      pb = offsetB + i * eb1 + j * eb2;
-      temp = d0 * (sb * B[pb]);
-      if (desc) {
-        pa = offsetA + i * ea1 + (i - 1) * ea2;
-        pb0 = offsetB + (i - 1) * eb1 + j * eb2;
-      } else {
+  } else {
+    for (i = nr - 1; i >= mb; i--) {
+      for (j = 0; j < nc; j++) {
+        pb = offsetB + i * eb1 + j * eb2;
+        temp = nounit ? A[offsetA + i * (ea1 + ea2)] * B[pb] : B[pb];
         pa = offsetA + i * ea1;
         pb0 = offsetB + j * eb2;
+        for (l = 0; l < i; l++) {
+          temp += A[pa] * B[pb0];
+          pa += ea2;
+          pb0 += eb1;
+        }
+        B[pb] = alpha * temp;
       }
-      for (l = 0; l < i; l++) {
-        temp += sa * A[pa] * (sb * B[pb0]);
-        pa += sta;
-        pb0 += stb;
-      }
-      if (zmode !== 0 && temp === 0) {
-        temp = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i, j);
-      }
-      B[pb] = sc * temp;
     }
-  }
-  for (i0 = mb - 4; i0 >= 0; i0 -= 4) {
-    pd = offsetA + i0 * ea1 + i0 * ea2;
-    t01 = sa * A[pd + ea1];
-    t02 = sa * A[pd + 2 * ea1];
-    t03 = sa * A[pd + 3 * ea1];
-    t12 = sa * A[pd + 2 * ea1 + ea2];
-    t13 = sa * A[pd + 3 * ea1 + ea2];
-    t23 = sa * A[pd + 3 * ea1 + 2 * ea2];
-    if (nounit) {
-      d0 = sa * A[pd];
-      d1 = sa * A[pd + ea1 + ea2];
-      d2 = sa * A[pd + 2 * (ea1 + ea2)];
-      d3 = sa * A[pd + 3 * (ea1 + ea2)];
-    } else {
-      d0 = su;
-      d1 = su;
-      d2 = su;
-      d3 = su;
-    }
-    n4 = desc ? i0 - 1 : 0;
-    len = i0;
-    X = A;
-    px = offsetA + i0 * ea1 + n4 * ea2;
-    xs1 = ea1;
-    xs2 = sta;
-    sx = 1;
-    if (sa !== 1) {
-      if (len <= KS2) {
-        stripScale(len, sa, A, ea1, sta, px);
-        X = PS2;
-        px = 0;
-        xs1 = 1;
-        xs2 = 4;
+    for (i0 = mb - 4; i0 >= 0; i0 -= 4) {
+      pd = offsetA + i0 * ea1 + i0 * ea2;
+      t01 = A[pd + ea1];
+      t02 = A[pd + 2 * ea1];
+      t03 = A[pd + 3 * ea1];
+      t12 = A[pd + 2 * ea1 + ea2];
+      t13 = A[pd + 3 * ea1 + ea2];
+      t23 = A[pd + 3 * ea1 + 2 * ea2];
+      if (nounit) {
+        d0 = A[pd];
+        d1 = A[pd + ea1 + ea2];
+        d2 = A[pd + 2 * (ea1 + ea2)];
+        d3 = A[pd + 3 * (ea1 + ea2)];
       } else {
-        sx = sa;
+        d0 = 1;
+        d1 = 1;
+        d2 = 1;
+        d3 = 1;
       }
-    }
-    for (j = 0; j < nb4; j += 4) {
-      pb = offsetB + i0 * eb1 + j * eb2;
-      pw = pb;
-      b00 = sb * B[pw];
-      b10 = sb * B[pw + eb1];
-      b20 = sb * B[pw + 2 * eb1];
-      b30 = sb * B[pw + 3 * eb1];
-      pw += eb2;
-      b01 = sb * B[pw];
-      b11 = sb * B[pw + eb1];
-      b21 = sb * B[pw + 2 * eb1];
-      b31 = sb * B[pw + 3 * eb1];
-      pw += eb2;
-      b02 = sb * B[pw];
-      b12 = sb * B[pw + eb1];
-      b22 = sb * B[pw + 2 * eb1];
-      b32 = sb * B[pw + 3 * eb1];
-      pw += eb2;
-      b03 = sb * B[pw];
-      b13 = sb * B[pw + eb1];
-      b23 = sb * B[pw + 2 * eb1];
-      b33 = sb * B[pw + 3 * eb1];
-      c00 = d0 * b00;
-      c01 = d0 * b01;
-      c02 = d0 * b02;
-      c03 = d0 * b03;
-      c10 = d1 * b10;
-      c11 = d1 * b11;
-      c12 = d1 * b12;
-      c13 = d1 * b13;
-      c20 = d2 * b20;
-      c21 = d2 * b21;
-      c22 = d2 * b22;
-      c23 = d2 * b23;
-      c30 = d3 * b30;
-      c31 = d3 * b31;
-      c32 = d3 * b32;
-      c33 = d3 * b33;
-      if (desc) {
-        c10 += t01 * b00;
-        c11 += t01 * b01;
-        c12 += t01 * b02;
-        c13 += t01 * b03;
-        c20 += t12 * b10;
-        c21 += t12 * b11;
-        c22 += t12 * b12;
-        c23 += t12 * b13;
-        c20 += t02 * b00;
-        c21 += t02 * b01;
-        c22 += t02 * b02;
-        c23 += t02 * b03;
-        c30 += t23 * b20;
-        c31 += t23 * b21;
-        c32 += t23 * b22;
-        c33 += t23 * b23;
-        c30 += t13 * b10;
-        c31 += t13 * b11;
-        c32 += t13 * b12;
-        c33 += t13 * b13;
-        c30 += t03 * b00;
-        c31 += t03 * b01;
-        c32 += t03 * b02;
-        c33 += t03 * b03;
-      }
-      pa0 = px;
-      pa1 = pa0 + xs1;
-      pa2 = pa1 + xs1;
-      pa3 = pa2 + xs1;
-      pb0 = offsetB + n4 * eb1 + j * eb2;
-      pb1 = pb0 + eb2;
-      pb2 = pb1 + eb2;
-      pb3 = pb2 + eb2;
-      if (sx === 1 && sb === 1) {
-        for (l = 0; l < len; l++) {
-          a0 = X[pa0];
-          a1 = X[pa1];
-          a2 = X[pa2];
-          a3 = X[pa3];
+      for (j = 0; j < nb4; j += 4) {
+        pb = offsetB + i0 * eb1 + j * eb2;
+        pw = pb;
+        b00 = B[pw];
+        b10 = B[pw + eb1];
+        b20 = B[pw + 2 * eb1];
+        b30 = B[pw + 3 * eb1];
+        pw += eb2;
+        b01 = B[pw];
+        b11 = B[pw + eb1];
+        b21 = B[pw + 2 * eb1];
+        b31 = B[pw + 3 * eb1];
+        pw += eb2;
+        b02 = B[pw];
+        b12 = B[pw + eb1];
+        b22 = B[pw + 2 * eb1];
+        b32 = B[pw + 3 * eb1];
+        pw += eb2;
+        b03 = B[pw];
+        b13 = B[pw + eb1];
+        b23 = B[pw + 2 * eb1];
+        b33 = B[pw + 3 * eb1];
+        c00 = 0;
+        c10 = 0;
+        c20 = 0;
+        c30 = 0;
+        c01 = 0;
+        c11 = 0;
+        c21 = 0;
+        c31 = 0;
+        c02 = 0;
+        c12 = 0;
+        c22 = 0;
+        c32 = 0;
+        c03 = 0;
+        c13 = 0;
+        c23 = 0;
+        c33 = 0;
+        pa0 = offsetA + i0 * ea1;
+        pa1 = pa0 + ea1;
+        pa2 = pa1 + ea1;
+        pa3 = pa2 + ea1;
+        pb0 = offsetB + j * eb2;
+        pb1 = pb0 + eb2;
+        pb2 = pb1 + eb2;
+        pb3 = pb2 + eb2;
+        for (l = 0; l < i0; l++) {
+          a0 = A[pa0];
+          a1 = A[pa1];
+          a2 = A[pa2];
+          a3 = A[pa3];
           e0 = B[pb0];
           e1 = B[pb1];
           e2 = B[pb2];
@@ -19314,251 +17438,95 @@ function dtrmm(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, of
           c13 += a1 * e3;
           c23 += a2 * e3;
           c33 += a3 * e3;
-          pa0 += xs2;
-          pa1 += xs2;
-          pa2 += xs2;
-          pa3 += xs2;
-          pb0 += stb;
-          pb1 += stb;
-          pb2 += stb;
-          pb3 += stb;
+          pa0 += ea2;
+          pa1 += ea2;
+          pa2 += ea2;
+          pa3 += ea2;
+          pb0 += eb1;
+          pb1 += eb1;
+          pb2 += eb1;
+          pb3 += eb1;
         }
-      } else if (sx === 1) {
-        for (l = 0; l < len; l++) {
-          a0 = X[pa0];
-          a1 = X[pa1];
-          a2 = X[pa2];
-          a3 = X[pa3];
-          e0 = sb * B[pb0];
-          e1 = sb * B[pb1];
-          e2 = sb * B[pb2];
-          e3 = sb * B[pb3];
-          c00 += a0 * e0;
-          c10 += a1 * e0;
-          c20 += a2 * e0;
-          c30 += a3 * e0;
-          c01 += a0 * e1;
-          c11 += a1 * e1;
-          c21 += a2 * e1;
-          c31 += a3 * e1;
-          c02 += a0 * e2;
-          c12 += a1 * e2;
-          c22 += a2 * e2;
-          c32 += a3 * e2;
-          c03 += a0 * e3;
-          c13 += a1 * e3;
-          c23 += a2 * e3;
-          c33 += a3 * e3;
-          pa0 += xs2;
-          pa1 += xs2;
-          pa2 += xs2;
-          pa3 += xs2;
-          pb0 += stb;
-          pb1 += stb;
-          pb2 += stb;
-          pb3 += stb;
-        }
-      } else {
-        for (l = 0; l < len; l++) {
-          a0 = sx * X[pa0];
-          a1 = sx * X[pa1];
-          a2 = sx * X[pa2];
-          a3 = sx * X[pa3];
+        c00 += d0 * b00;
+        c01 += d0 * b01;
+        c02 += d0 * b02;
+        c03 += d0 * b03;
+        c10 += t01 * b00 + d1 * b10;
+        c11 += t01 * b01 + d1 * b11;
+        c12 += t01 * b02 + d1 * b12;
+        c13 += t01 * b03 + d1 * b13;
+        c20 += t02 * b00 + t12 * b10 + d2 * b20;
+        c21 += t02 * b01 + t12 * b11 + d2 * b21;
+        c22 += t02 * b02 + t12 * b12 + d2 * b22;
+        c23 += t02 * b03 + t12 * b13 + d2 * b23;
+        c30 += t03 * b00 + t13 * b10 + t23 * b20 + d3 * b30;
+        c31 += t03 * b01 + t13 * b11 + t23 * b21 + d3 * b31;
+        c32 += t03 * b02 + t13 * b12 + t23 * b22 + d3 * b32;
+        c33 += t03 * b03 + t13 * b13 + t23 * b23 + d3 * b33;
+        pw = pb;
+        B[pw] = alpha * c00;
+        B[pw + eb1] = alpha * c10;
+        B[pw + 2 * eb1] = alpha * c20;
+        B[pw + 3 * eb1] = alpha * c30;
+        pw += eb2;
+        B[pw] = alpha * c01;
+        B[pw + eb1] = alpha * c11;
+        B[pw + 2 * eb1] = alpha * c21;
+        B[pw + 3 * eb1] = alpha * c31;
+        pw += eb2;
+        B[pw] = alpha * c02;
+        B[pw + eb1] = alpha * c12;
+        B[pw + 2 * eb1] = alpha * c22;
+        B[pw + 3 * eb1] = alpha * c32;
+        pw += eb2;
+        B[pw] = alpha * c03;
+        B[pw + eb1] = alpha * c13;
+        B[pw + 2 * eb1] = alpha * c23;
+        B[pw + 3 * eb1] = alpha * c33;
+      }
+      for (j = nb4; j < nc; j++) {
+        pb = offsetB + i0 * eb1 + j * eb2;
+        b00 = B[pb];
+        b10 = B[pb + eb1];
+        b20 = B[pb + 2 * eb1];
+        b30 = B[pb + 3 * eb1];
+        c00 = 0;
+        c10 = 0;
+        c20 = 0;
+        c30 = 0;
+        pa0 = offsetA + i0 * ea1;
+        pa1 = pa0 + ea1;
+        pa2 = pa1 + ea1;
+        pa3 = pa2 + ea1;
+        pb0 = offsetB + j * eb2;
+        for (l = 0; l < i0; l++) {
           e0 = B[pb0];
-          e1 = B[pb1];
-          e2 = B[pb2];
-          e3 = B[pb3];
-          c00 += a0 * e0;
-          c10 += a1 * e0;
-          c20 += a2 * e0;
-          c30 += a3 * e0;
-          c01 += a0 * e1;
-          c11 += a1 * e1;
-          c21 += a2 * e1;
-          c31 += a3 * e1;
-          c02 += a0 * e2;
-          c12 += a1 * e2;
-          c22 += a2 * e2;
-          c32 += a3 * e2;
-          c03 += a0 * e3;
-          c13 += a1 * e3;
-          c23 += a2 * e3;
-          c33 += a3 * e3;
-          pa0 += xs2;
-          pa1 += xs2;
-          pa2 += xs2;
-          pa3 += xs2;
-          pb0 += stb;
-          pb1 += stb;
-          pb2 += stb;
-          pb3 += stb;
+          c00 += A[pa0] * e0;
+          c10 += A[pa1] * e0;
+          c20 += A[pa2] * e0;
+          c30 += A[pa3] * e0;
+          pa0 += ea2;
+          pa1 += ea2;
+          pa2 += ea2;
+          pa3 += ea2;
+          pb0 += eb1;
         }
+        c00 += d0 * b00;
+        c10 += t01 * b00 + d1 * b10;
+        c20 += t02 * b00 + t12 * b10 + d2 * b20;
+        c30 += t03 * b00 + t13 * b10 + t23 * b20 + d3 * b30;
+        B[pb] = alpha * c00;
+        B[pb + eb1] = alpha * c10;
+        B[pb + 2 * eb1] = alpha * c20;
+        B[pb + 3 * eb1] = alpha * c30;
       }
-      if (!desc) {
-        c10 += t01 * b00;
-        c11 += t01 * b01;
-        c12 += t01 * b02;
-        c13 += t01 * b03;
-        c20 += t02 * b00;
-        c21 += t02 * b01;
-        c22 += t02 * b02;
-        c23 += t02 * b03;
-        c20 += t12 * b10;
-        c21 += t12 * b11;
-        c22 += t12 * b12;
-        c23 += t12 * b13;
-        c30 += t03 * b00;
-        c31 += t03 * b01;
-        c32 += t03 * b02;
-        c33 += t03 * b03;
-        c30 += t13 * b10;
-        c31 += t13 * b11;
-        c32 += t13 * b12;
-        c33 += t13 * b13;
-        c30 += t23 * b20;
-        c31 += t23 * b21;
-        c32 += t23 * b22;
-        c33 += t23 * b23;
-      }
-      if (zmode !== 0) {
-        if (c00 === 0) {
-          c00 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0, j);
-        }
-        if (c10 === 0) {
-          c10 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 1, j);
-        }
-        if (c20 === 0) {
-          c20 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 2, j);
-        }
-        if (c30 === 0) {
-          c30 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 3, j);
-        }
-        if (c01 === 0) {
-          c01 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0, j + 1);
-        }
-        if (c11 === 0) {
-          c11 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 1, j + 1);
-        }
-        if (c21 === 0) {
-          c21 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 2, j + 1);
-        }
-        if (c31 === 0) {
-          c31 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 3, j + 1);
-        }
-        if (c02 === 0) {
-          c02 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0, j + 2);
-        }
-        if (c12 === 0) {
-          c12 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 1, j + 2);
-        }
-        if (c22 === 0) {
-          c22 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 2, j + 2);
-        }
-        if (c32 === 0) {
-          c32 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 3, j + 2);
-        }
-        if (c03 === 0) {
-          c03 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0, j + 3);
-        }
-        if (c13 === 0) {
-          c13 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 1, j + 3);
-        }
-        if (c23 === 0) {
-          c23 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 2, j + 3);
-        }
-        if (c33 === 0) {
-          c33 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 3, j + 3);
-        }
-      }
-      pw = pb;
-      B[pw] = sc * c00;
-      B[pw + eb1] = sc * c10;
-      B[pw + 2 * eb1] = sc * c20;
-      B[pw + 3 * eb1] = sc * c30;
-      pw += eb2;
-      B[pw] = sc * c01;
-      B[pw + eb1] = sc * c11;
-      B[pw + 2 * eb1] = sc * c21;
-      B[pw + 3 * eb1] = sc * c31;
-      pw += eb2;
-      B[pw] = sc * c02;
-      B[pw + eb1] = sc * c12;
-      B[pw + 2 * eb1] = sc * c22;
-      B[pw + 3 * eb1] = sc * c32;
-      pw += eb2;
-      B[pw] = sc * c03;
-      B[pw + eb1] = sc * c13;
-      B[pw + 2 * eb1] = sc * c23;
-      B[pw + 3 * eb1] = sc * c33;
-    }
-    for (j = nb4; j < nc; j++) {
-      pb = offsetB + i0 * eb1 + j * eb2;
-      b00 = sb * B[pb];
-      b10 = sb * B[pb + eb1];
-      b20 = sb * B[pb + 2 * eb1];
-      b30 = sb * B[pb + 3 * eb1];
-      c00 = d0 * b00;
-      c10 = d1 * b10;
-      c20 = d2 * b20;
-      c30 = d3 * b30;
-      if (desc) {
-        c10 += t01 * b00;
-        c20 += t12 * b10;
-        c20 += t02 * b00;
-        c30 += t23 * b20;
-        c30 += t13 * b10;
-        c30 += t03 * b00;
-      }
-      pa0 = px;
-      pa1 = pa0 + xs1;
-      pa2 = pa1 + xs1;
-      pa3 = pa2 + xs1;
-      pb0 = offsetB + n4 * eb1 + j * eb2;
-      for (l = 0; l < len; l++) {
-        e0 = sb * B[pb0];
-        c00 += sx * X[pa0] * e0;
-        c10 += sx * X[pa1] * e0;
-        c20 += sx * X[pa2] * e0;
-        c30 += sx * X[pa3] * e0;
-        pa0 += xs2;
-        pa1 += xs2;
-        pa2 += xs2;
-        pa3 += xs2;
-        pb0 += stb;
-      }
-      if (!desc) {
-        c10 += t01 * b00;
-        c20 += t02 * b00;
-        c20 += t12 * b10;
-        c30 += t03 * b00;
-        c30 += t13 * b10;
-        c30 += t23 * b20;
-      }
-      if (zmode !== 0) {
-        if (c00 === 0) {
-          c00 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0, j);
-        }
-        if (c10 === 0) {
-          c10 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 1, j);
-        }
-        if (c20 === 0) {
-          c20 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 2, j);
-        }
-        if (c30 === 0) {
-          c30 = refEntry(zmode, sb, flip, sa, su, nounit, eup, desc, nr, A, ea1, ea2, offsetA, B, eb1, eb2, offsetB, i0 + 3, j);
-        }
-      }
-      B[pb] = sc * c00;
-      B[pb + eb1] = sc * c10;
-      B[pb + 2 * eb1] = sc * c20;
-      B[pb + 3 * eb1] = sc * c30;
     }
   }
   return B;
 }
 var base_default88 = dtrmm;
 
-// lib/lapack/dlarfb/lib/base.js
+// ../../../../blahpack/lib/lapack/dlarfb/lib/base.js
 function dlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, offsetV, T, strideT1, strideT2, offsetT, C, strideC1, strideC2, offsetC, WORK, strideWork1, strideWork2, offsetWork) {
   let i, j;
   let transt;
@@ -19725,7 +17693,7 @@ function dlarfb(side, trans, direct, storev, M5, N, K, V, strideV1, strideV2, of
 }
 var base_default89 = dlarfb;
 
-// lib/lapack/dlacpy/lib/base.js
+// ../../../../blahpack/lib/lapack/dlacpy/lib/base.js
 function dlacpy(uplo, M5, N, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB) {
   let da0, db0, i, j;
   if (uplo === "upper") {
@@ -19757,7 +17725,7 @@ function dlacpy(uplo, M5, N, A, strideA1, strideA2, offsetA, B, strideB1, stride
 }
 var base_default90 = dlacpy;
 
-// lib/lapack/dlarft/lib/base.js
+// ../../../../blahpack/lib/lapack/dlarft/lib/base.js
 function dlarft(direct, storev, N, K, V, strideV1, strideV2, offsetV, TAU, strideTAU, offsetTAU, T, strideT1, strideT2, offsetT) {
   let dirf, colv, KL, L, i, j;
   if (N === 0 || K === 0) {
@@ -19816,7 +17784,7 @@ function dlarft(direct, storev, N, K, V, strideV1, strideV2, offsetV, TAU, strid
 }
 var base_default91 = dlarft;
 
-// lib/lapack/dgeqrf/lib/base.js
+// ../../../../blahpack/lib/lapack/dgeqrf/lib/base.js
 function dgeqrf(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork) {
   let nx, ldwork, nbmin, iws, nb, ib, i;
   const K = Math.min(M5, N);
@@ -19860,7 +17828,7 @@ function dgeqrf(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU
 }
 var base_default92 = dgeqrf;
 
-// lib/lapack/dgelq2/lib/base.js
+// ../../../../blahpack/lib/lapack/dgelq2/lib/base.js
 function dgelq2(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork) {
   let aii, i;
   const K = Math.min(M5, N);
@@ -19895,7 +17863,7 @@ function dgelq2(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU
 }
 var base_default93 = dgelq2;
 
-// lib/lapack/dgelqf/lib/base.js
+// ../../../../blahpack/lib/lapack/dgelqf/lib/base.js
 function dgelqf(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, WORK, strideWork, offsetWork) {
   let nx, ldwork, nbmin, iws, nb, ib, i;
   const K = Math.min(M5, N);
@@ -19939,7 +17907,7 @@ function dgelqf(M5, N, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU
 }
 var base_default94 = dgelqf;
 
-// lib/lapack/dorm2r/lib/base.js
+// ../../../../blahpack/lib/lapack/dorm2r/lib/base.js
 function dorm2r(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork) {
   let mi = NaN, ni = NaN, ic = NaN, jc = NaN, i1, i2, i3, i;
   if (M5 === 0 || N === 0 || K === 0) {
@@ -19977,7 +17945,7 @@ function dorm2r(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
 }
 var base_default95 = dorm2r;
 
-// lib/lapack/dormqr/lib/base.js
+// ../../../../blahpack/lib/lapack/dormqr/lib/base.js
 var NBMAX3 = 64;
 var LDT3 = NBMAX3 + 1;
 var TSIZE3 = LDT3 * NBMAX3;
@@ -20044,7 +18012,7 @@ function dormqr(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
 }
 var base_default96 = dormqr;
 
-// lib/lapack/dorml2/lib/base.js
+// ../../../../blahpack/lib/lapack/dorml2/lib/base.js
 function dorml2(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, strideTAU, offsetTAU, C, strideC1, strideC2, offsetC, WORK, strideWork, offsetWork) {
   let mi = NaN, ni = NaN, ic = NaN, jc = NaN, i1, i2, i3, i;
   if (M5 === 0 || N === 0 || K === 0) {
@@ -20082,7 +18050,7 @@ function dorml2(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
 }
 var base_default97 = dorml2;
 
-// lib/lapack/dormlq/lib/base.js
+// ../../../../blahpack/lib/lapack/dormlq/lib/base.js
 var NBMAX4 = 64;
 var LDT4 = NBMAX4 + 1;
 var TSIZE4 = LDT4 * NBMAX4;
@@ -20154,21 +18122,21 @@ function dormlq(side, trans, M5, N, K, A, strideA1, strideA2, offsetA, TAU, stri
 }
 var base_default98 = dormlq;
 
-// lib/lapack/dlassq/lib/base.js
+// ../../../../blahpack/lib/lapack/dlassq/lib/base.js
 var TSML4 = Math.pow(2, -511);
 var TBIG4 = Math.pow(2, 486);
 var SSML4 = Math.pow(2, 537);
 var SBIG4 = Math.pow(2, -538);
-function dlassq(N, x, strideX, offsetX, scale2, sumsq) {
+function dlassq(N, x, strideX, offsetX, scale, sumsq) {
   let notbig, abig, amed, asml, ymax, ymin, ax, ix, i;
-  if (scale2[0] !== scale2[0] || sumsq[0] !== sumsq[0]) {
+  if (scale[0] !== scale[0] || sumsq[0] !== sumsq[0]) {
     return;
   }
   if (sumsq[0] === 0) {
-    scale2[0] = 1;
+    scale[0] = 1;
   }
-  if (scale2[0] === 0) {
-    scale2[0] = 1;
+  if (scale[0] === 0) {
+    scale[0] = 1;
     sumsq[0] = 0;
   }
   if (N <= 0) {
@@ -20179,6 +18147,9 @@ function dlassq(N, x, strideX, offsetX, scale2, sumsq) {
   amed = 0;
   abig = 0;
   ix = offsetX;
+  if (strideX < 0) {
+    ix = offsetX - (N - 1) * strideX;
+  }
   for (i = 0; i < N; i++) {
     ax = Math.abs(x[ix]);
     if (ax > TBIG4) {
@@ -20194,32 +18165,32 @@ function dlassq(N, x, strideX, offsetX, scale2, sumsq) {
     ix += strideX;
   }
   if (sumsq[0] > 0) {
-    ax = scale2[0] * Math.sqrt(sumsq[0]);
+    ax = scale[0] * Math.sqrt(sumsq[0]);
     if (ax > TBIG4) {
-      if (scale2[0] > 1) {
-        scale2[0] *= SBIG4;
-        abig += scale2[0] * (scale2[0] * sumsq[0]);
+      if (scale[0] > 1) {
+        scale[0] *= SBIG4;
+        abig += scale[0] * (scale[0] * sumsq[0]);
       } else {
-        abig += scale2[0] * (scale2[0] * (SBIG4 * (SBIG4 * sumsq[0])));
+        abig += scale[0] * (scale[0] * (SBIG4 * (SBIG4 * sumsq[0])));
       }
     } else if (ax < TSML4) {
       if (notbig) {
-        if (scale2[0] < 1) {
-          scale2[0] *= SSML4;
-          asml += scale2[0] * (scale2[0] * sumsq[0]);
+        if (scale[0] < 1) {
+          scale[0] *= SSML4;
+          asml += scale[0] * (scale[0] * sumsq[0]);
         } else {
-          asml += scale2[0] * (scale2[0] * (SSML4 * (SSML4 * sumsq[0])));
+          asml += scale[0] * (scale[0] * (SSML4 * (SSML4 * sumsq[0])));
         }
       }
     } else {
-      amed += scale2[0] * (scale2[0] * sumsq[0]);
+      amed += scale[0] * (scale[0] * sumsq[0]);
     }
   }
   if (abig > 0) {
     if (amed > 0 || amed !== amed) {
       abig += amed * SBIG4 * SBIG4;
     }
-    scale2[0] = 1 / SBIG4;
+    scale[0] = 1 / SBIG4;
     sumsq[0] = abig;
   } else if (asml > 0) {
     if (amed > 0 || amed !== amed) {
@@ -20232,24 +18203,24 @@ function dlassq(N, x, strideX, offsetX, scale2, sumsq) {
         ymin = asml;
         ymax = amed;
       }
-      scale2[0] = 1;
+      scale[0] = 1;
       sumsq[0] = ymax * ymax * (1 + ymin / ymax * (ymin / ymax));
     } else {
-      scale2[0] = 1 / SSML4;
+      scale[0] = 1 / SSML4;
       sumsq[0] = asml;
     }
   } else {
-    scale2[0] = 1;
+    scale[0] = 1;
     sumsq[0] = amed;
   }
 }
 var base_default99 = dlassq;
 
-// lib/lapack/dlange/lib/base.js
+// ../../../../blahpack/lib/lapack/dlange/lib/base.js
 function dlange(norm, M5, N, A, strideA1, strideA2, offsetA, WORK, strideWork, offsetWork) {
   const scaleOut = new Float64Array(1);
   const sumsq = new Float64Array(1);
-  let value, scale2, temp, sum, ai, wi, i, j;
+  let value, scale, temp, sum, ai, wi, i, j;
   if (M5 === 0 || N === 0) {
     return 0;
   }
@@ -20301,16 +18272,16 @@ function dlange(norm, M5, N, A, strideA1, strideA2, offsetA, WORK, strideWork, o
       }
     }
   } else if (norm === "frobenius") {
-    scale2 = 0;
+    scale = 0;
     sum = 1;
     for (j = 0; j < N; j++) {
-      scaleOut[0] = scale2;
+      scaleOut[0] = scale;
       sumsq[0] = sum;
       base_default99(M5, A, strideA1, offsetA + j * strideA2, scaleOut, sumsq);
-      scale2 = scaleOut[0];
+      scale = scaleOut[0];
       sum = sumsq[0];
     }
-    value = scale2 * Math.sqrt(sum);
+    value = scale * Math.sqrt(sum);
   } else {
     value = 0;
   }
@@ -20318,7 +18289,7 @@ function dlange(norm, M5, N, A, strideA1, strideA2, offsetA, WORK, strideWork, o
 }
 var base_default100 = dlange;
 
-// lib/lapack/dlaset/lib/base.js
+// ../../../../blahpack/lib/lapack/dlaset/lib/base.js
 function dlaset(uplo, M5, N, alpha, beta, A, strideA1, strideA2, offsetA) {
   let idx, i, j;
   const mn = Math.min(M5, N);
@@ -20356,457 +18327,13 @@ function dlaset(uplo, M5, N, alpha, beta, A, strideA1, strideA2, offsetA) {
 }
 var base_default101 = dlaset;
 
-// lib/blas/dtrsm/lib/base.js
-function badDiagonal(MM, A, ea1, ea2, oa) {
-  let pa = oa;
-  let a;
-  let i;
-  for (i = 0; i < MM; i++) {
-    a = A[pa];
-    if (a === 0 || a - a !== 0) {
-      return true;
-    }
-    pa += ea1 + ea2;
-  }
-  return false;
-}
-function triangleState(MM, A, ea1, ea2, oa) {
-  let zero = 0;
-  let pa;
-  let a;
-  let i;
-  let k;
-  for (k = 1; k < MM; k++) {
-    pa = oa + k * ea2;
-    for (i = 0; i < k; i++) {
-      a = A[pa];
-      if (a === 0) {
-        zero = 1;
-      } else if (a - a !== 0) {
-        return 2;
-      }
-      pa += ea1;
-    }
-  }
-  return zero;
-}
-function strictMayHaveZero(MM, A, ea1, ea2, oa) {
-  let s0 = 0;
-  let s1 = 0;
-  let s2 = 0;
-  let s3 = 0;
-  let pa;
-  let st;
-  let i;
-  let k;
-  if (Math.abs(ea1) <= Math.abs(ea2)) {
-    st = ea1;
-    for (k = 1; k < MM; k++) {
-      pa = oa + k * ea2;
-      for (i = 3; i < k; i += 4) {
-        s0 += 0 / A[pa];
-        s1 += 0 / A[pa + st];
-        s2 += 0 / A[pa + 2 * st];
-        s3 += 0 / A[pa + 3 * st];
-        pa += 4 * st;
-      }
-      for (i -= 3; i < k; i++) {
-        s0 += 0 / A[pa];
-        pa += st;
-      }
-    }
-  } else {
-    st = ea2;
-    for (i = MM - 2; i >= 0; i--) {
-      pa = oa + i * ea1 + (i + 1) * ea2;
-      for (k = i + 4; k < MM; k += 4) {
-        s0 += 0 / A[pa];
-        s1 += 0 / A[pa + st];
-        s2 += 0 / A[pa + 2 * st];
-        s3 += 0 / A[pa + 3 * st];
-        pa += 4 * st;
-      }
-      for (k -= 3; k < MM; k++) {
-        s0 += 0 / A[pa];
-        pa += st;
-      }
-    }
-  }
-  s0 += s1 + s2 + s3;
-  return s0 - s0 !== 0;
-}
-function hasNonFinite3(M5, N, X, sx1, sx2, ox) {
-  let s0 = 0;
-  let s1 = 0;
-  let s2 = 0;
-  let s3 = 0;
-  let n0;
-  let n1;
-  let s;
-  let t;
-  let p;
-  let i;
-  let j;
-  if (Math.abs(sx1) <= Math.abs(sx2)) {
-    n0 = M5;
-    n1 = N;
-    s = sx1;
-    t = sx2;
-  } else {
-    n0 = N;
-    n1 = M5;
-    s = sx2;
-    t = sx1;
-  }
-  for (j = 0; j < n1; j++) {
-    p = ox + j * t;
-    for (i = 3; i < n0; i += 4) {
-      s0 += 0 * X[p];
-      s1 += 0 * X[p + s];
-      s2 += 0 * X[p + 2 * s];
-      s3 += 0 * X[p + 3 * s];
-      p += 4 * s;
-    }
-    for (i -= 3; i < n0; i++) {
-      s0 += 0 * X[p];
-      p += s;
-    }
-  }
-  s0 += s1 + s2 + s3;
-  return s0 - s0 !== 0;
-}
-function scale(M5, N, alpha, X, sx1, sx2, ox) {
-  let n0;
-  let n1;
-  let s;
-  let t;
-  let p;
-  let i;
-  let j;
-  if (Math.abs(sx1) <= Math.abs(sx2)) {
-    n0 = M5;
-    n1 = N;
-    s = sx1;
-    t = sx2;
-  } else {
-    n0 = N;
-    n1 = M5;
-    s = sx2;
-    t = sx1;
-  }
-  for (j = 0; j < n1; j++) {
-    p = ox + j * t;
-    for (i = 0; i < n0; i++) {
-      X[p] = alpha * X[p];
-      p += s;
-    }
-  }
-}
-function copyBlock(save, MM, w, X, sx1, sx2, ox, buf) {
-  let px;
-  let i;
-  let j;
-  for (j = 0; j < w; j++) {
-    px = ox + j * sx2;
-    for (i = 0; i < MM; i++) {
-      if (save) {
-        buf[j * MM + i] = X[px];
-      } else {
-        X[px] = buf[j * MM + i];
-      }
-      px += sx1;
-    }
-  }
-}
-function referenceOrder3(side, uplo, transa, diag, M5, N, alpha, A, sa1, sa2, offsetA, B, sb1, sb2, offsetB) {
-  const nounit = diag === "non-unit";
-  const upper = uplo === "upper";
-  let temp;
-  let ia;
-  let ib;
-  let i;
-  let j;
-  let k;
-  if (side === "left") {
-    if (transa === "no-transpose") {
-      if (upper) {
-        for (j = 0; j < N; j++) {
-          if (alpha !== 1) {
-            ib = offsetB + j * sb2;
-            for (i = 0; i < M5; i++) {
-              B[ib] *= alpha;
-              ib += sb1;
-            }
-          }
-          for (k = M5 - 1; k >= 0; k--) {
-            ib = offsetB + k * sb1 + j * sb2;
-            if (B[ib] !== 0) {
-              if (nounit) {
-                B[ib] /= A[offsetA + k * sa1 + k * sa2];
-              }
-              ia = offsetA + k * sa2;
-              for (i = 0; i < k; i++) {
-                B[offsetB + i * sb1 + j * sb2] -= B[ib] * A[ia];
-                ia += sa1;
-              }
-            }
-          }
-        }
-      } else {
-        for (j = 0; j < N; j++) {
-          if (alpha !== 1) {
-            ib = offsetB + j * sb2;
-            for (i = 0; i < M5; i++) {
-              B[ib] *= alpha;
-              ib += sb1;
-            }
-          }
-          for (k = 0; k < M5; k++) {
-            ib = offsetB + k * sb1 + j * sb2;
-            if (B[ib] !== 0) {
-              if (nounit) {
-                B[ib] /= A[offsetA + k * sa1 + k * sa2];
-              }
-              for (i = k + 1; i < M5; i++) {
-                B[offsetB + i * sb1 + j * sb2] -= B[ib] * A[offsetA + i * sa1 + k * sa2];
-              }
-            }
-          }
-        }
-      }
-    } else if (upper) {
-      for (j = 0; j < N; j++) {
-        for (i = 0; i < M5; i++) {
-          temp = alpha * B[offsetB + i * sb1 + j * sb2];
-          ia = offsetA + i * sa2;
-          for (k = 0; k < i; k++) {
-            temp -= A[ia] * B[offsetB + k * sb1 + j * sb2];
-            ia += sa1;
-          }
-          if (nounit) {
-            temp /= A[offsetA + i * sa1 + i * sa2];
-          }
-          B[offsetB + i * sb1 + j * sb2] = temp;
-        }
-      }
-    } else {
-      for (j = 0; j < N; j++) {
-        for (i = M5 - 1; i >= 0; i--) {
-          temp = alpha * B[offsetB + i * sb1 + j * sb2];
-          for (k = i + 1; k < M5; k++) {
-            temp -= A[offsetA + k * sa1 + i * sa2] * B[offsetB + k * sb1 + j * sb2];
-          }
-          if (nounit) {
-            temp /= A[offsetA + i * sa1 + i * sa2];
-          }
-          B[offsetB + i * sb1 + j * sb2] = temp;
-        }
-      }
-    }
-  } else if (transa === "no-transpose") {
-    if (upper) {
-      for (j = 0; j < N; j++) {
-        if (alpha !== 1) {
-          ib = offsetB + j * sb2;
-          for (i = 0; i < M5; i++) {
-            B[ib] *= alpha;
-            ib += sb1;
-          }
-        }
-        for (k = 0; k < j; k++) {
-          if (A[offsetA + k * sa1 + j * sa2] !== 0) {
-            for (i = 0; i < M5; i++) {
-              B[offsetB + i * sb1 + j * sb2] -= A[offsetA + k * sa1 + j * sa2] * B[offsetB + i * sb1 + k * sb2];
-            }
-          }
-        }
-        if (nounit) {
-          temp = 1 / A[offsetA + j * sa1 + j * sa2];
-          ib = offsetB + j * sb2;
-          for (i = 0; i < M5; i++) {
-            B[ib] *= temp;
-            ib += sb1;
-          }
-        }
-      }
-    } else {
-      for (j = N - 1; j >= 0; j--) {
-        if (alpha !== 1) {
-          ib = offsetB + j * sb2;
-          for (i = 0; i < M5; i++) {
-            B[ib] *= alpha;
-            ib += sb1;
-          }
-        }
-        for (k = j + 1; k < N; k++) {
-          if (A[offsetA + k * sa1 + j * sa2] !== 0) {
-            for (i = 0; i < M5; i++) {
-              B[offsetB + i * sb1 + j * sb2] -= A[offsetA + k * sa1 + j * sa2] * B[offsetB + i * sb1 + k * sb2];
-            }
-          }
-        }
-        if (nounit) {
-          temp = 1 / A[offsetA + j * sa1 + j * sa2];
-          ib = offsetB + j * sb2;
-          for (i = 0; i < M5; i++) {
-            B[ib] *= temp;
-            ib += sb1;
-          }
-        }
-      }
-    }
-  } else if (upper) {
-    for (k = N - 1; k >= 0; k--) {
-      if (nounit) {
-        temp = 1 / A[offsetA + k * sa1 + k * sa2];
-        ib = offsetB + k * sb2;
-        for (i = 0; i < M5; i++) {
-          B[ib] *= temp;
-          ib += sb1;
-        }
-      }
-      for (j = 0; j < k; j++) {
-        if (A[offsetA + j * sa1 + k * sa2] !== 0) {
-          temp = A[offsetA + j * sa1 + k * sa2];
-          for (i = 0; i < M5; i++) {
-            B[offsetB + i * sb1 + j * sb2] -= temp * B[offsetB + i * sb1 + k * sb2];
-          }
-        }
-      }
-      if (alpha !== 1) {
-        ib = offsetB + k * sb2;
-        for (i = 0; i < M5; i++) {
-          B[ib] *= alpha;
-          ib += sb1;
-        }
-      }
-    }
-  } else {
-    for (k = 0; k < N; k++) {
-      if (nounit) {
-        temp = 1 / A[offsetA + k * sa1 + k * sa2];
-        ib = offsetB + k * sb2;
-        for (i = 0; i < M5; i++) {
-          B[ib] *= temp;
-          ib += sb1;
-        }
-      }
-      for (j = k + 1; j < N; j++) {
-        if (A[offsetA + j * sa1 + k * sa2] !== 0) {
-          temp = A[offsetA + j * sa1 + k * sa2];
-          for (i = 0; i < M5; i++) {
-            B[offsetB + i * sb1 + j * sb2] -= temp * B[offsetB + i * sb1 + k * sb2];
-          }
-        }
-      }
-      if (alpha !== 1) {
-        ib = offsetB + k * sb2;
-        for (i = 0; i < M5; i++) {
-          B[ib] *= alpha;
-          ib += sb1;
-        }
-      }
-    }
-  }
-  return B;
-}
-function refRows(lo, hi, MM, A, oa, ea1, ea2, nounit, B, pc, eb1, sb, asc, zskip) {
-  let sa;
-  let sx;
-  let pa;
-  let pb;
-  let a;
-  let x;
-  let t;
-  let i;
-  let l;
-  for (i = hi - 1; i >= lo; i--) {
-    t = sb * B[pc + i * eb1];
-    if (asc) {
-      pa = oa + i * ea1 + (i + 1) * ea2;
-      pb = pc + (i + 1) * eb1;
-      sa = ea2;
-      sx = eb1;
-    } else {
-      pa = oa + i * ea1 + (MM - 1) * ea2;
-      pb = pc + (MM - 1) * eb1;
-      sa = -ea2;
-      sx = -eb1;
-    }
-    for (l = i + 1; l < MM; l++) {
-      a = A[pa];
-      x = B[pb];
-      if ((zskip !== 1 || x !== 0) && (zskip !== 2 || a !== 0)) {
-        t -= a * x;
-      }
-      pa += sa;
-      pb += sx;
-    }
-    if (nounit) {
-      a = A[oa + i * (ea1 + ea2)];
-      if (zskip === 2) {
-        t = 1 / a * t;
-      } else if (zskip === 0 || t !== 0) {
-        x = t / a;
-        if (zskip === 1 && x === 0) {
-          B[pc + i * eb1] = x;
-          return i;
-        }
-        t = x;
-      }
-    }
-    B[pc + i * eb1] = t;
-  }
-  return -1;
-}
-function finishLeft(fin, u, MM, A, oa, ea1, ea2, nounit, B, pc, eb1, sb) {
-  let pa;
-  let pb;
-  let x;
-  let t;
-  let r;
-  let l;
-  let k;
-  for (r = 0; r < fin; r++) {
-    t = sb * B[pc + r * eb1];
-    pa = oa + r * ea1 + (MM - 1) * ea2;
-    pb = pc + (MM - 1) * eb1;
-    for (l = MM - 1; l >= fin; l--) {
-      x = B[pb];
-      if (x !== 0 || l === u) {
-        t -= A[pa] * x;
-      }
-      pa -= ea2;
-      pb -= eb1;
-    }
-    B[pc + r * eb1] = t;
-  }
-  for (k = fin - 1; k >= 0; k--) {
-    pb = pc + k * eb1;
-    t = B[pb];
-    if (t !== 0) {
-      if (nounit) {
-        t /= A[oa + k * (ea1 + ea2)];
-        B[pb] = t;
-      }
-      pa = oa + k * ea2;
-      pb = pc;
-      for (r = 0; r < k; r++) {
-        B[pb] -= A[pa] * t;
-        pa += ea1;
-        pb += eb1;
-      }
-    }
-  }
-}
-var SAVE = new Float64Array(64);
+// ../../../../blahpack/lib/blas/dtrsm/lib/base.js
 function dtrsm(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB) {
   let c00, c01, c02, c03, c10, c11, c12, c13, c20, c21, c22, c23, c30, c31;
   let c32, c33, eupper, ea1, ea2, eb1, eb2, oa, ob, MM, NN, u01, u02, u03;
-  let u12, u13, u23, d0 = NaN, d1 = NaN, d2 = NaN, d3 = NaN, a0, a1, a2, a3, b0, b1;
+  let u12, u13, u23, d0 = NaN, d1 = NaN, d2 = NaN, d3 = NaN, x0, x1, x2, x3, a0, a1, a2, a3, b0, b1;
   let b2, b3, pa0, pa1, pa2, pa3, pb0, pb1, pb2, pb3, t0, t1, t2, t3, pa, pb;
-  let x00, x01, x02, x03, x10, x11, x12, x13, x20, x21, x22, x23, x30, x31, x32, x33;
-  let r0 = NaN, r1 = NaN, r2 = NaN, r3 = NaN, pk, pl, kl, i0, i, j, l, w, pc, sa, sx, azero, verified, uf, c;
+  let pk, pl, kl, i0, i, j, l;
   if (M5 === 0 || N === 0) {
     return B;
   }
@@ -20852,8 +18379,6 @@ function dtrsm(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, of
   }
   oa = offsetA;
   ob = offsetB;
-  const rem = MM % 4;
-  const nb = NN - NN % 4;
   if (!eupper) {
     oa += (MM - 1) * (ea1 + ea2);
     ea1 = -ea1;
@@ -20861,466 +18386,213 @@ function dtrsm(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, of
     ob += (MM - 1) * eb1;
     eb1 = -eb1;
   }
-  if (alpha - alpha !== 0 || nounit && badDiagonal(MM, A, ea1, ea2, oa)) {
-    return referenceOrder3(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB);
-  }
-  verified = true;
-  if (MM < 16) {
-    kl = triangleState(MM, A, ea1, ea2, oa);
-    if (kl === 2 || kl === 1 && side !== "left" && hasNonFinite3(M5, N, B, strideB1, strideB2, offsetB)) {
-      return referenceOrder3(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB);
-    }
-    azero = kl === 1;
-  } else {
-    azero = side !== "left" && strictMayHaveZero(MM, A, ea1, ea2, oa);
-    if (azero && hasNonFinite3(M5, N, B, strideB1, strideB2, offsetB)) {
-      return referenceOrder3(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB);
-    }
-    kl = nb > 0 ? 4 : 1;
-    if (SAVE.length < MM * kl) {
-      SAVE = new Float64Array(MM * kl);
-    }
-    copyBlock(true, MM, kl, B, eb1, eb2, ob, SAVE);
-    verified = false;
-  }
-  const left = side === "left";
-  const notrans = transa === "no-transpose";
-  const asc = uplo !== "upper" && left !== notrans;
-  const rtPost = !left && !notrans;
-  const sb = rtPost ? 1 : alpha;
-  const scaleAfter = rtPost && alpha !== 1;
-  const zskip = left ? notrans ? 1 : 0 : 2;
-  const zchk = asc || zskip === 1 || zskip === 2 && azero;
-  for (j = 0; j < NN; j += w) {
-    w = j < nb ? 4 : 1;
-    pc = ob + j * eb2;
-    uf = -1;
-    if (w === 4) {
-      for (i0 = MM - 4; i0 >= rem; i0 -= 4) {
-        kl = MM - i0 - 4;
-        pb = pc + i0 * eb1;
-        if (asc) {
-          c00 = 0;
-          c10 = 0;
-          c20 = 0;
-          c30 = 0;
-          c01 = 0;
-          c11 = 0;
-          c21 = 0;
-          c31 = 0;
-          c02 = 0;
-          c12 = 0;
-          c22 = 0;
-          c32 = 0;
-          c03 = 0;
-          c13 = 0;
-          c23 = 0;
-          c33 = 0;
-          pa0 = oa + i0 * ea1 + (i0 + 4) * ea2;
-          pa1 = pa0 + ea1;
-          pa2 = pa1 + ea1;
-          pa3 = pa2 + ea1;
-          pb0 = pb + 4 * eb1;
-          pb1 = pb0 + eb2;
-          pb2 = pb1 + eb2;
-          pb3 = pb2 + eb2;
-          for (l = 0; l < kl; l++) {
-            pk = l * ea2;
-            a0 = A[pa0 + pk];
-            a1 = A[pa1 + pk];
-            a2 = A[pa2 + pk];
-            a3 = A[pa3 + pk];
-            pl = l * eb1;
-            b0 = B[pb0 + pl];
-            b1 = B[pb1 + pl];
-            b2 = B[pb2 + pl];
-            b3 = B[pb3 + pl];
-            c00 += a0 * b0;
-            c10 += a1 * b0;
-            c20 += a2 * b0;
-            c30 += a3 * b0;
-            c01 += a0 * b1;
-            c11 += a1 * b1;
-            c21 += a2 * b1;
-            c31 += a3 * b1;
-            c02 += a0 * b2;
-            c12 += a1 * b2;
-            c22 += a2 * b2;
-            c32 += a3 * b2;
-            c03 += a0 * b3;
-            c13 += a1 * b3;
-            c23 += a2 * b3;
-            c33 += a3 * b3;
-          }
-        } else {
-          pb0 = pb;
-          pb1 = pb0 + eb2;
-          pb2 = pb1 + eb2;
-          pb3 = pb2 + eb2;
-          c00 = sb * B[pb0];
-          c10 = sb * B[pb0 + eb1];
-          c20 = sb * B[pb0 + 2 * eb1];
-          c30 = sb * B[pb0 + 3 * eb1];
-          c01 = sb * B[pb1];
-          c11 = sb * B[pb1 + eb1];
-          c21 = sb * B[pb1 + 2 * eb1];
-          c31 = sb * B[pb1 + 3 * eb1];
-          c02 = sb * B[pb2];
-          c12 = sb * B[pb2 + eb1];
-          c22 = sb * B[pb2 + 2 * eb1];
-          c32 = sb * B[pb2 + 3 * eb1];
-          c03 = sb * B[pb3];
-          c13 = sb * B[pb3 + eb1];
-          c23 = sb * B[pb3 + 2 * eb1];
-          c33 = sb * B[pb3 + 3 * eb1];
-          pa0 = oa + i0 * ea1 + (MM - 1) * ea2;
-          pa1 = pa0 + ea1;
-          pa2 = pa1 + ea1;
-          pa3 = pa2 + ea1;
-          pb0 = pc + (MM - 1) * eb1;
-          pb1 = pb0 + eb2;
-          pb2 = pb1 + eb2;
-          pb3 = pb2 + eb2;
-          for (l = 0; l < kl; l++) {
-            pk = l * ea2;
-            a0 = A[pa0 - pk];
-            a1 = A[pa1 - pk];
-            a2 = A[pa2 - pk];
-            a3 = A[pa3 - pk];
-            pl = l * eb1;
-            b0 = B[pb0 - pl];
-            b1 = B[pb1 - pl];
-            b2 = B[pb2 - pl];
-            b3 = B[pb3 - pl];
-            c00 -= a0 * b0;
-            c10 -= a1 * b0;
-            c20 -= a2 * b0;
-            c30 -= a3 * b0;
-            c01 -= a0 * b1;
-            c11 -= a1 * b1;
-            c21 -= a2 * b1;
-            c31 -= a3 * b1;
-            c02 -= a0 * b2;
-            c12 -= a1 * b2;
-            c22 -= a2 * b2;
-            c32 -= a3 * b2;
-            c03 -= a0 * b3;
-            c13 -= a1 * b3;
-            c23 -= a2 * b3;
-            c33 -= a3 * b3;
-          }
-        }
-        pa = oa + i0 * (ea1 + ea2);
-        u01 = A[pa + ea2];
-        u02 = A[pa + 2 * ea2];
-        u03 = A[pa + 3 * ea2];
-        u12 = A[pa + ea1 + 2 * ea2];
-        u13 = A[pa + ea1 + 3 * ea2];
-        u23 = A[pa + 2 * ea1 + 3 * ea2];
-        if (nounit) {
-          d0 = A[pa];
-          d1 = A[pa + ea1 + ea2];
-          d2 = A[pa + 2 * (ea1 + ea2)];
-          d3 = A[pa + 3 * (ea1 + ea2)];
-          if (!left) {
-            r0 = 1 / d0;
-            r1 = 1 / d1;
-            r2 = 1 / d2;
-            r3 = 1 / d3;
-          }
-        }
-        if (asc) {
-          pb0 = pb;
-          pb1 = pb0 + eb2;
-          pb2 = pb1 + eb2;
-          pb3 = pb2 + eb2;
-          c30 = alpha * B[pb0 + 3 * eb1] - c30;
-          c31 = alpha * B[pb1 + 3 * eb1] - c31;
-          c32 = alpha * B[pb2 + 3 * eb1] - c32;
-          c33 = alpha * B[pb3 + 3 * eb1] - c33;
-          if (!nounit) {
-            x30 = c30;
-            x31 = c31;
-            x32 = c32;
-            x33 = c33;
-          } else if (left) {
-            x30 = c30 / d3;
-            x31 = c31 / d3;
-            x32 = c32 / d3;
-            x33 = c33 / d3;
-          } else {
-            x30 = r3 * c30;
-            x31 = r3 * c31;
-            x32 = r3 * c32;
-            x33 = r3 * c33;
-          }
-          c20 = alpha * B[pb0 + 2 * eb1] - c20 - u23 * x30;
-          c21 = alpha * B[pb1 + 2 * eb1] - c21 - u23 * x31;
-          c22 = alpha * B[pb2 + 2 * eb1] - c22 - u23 * x32;
-          c23 = alpha * B[pb3 + 2 * eb1] - c23 - u23 * x33;
-          if (!nounit) {
-            x20 = c20;
-            x21 = c21;
-            x22 = c22;
-            x23 = c23;
-          } else if (left) {
-            x20 = c20 / d2;
-            x21 = c21 / d2;
-            x22 = c22 / d2;
-            x23 = c23 / d2;
-          } else {
-            x20 = r2 * c20;
-            x21 = r2 * c21;
-            x22 = r2 * c22;
-            x23 = r2 * c23;
-          }
-          c10 = alpha * B[pb0 + eb1] - c10 - u12 * x20 - u13 * x30;
-          c11 = alpha * B[pb1 + eb1] - c11 - u12 * x21 - u13 * x31;
-          c12 = alpha * B[pb2 + eb1] - c12 - u12 * x22 - u13 * x32;
-          c13 = alpha * B[pb3 + eb1] - c13 - u12 * x23 - u13 * x33;
-          if (!nounit) {
-            x10 = c10;
-            x11 = c11;
-            x12 = c12;
-            x13 = c13;
-          } else if (left) {
-            x10 = c10 / d1;
-            x11 = c11 / d1;
-            x12 = c12 / d1;
-            x13 = c13 / d1;
-          } else {
-            x10 = r1 * c10;
-            x11 = r1 * c11;
-            x12 = r1 * c12;
-            x13 = r1 * c13;
-          }
-          c00 = alpha * B[pb0] - c00 - u01 * x10 - u02 * x20 - u03 * x30;
-          c01 = alpha * B[pb1] - c01 - u01 * x11 - u02 * x21 - u03 * x31;
-          c02 = alpha * B[pb2] - c02 - u01 * x12 - u02 * x22 - u03 * x32;
-          c03 = alpha * B[pb3] - c03 - u01 * x13 - u02 * x23 - u03 * x33;
-        } else {
-          if (!nounit) {
-            x30 = c30;
-            x31 = c31;
-            x32 = c32;
-            x33 = c33;
-          } else if (left) {
-            x30 = c30 / d3;
-            x31 = c31 / d3;
-            x32 = c32 / d3;
-            x33 = c33 / d3;
-          } else {
-            x30 = r3 * c30;
-            x31 = r3 * c31;
-            x32 = r3 * c32;
-            x33 = r3 * c33;
-          }
-          c20 -= u23 * x30;
-          c21 -= u23 * x31;
-          c22 -= u23 * x32;
-          c23 -= u23 * x33;
-          if (!nounit) {
-            x20 = c20;
-            x21 = c21;
-            x22 = c22;
-            x23 = c23;
-          } else if (left) {
-            x20 = c20 / d2;
-            x21 = c21 / d2;
-            x22 = c22 / d2;
-            x23 = c23 / d2;
-          } else {
-            x20 = r2 * c20;
-            x21 = r2 * c21;
-            x22 = r2 * c22;
-            x23 = r2 * c23;
-          }
-          c10 -= u13 * x30;
-          c11 -= u13 * x31;
-          c12 -= u13 * x32;
-          c13 -= u13 * x33;
-          c10 -= u12 * x20;
-          c11 -= u12 * x21;
-          c12 -= u12 * x22;
-          c13 -= u12 * x23;
-          if (!nounit) {
-            x10 = c10;
-            x11 = c11;
-            x12 = c12;
-            x13 = c13;
-          } else if (left) {
-            x10 = c10 / d1;
-            x11 = c11 / d1;
-            x12 = c12 / d1;
-            x13 = c13 / d1;
-          } else {
-            x10 = r1 * c10;
-            x11 = r1 * c11;
-            x12 = r1 * c12;
-            x13 = r1 * c13;
-          }
-          c00 -= u03 * x30;
-          c01 -= u03 * x31;
-          c02 -= u03 * x32;
-          c03 -= u03 * x33;
-          c00 -= u02 * x20;
-          c01 -= u02 * x21;
-          c02 -= u02 * x22;
-          c03 -= u02 * x23;
-          c00 -= u01 * x10;
-          c01 -= u01 * x11;
-          c02 -= u01 * x12;
-          c03 -= u01 * x13;
-        }
-        if (!nounit) {
-          x00 = c00;
-          x01 = c01;
-          x02 = c02;
-          x03 = c03;
-        } else if (left) {
-          x00 = c00 / d0;
-          x01 = c01 / d0;
-          x02 = c02 / d0;
-          x03 = c03 / d0;
-        } else {
-          x00 = r0 * c00;
-          x01 = r0 * c01;
-          x02 = r0 * c02;
-          x03 = r0 * c03;
-        }
-        if (zchk && (x00 === 0 || x10 === 0 || x20 === 0 || x30 === 0 || x01 === 0 || x11 === 0 || x21 === 0 || x31 === 0 || x02 === 0 || x12 === 0 || x22 === 0 || x32 === 0 || x03 === 0 || x13 === 0 || x23 === 0 || x33 === 0)) {
-          for (l = 0; l < 4; l++) {
-            uf = refRows(i0, i0 + 4, MM, A, oa, ea1, ea2, nounit, B, pc + l * eb2, eb1, sb, asc, zskip);
-            if (uf >= 0) {
-              for (c = 0; c < 4; c++) {
-                finishLeft(c < l ? i0 : c === l ? uf : i0 + 4, c === l ? uf : -1, MM, A, oa, ea1, ea2, nounit, B, pc + c * eb2, eb1, sb);
-              }
-              break;
-            }
-          }
-          if (uf >= 0) {
-            break;
-          }
-        } else {
-          pb0 = pb;
-          B[pb0] = x00;
-          B[pb0 + eb1] = x10;
-          B[pb0 + 2 * eb1] = x20;
-          B[pb0 + 3 * eb1] = x30;
-          pb0 += eb2;
-          B[pb0] = x01;
-          B[pb0 + eb1] = x11;
-          B[pb0 + 2 * eb1] = x21;
-          B[pb0 + 3 * eb1] = x31;
-          pb0 += eb2;
-          B[pb0] = x02;
-          B[pb0 + eb1] = x12;
-          B[pb0 + 2 * eb1] = x22;
-          B[pb0 + 3 * eb1] = x32;
-          pb0 += eb2;
-          B[pb0] = x03;
-          B[pb0 + eb1] = x13;
-          B[pb0 + 2 * eb1] = x23;
-          B[pb0 + 3 * eb1] = x33;
-        }
+  const rem = MM % 4;
+  const nb = NN - NN % 4;
+  for (j = 0; j < nb; j += 4) {
+    for (i0 = MM - 4; i0 >= rem; i0 -= 4) {
+      c00 = 0;
+      c10 = 0;
+      c20 = 0;
+      c30 = 0;
+      c01 = 0;
+      c11 = 0;
+      c21 = 0;
+      c31 = 0;
+      c02 = 0;
+      c12 = 0;
+      c22 = 0;
+      c32 = 0;
+      c03 = 0;
+      c13 = 0;
+      c23 = 0;
+      c33 = 0;
+      kl = MM - i0 - 4;
+      pa0 = oa + i0 * ea1 + (i0 + 4) * ea2;
+      pa1 = pa0 + ea1;
+      pa2 = pa1 + ea1;
+      pa3 = pa2 + ea1;
+      pb0 = ob + (i0 + 4) * eb1 + j * eb2;
+      pb1 = pb0 + eb2;
+      pb2 = pb1 + eb2;
+      pb3 = pb2 + eb2;
+      for (l = 0; l < kl; l++) {
+        pk = l * ea2;
+        a0 = A[pa0 + pk];
+        a1 = A[pa1 + pk];
+        a2 = A[pa2 + pk];
+        a3 = A[pa3 + pk];
+        pl = l * eb1;
+        b0 = B[pb0 + pl];
+        b1 = B[pb1 + pl];
+        b2 = B[pb2 + pl];
+        b3 = B[pb3 + pl];
+        c00 += a0 * b0;
+        c10 += a1 * b0;
+        c20 += a2 * b0;
+        c30 += a3 * b0;
+        c01 += a0 * b1;
+        c11 += a1 * b1;
+        c21 += a2 * b1;
+        c31 += a3 * b1;
+        c02 += a0 * b2;
+        c12 += a1 * b2;
+        c22 += a2 * b2;
+        c32 += a3 * b2;
+        c03 += a0 * b3;
+        c13 += a1 * b3;
+        c23 += a2 * b3;
+        c33 += a3 * b3;
       }
+      pa = oa + i0 * ea1 + i0 * ea2;
+      u01 = A[pa + ea2];
+      u02 = A[pa + 2 * ea2];
+      u03 = A[pa + 3 * ea2];
+      u12 = A[pa + ea1 + 2 * ea2];
+      u13 = A[pa + ea1 + 3 * ea2];
+      u23 = A[pa + 2 * ea1 + 3 * ea2];
+      if (nounit) {
+        d0 = A[pa];
+        d1 = A[pa + ea1 + ea2];
+        d2 = A[pa + 2 * (ea1 + ea2)];
+        d3 = A[pa + 3 * (ea1 + ea2)];
+      }
+      pb = ob + i0 * eb1 + j * eb2;
+      x3 = alpha * B[pb + 3 * eb1] - c30;
+      if (nounit) {
+        x3 /= d3;
+      }
+      x2 = alpha * B[pb + 2 * eb1] - c20 - u23 * x3;
+      if (nounit) {
+        x2 /= d2;
+      }
+      x1 = alpha * B[pb + eb1] - c10 - u12 * x2 - u13 * x3;
+      if (nounit) {
+        x1 /= d1;
+      }
+      x0 = alpha * B[pb] - c00 - u01 * x1 - u02 * x2 - u03 * x3;
+      if (nounit) {
+        x0 /= d0;
+      }
+      B[pb] = x0;
+      B[pb + eb1] = x1;
+      B[pb + 2 * eb1] = x2;
+      B[pb + 3 * eb1] = x3;
+      pb += eb2;
+      x3 = alpha * B[pb + 3 * eb1] - c31;
+      if (nounit) {
+        x3 /= d3;
+      }
+      x2 = alpha * B[pb + 2 * eb1] - c21 - u23 * x3;
+      if (nounit) {
+        x2 /= d2;
+      }
+      x1 = alpha * B[pb + eb1] - c11 - u12 * x2 - u13 * x3;
+      if (nounit) {
+        x1 /= d1;
+      }
+      x0 = alpha * B[pb] - c01 - u01 * x1 - u02 * x2 - u03 * x3;
+      if (nounit) {
+        x0 /= d0;
+      }
+      B[pb] = x0;
+      B[pb + eb1] = x1;
+      B[pb + 2 * eb1] = x2;
+      B[pb + 3 * eb1] = x3;
+      pb += eb2;
+      x3 = alpha * B[pb + 3 * eb1] - c32;
+      if (nounit) {
+        x3 /= d3;
+      }
+      x2 = alpha * B[pb + 2 * eb1] - c22 - u23 * x3;
+      if (nounit) {
+        x2 /= d2;
+      }
+      x1 = alpha * B[pb + eb1] - c12 - u12 * x2 - u13 * x3;
+      if (nounit) {
+        x1 /= d1;
+      }
+      x0 = alpha * B[pb] - c02 - u01 * x1 - u02 * x2 - u03 * x3;
+      if (nounit) {
+        x0 /= d0;
+      }
+      B[pb] = x0;
+      B[pb + eb1] = x1;
+      B[pb + 2 * eb1] = x2;
+      B[pb + 3 * eb1] = x3;
+      pb += eb2;
+      x3 = alpha * B[pb + 3 * eb1] - c33;
+      if (nounit) {
+        x3 /= d3;
+      }
+      x2 = alpha * B[pb + 2 * eb1] - c23 - u23 * x3;
+      if (nounit) {
+        x2 /= d2;
+      }
+      x1 = alpha * B[pb + eb1] - c13 - u12 * x2 - u13 * x3;
+      if (nounit) {
+        x1 /= d1;
+      }
+      x0 = alpha * B[pb] - c03 - u01 * x1 - u02 * x2 - u03 * x3;
+      if (nounit) {
+        x0 /= d0;
+      }
+      B[pb] = x0;
+      B[pb + eb1] = x1;
+      B[pb + 2 * eb1] = x2;
+      B[pb + 3 * eb1] = x3;
     }
-    for (i = (w === 4 ? rem : MM) - 1; i >= 0 && uf < 0; i--) {
-      pb = pc + i * eb1;
-      t0 = sb * B[pb];
-      t1 = 0;
-      t2 = 0;
-      t3 = 0;
-      if (w === 4) {
-        t1 = sb * B[pb + eb2];
-        t2 = sb * B[pb + 2 * eb2];
-        t3 = sb * B[pb + 3 * eb2];
-      }
-      if (asc) {
-        pa = oa + i * ea1 + (i + 1) * ea2;
-        pb0 = pc + (i + 1) * eb1;
-        sa = ea2;
-        sx = eb1;
-      } else {
-        pa = oa + i * ea1 + (MM - 1) * ea2;
-        pb0 = pc + (MM - 1) * eb1;
-        sa = -ea2;
-        sx = -eb1;
-      }
-      if (w === 4) {
-        for (l = i + 1; l < MM; l++) {
-          a0 = A[pa];
-          pa += sa;
-          t0 -= a0 * B[pb0];
-          t1 -= a0 * B[pb0 + eb2];
-          t2 -= a0 * B[pb0 + 2 * eb2];
-          t3 -= a0 * B[pb0 + 3 * eb2];
-          pb0 += sx;
-        }
-      } else {
-        for (l = i + 1; l < MM; l++) {
-          t0 -= A[pa] * B[pb0];
-          pa += sa;
-          pb0 += sx;
-        }
+    for (i = rem - 1; i >= 0; i--) {
+      pb = ob + i * eb1 + j * eb2;
+      t0 = alpha * B[pb];
+      t1 = alpha * B[pb + eb2];
+      t2 = alpha * B[pb + 2 * eb2];
+      t3 = alpha * B[pb + 3 * eb2];
+      pa = oa + i * ea1 + (i + 1) * ea2;
+      pb = ob + (i + 1) * eb1 + j * eb2;
+      for (l = i + 1; l < MM; l++) {
+        a0 = A[pa];
+        pa += ea2;
+        t0 -= a0 * B[pb];
+        t1 -= a0 * B[pb + eb2];
+        t2 -= a0 * B[pb + 2 * eb2];
+        t3 -= a0 * B[pb + 3 * eb2];
+        pb += eb1;
       }
       if (nounit) {
         d0 = A[oa + i * (ea1 + ea2)];
-        if (left) {
-          t0 /= d0;
-          if (w === 4) {
-            t1 /= d0;
-            t2 /= d0;
-            t3 /= d0;
-          }
-        } else {
-          r0 = 1 / d0;
-          t0 = r0 * t0;
-          if (w === 4) {
-            t1 = r0 * t1;
-            t2 = r0 * t2;
-            t3 = r0 * t3;
-          }
-        }
+        t0 /= d0;
+        t1 /= d0;
+        t2 /= d0;
+        t3 /= d0;
       }
-      if (zchk && (t0 === 0 || w === 4 && (t1 === 0 || t2 === 0 || t3 === 0))) {
-        for (l = 0; l < w; l++) {
-          uf = refRows(i, i + 1, MM, A, oa, ea1, ea2, nounit, B, pc + l * eb2, eb1, sb, asc, zskip);
-          if (uf >= 0) {
-            for (c = 0; c < w; c++) {
-              finishLeft(c < l ? i : c === l ? uf : i + 1, c === l ? uf : -1, MM, A, oa, ea1, ea2, nounit, B, pc + c * eb2, eb1, sb);
-            }
-            break;
-          }
-        }
-      } else {
-        B[pb] = t0;
-        if (w === 4) {
-          B[pb + eb2] = t1;
-          B[pb + 2 * eb2] = t2;
-          B[pb + 3 * eb2] = t3;
-        }
-      }
-    }
-    if (!verified) {
-      verified = true;
-      if (hasNonFinite3(MM, w, B, eb1, eb2, ob)) {
-        copyBlock(false, MM, w, B, eb1, eb2, ob, SAVE);
-        if (triangleState(MM, A, ea1, ea2, oa) === 2) {
-          return referenceOrder3(side, uplo, transa, diag, M5, N, alpha, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB);
-        }
-        j -= w;
-      }
+      pb = ob + i * eb1 + j * eb2;
+      B[pb] = t0;
+      B[pb + eb2] = t1;
+      B[pb + 2 * eb2] = t2;
+      B[pb + 3 * eb2] = t3;
     }
   }
-  if (scaleAfter) {
-    scale(M5, N, alpha, B, strideB1, strideB2, offsetB);
+  for (j = nb; j < NN; j++) {
+    for (i = MM - 1; i >= 0; i--) {
+      t0 = alpha * B[ob + i * eb1 + j * eb2];
+      pa = oa + i * ea1 + (i + 1) * ea2;
+      pb = ob + (i + 1) * eb1 + j * eb2;
+      for (l = i + 1; l < MM; l++) {
+        t0 -= A[pa] * B[pb];
+        pa += ea2;
+        pb += eb1;
+      }
+      if (nounit) {
+        t0 /= A[oa + i * (ea1 + ea2)];
+      }
+      B[ob + i * eb1 + j * eb2] = t0;
+    }
   }
   return B;
 }
 var base_default102 = dtrsm;
 
-// lib/lapack/dtrtrs/lib/base.js
+// ../../../../blahpack/lib/lapack/dtrtrs/lib/base.js
 function dtrtrs(uplo, trans, diag, N, nrhs, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB) {
   let i;
   const nounit = diag === "non-unit";
@@ -21341,7 +18613,7 @@ function dtrtrs(uplo, trans, diag, N, nrhs, A, strideA1, strideA2, offsetA, B, s
 }
 var base_default103 = dtrtrs;
 
-// lib/lapack/dgels/lib/base.js
+// ../../../../blahpack/lib/lapack/dgels/lib/base.js
 function dgels(trans, M5, N, nrhs, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB, work, strideWork, offsetWork) {
   let scllen, iascl, ibscl, info, bi, i, j;
   const MN = Math.min(M5, N);
@@ -21438,7 +18710,7 @@ function dgels(trans, M5, N, nrhs, A, strideA1, strideA2, offsetA, B, strideB1, 
 }
 var base_default104 = dgels;
 
-// lib/lapack/dgels/lib/strided.js
+// ../../../../blahpack/lib/lapack/dgels/lib/strided.js
 function dgels2(trans, M5, N, nrhs, A, strideA1, strideA2, offsetA, B, strideB1, strideB2, offsetB, work, strideWork, offsetWork) {
   if (trans !== "no-transpose" && trans !== "transpose") {
     throw new TypeError(format('invalid argument. First argument must be one of the following: "no-transpose", "transpose". Value: `%s`.', trans));
@@ -21464,7 +18736,7 @@ function dgels2(trans, M5, N, nrhs, A, strideA1, strideA2, offsetA, B, strideB1,
 }
 var strided_default15 = dgels2;
 
-// examples/laplace/lssolve.js
+// ../../../../blahpack/examples/laplace/lssolve.js
 function lssolve(A, b, m, n) {
   if (m < n) throw new Error("lssolve: need at least as many rows as columns");
   const work = new Float64Array(n + Math.max(32 * n, 32 + 4160));
@@ -21473,7 +18745,7 @@ function lssolve(A, b, m, n) {
   return b.slice(0, n);
 }
 
-// examples/laplace/laplace.js
+// ../../../../blahpack/examples/laplace/laplace.js
 var cadd2 = ([ar, ai], [br, bi]) => [ar + br, ai + bi];
 var csub2 = ([ar, ai], [br, bi]) => [ar - br, ai - bi];
 var cmul2 = ([ar, ai], [br, bi]) => [ar * br - ai * bi, ar * bi + ai * br];
@@ -21622,10 +18894,10 @@ function laplace(boundaryPoints, boundaryValues, polygonVertices, options = {}) 
     evaluateComplex,
     poles: filteredPoles,
     allPoles,
-    // The zeros cost another eigensolve, so they're computed only if asked for.
     get allZeros() {
       return approx.zer || [];
     },
+    // computed on first access
     smoothCoeffs,
     singularCoeffs,
     b0,
@@ -21674,23 +18946,6 @@ export {
 *
 * Copyright (c) 2026 Ricky Reusser.
 *
-* Mixed real/complex arithmetic, componentwise: the default (ticket 0152).
-*
-* A real times a complex value is `( r*xr, r*xi )` and a complex value divided by a real one is `( xr/d, xi/d )`.
-* With finite operands every nonzero result has the same bits as the reference, where gfortran evaluates the full
-* complex operation with `( r, +0 )` (lib/mixed-exact.js): the two differ only in the sign of a zero part, and in giving
-* Inf where gfortran gives NaN. In a rotation loop the componentwise form is 6 to 27% faster (ticket 0155).
-*
-* Translations import this file; the reference-exact mode loads lib/mixed-exact.js in its place: `node --import
-* ./bin/exact-mode.mjs` (`npm run test:exact`); the published bundles are componentwise (ticket 0155). Both files export
-* the same functions; every call site is a reference mixed operation (data/fortran-mixed-arith.json). See
-* docs/optimization-policy.md, "Three verification tiers".
-*/
-/**
-* @license MIT
-*
-* Copyright (c) 2026 Ricky Reusser.
-*
 * Complex number arithmetic utilities.
 *
 * Two categories of functions:
@@ -21725,6 +18980,7 @@ export {
 @stdlib/strided/base/reinterpret-complex64/lib/index.js:
 @stdlib/strided/base/reinterpret-complex128/lib/main.js:
 @stdlib/strided/base/reinterpret-complex128/lib/index.js:
+@stdlib/math/base/special/abs/lib/main.js:
   (**
   * @license Apache-2.0
   *
@@ -21878,6 +19134,28 @@ export {
 @stdlib/array/complex128/lib/from_iterator_map.js:
 @stdlib/array/complex128/lib/from_array.js:
 @stdlib/array/complex128/lib/index.js:
+@stdlib/math/base/special/abs/lib/index.js:
+@stdlib/math/base/assert/is-positive-zero/lib/main.js:
+@stdlib/math/base/assert/is-positive-zero/lib/index.js:
+@stdlib/math/base/assert/is-nan/lib/main.js:
+@stdlib/math/base/assert/is-nan/lib/index.js:
+@stdlib/math/base/special/max/lib/main.js:
+@stdlib/math/base/special/max/lib/index.js:
+@stdlib/constants/float64/max/lib/index.js:
+@stdlib/constants/float64/smallest-normal/lib/index.js:
+@stdlib/constants/float64/eps/lib/index.js:
+@stdlib/math/base/ops/cdiv/lib/internal_compreal.js:
+@stdlib/math/base/ops/cdiv/lib/robust_internal.js:
+@stdlib/math/base/ops/cdiv/lib/main.js:
+@stdlib/math/base/ops/cdiv/lib/index.js:
+@stdlib/math/base/assert/is-infinite/lib/main.js:
+@stdlib/math/base/assert/is-infinite/lib/index.js:
+@stdlib/math/base/special/sqrt/lib/main.js:
+@stdlib/math/base/special/sqrt/lib/index.js:
+@stdlib/math/base/special/hypot/lib/main.js:
+@stdlib/math/base/special/hypot/lib/index.js:
+@stdlib/math/base/special/cabs/lib/main.js:
+@stdlib/math/base/special/cabs/lib/index.js:
   (**
   * @license Apache-2.0
   *
