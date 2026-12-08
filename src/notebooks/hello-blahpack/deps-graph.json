@@ -4,7 +4,7 @@
    "id": "daxpy",
    "pkg": "blas",
    "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/daxpy",
-   "fanIn": 1,
+   "fanIn": 2,
    "desc": "Multiply a vector x by a constant and add the result to y."
   },
   {
@@ -47,14 +47,14 @@
    "id": "dgemm",
    "pkg": "blas",
    "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dgemm",
-   "fanIn": 1,
+   "fanIn": 2,
    "desc": "Performs one of the matrix-matrix operations C := α·op(A)·op(B) + β·C"
   },
   {
    "id": "dgemv",
    "pkg": "blas",
    "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dgemv",
-   "fanIn": 2,
+   "fanIn": 1,
    "desc": "Performs one of the matrix-vector operations y := α·A·x + β·y, or y := α·Aᵀ·x + β·y"
   },
   {
@@ -84,6 +84,13 @@
    "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/disnan",
    "fanIn": 1,
    "desc": "Test if input is NaN"
+  },
+  {
+   "id": "dlacpy",
+   "pkg": "lapack",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlacpy",
+   "fanIn": 1,
+   "desc": "Copy all or part of a matrix A to another matrix B."
   },
   {
    "id": "dladiv",
@@ -121,11 +128,11 @@
    "desc": "Returns sqrt(x2+y2+z2)"
   },
   {
-   "id": "dlarf",
+   "id": "dlarf1f",
    "pkg": "lapack",
-   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlarf",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/dlarf1f",
    "fanIn": 4,
-   "desc": "Applies an elementary reflector to a general rectangular matrix"
+   "desc": "Applies a real elementary reflector H, with an implicit unit first element of v, to a real M-by-N matrix C from the left or the right"
   },
   {
    "id": "dlarfb",
@@ -278,22 +285,15 @@
    "id": "dscal",
    "pkg": "blas",
    "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dscal",
-   "fanIn": 2,
+   "fanIn": 3,
    "desc": "Multiply a double-precision floating-point vector by a constant"
   },
   {
    "id": "dtrmm",
    "pkg": "blas",
    "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dtrmm",
-   "fanIn": 1,
+   "fanIn": 2,
    "desc": "Performs one of the matrix-matrix operations B := α·op(A)·B, or B := α·B·op(A)"
-  },
-  {
-   "id": "dtrmv",
-   "pkg": "blas",
-   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/dtrmv",
-   "fanIn": 1,
-   "desc": "Performs one of the matrix-vector operations x := A·x, or x := Aᵀ·x"
   },
   {
    "id": "dtrsm",
@@ -378,7 +378,7 @@
    "pkg": "blas",
    "entry": "QR updates",
    "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/zaxpy",
-   "fanIn": 0,
+   "fanIn": 1,
    "desc": "Constant times a vector plus a vector"
   },
   {
@@ -451,7 +451,7 @@
    "pkg": "blas",
    "entry": "QR updates and rational function evaluation",
    "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/zgemv",
-   "fanIn": 4,
+   "fanIn": 3,
    "desc": "Performs one of the matrix-vector operations y := α·A·x + β·y, or y := α·Aᵀ·x + β·y, or y := α·Aᴴ·x + β·y"
   },
   {
@@ -529,6 +529,7 @@
   {
    "id": "zlacgv",
    "pkg": "lapack",
+   "entry": "QR row deletion and the weights from the SVD",
    "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlacgv",
    "fanIn": 6,
    "desc": "Conjugate a complex vector in-place"
@@ -536,8 +537,9 @@
   {
    "id": "zlacpy",
    "pkg": "lapack",
+   "entry": "the triangular factor handed to the SVD",
    "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlacpy",
-   "fanIn": 2,
+   "fanIn": 3,
    "desc": "Copy all or part of a complex matrix"
   },
   {
@@ -545,7 +547,7 @@
    "pkg": "lapack",
    "entry": "pole locations from the eigenvalues",
    "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zladiv",
-   "fanIn": 2,
+   "fanIn": 3,
    "desc": "Perform complex division using dladiv"
   },
   {
@@ -563,11 +565,11 @@
    "desc": "Returns the value of the 1-norm, Frobenius norm, infinity-norm, or the largest absolute value of any element of an upper Hessenberg matrix"
   },
   {
-   "id": "zlarf",
+   "id": "zlarf1f",
    "pkg": "lapack",
-   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlarf",
+   "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlarf1f",
    "fanIn": 7,
-   "desc": "Applies an elementary reflector to a general rectangular matrix"
+   "desc": "Apply a complex elementary reflector with implicit unit first element to a general matrix"
   },
   {
    "id": "zlarfb",
@@ -608,6 +610,7 @@
   {
    "id": "zlaset",
    "pkg": "lapack",
+   "entry": "the triangular factor handed to the SVD",
    "url": "https://github.com/rreusser/blahpack/tree/main/lib/lapack/zlaset",
    "fanIn": 4,
    "desc": "Initializes the off-diagonal elements and the diagonal elements of a matrix to given values"
@@ -638,7 +641,7 @@
    "id": "zscal",
    "pkg": "blas",
    "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/zscal",
-   "fanIn": 5,
+   "fanIn": 6,
    "desc": "Scale a complex double-precision vector by a complex constant"
   },
   {
@@ -659,15 +662,8 @@
    "id": "ztrmm",
    "pkg": "blas",
    "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/ztrmm",
-   "fanIn": 1,
+   "fanIn": 2,
    "desc": "Performs one of the matrix-matrix operations B := α·op(A)·B, or B := α·B·op(A)"
-  },
-  {
-   "id": "ztrmv",
-   "pkg": "blas",
-   "url": "https://github.com/rreusser/blahpack/tree/main/lib/blas/ztrmv",
-   "fanIn": 1,
-   "desc": "Performs one of the matrix-vector operations x := A·x, or x := Aᵀ·x, or x := Aᴴ·x"
   },
   {
    "id": "ztrsv",
@@ -751,7 +747,7 @@
  "edges": [
   [
    "dgelq2",
-   "dlarf"
+   "dlarf1f"
   ],
   [
    "dgelq2",
@@ -815,7 +811,7 @@
   ],
   [
    "dgeqr2",
-   "dlarf"
+   "dlarf1f"
   ],
   [
    "dgeqr2",
@@ -846,19 +842,27 @@
    "dlassq"
   ],
   [
-   "dlarf",
+   "dlarf1f",
+   "daxpy"
+  ],
+  [
+   "dlarf1f",
    "dgemv"
   ],
   [
-   "dlarf",
+   "dlarf1f",
    "dger"
   ],
   [
-   "dlarf",
+   "dlarf1f",
+   "dscal"
+  ],
+  [
+   "dlarf1f",
    "iladlc"
   ],
   [
-   "dlarf",
+   "dlarf1f",
    "iladlr"
   ],
   [
@@ -891,11 +895,15 @@
   ],
   [
    "dlarft",
-   "dgemv"
+   "dgemm"
   ],
   [
    "dlarft",
-   "dtrmv"
+   "dlacpy"
+  ],
+  [
+   "dlarft",
+   "dtrmm"
   ],
   [
    "dlascl",
@@ -967,11 +975,11 @@
   ],
   [
    "dorm2r",
-   "dlarf"
+   "dlarf1f"
   ],
   [
    "dorml2",
-   "dlarf"
+   "dlarf1f"
   ],
   [
    "dormlq",
@@ -1059,7 +1067,7 @@
   ],
   [
    "zgebd2",
-   "zlarf"
+   "zlarf1f"
   ],
   [
    "zgebd2",
@@ -1087,7 +1095,7 @@
   ],
   [
    "zgelq2",
-   "zlarf"
+   "zlarf1f"
   ],
   [
    "zgelq2",
@@ -1111,7 +1119,7 @@
   ],
   [
    "zgeqr2",
-   "zlarf"
+   "zlarf1f"
   ],
   [
    "zgeqr2",
@@ -1358,20 +1366,28 @@
    "zlassq"
   ],
   [
-   "zlarf",
+   "zlarf1f",
    "ilazlc"
   ],
   [
-   "zlarf",
+   "zlarf1f",
    "ilazlr"
   ],
   [
-   "zlarf",
+   "zlarf1f",
+   "zaxpy"
+  ],
+  [
+   "zlarf1f",
    "zgemv"
   ],
   [
-   "zlarf",
+   "zlarf1f",
    "zgerc"
+  ],
+  [
+   "zlarf1f",
+   "zscal"
   ],
   [
    "zlarfb",
@@ -1407,6 +1423,10 @@
   ],
   [
    "zlarfg",
+   "zladiv"
+  ],
+  [
+   "zlarfg",
    "zscal"
   ],
   [
@@ -1415,11 +1435,11 @@
   ],
   [
    "zlarft",
-   "zgemv"
+   "zlacpy"
   ],
   [
    "zlarft",
-   "ztrmv"
+   "ztrmm"
   ],
   [
    "zlascl",
@@ -1439,7 +1459,7 @@
   ],
   [
    "zung2r",
-   "zlarf"
+   "zlarf1f"
   ],
   [
    "zung2r",
@@ -1459,7 +1479,7 @@
   ],
   [
    "zungl2",
-   "zlarf"
+   "zlarf1f"
   ],
   [
    "zungl2",
@@ -1499,7 +1519,7 @@
   ],
   [
    "zunm2r",
-   "zlarf"
+   "zlarf1f"
   ],
   [
    "zunmbr",
@@ -1519,7 +1539,7 @@
   ],
   [
    "zunml2",
-   "zlarf"
+   "zlarf1f"
   ],
   [
    "zunmlq",

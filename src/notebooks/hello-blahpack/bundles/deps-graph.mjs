@@ -13,10 +13,11 @@ import { build } from 'esbuild';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { homedir } from 'node:os';
+import { blahpackSource } from './blahpack-source.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const BLAHPACK = process.env.BLAHPACK ?? resolve(homedir(), 'gh/rreusser/blahpack');
+// The blahpack commit pinned in blahpack-source.mjs, as build.mjs uses.
+const BLAHPACK = blahpackSource();
 
 // What the solver uses each directly-called routine for.
 const ENTRY = {
@@ -32,6 +33,9 @@ const ENTRY = {
   zlartg: 'QR row deletion',
   zrot: 'QR row deletion',
   zladiv: 'pole locations from the eigenvalues',
+  zlacgv: 'QR row deletion and the weights from the SVD',
+  zlacpy: 'the triangular factor handed to the SVD',
+  zlaset: 'the triangular factor handed to the SVD',
 };
 
 const r = await build({
@@ -40,6 +44,7 @@ const r = await build({
   platform: 'neutral',
   mainFields: ['main', 'module'],
   logLevel: 'warning',
+  preserveSymlinks: true,
   stdin: {
     contents: `export { laplace, pointInPolygon } from './examples/laplace/laplace.js';`,
     resolveDir: BLAHPACK,

@@ -14,19 +14,19 @@
 //     imports pointed at jsDelivr (a worker can't resolve npm:).
 //   - TypeScript cells become JavaScript cells (types stripped).
 //
-// Needs the blahpack checkout for the solver source; point at another one with
-// BLAHPACK=/path/to/blahpack. Run build.mjs first so aaa-source.txt is current.
+// The solver source comes from the blahpack commit pinned in
+// blahpack-source.mjs. Run build.mjs first so aaa-source.txt is current.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { homedir } from 'node:os';
 import { stripTypeScriptTypes } from 'node:module';
+import { blahpackSource } from './blahpack-source.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const NB = resolve(HERE, '..');
 const LIB = resolve(NB, 'lib');
-const BLAHPACK = process.env.BLAHPACK ?? resolve(homedir(), 'gh/rreusser/blahpack');
+const BLAHPACK = blahpackSource();
 const read = (p) => readFileSync(p, 'utf8');
 
 const INDENT = '    ';
@@ -62,14 +62,18 @@ const out = html.replace(cellRe, (whole, attrs, body) => {
   const type = attrs.match(/type="([^"]+)"/)[1];
   let src = dedent(body);
 
-  if (id === '52') {
+  // Cells are recognized by what they contain, not by id, since ids change when
+  // the notebook is edited.
+  const LIB_IMPORT = /^import \{ ([^}]+) \} from '\.\/lib\/([\w-]+\.js)';\n?/gm;
+  if (src.match(LIB_IMPORT)) {
     // The ./lib/ imports: replaced by the lib-* cells at the end.
-    for (const m of src.matchAll(/^import \{ ([^}]+) \} from '\.\/lib\/([\w-]+\.js)';$/gm)) {
+    for (const m of src.matchAll(LIB_IMPORT)) {
       libImports.push([m[2], m[1].split(',').map((s) => s.trim())]);
     }
-    return null;
+    src = src.replace(LIB_IMPORT, '').trim();
+    if (!src) return null;
   }
-  if (id === '54') {
+  if (src.includes('laplace-worker.js')) {
     src = src.replace(
       "const laplaceWorker = new Worker(new URL('./laplace-worker.js', import.meta.url), {type: 'module'});\n" +
       "invalidation.then(() => laplaceWorker.terminate());",
@@ -83,12 +87,9 @@ const out = html.replace(cellRe, (whole, attrs, body) => {
       ].join('\n'));
     if (src.includes('laplace-worker.js')) throw new Error('worker cell not rewritten');
   }
-  if (id === 'laplace-deps-data') {
-    src = src.replace(/^import laplaceDeps from '\.\/deps-graph\.json';\n?/m, '');
-  }
-  if (id === 'laplace-aaa-source') {
-    src = src.replace(/^const aaaSource = await FileAttachment\("aaa-source\.txt"\)\.text\(\);\n?/m, '');
-  }
+  // deps-graph.json and aaa-source.txt become the data cells at the end.
+  src = src.replace(/^import laplaceDeps from '\.\/deps-graph\.json';\n?/m, '');
+  src = src.replace(/^const aaaSource = await FileAttachment\("aaa-source\.txt"\)\.text\(\);\n?/m, '');
   if (/\bFileAttachment\(|from '\.\/|import\.meta/.test(src)) throw new Error(`cell ${id} still refers to a local file`);
 
   let newAttrs = attrs;

@@ -1,28 +1,24 @@
 #!/usr/bin/env node
 // Rebuild laplace-bundle.js, the Costa (2020) AAA-Laplace solver from
-// blahpack's examples/, for this notebook's worker.
+// blahpack's examples/, for this notebook's worker, and aaa-source.txt, the
+// AAA listing shown in the notebook.
 //
 //   node src/notebooks/hello-blahpack/bundles/build.mjs [--check]
 //
 // examples/ is not part of the npm package, so the solver and the blahpack
-// routines it calls (zgesvd, zggev via prz, dgels, BLAS) are bundled to one
-// self-contained ESM file next to index.html. Point at another checkout with
-// BLAHPACK=/path/to/blahpack.
+// routines it calls (zgesvd, zggev, dgels, BLAS) are bundled to one
+// self-contained ESM file next to index.html. The source is the blahpack
+// commit pinned in blahpack-source.mjs, not the clone's working tree.
 
 import { build } from 'esbuild';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { homedir } from 'node:os';
+import { BLAHPACK_COMMIT, blahpackSource } from './blahpack-source.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(HERE, '..');
-const BLAHPACK = process.env.BLAHPACK ?? resolve(homedir(), 'gh/rreusser/blahpack');
-
-if (!existsSync(resolve(BLAHPACK, 'examples/laplace/laplace.js'))) {
-  console.error(`error: blahpack examples not found at ${BLAHPACK}; set BLAHPACK=/path/to/blahpack`);
-  process.exit(1);
-}
+const BLAHPACK = blahpackSource();
 
 const check = process.argv.includes('--check');
 const r = await build({
@@ -31,18 +27,29 @@ const r = await build({
   platform: 'neutral',
   mainFields: ['main', 'module'],
   logLevel: 'warning',
-  // stdin keeps machine-specific absolute paths out of the committed file;
-  // resolveDir lets @stdlib resolve out of blahpack's node_modules.
+  banner: { js: `// Built by bundles/build.mjs from blahpack ${BLAHPACK_COMMIT}.` },
+  // Built as if into the extracted source and then written here, so the module
+  // paths in the bundle's comments read examples/... and node_modules/...,
+  // the same on any machine. preserveSymlinks keeps @stdlib under
+  // node_modules/ rather than the clone it is linked from.
+  absWorkingDir: BLAHPACK,
+  preserveSymlinks: true,
   stdin: {
     contents: `export { laplace, pointInPolygon } from './examples/laplace/laplace.js';`,
     resolveDir: BLAHPACK,
     sourcefile: 'laplace-entry.js',
     loader: 'js',
   },
-  outfile: resolve(OUT, 'laplace-bundle.js'),
-  write: !check,
+  outfile: resolve(BLAHPACK, 'laplace-bundle.js'),
+  write: false,
 });
-console.log(check ? `built ${r.outputFiles[0].contents.length} bytes (not written)` : `wrote ${resolve(OUT, 'laplace-bundle.js')}`);
+const bundle = r.outputFiles[0].text;
+if (check) {
+  console.log(`built ${bundle.length} bytes (not written)`);
+} else {
+  writeFileSync(resolve(OUT, 'laplace-bundle.js'), bundle);
+  console.log(`wrote ${resolve(OUT, 'laplace-bundle.js')}`);
+}
 
 // The AAA driver's source, shown as a code block in the notebook. A .txt name,
 // so the dev server serves it as text rather than transforming it as a module.
