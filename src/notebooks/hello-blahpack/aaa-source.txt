@@ -1,30 +1,30 @@
 // AAA algorithm for rational approximation, in barycentric form.
 // Reference: Nakatsukasa, Sète, Trefethen, "The AAA Algorithm for Rational
 // Approximation", SIAM J. Sci. Comput. 40(3), A1494–A1522, 2018.
-//
-// Pure JavaScript on blahpack's LAPACK/BLAS: zgesvd for the weights and zggev
-// (in prz.js) for poles and zeros. Runs unchanged in Node and, bundled with
-// esbuild, in the browser notebooks.
 
 import Complex128Array from 'https://esm.sh/@stdlib/array-complex128';
 import reinterpret from 'https://esm.sh/@stdlib/strided-base-reinterpret-complex128';
-
-import { prz, cleanup, feval, barycentricRoots } from './prz.js';
 import Complex128 from 'https://esm.sh/@stdlib/complex-float64-ctor';
 import { strided as zgesvd } from 'npm:@rreusser/blahpack/lapack/zgesvd';
+import { strided as zggev } from 'npm:@rreusser/blahpack/lapack/zggev';
+import { strided as zladiv } from 'npm:@rreusser/blahpack/lapack/zladiv';
 import { strided as zlartg } from 'npm:@rreusser/blahpack/lapack/zlartg';
+import { strided as zlacgv } from 'npm:@rreusser/blahpack/lapack/zlacgv';
+import { strided as zlacpy } from 'npm:@rreusser/blahpack/lapack/zlacpy';
+import { strided as zlaset } from 'npm:@rreusser/blahpack/lapack/zlaset';
 import { strided as zrot } from 'npm:@rreusser/blahpack/lapack/zrot';
 import { strided as zgemv } from 'npm:@rreusser/blahpack/blas/zgemv';
 import { strided as zaxpy } from 'npm:@rreusser/blahpack/blas/zaxpy';
 import { strided as zcopy } from 'npm:@rreusser/blahpack/blas/zcopy';
 import { strided as zdscal } from 'npm:@rreusser/blahpack/blas/zdscal';
 import { strided as dznrm2 } from 'npm:@rreusser/blahpack/blas/dznrm2';
+import { strided as ztrsv } from 'npm:@rreusser/blahpack/blas/ztrsv';
 
 export { prz, cleanup, feval, barycentricRoots };
 
 export const timings = {
-  svd: 0, cauchy: 0, aMatrix: 0, ratEval: 0, prz: 0, total: 0, iters: 0,
-  reset() { this.svd = 0; this.cauchy = 0; this.aMatrix = 0; this.ratEval = 0; this.prz = 0; this.total = 0; this.iters = 0; }
+  svd: 0, invit: 0, svdFallbacks: 0, reorth: 0, qrUpdates: 0, cauchy: 0, aMatrix: 0, ratEval: 0, prz: 0, total: 0, iters: 0,
+  reset() { this.svd = 0; this.invit = 0; this.svdFallbacks = 0; this.reorth = 0; this.qrUpdates = 0; this.cauchy = 0; this.aMatrix = 0; this.ratEval = 0; this.prz = 0; this.total = 0; this.iters = 0; }
 };
 
 // ---- Incrementally updated thin QR of the Loewner matrix ----
@@ -34,7 +34,8 @@ export const timings = {
 // it from scratch costs O(M m^2) per iteration and dominates the run time, so
 // instead a thin QR factorization A = Q R is carried along and updated in O(M m).
 // The weight vector is the right singular vector of the smallest singular value,
-// which A shares with its m x m factor R, so only R goes through zgesvd.
+// which A shares with its m x m factor R, so only R is needed: see
+// smallestRightSingularVector.
 //
 // LAPACK has no QR updating routines, so the two updates are written here, on
 // top of the library's kernels (zgemv, dznrm2, zlartg, zrot, ...).
@@ -46,6 +47,12 @@ const ONE = new Complex128(1, 0);
 const NEG_ONE = new Complex128(-1, 0);
 const ZERO = new Complex128(0, 0);
 
+// Classical Gram-Schmidt loses orthogonality when the projection cancels most of
+// a vector, and one reorthogonalization pass restores it. The pass is needed only
+// then (Daniel, Gragg, Kaufman and Stewart, 1976): it runs when the remainder is
+// at most 1/sqrt(2) of the vector's norm, as in ARPACK's dgetv0/dnaitr.
+const DGKS_ETA = Math.SQRT1_2;
+
 // a := a - Q (Q^H a), with the coefficients Q^H a written to x at offsetX.
 function projectOut(Q, M, n, a, x, offsetX) {
   zgemv('conjugate-transpose', M, n, ONE, Q, 1, M, 0, a, 1, 0, ZERO, x, 1, offsetX);
@@ -53,16 +60,23 @@ function projectOut(Q, M, n, a, x, offsetX) {
 }
 
 // Appends column `a` (length M, overwritten) to the factorization, by classical
-// Gram-Schmidt with one reorthogonalization pass. `s` is scratch of length n.
+// Gram-Schmidt, reorthogonalized when needed (above). `s` is scratch of length n.
 // Returns false on breakdown (a zero or non-finite remainder).
 function qrAppendColumn(Q, R, M, ldr, n, a, s) {
   const rn = n * ldr;
+  let rho = dznrm2(M, a, 1, 0);
   if (n > 0) {
+    timings.qrUpdates++;
+    const before = rho;
     projectOut(Q, M, n, a, R, rn);
-    projectOut(Q, M, n, a, s, 0);
-    zaxpy(n, ONE, s, 1, 0, R, 1, rn);
+    rho = dznrm2(M, a, 1, 0);
+    if (!(rho > DGKS_ETA * before)) {
+      projectOut(Q, M, n, a, s, 0);
+      zaxpy(n, ONE, s, 1, 0, R, 1, rn);
+      rho = dznrm2(M, a, 1, 0);
+      timings.reorth++;
+    }
   }
-  const rho = dznrm2(M, a, 1, 0);
   if (!(rho > 0) || !Number.isFinite(rho)) return false;
   zdscal(M, 1 / rho, a, 1, 0);
   zcopy(M, a, 1, 0, Q, 1, n * M);
@@ -81,13 +95,23 @@ const ROTC = new Float64Array(1);
 // column space of Q to working precision.
 function qrDeleteRow(Q, R, M, ldr, n, j, u, p, w) {
   // e_j = Q p + rho u, with u a unit vector orthogonal to the columns of Q.
+  // The first projection's coefficients Q^H e_j are just the conjugated row j
+  // of Q, so they are read off rather than formed with a matrix-vector product.
   const uv = reinterpret(u, 0);
   uv.fill(0);
   uv[2 * j] = 1;
-  projectOut(Q, M, n, u, p, 0);
-  projectOut(Q, M, n, u, w, 0);
-  zaxpy(n, ONE, w, 1, 0, p, 1, 0);
-  const rho = dznrm2(M, u, 1, 0);
+  const Qv = reinterpret(Q, 0);
+  zcopy(n, Q, M, j, p, 1, 0);
+  zlacgv(n, p, 1, 0);
+  zgemv('no-transpose', M, n, NEG_ONE, Q, 1, M, 0, p, 1, 0, ONE, u, 1, 0);
+  let rho = dznrm2(M, u, 1, 0);
+  timings.qrUpdates++;
+  if (!(rho > DGKS_ETA)) { // ||e_j|| = 1
+    projectOut(Q, M, n, u, w, 0);
+    zaxpy(n, ONE, w, 1, 0, p, 1, 0);
+    rho = dznrm2(M, u, 1, 0);
+    timings.reorth++;
+  }
   if (!(rho > 1e-8)) return false;
   zdscal(M, 1 / rho, u, 1, 0);
 
@@ -96,7 +120,6 @@ function qrDeleteRow(Q, R, M, ldr, n, j, u, p, w) {
   // and leaves row j of Q zero; applied to the rows of [R; 0] it keeps R upper
   // triangular. `w` holds the extra row of R, which is discarded.
   reinterpret(w, 0).fill(0, 0, 2 * n);
-  const Qv = reinterpret(Q, 0);
   ROTv[0] = rho; ROTv[1] = 0;
   for (let k = n - 1; k >= 0; k--) {
     zlartg(ROT, 0, p, k, ROTC, 0, ROT, 1, ROT, 2);
@@ -107,6 +130,33 @@ function qrDeleteRow(Q, R, M, ldr, n, j, u, p, w) {
     ROTv[0] = ROTv[4]; ROTv[1] = ROTv[5];
   }
   return true;
+}
+
+// The weights are the right singular vector of R's smallest singular value.
+// Inverse iteration, x <- (R^H R)^-1 x, finds it with two triangular solves
+// (O(m^2)) per step, where zgesvd's bidiagonalization and accumulated rotations
+// cost O(m^3) per AAA iteration and dominated the run time. Each step multiplies
+// the error by (sigma_min / sigma_next)^2; in AAA the two smallest singular values
+// are often within 20%, so it takes ~15 steps and occasionally many more.
+//
+// x (length m) holds the start vector and receives the unit result. Returns the
+// number of steps, or -1 on breakdown (an exactly singular R) or if it has not
+// converged in maxIter steps; the caller then uses zgesvd.
+const INVIT_MAX_STEPS = 100;
+const INVIT_TOL = 1e-10;
+function smallestRightSingularVector(R, ldr, m, x, maxIter) {
+  let prev = 0;
+  for (let it = 1; it <= maxIter; it++) {
+    ztrsv('upper', 'conjugate-transpose', 'non-unit', m, R, 1, ldr, 0, x, 1, 0);
+    ztrsv('upper', 'no-transpose', 'non-unit', m, R, 1, ldr, 0, x, 1, 0);
+    const g = dznrm2(m, x, 1, 0);
+    if (!(g > 0) || !Number.isFinite(g)) return -1;
+    zdscal(m, 1 / g, x, 1, 0);
+    // g increases monotonically to 1 / sigma_min^2; stop when it settles.
+    if (g - prev <= INVIT_TOL * g) return it;
+    prev = g;
+  }
+  return -1;
 }
 
 export function aaa(Z, F, tol = 1e-13, mmax = 100) {
@@ -124,10 +174,14 @@ export function aaa(Z, F, tol = 1e-13, mmax = 100) {
 
   const zr = new Float64Array(2 * mmax);
   const fr = new Float64Array(2 * mmax);
-  const wr = new Float64Array(2 * mmax);
+  const wC = new Complex128Array(mmax), wr = reinterpret(wC, 0);
   const errvec = [];
 
   const Cr = new Float64Array(2 * M * mmax);
+  const Cc = new Complex128Array(Cr.buffer);
+  const wfC = new Complex128Array(mmax), wfv = reinterpret(wfC, 0);
+  const numC = new Complex128Array(M), numv = reinterpret(numC, 0);
+  const denC = new Complex128Array(M), denv = reinterpret(denC, 0);
 
   // J[0..nJ-1] are the sample points not yet removed from the sample set.
   const J = new Int32Array(M);
@@ -135,11 +189,11 @@ export function aaa(Z, F, tol = 1e-13, mmax = 100) {
   let nJ = M;
   const removed = new Int32Array(M);
 
-  const Rr = new Float64Array(2 * M);
+  const RrC = new Complex128Array(M), Rr = reinterpret(RrC, 0);
   let meanR = 0, meanI = 0;
   for (let i = 0; i < M; i++) { meanR += Fr[2 * i]; meanI += Fr[2 * i + 1]; }
   meanR /= M; meanI /= M;
-  for (let i = 0; i < M; i++) { Rr[2 * i] = meanR; Rr[2 * i + 1] = meanI; }
+  zcopy(M, new Complex128Array([meanR, meanI]), 0, 0, RrC, 1, 0);
 
   let Fnorm = 0;
   for (let i = 0; i < M; i++) {
@@ -154,7 +208,6 @@ export function aaa(Z, F, tol = 1e-13, mmax = 100) {
   const sData = new Float64Array(maxN);
   const UData = new Complex128Array(1);
   const VTData = new Complex128Array(maxN * maxN);
-  const VTv = reinterpret(VTData, 0);
   const minMN = Math.min(maxM_svd, maxN);
   const maxMN = Math.max(maxM_svd, maxN);
   const lworkMax = Math.max(1, 3 * minMN + maxMN + minMN * maxMN);
@@ -166,11 +219,12 @@ export function aaa(Z, F, tol = 1e-13, mmax = 100) {
   // every later iteration factors the full matrix directly instead.
   const Qq = new Complex128Array(M * mmax);
   const Rq = new Complex128Array(mmax * mmax);
-  const Rqv = reinterpret(Rq, 0);
   const colScratch = new Complex128Array(M);
   const colv = reinterpret(colScratch, 0);
   const rowScratch = new Complex128Array(mmax);
   const rowScratch2 = new Complex128Array(mmax);
+  const invX = new Complex128Array(mmax);
+  const invXv = reinterpret(invX, 0);
   let useQR = true;
 
   let converged = false;
@@ -244,16 +298,29 @@ export function aaa(Z, F, tol = 1e-13, mmax = 100) {
         useQR = qrAppendColumn(Qq, Rq, M, mmax, n, colScratch, rowScratch);
       }
     }
+    timings.aMatrix += performance.now() - t0;
+
+    // Weights by inverse iteration on R when the QR is current, else zgesvd.
+    let invSteps = -1;
+    if (useQR && nJ > 0) {
+      t0 = performance.now();
+      invXv.fill(0, 0, 2 * m);
+      for (let k = 0; k < m; k++) invXv[2 * k] = 1 / Math.sqrt(m);
+      invSteps = smallestRightSingularVector(Rq, mmax, m, invX, INVIT_MAX_STEPS);
+      timings.invit += performance.now() - t0;
+      if (invSteps < 0) timings.svdFallbacks++;
+    }
+    const useSvd = nJ > 0 && invSteps < 0;
+
+    // zgesvd's input: R, or the full Loewner matrix once the QR is abandoned.
+    t0 = performance.now();
     let svdRows = m;
-    if (nJ === 0) {
+    if (!useSvd) {
       svdRows = 0;
     } else if (useQR) {
       // The matrix handed to zgesvd is the m x m triangular factor.
-      for (let k = 0; k < m; k++) {
-        const src = 2 * k * mmax, dst = 2 * k * m;
-        for (let i = 0; i < 2 * (k + 1); i++) Av[dst + i] = Rqv[src + i];
-        for (let i = 2 * (k + 1); i < 2 * m; i++) Av[dst + i] = 0;
-      }
+      zlaset('lower', m, m, ZERO, ZERO, Adata, 1, m, 0);
+      zlacpy('upper', m, m, Rq, 1, mmax, 0, Adata, 1, m, 0);
     } else {
       svdRows = nJ;
       for (let k = 0; k < m; k++) {
@@ -271,10 +338,10 @@ export function aaa(Z, F, tol = 1e-13, mmax = 100) {
     }
     timings.aMatrix += performance.now() - t0;
 
-    for (let i = 0; i < 2 * m * m; i++) VTv[i] = 0;
+    if (useSvd) zlaset('all', m, m, ZERO, ZERO, VTData, 1, m, 0);
 
     t0 = performance.now();
-    const info = (nJ === 0) ? 0 : zgesvd(
+    const info = !useSvd ? 0 : zgesvd(
       'none', 'all-rows', svdRows, m,
       Adata, 1, svdRows, 0,
       sData, 1, 0,
@@ -287,11 +354,12 @@ export function aaa(Z, F, tol = 1e-13, mmax = 100) {
 
     if (info !== 0) console.warn('zgesvd info =', info);
 
-    const lastRow = m - 1;
-    for (let jj = 0; jj < m; jj++) {
-      const idx = 2 * (lastRow + jj * m);
-      wr[2 * jj] = VTv[idx];
-      wr[2 * jj + 1] = -VTv[idx + 1];
+    if (useSvd) {
+      // The weights are the conjugated last row of V^H.
+      zcopy(m, VTData, m, m - 1, wC, 1, 0);
+      zlacgv(m, wC, 1, 0);
+    } else if (invSteps > 0) {
+      zcopy(m, invX, 1, 0, wC, 1, 0);
     }
     if (nJ === 0) {
       // No sample points remain to constrain the weights; any nonzero weights
@@ -301,21 +369,18 @@ export function aaa(Z, F, tol = 1e-13, mmax = 100) {
 
     t0 = performance.now();
 
+    // r = N / D at the remaining sample points, with N = C (w .* f) and D = C w.
+    // (BLAS has no element-wise product or quotient, so those stay loops.)
+    for (let k = 0; k < m; k++) {
+      const wkr = wr[2 * k], wki = wr[2 * k + 1], fkr = fr[2 * k], fki = fr[2 * k + 1];
+      wfv[2 * k] = wkr * fkr - wki * fki;
+      wfv[2 * k + 1] = wkr * fki + wki * fkr;
+    }
+    zgemv('no-transpose', M, m, ONE, Cc, 1, M, 0, wfC, 1, 0, ZERO, numC, 1, 0);
+    zgemv('no-transpose', M, m, ONE, Cc, 1, M, 0, wC, 1, 0, ZERO, denC, 1, 0);
     for (let ii = 0; ii < nJ; ii++) {
       const ci = J[ii];
-      let nr = 0, ni = 0, dr = 0, di = 0;
-      for (let k = 0; k < m; k++) {
-        const cBase = 2 * (ci + k * M);
-        const cr = Cr[cBase], cim = Cr[cBase + 1];
-        const wkr = wr[2 * k], wki = wr[2 * k + 1];
-        const fkr = fr[2 * k], fki = fr[2 * k + 1];
-        const wfr = wkr * fkr - wki * fki;
-        const wfi = wkr * fki + wki * fkr;
-        nr += cr * wfr - cim * wfi;
-        ni += cr * wfi + cim * wfr;
-        dr += cr * wkr - cim * wki;
-        di += cr * wki + cim * wkr;
-      }
+      const nr = numv[2 * ci], ni = numv[2 * ci + 1], dr = denv[2 * ci], di = denv[2 * ci + 1];
       const d = dr * dr + di * di;
       Rr[2 * ci] = (nr * dr + ni * di) / d;
       Rr[2 * ci + 1] = (ni * dr - nr * di) / d;
@@ -342,7 +407,7 @@ export function aaa(Z, F, tol = 1e-13, mmax = 100) {
   }
 
   const t_prz = performance.now();
-  const { pol, res, zer } = prz(zOut, fOut, wOut);
+  const roots = prz(zOut, fOut, wOut);
   timings.prz += performance.now() - t_prz;
   timings.total += performance.now() - t_total;
 
@@ -350,8 +415,193 @@ export function aaa(Z, F, tol = 1e-13, mmax = 100) {
     converged,
     z: zOut, f: fOut, w: wOut,
     errvec,
-    pol, res, zer,
+    pol: roots.pol, res: roots.res,
+    get zer() { return roots.zer; }, // computed on first access
     eval: (zv) => feval([zv], zOut, fOut, wOut)[0],
     delete: () => {},
   };
+}
+
+
+// Poles, residues, zeros for AAA rational approximation.
+// Poles and zeros are generalized eigenvalues of an arrowhead pencil, computed
+// with the library's zggev (QZ algorithm).
+
+// Smallest safe denominator; eigenvalues with |beta| below it are infinite.
+const SAFMIN = Number.MIN_VALUE * (1 / Number.EPSILON);
+
+function cabs(a) { return Math.sqrt(a[0] * a[0] + a[1] * a[1]); }
+
+// ---- Generalized eigenvalue approach for poles/zeros ----
+//
+// The finite eigenvalues of the (m+1) x (m+1) pencil
+//
+//   E = [ 0  w^T    ]      B = [ 0     ]
+//       [ 1  diag(z)]          [    I  ]
+//
+// are the roots of sum_j w_j / (x - z_j).
+function barycentricRoots(z, weights) {
+  const m = z.length;
+  if (m <= 1) return [];
+
+  const n = m + 1;
+  const E = new Complex128Array(n * n);
+  const B = new Complex128Array(n * n);
+  const Ev = reinterpret(E, 0);
+  const Bv = reinterpret(B, 0);
+  for (let j = 0; j < m; j++) {
+    const row0 = 2 * (j + 1) * n;       // E[0][j+1]
+    const diag = 2 * (j + 1) * (n + 1); // [j+1][j+1]
+    Ev[row0] = weights[j][0]; Ev[row0 + 1] = weights[j][1];
+    Ev[2 * (j + 1)] = 1;                // E[j+1][0]
+    Ev[diag] = z[j][0]; Ev[diag + 1] = z[j][1];
+    Bv[diag] = 1;
+  }
+
+  const ALPHA = new Complex128Array(n);
+  const BETA = new Complex128Array(n);
+  const V = new Complex128Array(1);
+  // n + n*NB + TSIZE (NB = 32, TSIZE = 4160) enables zggev's blocked QR steps.
+  const WORK = new Complex128Array(n + 32 * n + 4160);
+  const RWORK = new Float64Array(8 * n);
+  const info = zggev(
+    'no-vectors', 'no-vectors', n,
+    E, 1, n, 0,
+    B, 1, n, 0,
+    ALPHA, 1, 0,
+    BETA, 1, 0,
+    V, 1, 1, 0,
+    V, 1, 1, 0,
+    WORK, 1, 0,
+    RWORK, 1, 0
+  );
+  if (info !== 0) console.warn('zggev info =', info);
+
+  const bv = reinterpret(BETA, 0);
+  const q = new Complex128Array(1);
+  const qv = reinterpret(q, 0);
+  const roots = [];
+  // On a QZ failure only eigenvalues info..n-1 are valid.
+  for (let i = (info > 0 && info <= n) ? info : 0; i < n; i++) {
+    if (Math.hypot(bv[2 * i], bv[2 * i + 1]) > SAFMIN) {
+      zladiv(ALPHA, i, BETA, i, q, 0);
+      roots.push([qv[0], qv[1]]);
+    }
+  }
+  return roots;
+}
+
+// Evaluate barycentric rational function r(zz) = N(zz)/D(zz)
+function feval(zz, z, f, w) {
+  const result = new Array(zz.length);
+  for (let idx = 0; idx < zz.length; idx++) {
+    const zv = zz[idx];
+    // Check if zv coincides with a support point
+    let exact = -1;
+    for (let j = 0; j < z.length; j++) {
+      if (zv[0] === z[j][0] && zv[1] === z[j][1]) { exact = j; break; }
+    }
+    if (exact >= 0) {
+      result[idx] = [f[exact][0], f[exact][1]];
+      continue;
+    }
+
+    let nr = 0, ni = 0, dr = 0, di = 0;
+    for (let j = 0; j < z.length; j++) {
+      // inv = 1 / (zv - z[j])
+      const dx = zv[0] - z[j][0], dy = zv[1] - z[j][1];
+      const d = dx * dx + dy * dy;
+      const invr = dx / d, invi = -dy / d;
+      // wf = w[j] * f[j]
+      const wfr = w[j][0] * f[j][0] - w[j][1] * f[j][1];
+      const wfi = w[j][0] * f[j][1] + w[j][1] * f[j][0];
+      // wf * inv
+      nr += wfr * invr - wfi * invi;
+      ni += wfr * invi + wfi * invr;
+      // w[j] * inv
+      dr += w[j][0] * invr - w[j][1] * invi;
+      di += w[j][0] * invi + w[j][1] * invr;
+    }
+    // result = N / D
+    const dd = dr * dr + di * di;
+    result[idx] = [(nr * dr + ni * di) / dd, (ni * dr - nr * di) / dd];
+  }
+  return result;
+}
+
+// ---- PRZ: Compute poles, residues, zeros ----
+// The zeros cost a second generalized eigenvalue problem as large as the one for
+// the poles, and many callers never read them, so they are computed on first
+// access of `zer`.
+function prz(z, f, w) {
+  const pol = barycentricRoots(z, w);
+
+  let zer;
+  function zeros() {
+    // Zeros: weights = w .* f
+    const wf = new Array(w.length);
+    for (let i = 0; i < w.length; i++) {
+      wf[i] = [
+        w[i][0] * f[i][0] - w[i][1] * f[i][1],
+        w[i][0] * f[i][1] + w[i][1] * f[i][0],
+      ];
+    }
+    return barycentricRoots(z, wf);
+  }
+
+  // Residues via 4-point numerical contour integration
+  const dz = new Array(4);
+  for (let k = 0; k < 4; k++) {
+    const theta = (2 * Math.PI * (k + 1)) / 4;
+    dz[k] = [1e-5 * Math.cos(theta), 1e-5 * Math.sin(theta)];
+  }
+
+  const res = new Array(pol.length);
+  for (let j = 0; j < pol.length; j++) {
+    const pts = new Array(4);
+    for (let k = 0; k < 4; k++) {
+      pts[k] = [pol[j][0] + dz[k][0], pol[j][1] + dz[k][1]];
+    }
+    const vals = feval(pts, z, f, w);
+    let rr = 0, ri = 0;
+    for (let k = 0; k < 4; k++) {
+      // rr += vals[k] * dz[k]
+      rr += vals[k][0] * dz[k][0] - vals[k][1] * dz[k][1];
+      ri += vals[k][0] * dz[k][1] + vals[k][1] * dz[k][0];
+    }
+    res[j] = [0.25 * rr, 0.25 * ri];
+  }
+
+  return { pol, res, get zer() { return (zer ??= zeros()); } };
+}
+
+// ---- Cleanup: remove Froissart doublets ----
+function cleanup(z, f, w, pol, res, zer) {
+  const negligible = [];
+  for (let i = 0; i < res.length; i++) {
+    if (cabs(res[i]) < 1e-13) negligible.push(i);
+  }
+  if (negligible.length === 0) return { z, f, w, pol, res, zer };
+
+  const remove = new Set();
+  for (const ni of negligible) {
+    let minDist = Infinity, nearest = -1;
+    for (let k = 0; k < z.length; k++) {
+      if (remove.has(k)) continue;
+      const dr = z[k][0] - pol[ni][0], di = z[k][1] - pol[ni][1];
+      const dist = Math.sqrt(dr * dr + di * di);
+      if (dist < minDist) { minDist = dist; nearest = k; }
+    }
+    if (nearest >= 0) remove.add(nearest);
+  }
+
+  const newZ = [], newF = [], newW = [];
+  for (let i = 0; i < z.length; i++) {
+    if (!remove.has(i)) {
+      newZ.push(z[i]); newF.push(f[i]); newW.push(w[i]);
+    }
+  }
+
+  const result = prz(newZ, newF, newW);
+  return { z: newZ, f: newF, w: newW, pol: result.pol, res: result.res, zer: result.zer };
 }
