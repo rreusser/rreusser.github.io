@@ -1,5 +1,5 @@
 description: "Laplace's equation solved by AAA rational approximation and drawn in WebGPU"
-publishedAt: "December 4, 2026"
+publishedAt: "December 8, 2026"
 maxWidth: 640px
 tags:
   - webgpu
