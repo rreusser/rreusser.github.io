@@ -2082,10 +2082,12 @@
     // of 0.47 said a fully shadowed pixel still received half the
     // direct beam, which is not a statement about shadows so much as an
     // admission that full shadow was too black before sky light existed
-    // to fill it. Sky light fills it now.
+    // to fill it. Sky light fills it now. The default still sits a
+    // little under that, letting 30% of the beam through, because full
+    // depth read too heavy on the map.
     const shadowEl = Inputs.range([0, 1], {
       label: "shadow depth",
-      value: 1,
+      value: 0.7,
       step: 0.01,
     });
     // How much the shading normal's orientation counts. Every cosine

@@ -1965,7 +1965,7 @@ export function createTileViewer(opts) {
     kAmbient: 0.3,
     kDirect: 0.7,
     aoStrength: 1,
-    shadowStrength: 1,
+    shadowStrength: 0.7,
     // Shadow re-bake controls. `sunRadiusDeg` drives the soft-shadow
     // altitude smoothstep; `shadowSamples` is the number of stratified
     // azimuth offsets averaged per pixel. 1 sample + radius > 0 gives
