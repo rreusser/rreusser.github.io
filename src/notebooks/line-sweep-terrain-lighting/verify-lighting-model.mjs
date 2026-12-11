@@ -28,7 +28,7 @@ import {
   composite, currentComposite,
   relIrradiance, irradianceRef, shadeLighting,
   smax, opennessOf, irradiance, shoulder,
-  sunDirOf, normalOf,
+  sunDirOf, normalOf, irradianceParts, twilightLevel,
 } from "./lib/terrain-lighting.js";
 import { sweepCore, shadowTanMin } from "./lib/line-sweep-core.js";
 
@@ -733,9 +733,12 @@ gate(17, "temperature moves colour, never lightness, and the two knobs differ",
       dL = Math.max(dL, Math.abs(at(over, args).L - at({ sunWarmth: 0, temperature: 0 }, args).L));
     }
 
-    // (b) warm sun, cool shadow, cool night
+    // (b) warm sun, cool shadow, cool night. "Warm sun" is a face
+    //     turned to a low sun: a high sun on flat ground is the white
+    //     point, not warm. Gate 19.
     const W = { sunWarmth: 1, temperature: 0 };
-    const lit = at(W, {}).warm;
+    const litArgs = { N: normalOf(30, 0), sunDir: sunDirOf(6) };
+    const lit = at(W, litArgs).warm;
     const shadowed = at(W, { shadow: 1 }).warm;
     const night = at(W, { sunDir: sunDirOf(-8) }).warm;
 
@@ -752,7 +755,7 @@ gate(17, "temperature moves colour, never lightness, and the two knobs differ",
       wbSpread = Math.max(wbSpread, Math.abs(at(wb, args).warm - wbRef));
 
     // (e) saturation scales the scene's tint and not the camera's
-    const satScalesSun = Math.abs(at({ ...W, saturation: 0.5 }, {}).warm / lit - 0.5);
+    const satScalesSun = Math.abs(at({ ...W, saturation: 0.5 }, litArgs).warm / lit - 0.5);
     const satLeavesWb = Math.abs(at({ ...wb, saturation: 0.5 }, {}).warm / wbRef - 1);
 
     return {
@@ -806,6 +809,120 @@ gate(18, "relief shading weights the normal and nothing else",
       detail: `flat dev ${flatDev.toExponential(1)}; slope-vs-flat at 0 ` +
               `${zeroDev.toExponential(1)}; into/away spread ` +
               spreads.map((s) => s.toFixed(4)).join(", "),
+    };
+  });
+
+gate(19, "the sun warms as it sets, and a high sun leaves lit ground neutral",
+  { current: false, proposed: true },
+  (model) => {
+    // At a live-view setting that used to show the fault: little sky,
+    // exposure held, warmth at full.
+    const over = { skyFrac: 0.13, eta: 1, sunWarmth: 1, temperature: 0 };
+    const warm = (args) => {
+      const r = shade(model, { albedoL: 0.5, relief: 0, ...args,
+                               over: { reliefExag: 1, ...over } });
+      const t = r.tint ?? [0, 0];
+      return (t[0] * WARM_AB[0] + t[1] * WARM_AB[1]) / r.L;
+    };
+    const alts = [70, 45, 25, 12, 6, 3, 1, 0.6];
+
+    // (a) a high sun on open flat ground is the white point
+    const highFlat = Math.max(...[50, 70, 85].map((alt) =>
+      Math.abs(warm({ N: [0, 0, 1], sunDir: sunDirOf(alt) }))));
+
+    // (b) a sunlit face turned to the sun only warms as the sun sets
+    const facing = alts.map((alt) => warm({ N: normalOf(30, 0), sunDir: sunDirOf(alt) }));
+    const warming = facing.every((w, i) => i === 0 || w >= facing[i - 1] - 1e-9);
+
+    // (c) and is clearly warm at a grazing sun
+    const grazing = facing[facing.length - 1];
+
+    // (d) a cast shadow is sky light whatever the sun is doing
+    const shadows = alts.map((alt) => warm({ N: [0, 0, 1], sunDir: sunDirOf(alt), shadow: 1 }));
+    const shadowSpread = Math.max(...shadows) - Math.min(...shadows);
+
+    return {
+      ok: highFlat < 0.02 && warming && grazing > 0.08 &&
+          shadows[0] < -0.1 && shadowSpread < 1e-9,
+      detail: `high-sun flat |C/L| ${highFlat.toFixed(4)}; sun-facing ` +
+              facing.map((w) => w.toFixed(3)).join(" ") +
+              `; shadow ${shadows[0].toFixed(3)} (spread ${shadowSpread.toExponential(1)})`,
+    };
+  });
+
+gate(20, "the sky dims with the sun, so a low sun is not all sky light",
+  { current: false, proposed: true },
+  (model) => {
+    // CURRENT has no sky term to dim.
+    if (model === "current") return { ok: false, detail: "no separate sky light" };
+    const p = { ...DEFAULTS, skyFrac: 0.13 };
+    const skyShare = (alt) => {
+      const { sun, sky } = irradianceParts({ N: [0, 0, 1], sunDir: sunDirOf(alt), p });
+      return sky / (sun + sky);
+    };
+
+    // (a) the slider still means the sky's share under an overhead sun
+    const zenith = skyShare(90);
+
+    // (b) clear-sky diffuse is about half of the light on level ground
+    //     somewhere near 10 degrees, not at 5, and the sun is still
+    //     a real part of it at 2
+    const at10 = skyShare(10), at5 = skyShare(5), at2 = skyShare(2);
+
+    // (c) the sky's own level only falls as the sun does, day into night
+    const alts = [90, 60, 30, 15, 8, 4, 2, 1, 0, -2, -4, -6, -8, -12];
+    const levels = alts.map((a) => twilightLevel(sunDirOf(a)[2], p));
+    const falling = levels.every((v, i) => i === 0 || v <= levels[i - 1] + 1e-12);
+
+    // (d) and night is where it was: the floor is nightSky
+    const night = levels[levels.length - 1];
+
+    return {
+      ok: Math.abs(zenith - 0.13) < 1e-9 && at10 < 0.5 && at5 < 0.42 && at2 < 0.62 &&
+          falling && Math.abs(night - p.nightSky) < 1e-12,
+      detail: `sky share at 90/10/5/2 deg ${zenith.toFixed(3)} ${at10.toFixed(3)} ` +
+              `${at5.toFixed(3)} ${at2.toFixed(3)}; level ` +
+              levels.map((v) => v.toFixed(2)).join(" "),
+    };
+  });
+
+gate(21, "the exposure does not jump as the sun sets, at any sunset dimming",
+  { current: false, proposed: true },
+  (model) => {
+    if (model === "current") return { ok: false, detail: "no exposure normalisation" };
+    // Gate 8 at its defaults, widened to the settings that made the
+    // jump worst: full normalisation (sunset dimming 0) and little sky.
+    let lift = 0, liftAt = "";
+    for (const eta of [0.7, 1]) for (const skyFrac of [0.05, 0.13, 0.22])
+    for (const slope of [0, 10, 20, 40]) for (const az of [0, 90, 180])
+    for (const shadow of [0, 1]) for (const openness of [1, 0.5]) {
+      const p = { ...DEFAULTS, eta, skyFrac };
+      let prev = Infinity;
+      // From where gate 8 starts. Higher up, at eta = 1, a shadow
+      // brightening steadily as the sun sinks is what full
+      // normalisation means, not a jump.
+      for (let alt = 0.3; alt >= -8; alt -= 0.1) {
+        const L = composite({ N: normalOf(slope, az), sunDir: sunDirOf(alt), shadow,
+                              openness, albedoL: 1, p }).L;
+        const rise = L - prev;
+        if (rise > lift) { lift = rise; liftAt = `eta ${eta} sky ${skyFrac} slope ${slope} az ${az} shadow ${shadow} alt ${alt.toFixed(1)}`; }
+        prev = L;
+      }
+    }
+
+    // And ordinary daylight is untouched: above 5 degrees, flat open
+    // ground at eta = 1 is neutral. The hold is soft, so not exactly.
+    let flatDev = 0;
+    for (const alt of [5, 10, 30, 60, 90]) {
+      const r = composite({ N: [0, 0, 1], sunDir: sunDirOf(alt), albedoL: 0.5,
+                            p: { ...DEFAULTS, eta: 1 } });
+      flatDev = Math.max(flatDev, Math.abs(r.R - 1));
+    }
+
+    return {
+      ok: lift <= 1 / 255 && flatDev < 1e-3,
+      detail: `worst per-0.1 deg rise ${(255 * lift).toFixed(2)}/255 (${liftAt}); ` +
+              `flat ground above 5 deg off neutral by ${flatDev.toExponential(1)}`,
     };
   });
 

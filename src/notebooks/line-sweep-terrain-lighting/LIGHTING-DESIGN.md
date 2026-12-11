@@ -1281,3 +1281,75 @@ and cooler in shade than they did. That is deliberate: the sun being
 warmer than the sky is a fact rather than a taste, so 0 is the
 unphysical setting, and 0.35 is quiet enough to read as neutral at a
 glance. It is one number if that turns out to be wrong.
+
+## 18. The white point moved with the sun
+
+`2 * fSun - 1` put the white point at an even split between disc and
+sky, and that split is not a fixed place. A high sun supplies 87% of
+the light on flat ground at `skyFrac` 0.13, so the whole lit map went
+orange at midday (C/L +0.132 at 70 degrees, full warmth). A grazing sun
+supplies little of it, so the same ground went blue (-0.137 at 0.6
+degrees). That is a sunset backwards, and it made the knob feel
+unrelated to the scene.
+
+Now two coloured lights, white-balanced to daylight:
+
+    red    = 1 - exp(-0.08 * (m - 1))      m = Kasten-Young air mass
+    signed = fSun / kSun - 1 + 1.6 * fSun * red
+
+The sky is -1. The disc is whatever makes open flat ground under a high
+sun neutral (its share there is exactly `kSun`), plus a reddening that
+is 0 at the zenith, 0.1 at 30 degrees, a half at 8 and nearly all of it
+on the horizon. At the same settings:
+
+| alt | flat lit | facing 30 deg | shadow |
+| --- | --- | --- | --- |
+| 0.6 | -0.125 | +0.193 | -0.180 |
+| 5 | -0.002 | +0.109 | -0.180 |
+| 20 | +0.009 | +0.029 | -0.180 |
+| 70 | +0.000 | +0.002 | -0.180 |
+
+So the section above's "not a golden-hour control" no longer holds:
+faces turned to a low sun now warm, and flat ground at a grazing sun
+stays cool because the sky really is most of its light. Gate 19.
+`lightWarmth` in the reference is shared with the shading figure.
+
+The table above was measured before section 19 dimmed the sky. With the
+sun now a larger share of low-sun light, flat lit ground at 2 to 10
+degrees reads slightly warm (about +0.05 to +0.07) rather than neutral.
+
+## 19. The sky dims with the sun
+
+The sky term was constant through the day, so its share of the light
+on open flat ground went from 13% at noon to 50% at 5 degrees and 88%
+at 0.6 (`skyFrac` 0.13). Sky occlusion, which only removes sky light,
+swung from barely visible to dominant as the sun sank. The clear sky
+does darken with the sun, only much more slowly than the beam on level
+ground, so `twilightLevel` now carries a daytime fade too:
+
+    u(z)  = z + z0 exp(-z / z0)             z = sin(alt), z0 = 0.1
+    day   = (u(z) / u(1))^0.5               1 at the zenith, 0.32 at 0
+
+`skyFrac` still means the share under an overhead sun. Shares now run
+13, 19, 27, 44, 71% at 70, 10, 5, 2, 0.6 degrees. `nightSky` moved from
+0.25 to 0.3, just under the horizon level, so the sky still only dims
+as the sun sets. Gate 20.
+
+## 20. The exposure holds near the horizon
+
+Dimming the sky failed gate 8, and the reason was the exposure, not the
+sky. `eta` divides by flat open ground's irradiance, and followed all
+the way down it scaled every pixel back up by however little light was
+left. As the disc's last sliver left that reference, every sky-lit
+pixel jumped: 1.9/255 per 0.1 degree at the defaults and 27/255 at
+`eta` 1 with little sky. The same unlimited compensation is what made
+ambient light seem to grow as the sun sank.
+
+`exposureRef` now holds the reference at its value for a sun 1.5
+degrees up, softly (a softplus in log space, 0.15 stops wide). Above
+5 degrees nothing changes, within 0.02%. Below the hold the scene
+darkens with the light, so the disc leaving costs only what it
+actually supplied: the crossing now lifts nothing. The night is darker
+for the same reason, 10/255 for flat mid-grey against 19 before, still
+inside gate 16. Gate 21 sweeps gate 8's crossing over `eta` 0.7 and 1
+and `skyFrac` 0.05 to 0.22.

@@ -87,17 +87,22 @@ export const DEFAULTS = {
   // daytime level, and the only thing that lights the night side.
   // Frankly aesthetic: real twilight is 1e-3 to 1e-4 of noon, and at
   // that level this chain lands on 1/255. It enters the irradiance, so
-  // the tone curve and `eta` both still act on it -- at eta = 1 it
-  // cancels out of the ratio entirely, which is what eta = 1 means.
-  // At the default it puts flat open mid-grey ground at 19/255. Gate 16.
-  nightSky: 0.25,
+  // the tone curve still acts on it. The exposure no longer scales it
+  // back up: it holds at EXPOSURE_HOLD_DEG, so the night is darker than
+  // the day by what the light actually lost. Kept just under the day
+  // sky's horizon level (0.32) so the sky still only dims as the sun
+  // sets. At the default it puts flat open mid-grey ground at 10/255,
+  // down from 19 when the exposure followed the light all the way
+  // into the night. Gate 16.
+  nightSky: 0.3,
 
-  // How much warmer the sun is than the sky, 0 to 1. The direction is
-  // fixed and only the amount is a control, because which way round it
-  // goes is not a matter of taste: the disc is warm and the sky is
-  // blue. It acts per pixel on each term's share of that pixel's own
-  // irradiance, so a sunlit face warms, a cast shadow and the night
-  // side cool, and a pixel lit half by each stays exactly neutral.
+  // How strongly the light is coloured, 0 to 1. The direction is fixed
+  // and only the amount is a control, because which way round it goes
+  // is not a matter of taste: the sky is blue and the disc reddens as
+  // it sets. It acts per pixel on each light's share of that pixel's
+  // own irradiance, white-balanced to open flat ground under a high
+  // sun, so midday ground is neutral, a cast shadow and the night side
+  // cool, and a face turned to a low sun warms. See tintAB.
   sunWarmth: 0.35,
   // White balance on the finished picture, -1 cool to +1 warm. Every
   // pixel, equally. This is the camera, not the scene, which is why it
@@ -190,13 +195,38 @@ export function planeOpenness(nz, falloff = "exp") {
 // [0.227, 0.974], a deliberately extreme pair [0.262, 0.965].
 export const WARM_AB = [0.2272, 0.9738];
 
-// Chroma per unit lightness at full knob. 0.18 puts a sunlit face at
-// C/L = 0.10 at sunWarmth 1 (its sun share is 0.78, so the signed
-// weight is 0.56) and the night side at C/L = 0.18, which is a firmly
-// blue night without being ink. 0.12 for the white balance, which
+// Chroma per unit lightness at full knob. 0.18 puts the night side and
+// a cast shadow at C/L = 0.18, a firmly blue night without being ink,
+// and a face turned to a 6 degree sun at about C/L = 0.11. 0.12 for the white balance, which
 // applies to everything at once and so needs less reach.
 export const WARM_SCALE = 0.18;
 export const WHITE_BALANCE_SCALE = 0.12;
+
+// How the disc reddens toward the horizon. Its warmth over the white
+// point grows as 1 - exp(-SUN_REDDENING * (m - 1)) in the Kasten-Young
+// air mass m: nothing at the zenith, 0.1 at 30 degrees, a half at 8
+// degrees, nearly all of it on the horizon. Shaped like the blue end
+// of the beam being scattered out along a longer path, without
+// claiming to be a spectral model. HORIZON_WARMTH is how much warmer
+// than the white point the horizon sun is, in the same units in which
+// pure sky light is -1.
+export const SUN_REDDENING = 0.08;
+export const HORIZON_WARMTH = 1.6;
+
+export function airMass(sunZ) {
+  const h = (Math.asin(clamp(sunZ, 0, 1)) * 180) / Math.PI;
+  return 1 / (Math.sin((h * Math.PI) / 180) + 0.50572 * Math.pow(h + 6.07995, -1.6364));
+}
+
+export function sunReddening(sunZ) {
+  return 1 - Math.exp(-SUN_REDDENING * (airMass(sunZ) - 1));
+}
+
+// The signed warm/cool weight for a pixel whose light is a share `f`
+// from the disc, given `sunReddening` at the current sun. See tintAB.
+export function lightWarmth(f, red, p = DEFAULTS) {
+  return f / Math.max(1 - p.skyFrac, 1e-6) - 1 + HORIZON_WARMTH * f * red;
+}
 
 export const REL_OPENNESS_MAX = 1.1;
 
@@ -315,15 +345,50 @@ export function irradianceRef(sunDir, p = DEFAULTS) {
 // sun, so flat open sunlit ground is exactly 1 whatever the altitude;
 // eta = 0 divides by a fixed high-sun reference, so the map darkens as
 // the sun sets. See LIGHTING-DESIGN.md section 5.
+// The exposure's reach, in stops below a high sun. Without a limit,
+// eta = 1 held flat open ground at one brightness however little light
+// reached it, so at a grazing sun -- flat ground down to a few percent
+// of noon, nearly all of it sky -- every pixel was scaled up by that
+// whole factor, shadows and occlusion included. That is what made sky
+// light and sky occlusion swell as the sun sank, and as the disc's last
+// sliver left the reference it lifted every sky-lit pixel in a jump,
+// 27/255 in a single 0.1 degree step at little sky.
+//
+// So the exposure follows flat ground's light down until the sun is
+// EXPOSURE_HOLD_DEG above the horizon and holds there. Through the day
+// nothing changes. Through the last degrees and the night, the scene
+// darkens with the light instead of being scaled back up, so the disc
+// leaving costs only what it actually supplied. The hold is soft over
+// about EXPOSURE_SOFT_STOPS so there is no kink in it. Gates 8 and 21.
+export const EXPOSURE_HOLD_DEG = 1.5;
+export const EXPOSURE_SOFT_STOPS = 0.15;
+
+// The reference the exposure divides by, at the current sun: flat open
+// ground's irradiance, held above its value at the hold altitude.
+export function exposureRef(sunDir, p = DEFAULTS) {
+  const x = Math.max(irradianceRef(sunDir, p), 1e-9);
+  const floor = Math.max(irradianceRef(sunDirOf(EXPOSURE_HOLD_DEG), p), 1e-9);
+  const w = EXPOSURE_SOFT_STOPS * Math.LN2;
+  // A softplus in log space: x well above the floor, the floor well
+  // below it, smooth between.
+  const t = Math.log(x / floor) / w;
+  const sp = t > 30 ? t : Math.log1p(Math.exp(t));
+  return floor * Math.exp(w * sp);
+}
+
+// The whole denominator: eta of the way from a fixed high-sun reference
+// to the current sun's.
+export function exposureDen(sunDir, p = DEFAULTS) {
+  const here = exposureRef(sunDir, p);
+  const high = Math.max(irradianceRef([0, 0, 1], p), 1e-6);
+  return Math.max(Math.pow(here, p.eta) * Math.pow(high, 1 - p.eta), 1e-9);
+}
+
 export function relIrradiance(args) {
   // `falloff` rides along in args and reaches irradiance(); the
   // reference is flat ground, where every falloff's plane openness is 1,
   // so it does not appear in irradianceRef.
-  const p = args.p ?? DEFAULTS;
-  const here = Math.max(irradianceRef(args.sunDir, p), 1e-6);
-  const high = Math.max(irradianceRef([0, 0, 1], p), 1e-6);
-  const den = Math.pow(here, p.eta) * Math.pow(high, 1 - p.eta);
-  return irradiance(args) / Math.max(den, 1e-9);
+  return irradiance(args) / exposureDen(args.sunDir, args.p ?? DEFAULTS);
 }
 
 // Soft clip in stops: odd in log R, so R = 1 maps to exactly 1 and the
@@ -340,7 +405,26 @@ export function tone(R, p = DEFAULTS) {
 }
 
 // The one monotone carrier of day into night: the sky's own level,
-// falling across civil twilight to `nightSky` and staying there.
+// dimming with the sun through the day, falling across civil twilight
+// to `nightSky` and staying there.
+//
+// The daytime part is the clear sky getting darker as the sun sinks.
+// It does, just far more slowly than the direct beam on level ground,
+// which goes as sin(altitude). Held constant, the sky went from 13% of
+// the light on open flat ground at noon to 50% at 5 degrees and 88% at
+// 0.6, so a low sun was nearly all sky light and sky occlusion, which
+// only removes sky light, swung from barely visible to dominant.
+//
+// The fade is (u(z) / u(1))^p in z = sin(altitude), with
+// u(z) = z + z0 exp(-z / z0): exactly 1 at the zenith, so `skyFrac`
+// still means the sky's share there; 0.44 at 10 degrees and 0.32 at
+// the horizon, the shape of measured clear-sky diffuse irradiance
+// without claiming to be a model of it. u has zero slope at z = 0, and
+// that matters: the exposure divides by flat ground's irradiance, so a
+// reference that dropped steeply at the horizon lifted every
+// sun-facing slope as the disc set (1.7/255 with a plain z + z0,
+// against gate 8's 1/255). Flat there, the horizon crossing is the
+// twilight smoothstep's alone, as it was. Gate 20.
 //
 // This multiplies the SKY TERM INSIDE the irradiance, and it used to
 // multiply the finished lightness after the tone curve instead. That was
@@ -349,8 +433,18 @@ export function tone(R, p = DEFAULTS) {
 // to 0/255 together. Inside the irradiance the same fall is a change in
 // the light, the curve gives it the shadow end's 3.5 stops of reach, and
 // what survives is dim ambient-lit relief. Gate 16.
+export const SKY_FADE_Z0 = 0.1;
+export const SKY_FADE_POW = 0.5;
+
+const skyFadeU = (z) => z + SKY_FADE_Z0 * Math.exp(-z / SKY_FADE_Z0);
+
+export function daySkyLevel(sunZ) {
+  return Math.pow(skyFadeU(Math.max(sunZ, 0)) / skyFadeU(1), SKY_FADE_POW);
+}
+
 export function twilightLevel(sunZ, p = DEFAULTS) {
-  return p.nightSky + (1 - p.nightSky) * smoothstep(-0.105, 0.035, sunZ);
+  const day = Math.max(daySkyLevel(sunZ), p.nightSky);
+  return p.nightSky + (day - p.nightSky) * smoothstep(-0.105, 0.035, sunZ);
 }
 
 // Lighting alone. Takes NO grade parameters, which is the structural
@@ -415,23 +509,28 @@ export function shoulder(L, knee) {
 // when it is dim, it is not more so, and tinting by a constant a/b
 // would make every shadow more saturated the darker it got.
 //
-//   warm/cool   signed by the disc's share of this pixel's own light,
-//               neutral at an even split, and scaled by `saturation`
+//   warm/cool   the two lights' colours weighted by their shares of
+//               this pixel's own light, white-balanced to flat open
+//               ground under a high sun, and scaled by `saturation`
 //               because it is the scene's colour.
 //   white bal.  the same for every pixel, and NOT scaled by
 //               `saturation`, because it is the camera's.
 export function tintAB(args, L) {
   const p = args.p ?? DEFAULTS;
-  // Signed by the disc's share: +1 when the disc supplies everything,
-  // -1 when it supplies nothing, 0 at an even split. This is the right
-  // mix of two coloured lights, and it has a consequence worth knowing:
-  // at a 10 degree sun the disc supplies only half the light on flat
-  // ground (0.78 * sin 10 = 0.135 against the sky's 0.12), so the
-  // weight is 0.495 and this knob does almost nothing there. It is not
-  // a golden-hour control. The low sun really does look warm, but that
-  // is the disc AND the sky both reddening, which this model does not
-  // carry; reach for `temperature` to warm a sunset frame.
-  const signed = 2 * sunShare(args) - 1;
+  // Two coloured lights. The sky is -1. The disc is whatever makes flat
+  // open ground under a high sun the white point -- its share there is
+  // exactly kSun = 1 - skyFrac -- plus a reddening that grows with air
+  // mass. Weighted by each light's share f of this pixel's light:
+  //
+  //   f * (s0 + HORIZON_WARMTH * red) - (1 - f),  s0 = skyFrac / kSun
+  //     = f / kSun - 1 + HORIZON_WARMTH * f * red
+  //
+  // This used to be 2f - 1, neutral at an even split. That made the
+  // white point move with the sun: a high sun supplies 87% of the light
+  // on flat ground and turned the whole map orange, while a grazing sun
+  // supplies little of it and turned the same ground blue -- the
+  // reverse of a sunset. Gate 19.
+  const signed = lightWarmth(sunShare(args), sunReddening(args.sunDir[2]), p);
   const k = p.saturation * p.sunWarmth * WARM_SCALE * signed +
             p.temperature * WHITE_BALANCE_SCALE;
   return [k * L * WARM_AB[0], k * L * WARM_AB[1]];
