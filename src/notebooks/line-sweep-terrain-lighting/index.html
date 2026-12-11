@@ -1547,11 +1547,10 @@
           // the pixel loop; what is left per pixel is composite() from
           // the reference, taken apart so each light can be shown alone.
           const sunDir = L.sunDirOf(sd.alt, sd.az);
-          const here = Math.max(L.irradianceRef(sunDir, p), 1e-6);
-          const high = Math.max(L.irradianceRef([0, 0, 1], p), 1e-6);
-          const den = Math.max(Math.pow(here, p.eta) * Math.pow(high, 1 - p.eta), 1e-9);
+          const den = L.exposureDen(sunDir, p);
           const knee = Math.max(p.kneeMin, L.gradeL(albedoL, p));
           const warm = p.saturation * p.sunWarmth * L.WARM_SCALE;
+          const red = L.sunReddening(sunDir[2]);
           const wb = p.temperature * L.WHITE_BALANCE_SCALE;
           const Nv = [0, 0, 1];
           const args = { N: Nv, sunDir, shadow: 0, openness: 1, falloff: "exp", p };
@@ -1567,10 +1566,10 @@
             const sky = show === "sun" ? 0 : parts.sky;
             const E = sun + sky;
             const Lout = L.shoulder(L.gradeL(albedoL * L.tone(E / den, p), p), knee);
-            // Warm where the disc supplies the light, cool where the
-            // sky does, neutral at an even split.
+            // Cool where the sky supplies the light, neutral on open
+            // ground under a high sun, warm where a low sun does.
             const share = E > 1e-12 ? sun / E : 0;
-            const k = (warm * (2 * share - 1) + wb) * Lout;
+            const k = (warm * L.lightWarmth(share, red, p) + wb) * Lout;
             // The surface is a neutral gray, so its own a and b are zero
             // and the light's tint is all the colour there is.
             const rgb = oklabToSrgbClipped(Lout, k * L.WARM_AB[0], k * L.WARM_AB[1]);
@@ -2209,14 +2208,13 @@
       step: 0.01,
     });
 
-    // How much warmer the disc is than the sky. Only the amount is a
-    // control: which way round it goes is not a matter of taste, so
-    // there is no cool-sun end. It acts per pixel on each term's share
-    // of that pixel's own irradiance, so a sunlit face warms while a
-    // cast shadow and the whole night side cool, and a pixel lit half
-    // by each stays neutral. That share is also why it does little at a
-    // very low sun: at 10 degrees the disc supplies only half the light
-    // on flat ground. To warm a sunset frame, reach for `temperature`.
+    // How strongly the light is coloured. Only the amount is a control:
+    // which way round it goes is not a matter of taste, so there is no
+    // cool-sun end. It mixes a blue sky and a disc that reddens with
+    // air mass by each one's share of a pixel's own irradiance,
+    // white-balanced to open flat ground under a high sun. So midday
+    // ground stays neutral, cast shadows and the night side cool, and
+    // faces turned to a low sun warm.
     const sunWarmthEl = Inputs.range([0, 1], {
       label: "sun warmth",
       value: 0.35,

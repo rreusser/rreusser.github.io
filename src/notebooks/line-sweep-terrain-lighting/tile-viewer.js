@@ -450,9 +450,31 @@ fn opennessOfStored(ao: f32, floorRaw: f32) -> f32 {
 const WARM_AB = vec2<f32>(0.2272, 0.9738);
 const WARM_SCALE = 0.18;
 const WHITE_BALANCE_SCALE = 0.12;
+// The disc reddening toward the horizon, as in src/lib/terrain-lighting.js:
+// warmth over the white point grows as 1 - exp(-SUN_REDDENING * (m - 1))
+// in the Kasten-Young air mass m, up to HORIZON_WARMTH on the horizon.
+const SUN_REDDENING = 0.08;
+const HORIZON_WARMTH = 1.6;
+
+fn sunReddeningOf(sunZ: f32) -> f32 {
+  let h = asin(clamp(sunZ, 0.0, 1.0)) / DEG_TO_RAD;
+  let m = 1.0 / (sin(h * DEG_TO_RAD) + 0.50572 * pow(h + 6.07995, -1.6364));
+  return 1.0 - exp(-SUN_REDDENING * (m - 1.0));
+}
+
+// The sky's own level: dimming with the sun through the day, then
+// falling across civil twilight to nightSky (g.tone.y). As
+// twilightLevel in src/lib/terrain-lighting.js; gate 20.
+const SKY_FADE_Z0 = 0.1;
+const SKY_FADE_POW = 0.5;
+
+fn skyFadeU(z: f32) -> f32 {
+  return z + SKY_FADE_Z0 * exp(-z / SKY_FADE_Z0);
+}
 
 fn twilightOf(sunZ: f32) -> f32 {
-  return g.tone.y + (1.0 - g.tone.y) * smoothstep(-0.105, 0.035, sunZ);
+  let day = max(pow(skyFadeU(max(sunZ, 0.0)) / skyFadeU(1.0), SKY_FADE_POW), g.tone.y);
+  return g.tone.y + (day - g.tone.y) * smoothstep(-0.105, 0.035, sunZ);
 }
 
 // The two terms separately, (sun, sky). Their sum is the irradiance;
@@ -495,6 +517,20 @@ fn irradianceRefOf(sunZ: f32, H: f32, sunRadS: f32) -> f32 {
   let T = twilightOf(sunZ);
   return kSun * H * Lz +
          kSky * T * ((1.0 - beta) + beta * (leak + (1.0 - leak) * H) * Lz);
+}
+
+const EXPOSURE_HOLD_DEG: f32 = 1.5;
+const EXPOSURE_SOFT_STOPS: f32 = 0.15;
+
+// Flat ground's reference held above its value at the hold altitude,
+// by a softplus in log space.
+fn exposureRefOf(Eref: f32, sunRadS: f32) -> f32 {
+  let zh = sin(EXPOSURE_HOLD_DEG * DEG_TO_RAD);
+  let floorRef = max(irradianceRefOf(zh, smoothstep(-0.0045, 0.0045, zh), sunRadS), 1e-9);
+  let w = EXPOSURE_SOFT_STOPS * LN2;
+  let t = log(max(Eref, 1e-9) / floorRef) / w;
+  let sp = select(log(1.0 + exp(t)), t, t > 30.0);
+  return floorRef * exp(w * sp);
 }
 
 // Soft clip in stops. R = 1 maps to exactly 1, so the flat-ground
@@ -593,9 +629,15 @@ fn irradianceL(nxy: vec2<f32>, nz: f32, slopeMag: f32, ao: f32, shadow: f32,
   // because kSun + kSky = 1, so eta alone sets how much of the sun's
   // own altitude is divided back out: 1 holds flat ground at one
   // brightness all day, 0 lets the map darken toward sunset.
+  //
+  // The reference holds at its value for a sun EXPOSURE_HOLD_DEG up,
+  // softly, as exposureRef in src/lib/terrain-lighting.js. Followed all
+  // the way down, it scaled every pixel back up by however little light
+  // flat ground had left, and the disc's last sliver leaving lifted
+  // every sky-lit pixel in a jump. Gate 21.
   let parts = irradiancePartsOf(Nsh, sunDir, V, Om, sunRadS);
   let E = parts.x + parts.y;
-  let Eref = irradianceRefOf(sunDir.z, H, sunRadS);
+  let Eref = exposureRefOf(irradianceRefOf(sunDir.z, H, sunRadS), sunRadS);
   let R = E / max(pow(max(Eref, 1e-6), g.light.w), 1e-9);
 
   // Day into night is already in E and Eref, via twilightOf, so there
@@ -616,14 +658,20 @@ fn irradianceL(nxy: vec2<f32>, nz: f32, slopeMag: f32, ao: f32, shadow: f32,
   // dim, not more so, and a constant a/b offset would make every shadow
   // more saturated the darker it got.
   //
-  // The warm/cool part is signed by the disc's share of this pixel's own
-  // light -- +1 when the disc supplies everything, -1 when it supplies
-  // nothing, 0 at an even split -- which is what puts blue in the
-  // shadows and in the night. It is scaled by saturation because it is
-  // the scene's colour. The white balance is the same shift for every
-  // pixel and is NOT scaled by saturation, because it is the camera's.
+  // The warm/cool part mixes two coloured lights by their shares of
+  // this pixel's own light. The sky is -1. The disc is whatever makes
+  // flat open ground under a high sun the white point, where its share
+  // is exactly kSun, plus a reddening that grows with air mass:
+  //   f / kSun - 1 + HORIZON_WARMTH * f * reddening
+  // So midday ground is neutral, shadows and the night are blue, and a
+  // face turned to a low sun warms. It is scaled by saturation because
+  // it is the scene's colour. The white balance is the same shift for
+  // every pixel and is NOT scaled by saturation, because it is the
+  // camera's. Gate 19 in verify-lighting-model.mjs.
   let fSun = parts.x / max(E, 1e-12);
-  let k = g.grade.y * g.color.x * WARM_SCALE * (2.0 * fSun - 1.0) +
+  let signed = fSun / max(1.0 - g.light.x, 1e-6) - 1.0 +
+               HORIZON_WARMTH * fSun * sunReddeningOf(sunDir.z);
+  let k = g.grade.y * g.color.x * WARM_SCALE * signed +
           g.color.y * WHITE_BALANCE_SCALE;
   return vec3<f32>(L, k * L * WARM_AB.x, k * L * WARM_AB.y);
 }
@@ -1987,7 +2035,7 @@ export function createTileViewer(opts) {
     // mid-grey ground reads 19/255 at night with its albedo and its
     // occlusion still legible, against 0/255 for everything when the
     // fade was a post-tone multiplier. Gate 16.
-    nightSky: 0.25,
+    nightSky: 0.3,
     highlightStops: 0.6, // soft-clip reach above neutral
     shadowStops: 3.5,    // and below it, where shadows need the room
     kneeMin: 0.8,        // highlight shoulder's knee
@@ -3317,7 +3365,7 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
     // the shadow edge together rather than the composite having a razor
     // terminator under a deliberately soft sun. Gate 14.
     globalData[36] = Math.max(0.05, num(lighting.highlightStops, 0.6));
-    globalData[37] = clamp01(num(lighting.nightSky, 0.25));
+    globalData[37] = clamp01(num(lighting.nightSky, 0.3));
     globalData[38] = clamp01(num(lighting.kneeMin, 0.8));
     globalData[39] = Math.max(0, num(lighting.sunRadiusDeg, 0.46));
     // shape = (shadowStops, contrastPost, pivot, toneContrast)
