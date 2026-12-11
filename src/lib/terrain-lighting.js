@@ -57,6 +57,12 @@ export const DEFAULTS = {
   // also keeps sun-facing slopes from being driven further above flat
   // ground than the terrain warrants.
   reliefExag: 1,
+  // How much the shading normal's orientation counts, 0 to 1. Each
+  // cosine the normal enters is blended toward its flat-ground value,
+  // so 1 is the model as measured, 0 lights every slope like the flats,
+  // and flat ground is untouched at any setting. Shadow and occlusion
+  // come from the sweeps rather than the normal and are not affected.
+  reliefShading: 1,
   sunRadiusDeg: 0.46,     // one radius for the Lambert penumbra AND the
                           // shadow penumbra in the bake
   // visibility strengths
@@ -258,14 +264,16 @@ export function irradianceParts({ N, sunDir, shadow = 0, openness = 1,
   const OmRel = relOpenness(openness, N[2], falloff, p.slopeEps ?? 0);
   const occluded = Math.max(0, 1 - OmRel);
   const Om = clamp(1 - p.aoStrength * occluded, 0, 1);   // sky visibility
-  const cosS = smax(dot3(Ns, sunDir), s);
+  const rs = p.reliefShading ?? 1;
+  const cosS = smax(sunDir[2] + rs * (dot3(Ns, sunDir) - sunDir[2]), s);
+  const dome = 1 + rs * (0.5 * (1 + Ns[2]) - 1);
 
   // The occluder that hides the sun hides most of the circumsolar sky
   // with it, less a leak for the glow's angular width. Without this the
   // sky term alone can make a shadowed slope out-read sunlit flats at a
   // grazing sun by a wide margin.
   const csV = p.leak + (1 - p.leak) * V;
-  const skyA = (1 - p.beta) * 0.5 * (1 + Ns[2]) + p.beta * csV * cosS;
+  const skyA = (1 - p.beta) * dome + p.beta * csV * cosS;
   const T = twilightLevel(sunDir[2], p);
 
   return { sun: kSun * V * cosS, sky: kSky * T * skyA * Om };
