@@ -2088,6 +2088,20 @@
       value: 1,
       step: 0.01,
     });
+    // How much the shading normal's orientation counts. Every cosine
+    // the normal enters is blended toward its flat-ground value, so 1
+    // is the Lambert shading as measured and 0 lights every slope like
+    // the flats. Cast shadow and sky occlusion come from the sweeps
+    // rather than the normal, so they are untouched, and so is flat
+    // ground. This replaces terrain exaggeration, which scaled the
+    // normal alone and so claimed a geometry the shadows did not share.
+    // The default sits a little under the measured shading, which read
+    // too strong on the map.
+    const reliefEl = Inputs.range([0, 1], {
+      label: "relief shading",
+      value: 0.75,
+      step: 0.01,
+    });
     const sunDiameterEl = Inputs.range([0.5, 30], {
       label: "sun diameter (°)",
       value: 0.92,
@@ -2313,8 +2327,8 @@
     ]));
 
     // Where the light comes from and what it does when it arrives.
-    // `relief strength` sits here despite being the one deliberately
-    // unphysical term: it exaggerates the shading normal, so it acts on
+    // `relief shading` sits here despite being the one deliberately
+    // unphysical term: it weights the shading normal, so it acts on
     // dot(N, L) alongside everything else in this group.
     tileViewerControlsDiv.appendChild(controlSection("light", [
       sunSlotEl,
@@ -2334,6 +2348,7 @@
       shadowEl,
       skyFracEl,
       aoEl,
+      reliefEl,
       // Last in the group because it is the only one here that changes
       // colour rather than amount, and because it reads off the split
       // the four above have just finished setting up.
@@ -2391,6 +2406,7 @@
       exposureEl,
       skyFracEl,
       contrastEl,
+      reliefEl,
     };
   </script>
   <script id="72" type="module">
@@ -2851,6 +2867,7 @@
         sat: { codec: num(0, 1, 0.01), ...fromEl(c.satelliteEl) },
         dim: { codec: num(0, 1, 0.01), ...fromEl(c.exposureEl) },
         skyf: { codec: num(0.05, 0.5, 0.01), ...fromEl(c.skyFracEl) },
+        relief: { codec: num(0, 1, 0.01), ...fromEl(c.reliefEl) },
         con: { codec: num(0.3, 2.5, 0.01), ...fromEl(c.contrastEl) },
         bright: { codec: num(-1, 1, 0.01), ...fromEl(c.brightnessEl) },
         // `sat` is already taken by the satellite layer, and this knob
@@ -3044,6 +3061,7 @@
           eta: 1 - Number(c.exposureEl.value),
           skyFrac: Number(c.skyFracEl.value),
           contrastPost: Number(c.contrastEl.value),
+          reliefShading: Number(c.reliefEl.value),
         };
         if (solar) lightingUpdate.solar = solar;
         viewer.setLighting(lightingUpdate);

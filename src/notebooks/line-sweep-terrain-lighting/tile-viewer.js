@@ -184,7 +184,7 @@ struct Global {
   light: vec4<f32>,        // x=skyFrac, y=beta, z=leak, w=eta
   tone: vec4<f32>,         // x=highlightStops, y=nightSky, z=kneeMin, w=sunRadiusDeg
   shape: vec4<f32>,        // x=shadowStops, y=contrastPost, z=pivot, w=toneContrast
-  color: vec4<f32>,        // x=sunWarmth, y=temperature (white balance), zw unused
+  color: vec4<f32>,        // x=sunWarmth, y=temperature (white balance), z=reliefShading, w unused
 };
 
 @group(0) @binding(0) var<uniform> g: Global;
@@ -464,11 +464,19 @@ fn irradiancePartsOf(Nsh: vec3<f32>, sunDir: vec3<f32>, V: f32, Om: f32, sunRadS
   let kSun = 1.0 - g.light.x;
   let beta = g.light.y;
   let leak = g.light.z;
-  let cosS = smaxC(dot(Nsh, sunDir), sunRadS);
+  // Relief shading: how much the shading normal's orientation counts.
+  // Each cosine the normal enters is blended toward its value on flat
+  // ground, so 1 is the model as measured, 0 lights every slope like
+  // the flats, and the flats themselves are untouched at any setting.
+  // V and Om come from the sweeps, not the normal, so cast shadow and
+  // sky occlusion stay exactly as baked.
+  let rs = g.color.z;
+  let cosS = smaxC(mix(sunDir.z, dot(Nsh, sunDir), rs), sunRadS);
+  let dome = mix(1.0, 0.5 * (1.0 + Nsh.z), rs);
   // The occluder that hides the sun hides most of the circumsolar sky
   // with it, less a leak for the glow's angular width.
   let csV = leak + (1.0 - leak) * V;
-  let skyA = (1.0 - beta) * 0.5 * (1.0 + Nsh.z) + beta * csV * cosS;
+  let skyA = (1.0 - beta) * dome + beta * csV * cosS;
   let T = twilightOf(sunDir.z);
   return vec2<f32>(kSun * V * cosS, kSky * T * skyA * Om);
 }
@@ -1984,6 +1992,7 @@ export function createTileViewer(opts) {
     shadowStops: 3.5,    // and below it, where shadows need the room
     kneeMin: 0.8,        // highlight shoulder's knee
     contrastPost: 1,     // contrast, a post-process about a 0.5 pivot
+    reliefShading: 0.75, // weight of the normal's orientation; 0 lights slopes like flats
     // Not exposed as controls, and the measurements are the reason.
     // `beta` (the circumsolar share of sky radiance) reshapes the
     // picture almost exactly as `skyFrac` does -- structural cosine
@@ -3316,9 +3325,10 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
     globalData[41] = Math.max(0.05, num(lighting.contrastPost, 1));
     globalData[42] = 0.5;
     globalData[43] = Math.max(0.05, num(lighting.toneContrast, 1));
-    // color = (sunWarmth, temperature, unused, unused)
+    // color = (sunWarmth, temperature, reliefShading, unused)
     globalData[44] = clamp01(num(lighting.sunWarmth, 0.35));
     globalData[45] = Math.max(-1, Math.min(1, num(lighting.temperature, 0)));
+    globalData[46] = clamp01(num(lighting.reliefShading, 0.75));
     device.queue.writeBuffer(globalBuffer, 0, globalData);
 
     // Per-tile uniform updates — screen-space origin is a small f32

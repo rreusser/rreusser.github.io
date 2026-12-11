@@ -765,6 +765,50 @@ gate(17, "temperature moves colour, never lightness, and the two knobs differ",
     };
   });
 
+gate(18, "relief shading weights the normal and nothing else",
+  { current: false, proposed: true },
+  (model) => {
+    const at = (rs, args) =>
+      shade(model, { albedoL: 0.5, relief: 0, ...args,
+                     over: { reliefExag: 1, reliefShading: rs } }).L;
+    const alts = [-6, -0.3, 0.5, 5, 25, 60];
+    const rss = [0, 0.25, 0.5, 1];
+
+    // (a) flat ground is identical at every setting, lit or shadowed,
+    //     open or occluded, day or night
+    let flatDev = 0;
+    for (const alt of alts) for (const shadow of [0, 0.6, 1])
+    for (const openness of [1, 0.4]) for (const rs of rss) {
+      const args = { N: [0, 0, 1], sunDir: sunDirOf(alt), shadow, openness };
+      flatDev = Math.max(flatDev, Math.abs(at(rs, args) - at(1, args)));
+    }
+
+    // (b) at 0 a slope of any aspect is lit exactly like the flats, so
+    //     only the cast shadow is left to tell them apart
+    let zeroDev = 0;
+    for (const alt of alts) for (const shadow of [0, 0.6, 1])
+    for (const slope of [15, 40, 70]) for (const az of [0, 90, 180]) {
+      const sunDir = sunDirOf(alt);
+      zeroDev = Math.max(zeroDev, Math.abs(
+        at(0, { N: normalOf(slope, az), sunDir, shadow }) -
+        at(0, { N: [0, 0, 1], sunDir, shadow })));
+    }
+
+    // (c) relief contrast, sun-facing against away, grows with the knob
+    const spread = (rs) =>
+      at(rs, { N: normalOf(35, 0), sunDir: sunDirOf(30) }) -
+      at(rs, { N: normalOf(35, 180), sunDir: sunDirOf(30) });
+    const spreads = rss.map(spread);
+    const monotone = spreads.every((s, i) => i === 0 || s > spreads[i - 1]);
+
+    return {
+      ok: flatDev < 1e-12 && zeroDev < 1e-12 && monotone && spreads[0] < 1e-12,
+      detail: `flat dev ${flatDev.toExponential(1)}; slope-vs-flat at 0 ` +
+              `${zeroDev.toExponential(1)}; into/away spread ` +
+              spreads.map((s) => s.toFixed(4)).join(", "),
+    };
+  });
+
 // ---- tables ----------------------------------------------------------
 if (showTable) {
   console.log("\n\nFully shadowed pixel on a white albedo, shadow strength 1:\n");

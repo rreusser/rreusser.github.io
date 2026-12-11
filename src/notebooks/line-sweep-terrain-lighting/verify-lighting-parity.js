@@ -44,6 +44,7 @@ export async function verifyLightingParity({ verbose = true } = {}) {
     // since the warm/cool part is scaled by it and the white balance
     // is not: a swapped multiply shows up here.
     sunWarmth: 0.62, temperature: -0.4, saturation: 1.3,
+    reliefShading: 0.7,
     shadowStrength: 0.9, aoStrength: 0.85, brightness: 0.3,
     // The shader sees a byte-packed normal, so it subtracts this bias
     // before reading the plane baseline. See relOpenness.
@@ -89,7 +90,7 @@ export async function verifyLightingParity({ verbose = true } = {}) {
   g[39] = P.sunRadiusDeg;
   g[40] = P.shadowStops; g[41] = P.contrastPost; g[42] = P.pivot;
   g[43] = P.contrast;
-  g[44] = P.sunWarmth; g[45] = P.temperature;
+  g[44] = P.sunWarmth; g[45] = P.temperature; g[46] = P.reliefShading;
 
   const mk = (data, usage) => {
     const b = device.createBuffer({
