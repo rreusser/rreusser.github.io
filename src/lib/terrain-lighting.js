@@ -87,14 +87,13 @@ export const DEFAULTS = {
   // daytime level, and the only thing that lights the night side.
   // Frankly aesthetic: real twilight is 1e-3 to 1e-4 of noon, and at
   // that level this chain lands on 1/255. It enters the irradiance, so
-  // the tone curve still acts on it. The exposure no longer scales it
-  // back up: it holds at EXPOSURE_HOLD_DEG, so the night is darker than
-  // the day by what the light actually lost. Kept just under the day
-  // sky's horizon level (0.32) so the sky still only dims as the sun
-  // sets. At the default it puts flat open mid-grey ground at 10/255,
-  // down from 19 when the exposure followed the light all the way
-  // into the night. Gate 16.
-  nightSky: 0.3,
+  // the tone curve still acts on it. The sky falls to it across
+  // twilight from its horizon level (0.32), reaching it at
+  // TWILIGHT_END_DEG, and the exposure follows only half of that fall,
+  // so the night is darker than the horizon by half what the light
+  // lost. At the default it puts flat open mid-grey ground at 11/255.
+  // Gates 16 and 22.
+  nightSky: 0.2,
 
   // How strongly the light is coloured, 0 to 1. The direction is fixed
   // and only the amount is a control, because which way round it goes
@@ -213,9 +212,29 @@ export const WHITE_BALANCE_SCALE = 0.12;
 export const SUN_REDDENING = 0.08;
 export const HORIZON_WARMTH = 1.6;
 
+// Kasten-Young, divided by its own zenith value (0.9997) so that the
+// zenith is exactly one air mass: the beam is then exactly full
+// strength overhead and `skyFrac` exactly the sky's share there.
+const kastenYoung = (h) =>
+  1 / (Math.sin((h * Math.PI) / 180) + 0.50572 * Math.pow(h + 6.07995, -1.6364));
+const KY_ZENITH = kastenYoung(90);
+
 export function airMass(sunZ) {
   const h = (Math.asin(clamp(sunZ, 0, 1)) * 180) / Math.PI;
-  return 1 / (Math.sin((h * Math.PI) / 180) + 0.50572 * Math.pow(h + 6.07995, -1.6364));
+  return kastenYoung(h) / KY_ZENITH;
+}
+
+// The direct beam's transmittance through the atmosphere, Beer-Lambert
+// in the same air mass the reddening uses: exp(-tau (m - 1)), so 1 at
+// the zenith by construction and `kSun` keeps its meaning there. With
+// tau = BEAM_TAU it is 0.64 at 10 degrees, 0.38 at 5, 0.15 at 2 and
+// 0.03 on the horizon. Without it the beam arrived at full strength
+// until the disc touched the horizon, and all of sunset happened in
+// the last degree or two of sun. Gate 22.
+export const BEAM_TAU = 0.1;
+
+export function beamTransmittance(sunZ) {
+  return Math.exp(-BEAM_TAU * (airMass(sunZ) - 1));
 }
 
 export function sunReddening(sunZ) {
@@ -306,7 +325,8 @@ export function irradianceParts({ N, sunDir, shadow = 0, openness = 1,
   const skyA = (1 - p.beta) * dome + p.beta * csV * cosS;
   const T = twilightLevel(sunDir[2], p);
 
-  return { sun: kSun * V * cosS, sky: kSky * T * skyA * Om };
+  const Tb = beamTransmittance(sunDir[2]);
+  return { sun: kSun * Tb * V * cosS, sky: kSky * T * skyA * Om };
 }
 
 // Absolute irradiance, in units where kSun + kSky = 1.
@@ -337,7 +357,7 @@ export function irradianceRef(sunDir, p = DEFAULTS) {
   const T = twilightLevel(sunDir[2], p);
   // T is in this and in `irradiance` alike, so it does not cancel out of
   // their ratio unless eta = 1: night survives as T^(1 - eta).
-  return kSun * H * Lz +
+  return kSun * beamTransmittance(sunDir[2]) * H * Lz +
          kSky * T * ((1 - p.beta) + p.beta * (p.leak + (1 - p.leak) * H) * Lz);
 }
 
@@ -354,26 +374,34 @@ export function irradianceRef(sunDir, p = DEFAULTS) {
 // sliver left the reference it lifted every sky-lit pixel in a jump,
 // 27/255 in a single 0.1 degree step at little sky.
 //
-// So the exposure follows flat ground's light down until the sun is
-// EXPOSURE_HOLD_DEG above the horizon and holds there. Through the day
-// nothing changes. Through the last degrees and the night, the scene
-// darkens with the light instead of being scaled back up, so the disc
-// leaving costs only what it actually supplied. The hold is soft over
-// about EXPOSURE_SOFT_STOPS so there is no kink in it. Gates 8 and 21.
+// So the exposure follows flat ground's light fully down to a knee at
+// a sun EXPOSURE_HOLD_DEG up, and below it only EXPOSURE_NIGHT_ADAPT of
+// the way. Through the day nothing changes. Through the last degrees
+// and twilight the scene darkens at half the light's own rate: neither
+// scaled back up, which lifted every sky-lit pixel in a jump as the
+// disc left, nor frozen, which put all of sunset at the horizon and
+// none of it in twilight. The knee is soft over about
+// EXPOSURE_SOFT_STOPS so there is no corner in it. Gates 8, 21 and 22.
 export const EXPOSURE_HOLD_DEG = 1.5;
 export const EXPOSURE_SOFT_STOPS = 0.15;
 
 // The reference the exposure divides by, at the current sun: flat open
 // ground's irradiance, held above its value at the hold altitude.
+export const EXPOSURE_NIGHT_ADAPT = 0.5;
+
 export function exposureRef(sunDir, p = DEFAULTS) {
   const x = Math.max(irradianceRef(sunDir, p), 1e-9);
-  const floor = Math.max(irradianceRef(sunDirOf(EXPOSURE_HOLD_DEG), p), 1e-9);
+  const knee = Math.max(irradianceRef(sunDirOf(EXPOSURE_HOLD_DEG), p), 1e-9);
   const w = EXPOSURE_SOFT_STOPS * Math.LN2;
-  // A softplus in log space: x well above the floor, the floor well
-  // below it, smooth between.
-  const t = Math.log(x / floor) / w;
+  // In log space: slope 1 above the knee, EXPOSURE_NIGHT_ADAPT below
+  // it, joined by a softplus. Below the knee the exposure follows the
+  // light only part of the way, so the scene keeps dimming as twilight
+  // deepens, at (1 - a) of the light's own rate, rather than either
+  // freezing (a = 0, which put all of the fall at the horizon) or
+  // holding the night at daylight brightness (a = 1).
+  const t = Math.log(x / knee) / w;
   const sp = t > 30 ? t : Math.log1p(Math.exp(t));
-  return floor * Math.exp(w * sp);
+  return knee * Math.exp(w * (sp + EXPOSURE_NIGHT_ADAPT * (t - sp)));
 }
 
 // The whole denominator: eta of the way from a fixed high-sun reference
@@ -405,8 +433,8 @@ export function tone(R, p = DEFAULTS) {
 }
 
 // The one monotone carrier of day into night: the sky's own level,
-// dimming with the sun through the day, falling across civil twilight
-// to `nightSky` and staying there.
+// dimming with the sun through the day, falling across twilight to
+// `nightSky` at TWILIGHT_END_DEG and staying there.
 //
 // The daytime part is the clear sky getting darker as the sun sinks.
 // It does, just far more slowly than the direct beam on level ground,
@@ -442,9 +470,21 @@ export function daySkyLevel(sunZ) {
   return Math.pow(skyFadeU(Math.max(sunZ, 0)) / skyFadeU(1), SKY_FADE_POW);
 }
 
+// Below the horizon the sky keeps darkening, by a constant fraction per
+// degree in the middle of twilight, from its horizon level down to
+// `nightSky` at TWILIGHT_END_DEG. The fall is in log space because that
+// is how it reads, and smoothstep-shaped so it leaves the horizon with
+// zero slope, matching the day fade's own zero slope there: no corner
+// at sunset. Gate 22.
+export const TWILIGHT_END_DEG = -10;
+
 export function twilightLevel(sunZ, p = DEFAULTS) {
-  const day = Math.max(daySkyLevel(sunZ), p.nightSky);
-  return p.nightSky + (day - p.nightSky) * smoothstep(-0.105, 0.035, sunZ);
+  if (sunZ >= 0) return daySkyLevel(sunZ);
+  const horizon = daySkyLevel(0);
+  const night = Math.min(p.nightSky, horizon);
+  const zEnd = Math.sin((TWILIGHT_END_DEG * Math.PI) / 180);
+  const t = smoothstep(zEnd, 0, sunZ);
+  return horizon * Math.pow(night / horizon, 1 - t);
 }
 
 // Lighting alone. Takes NO grade parameters, which is the structural

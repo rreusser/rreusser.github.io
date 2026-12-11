@@ -456,10 +456,27 @@ const WHITE_BALANCE_SCALE = 0.12;
 const SUN_REDDENING = 0.08;
 const HORIZON_WARMTH = 1.6;
 
-fn sunReddeningOf(sunZ: f32) -> f32 {
+// Kasten-Young over its zenith value, so the zenith is exactly 1.
+fn kastenYoungOf(h: f32) -> f32 {
+  return 1.0 / (sin(h * DEG_TO_RAD) + 0.50572 * pow(h + 6.07995, -1.6364));
+}
+
+fn airMassOf(sunZ: f32) -> f32 {
   let h = asin(clamp(sunZ, 0.0, 1.0)) / DEG_TO_RAD;
-  let m = 1.0 / (sin(h * DEG_TO_RAD) + 0.50572 * pow(h + 6.07995, -1.6364));
-  return 1.0 - exp(-SUN_REDDENING * (m - 1.0));
+  return kastenYoungOf(h) / kastenYoungOf(90.0);
+}
+
+fn sunReddeningOf(sunZ: f32) -> f32 {
+  return 1.0 - exp(-SUN_REDDENING * (airMassOf(sunZ) - 1.0));
+}
+
+// The direct beam's transmittance, Beer-Lambert in the same air mass:
+// 1 at the zenith, 0.03 on the horizon. As beamTransmittance in
+// src/lib/terrain-lighting.js; gate 22.
+const BEAM_TAU = 0.1;
+
+fn beamTransmittanceOf(sunZ: f32) -> f32 {
+  return exp(-BEAM_TAU * (airMassOf(sunZ) - 1.0));
 }
 
 // The sky's own level: dimming with the sun through the day, then
@@ -472,9 +489,19 @@ fn skyFadeU(z: f32) -> f32 {
   return z + SKY_FADE_Z0 * exp(-z / SKY_FADE_Z0);
 }
 
+// Below the horizon the sky keeps darkening, in log space, from its
+// horizon level to nightSky (g.tone.y) at TWILIGHT_END_DEG, leaving the
+// horizon with zero slope. As twilightLevel; gate 22.
+const TWILIGHT_END_DEG: f32 = -10.0;
+
 fn twilightOf(sunZ: f32) -> f32 {
-  let day = max(pow(skyFadeU(max(sunZ, 0.0)) / skyFadeU(1.0), SKY_FADE_POW), g.tone.y);
-  return g.tone.y + (day - g.tone.y) * smoothstep(-0.105, 0.035, sunZ);
+  let horizon = pow(skyFadeU(0.0) / skyFadeU(1.0), SKY_FADE_POW);
+  if (sunZ >= 0.0) {
+    return pow(skyFadeU(sunZ) / skyFadeU(1.0), SKY_FADE_POW);
+  }
+  let night = min(g.tone.y, horizon);
+  let t = smoothstep(sin(TWILIGHT_END_DEG * DEG_TO_RAD), 0.0, sunZ);
+  return horizon * pow(night / horizon, 1.0 - t);
 }
 
 // The two terms separately, (sun, sky). Their sum is the irradiance;
@@ -500,7 +527,7 @@ fn irradiancePartsOf(Nsh: vec3<f32>, sunDir: vec3<f32>, V: f32, Om: f32, sunRadS
   let csV = leak + (1.0 - leak) * V;
   let skyA = (1.0 - beta) * dome + beta * csV * cosS;
   let T = twilightOf(sunDir.z);
-  return vec2<f32>(kSun * V * cosS, kSky * T * skyA * Om);
+  return vec2<f32>(kSun * beamTransmittanceOf(sunDir.z) * V * cosS, kSky * T * skyA * Om);
 }
 
 // Flat, open, unshadowed ground under the same sun. Every term mirrors
@@ -515,7 +542,7 @@ fn irradianceRefOf(sunZ: f32, H: f32, sunRadS: f32) -> f32 {
   // T is here and in irradiancePartsOf alike, so it does not cancel out
   // their ratio unless eta = 1: night survives as T^(1 - eta).
   let T = twilightOf(sunZ);
-  return kSun * H * Lz +
+  return kSun * beamTransmittanceOf(sunZ) * H * Lz +
          kSky * T * ((1.0 - beta) + beta * (leak + (1.0 - leak) * H) * Lz);
 }
 
@@ -524,13 +551,17 @@ const EXPOSURE_SOFT_STOPS: f32 = 0.15;
 
 // Flat ground's reference held above its value at the hold altitude,
 // by a softplus in log space.
+// Slope 1 in log space above the knee, EXPOSURE_NIGHT_ADAPT below it:
+// the exposure follows the light only part of the way into twilight.
+const EXPOSURE_NIGHT_ADAPT: f32 = 0.5;
+
 fn exposureRefOf(Eref: f32, sunRadS: f32) -> f32 {
   let zh = sin(EXPOSURE_HOLD_DEG * DEG_TO_RAD);
-  let floorRef = max(irradianceRefOf(zh, smoothstep(-0.0045, 0.0045, zh), sunRadS), 1e-9);
+  let knee = max(irradianceRefOf(zh, smoothstep(-0.0045, 0.0045, zh), sunRadS), 1e-9);
   let w = EXPOSURE_SOFT_STOPS * LN2;
-  let t = log(max(Eref, 1e-9) / floorRef) / w;
+  let t = log(max(Eref, 1e-9) / knee) / w;
   let sp = select(log(1.0 + exp(t)), t, t > 30.0);
-  return floorRef * exp(w * sp);
+  return knee * exp(w * (sp + EXPOSURE_NIGHT_ADAPT * (t - sp)));
 }
 
 // Soft clip in stops. R = 1 maps to exactly 1, so the flat-ground
@@ -630,11 +661,10 @@ fn irradianceL(nxy: vec2<f32>, nz: f32, slopeMag: f32, ao: f32, shadow: f32,
   // own altitude is divided back out: 1 holds flat ground at one
   // brightness all day, 0 lets the map darken toward sunset.
   //
-  // The reference holds at its value for a sun EXPOSURE_HOLD_DEG up,
-  // softly, as exposureRef in src/lib/terrain-lighting.js. Followed all
-  // the way down, it scaled every pixel back up by however little light
-  // flat ground had left, and the disc's last sliver leaving lifted
-  // every sky-lit pixel in a jump. Gate 21.
+  // The reference follows flat ground fully down to a knee at a sun
+  // EXPOSURE_HOLD_DEG up and half-way below it, softly, as exposureRef
+  // in src/lib/terrain-lighting.js: no jump as the disc leaves, and the
+  // scene keeps dimming through twilight. Gates 21 and 22.
   let parts = irradiancePartsOf(Nsh, sunDir, V, Om, sunRadS);
   let E = parts.x + parts.y;
   let Eref = exposureRefOf(irradianceRefOf(sunDir.z, H, sunRadS), sunRadS);
@@ -2035,7 +2065,7 @@ export function createTileViewer(opts) {
     // mid-grey ground reads 19/255 at night with its albedo and its
     // occlusion still legible, against 0/255 for everything when the
     // fade was a post-tone multiplier. Gate 16.
-    nightSky: 0.3,
+    nightSky: 0.2,
     highlightStops: 0.6, // soft-clip reach above neutral
     shadowStops: 3.5,    // and below it, where shadows need the room
     kneeMin: 0.8,        // highlight shoulder's knee
@@ -3365,7 +3395,7 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
     // the shadow edge together rather than the composite having a razor
     // terminator under a deliberately soft sun. Gate 14.
     globalData[36] = Math.max(0.05, num(lighting.highlightStops, 0.6));
-    globalData[37] = clamp01(num(lighting.nightSky, 0.3));
+    globalData[37] = clamp01(num(lighting.nightSky, 0.2));
     globalData[38] = clamp01(num(lighting.kneeMin, 0.8));
     globalData[39] = Math.max(0, num(lighting.sunRadiusDeg, 0.46));
     // shape = (shadowStops, contrastPost, pivot, toneContrast)

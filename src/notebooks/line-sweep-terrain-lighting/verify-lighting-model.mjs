@@ -434,16 +434,27 @@ gate(8, "below the geometric horizon, no pixel brightens as the sun sets",
 // horizon: last light on the summits while the valley beside them is
 // dark. verify-low-sun-illumination.mjs protects this; it must not
 // regress.
-gate(9, "a lit pixel stays brighter than a shadowed one down to a 0.2 deg sun",
+gate(9, "a lit pixel is never darker than a shadowed one, and shadows read while the beam does",
   { current: true, proposed: true },
   (model) => {
-    let worst = Infinity, at = "";
-    for (const alt of [5, 2, 1, 0.5, 0.2]) {
-      const lit = shade(model, { N: [0, 0, 1], sunDir: sunDirOf(alt), shadow: 0, albedoL: 1 }).L;
-      const sh = shade(model, { N: [0, 0, 1], sunDir: sunDirOf(alt), shadow: 1, albedoL: 1 }).L;
-      if (lit / sh < worst) { worst = lit / sh; at = `alt ${alt}`; }
-    }
-    return { ok: worst > 1.01, detail: `worst lit/shadowed ratio ${worst.toFixed(4)} (${at})` };
+    // Rescoped for beam extinction (gate 22). Through 20-40 air masses
+    // the beam is a few percent of noon, so on FLAT ground a cast shadow
+    // really does fade out over the last couple of degrees, and this
+    // used to demand it read at 0.2 degrees. What still has to hold:
+    // shadows read clearly on flat ground down to 2 degrees, on a face
+    // turned to the sun all the way down, and lit never inverts below
+    // shadowed anywhere.
+    const ratio = (N, alt) =>
+      shade(model, { N, sunDir: sunDirOf(alt), shadow: 0, albedoL: 1 }).L /
+      shade(model, { N, sunDir: sunDirOf(alt), shadow: 1, albedoL: 1 }).L;
+    const flat = Math.min(...[10, 5, 3, 2].map((a) => ratio([0, 0, 1], a)));
+    const facing = Math.min(...[5, 2, 1, 0.5, 0.2].map((a) => ratio(normalOf(30, 0), a)));
+    const never = Math.min(...[1, 0.5, 0.2, 0].map((a) => ratio([0, 0, 1], a)));
+    return {
+      ok: flat > 1.1 && facing > 1.1 && never >= 1 - 1e-9,
+      detail: `worst lit/shadowed: flat to 2 deg ${flat.toFixed(3)}, sun-facing 30 deg ` +
+              `slope to 0.2 deg ${facing.toFixed(3)}, flat below 1 deg ${never.toFixed(4)}`,
+    };
   });
 
 // =====================================================================
@@ -824,7 +835,11 @@ gate(19, "the sun warms as it sets, and a high sun leaves lit ground neutral",
       const t = r.tint ?? [0, 0];
       return (t[0] * WARM_AB[0] + t[1] * WARM_AB[1]) / r.L;
     };
-    const alts = [70, 45, 25, 12, 6, 3, 1, 0.6];
+    // Down to 3 degrees, the golden-hour band. Below it beam extinction
+    // hands the light to the sky and the face cools again, which is
+    // what a sunset does (gate 22), so (b) stops there and (c) asks
+    // only that its warmest is clearly warm.
+    const alts = [70, 45, 25, 12, 6, 3];
 
     // (a) a high sun on open flat ground is the white point
     const highFlat = Math.max(...[50, 70, 85].map((alt) =>
@@ -834,8 +849,9 @@ gate(19, "the sun warms as it sets, and a high sun leaves lit ground neutral",
     const facing = alts.map((alt) => warm({ N: normalOf(30, 0), sunDir: sunDirOf(alt) }));
     const warming = facing.every((w, i) => i === 0 || w >= facing[i - 1] - 1e-9);
 
-    // (c) and is clearly warm at a grazing sun
-    const grazing = facing[facing.length - 1];
+    // (c) and is clearly warm at its warmest, low in the sky
+    const grazing = Math.max(...[3, 2, 1, 0.6].map((alt) =>
+      warm({ N: normalOf(30, 0), sunDir: sunDirOf(alt) })), facing[facing.length - 1]);
 
     // (d) a cast shadow is sky light whatever the sun is doing
     const shadows = alts.map((alt) => warm({ N: [0, 0, 1], sunDir: sunDirOf(alt), shadow: 1 }));
@@ -864,9 +880,11 @@ gate(20, "the sky dims with the sun, so a low sun is not all sky light",
     // (a) the slider still means the sky's share under an overhead sun
     const zenith = skyShare(90);
 
-    // (b) clear-sky diffuse is about half of the light on level ground
-    //     somewhere near 10 degrees, not at 5, and the sun is still
-    //     a real part of it at 2
+    // (b) clear-sky diffuse stays a minority of the light on level
+    //     ground well into the afternoon and reaches half only near
+    //     5 degrees. Below that beam extinction (gate 22) hands the
+    //     light to the sky, as measured clear skies do, so there is no
+    //     bound at 2 degrees any more; it is reported, not judged.
     const at10 = skyShare(10), at5 = skyShare(5), at2 = skyShare(2);
 
     // (c) the sky's own level only falls as the sun does, day into night
@@ -878,7 +896,7 @@ gate(20, "the sky dims with the sun, so a low sun is not all sky light",
     const night = levels[levels.length - 1];
 
     return {
-      ok: Math.abs(zenith - 0.13) < 1e-9 && at10 < 0.5 && at5 < 0.42 && at2 < 0.62 &&
+      ok: Math.abs(zenith - 0.13) < 1e-9 && at10 < 0.35 && at5 < 0.55 &&
           falling && Math.abs(night - p.nightSky) < 1e-12,
       detail: `sky share at 90/10/5/2 deg ${zenith.toFixed(3)} ${at10.toFixed(3)} ` +
               `${at5.toFixed(3)} ${at2.toFixed(3)}; level ` +
@@ -923,6 +941,38 @@ gate(21, "the exposure does not jump as the sun sets, at any sunset dimming",
       ok: lift <= 1 / 255 && flatDev < 1e-3,
       detail: `worst per-0.1 deg rise ${(255 * lift).toFixed(2)}/255 (${liftAt}); ` +
               `flat ground above 5 deg off neutral by ${flatDev.toExponential(1)}`,
+    };
+  });
+
+gate(22, "sunset is a gradual dimming, and it keeps dimming through twilight",
+  { current: false, proposed: true },
+  (model) => {
+    if (model === "current") return { ok: false, detail: "no day into night" };
+    // Lit flat open ground in 8-bit sRGB, from a 6 degree sun to the
+    // end of nautical twilight. The complaint was the whole fall landing
+    // in the last two degrees of sun and then nothing through twilight.
+    const srgb8 = (L) => {
+      const l = Math.max(L, 0) ** 3;
+      return 255 * (l <= 0.0031308 ? 12.92 * l : 1.055 * Math.pow(l, 1 / 2.4) - 0.055);
+    };
+    let worstWindow = 0, worstAfter = 1, at = "";
+    for (const [name, over] of [["defaults", {}], ["eta 1 sky .13", { eta: 1, skyFrac: 0.13 }],
+                                ["eta 1 sky .22", { eta: 1 }]]) {
+      const p = { ...DEFAULTS, ...over };
+      const lit = (alt) => srgb8(composite({ N: [0, 0, 1], sunDir: sunDirOf(alt), albedoL: 0.5, p }).L);
+      const top = lit(6), bottom = lit(-12), total = top - bottom;
+      // (a) no single degree of sun carries more than a quarter of it
+      let window = 0;
+      for (let a = 6; a >= -11; a -= 0.1) window = Math.max(window, lit(a) - lit(a - 1));
+      // (b) and a real share of it happens after the disc has gone
+      const after = (lit(-0.6) - bottom) / total;
+      if (window / total > worstWindow) { worstWindow = window / total; at = name; }
+      worstAfter = Math.min(worstAfter, after);
+    }
+    return {
+      ok: worstWindow <= 0.25 && worstAfter >= 0.3,
+      detail: `largest share in one degree ${(100 * worstWindow).toFixed(0)}% (${at}); ` +
+              `smallest share after sunset ${(100 * worstAfter).toFixed(0)}%`,
     };
   });
 
