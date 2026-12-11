@@ -1353,3 +1353,55 @@ actually supplied: the crossing now lifts nothing. The night is darker
 for the same reason, 10/255 for flat mid-grey against 19 before, still
 inside gate 16. Gate 21 sweeps gate 8's crossing over `eta` 0.7 and 1
 and `skyFrac` 0.05 to 0.22.
+
+## 21. Sunset was a step, not a dimming
+
+After section 20, at sunset dimming 0, lit flat ground held at 99/255
+down to a 2 degree sun, fell to 35 over the next two degrees, and then
+sat at 31 to 35 through the whole of twilight: all of sunset in about
+eight minutes of sun, then nothing for forty. Gate 22 now asks that no
+single degree of sun carries more than a quarter of the fall from 6 to
+-12 degrees, and that at least 30% of it comes after the disc is gone.
+It failed at 57% and 3%. Three changes, all needed:
+
+**Beam extinction.** The direct beam arrived at full strength until the
+disc touched the horizon. Through 20-40 air masses it is a few percent
+of noon, so it now carries Beer-Lambert transmittance in the same air
+mass the reddening uses, `exp(-0.1 (m - 1))`: 0.64 at 10 degrees, 0.38
+at 5, 0.15 at 2, 0.03 on the horizon. The air mass is Kasten-Young over
+its own zenith value, so the zenith is exactly one air mass and the
+beam exactly full strength there. Without extinction no setting of the
+other two passed gates 21 and 22 together.
+
+**Twilight sky.** Below the horizon the sky only fell from 0.32 to 0.30.
+It now falls in log space from its horizon level to `nightSky` at -10
+degrees, smoothstep-shaped so it leaves the horizon with zero slope.
+`nightSky` 0.3 -> 0.2.
+
+**Partial adaptation.** Below the section 20 knee the exposure now
+follows the light half-way (slope 0.5 in log) rather than not at all,
+so the scene keeps dimming through twilight at half the light's rate.
+
+Result: largest share in one degree 15%, 39% after sunset; gate 21's
+crossing at 0.99/255; night 11/255 for flat mid-grey.
+
+Three gates assumed a full-strength beam at the horizon and were
+rescoped, not loosened:
+
+- Gate 9 asked a cast shadow on flat ground to read at a 0.2 degree
+  sun. With 3% of the beam left it does not, and should not. It now
+  asks for a clear shadow on flat ground down to 2 degrees, on a face
+  turned to the sun down to 0.2, and that lit never inverts below
+  shadowed.
+- Gate 19 asked a sun-facing face to keep warming to 0.6 degrees. Its
+  warmth now peaks around 2 to 3 degrees and then cools as the sky
+  takes the light over, so the monotone part stops at 3 degrees.
+- Gate 20 capped the sky's share at 2 degrees at 62%. With extinction it
+  is 83%, close to measured clear skies; the bounds are now at 10 and 5
+  degrees, and 2 is reported only.
+
+The visible cost: at sunset dimming 0 the exposure compensates for the
+weakening beam, so flat-ground shadows rise to meet lit ground by
+sunset (9 -> 88 of 255 from 10 to 0 degrees at sky 0.13). The landscape
+goes shadowless, as it does to a fully adapting eye. At the default
+dimming of 0.3 it is 7 -> 20 against lit 42 -> 20.
